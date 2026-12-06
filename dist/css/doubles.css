@@ -1,0 +1,303 @@
+/* Mes doubles (dist/js/collection/doubles.js). */
+.doubles-hero {
+  display: grid;
+  gap: 4px;
+  padding: 18px 20px;
+  border: 1px solid #29d9bd40;
+  border-radius: 20px;
+  background:
+    radial-gradient(circle at 100% 0%, #39ed9826, transparent 55%),
+    linear-gradient(135deg, #12304a, #0a1028);
+}
+.doubles-hero small {
+  color: var(--muted);
+  font-size: 13px;
+}
+.doubles-hero strong {
+  font-size: clamp(28px, 8vw, 36px);
+  line-height: 1.15;
+}
+.doubles-hero span {
+  color: #c9dde3;
+  font-size: 14px;
+}
+.doubles-hero b {
+  color: white;
+  font-variant-numeric: tabular-nums;
+}
+.doubles-copy {
+  justify-self: start;
+  margin-top: 10px;
+}
+.doubles-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.double-row {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+  grid-template-areas:
+    "art info value"
+    "actions actions actions";
+  gap: 8px 12px;
+  align-items: start;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: linear-gradient(160deg, #10273a, #0a1028);
+}
+.double-art {
+  grid-area: art;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.double-art .cardart {
+  border-radius: 5px;
+  box-shadow: 0 4px 12px #0008;
+}
+.double-art .missing-art small {
+  display: none;
+}
+.double-info {
+  grid-area: info;
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.double-info b {
+  overflow: hidden;
+  font-size: 15px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.double-info small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.double-rarity {
+  justify-self: start;
+  padding: 2px 7px;
+  border-radius: 7px;
+  background: #ffffff12;
+  color: #e3ecf1;
+  font-size: 11px;
+  font-weight: 700;
+}
+.double-count {
+  color: #c9dde3;
+  font-size: 13px;
+}
+.double-count b {
+  color: #a6f5e2;
+}
+.double-value {
+  grid-area: value;
+  display: grid;
+  justify-items: end;
+  gap: 2px;
+  font-size: 16px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.double-value small {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 500;
+}
+.double-value .muted {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+.double-actions {
+  grid-area: actions;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.double-market,
+.double-sold {
+  display: grid;
+  place-items: center;
+  min-height: 38px;
+  padding: 0 6px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.double-market.cardmarket {
+  background: linear-gradient(135deg, #0b3a8c, #072864);
+  color: white;
+}
+.double-market.vinted {
+  background: #007782;
+  color: white;
+}
+.double-market.ebay {
+  background: white;
+  color: #333;
+}
+.double-sold {
+  border: 1px solid #a7556580;
+  background: #46242d;
+  color: #ffd2da;
+}
+.double-sold.confirm {
+  border-color: #ff9fb0;
+  background: #7a2e3d;
+  color: white;
+}
+.doubles-text {
+  width: 100%;
+  margin-top: 8px;
+  font:
+    13px / 1.5 "DM Sans",
+    sans-serif;
+}
+.doubles-empty {
+  margin-top: 10px;
+}
+
+/* Raccourci « Mes doubles » (Statistiques et accueil). */
+.doubles-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin: 0 0 18px;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: linear-gradient(160deg, #1c2440, #0a1028);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+.home-hero .doubles-link {
+  margin: 0;
+}
+.doubles-link[hidden] {
+  display: none;
+}
+.doubles-link-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: #27dcb51f;
+  color: #6af1d0;
+  font-size: 20px;
+}
+.doubles-link span:not(.doubles-link-icon) {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+}
+.doubles-link small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.doubles-link i {
+  color: #a6f5e2;
+  font-size: 22px;
+  font-style: normal;
+}
+.double-sold {
+  grid-column: 1 / -1;
+}
+
+/* Suggestions de la page Souhaits (dist/js/wishes/suggestions.js). */
+.wish-suggest {
+  margin-top: 26px;
+}
+.wish-suggest > h2 {
+  margin: 0 0 4px;
+  font-size: 20px;
+}
+.suggest-rail-block {
+  margin-top: 16px;
+}
+.suggest-rail-block h3 {
+  margin: 0;
+  font-size: 15px;
+}
+.suggest-rail-block .note {
+  margin: 2px 0 8px;
+  font-size: 12px;
+}
+.suggest-rail {
+  display: flex;
+  gap: 10px;
+  padding: 4px 2px 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  scroll-snap-type: x proximity;
+}
+.suggest-rail::-webkit-scrollbar {
+  display: none;
+}
+.suggest-card {
+  position: relative;
+  display: grid;
+  flex: 0 0 96px;
+  gap: 2px;
+  scroll-snap-align: start;
+  transition:
+    opacity 0.4s,
+    transform 0.4s;
+}
+.suggest-card.taken {
+  opacity: 0.3;
+  transform: scale(0.92);
+}
+.suggest-art {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.suggest-art .cardart {
+  border-radius: 6px;
+  box-shadow: 0 4px 12px #0008;
+}
+.suggest-art .missing-art small {
+  display: none;
+}
+.suggest-wish {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid #ffffff33;
+  border-radius: 50%;
+  background: #0b1a28d9;
+  color: #ffb3cf;
+  font-size: 16px;
+  line-height: 1;
+}
+.suggest-wish:disabled {
+  color: #ff8fb8;
+}
+.suggest-card b {
+  overflow: hidden;
+  margin-top: 4px;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.suggest-card small {
+  color: #9af1d5;
+  font-size: 11px;
+  font-weight: 700;
+}

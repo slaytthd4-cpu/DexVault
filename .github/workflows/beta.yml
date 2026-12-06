@@ -1,0 +1,118 @@
+name: Site d'essai beta.dexvault.fr (manuel)
+
+# Installe ou met à jour le site d'essai (docs/BETA.md). Ne touche jamais à
+# dexvault.fr ni à sa base : deployment/beta.py ne vise que le site
+# « beta.dexvault.fr », la base myvault_beta et le dossier beta-dexvault/.
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "publier = envoyer le code ; installer = première mise en route (site, base, faux joueurs, code) ; faux-joueurs = remettre les comptes fictifs"
+        required: true
+        default: publier
+        type: choice
+        options: [publier, installer, faux-joueurs]
+      branche:
+        description: "Branche dont le code part sur l'essai"
+        required: true
+        default: main
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dexvault-beta
+  cancel-in-progress: false
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.branche }}
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci && npm test
+      - run: python3 -I deployment/test-beta.py
+
+  beta:
+    needs: tests
+    runs-on: ubuntu-latest
+    # Secrets de l'environnement GitHub « beta » (docs/BETA.md).
+    environment: beta
+    timeout-minutes: 30
+    env:
+      ALWAYSDATA_API_TOKEN: ${{ secrets.ALWAYSDATA_API_TOKEN }}
+      SSH_USER: ${{ secrets.SSH_USER }}
+      SSH_PASSWORD: ${{ secrets.SSH_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.branche }}
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Installer le client SSH
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq python3-paramiko
+
+      - name: Passer le site d'essai en Node.js
+        if: inputs.action == 'installer'
+        run: /usr/bin/python3 deployment/beta.py site
+
+      - name: Créer les comptes PostgreSQL, la base et myvault.env de l'essai
+        if: inputs.action == 'installer'
+        run: /usr/bin/python3 deployment/beta.py comptes
+
+      - name: Installer le schéma et le catalogue
+        if: inputs.action == 'installer'
+        run: |
+          node scripts/beta-database.cjs installation > "$RUNNER_TEMP/beta-installation.sql"
+          /usr/bin/python3 deployment/beta.py base "$RUNNER_TEMP/beta-installation.sql"
+
+      - name: Ajouter les faux joueurs
+        if: inputs.action == 'installer' || inputs.action == 'faux-joueurs'
+        run: |
+          node scripts/beta-database.cjs faux-joueurs > "$RUNNER_TEMP/beta-faux-joueurs.sql"
+          /usr/bin/python3 deployment/beta.py faux-joueurs "$RUNNER_TEMP/beta-faux-joueurs.sql"
+
+      - name: Préparer le code (dist, server et modules Node)
+        if: inputs.action != 'faux-joueurs'
+        run: |
+          set -euo pipefail
+          pkg="$RUNNER_TEMP/paquet"
+          mkdir -p "$pkg"
+          git archive HEAD dist server package.json package-lock.json | tar -x -C "$pkg"
+          # Comme en production : aucun fichier caché (dont server/.env.example).
+          find "$pkg/dist" "$pkg/server" -name '.*' -prune -exec rm -rf {} +
+          (cd "$pkg" && npm ci --omit=dev --ignore-scripts --no-audit --no-fund)
+          tar -czf "$RUNNER_TEMP/publication.tar.gz" -C "$pkg" dist server node_modules package.json
+
+      - name: Envoyer le code et redémarrer l'essai
+        if: inputs.action != 'faux-joueurs'
+        run: /usr/bin/python3 deployment/beta.py publier "$RUNNER_TEMP/publication.tar.gz"
+
+      - name: Vérifier que beta.dexvault.fr répond et reste caché des moteurs
+        if: inputs.action != 'faux-joueurs'
+        run: |
+          set -euo pipefail
+          for attempt in {1..15}; do
+            if curl -fsS --max-time 12 -D "$RUNNER_TEMP/entetes" https://beta.dexvault.fr/connexion -o "$RUNNER_TEMP/page" &&
+              cmp -s "$RUNNER_TEMP/page" dist/index.html &&
+              grep -qi '^x-robots-tag: noindex' "$RUNNER_TEMP/entetes"; then
+              echo "beta.dexvault.fr répond avec le nouveau code."
+              exit 0
+            fi
+            sleep 4
+          done
+          echo "::error::beta.dexvault.fr ne répond pas avec le nouveau code (voir docs/BETA.md)."
+          exit 1

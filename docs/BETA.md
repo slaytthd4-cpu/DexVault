@@ -1,0 +1,55 @@
+# Site d'essai beta.dexvault.fr
+
+Le site d'essai sert à construire et montrer la nouvelle version de DexVault (deux portes « Ma collection » et « Espace Commu ») **sans toucher au vrai site**. Il est temporaire : on le supprimera quand la nouvelle version passera sur dexvault.fr. Le vrai site, lui, est encore publié et sauvegardé depuis l'ancien dépôt MyVault.
+
+## Ce qui le sépare du vrai site
+
+|                      | Vrai site                                   | Site d'essai                                                                          |
+| -------------------- | ------------------------------------------- | ------------------------------------------------------------------------------------- |
+| Adresse              | https://dexvault.fr                         | https://beta.dexvault.fr                                                              |
+| Dossier alwaysdata   | `/home/myvault/MyVault-comptes/myvault-app` | `/home/myvault/beta-dexvault/myvault-app`                                             |
+| Base PostgreSQL      | `myvault_v2`                                | `myvault_beta`                                                                        |
+| Compte du site       | `myvault_authapp`                           | `myvault_betaapp`                                                                     |
+| Joueurs              | les vrais comptes                           | 7 faux joueurs (`@…faux-joueur.invalid`, sans mot de passe) + ceux qui s'y inscrivent |
+| Moteurs de recherche | référencé                                   | caché (`X-Robots-Tag: noindex`, `robots.txt` qui interdit tout)                       |
+
+Aucune donnée du vrai site n'est copiée dans l'essai. `deployment/beta.py` vérifie au démarrage que ses cibles ne recoupent pas celles de la production, ne vise que le site alwaysdata dont **toutes** les adresses commencent par `beta.`, et le SQL refuse lui-même de tourner ailleurs que dans `myvault_beta`.
+
+## Lancer
+
+Dans GitHub : **Actions → « Site d'essai beta.dexvault.fr (manuel) » → Run workflow**, en laissant « Use workflow from » sur `main`, puis choisir :
+
+- **installer** : première mise en route. Passe le site alwaysdata de l'essai en Node.js 22, crée les comptes PostgreSQL `myvault_beta` (propriétaire) et `myvault_betaapp` (site) et la base `myvault_beta`, écrit `myvault.env`, installe le schéma et le catalogue, ajoute les faux joueurs, envoie le code puis vérifie que https://beta.dexvault.fr répond. Rejouable : ce qui existe déjà est gardé, la base n'est installée qu'une fois.
+- **publier** : envoie le code de la branche choisie et redémarre l'essai. C'est l'action de tous les jours pendant le chantier.
+- **faux-joueurs** : remet les comptes fictifs (sans doublon).
+
+Le champ « branche » choisit le code envoyé (`main` par défaut, ou une branche `feature/…` en cours). Les tests (`npm test`, `deployment/test-beta.py`) passent avant tout envoi. Sur l'essai, les nouveautés en cours (Espace Commu, messagerie, profils) sont ouvertes à tous les comptes (`ACCES_DEVELOPPEMENT=*`).
+
+## Secrets et mots de passe
+
+Le workflow lit trois secrets dans l'environnement GitHub **beta** (Settings → Environments → beta) :
+
+| Secret                 | Valeur                                                                                         |
+| ---------------------- | ---------------------------------------------------------------------------------------------- |
+| `SSH_USER`             | Identifiant SSH alwaysdata (Accès distant → SSH)                                               |
+| `SSH_PASSWORD`         | Son mot de passe                                                                               |
+| `ALWAYSDATA_API_TOKEN` | Jeton API alwaysdata (Profil → Jetons d'API) : crée les comptes, la base, et redémarre l'essai |
+
+Avant d'envoyer le mot de passe SSH, l'outil vérifie l'empreinte ED25519 du serveur relevée dans alwaysdata.
+
+Les mots de passe de l'essai sont tirés au hasard pendant l'installation et ne sont jamais affichés :
+
+- celui du site est dans `beta-dexvault/myvault-app/myvault.env` (droits 600), encodé comme en production (`PGPASSWORD_B64`), avec un `AUTH_SECRET` propre à l'essai ;
+- celui du propriétaire de la base est dans `~/admin-beta/proprietaire.env` (dossier 700, hors de tout site). Il sert aux mises à jour de la base de l'essai.
+
+## Si alwaysdata refuse une étape
+
+- **Passage en Node.js refusé** : dans l'administration alwaysdata, **Web → Sites → beta.dexvault.fr → Modifier**, type **Node.js**, version 22, commande `node --env-file=/home/myvault/beta-dexvault/myvault-app/myvault.env /home/myvault/beta-dexvault/myvault-app/server/start.cjs`, répertoire de travail `/home/myvault/beta-dexvault/myvault-app`. Puis relancer « installer ».
+- **« L'utilisateur PostgreSQL … existe déjà mais son mot de passe n'est pas sur le serveur »** : supprimer cet utilisateur dans **Bases de données → PostgreSQL → Utilisateurs**, puis relancer.
+- **Repartir de zéro** : supprimer la base `myvault_beta` dans l'administration, puis relancer « installer » (les comptes sont gardés).
+
+## Tests
+
+- `node scripts/test-beta.cjs` (dans `npm test`) : installation complète dans une base vide avec un propriétaire sans super-pouvoirs, refus hors de `myvault_beta` ou sur une base déjà installée, faux joueurs écrits malgré la sécurité par ligne, sans doublon.
+- `python3 deployment/test-beta.py` : garde-fous contre la production, contenu de `myvault.env`, installation du code dans un dossier temporaire sans toucher à `myvault.env`.
+- `scripts/test-referencement.cjs` : l'essai est caché des moteurs, le vrai site non.

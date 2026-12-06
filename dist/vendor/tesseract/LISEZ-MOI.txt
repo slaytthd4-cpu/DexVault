@@ -1,0 +1,6 @@
+Lecture de texte du scanner (numéro « 165/086 » et code d'extension en bas des cartes).
+Fichiers copiés tels quels, sans modification, chargés seulement quand le scanner hésite :
+- tesseract.min.js, worker.min.js : tesseract.js 7.0.0 (licence Apache 2.0, LICENSE-tesseract.js.md)
+- tesseract-core-relaxedsimd-lstm.wasm.js, tesseract-core-simd-lstm.wasm.js, tesseract-core-lstm.wasm.js (selon le processeur) : tesseract.js-core 7.0.0 (Apache 2.0, LICENSE-tesseract.js-core)
+- eng.traineddata.gz : @tesseract.js-data/eng 1.0.0, modèle « 4.0.0_best_int » (Apache 2.0)
+Mise à jour : npm install tesseract.js@<version> @tesseract.js-data/eng dans un dossier de travail, puis recopier ces fichiers.

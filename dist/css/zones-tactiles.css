@@ -1,0 +1,76 @@
+/* Zones tactiles : au moins 44 × 44 px pour le doigt, sans changer l'apparence.
+   Une zone invisible (::after) déborde autour des petits boutons ; leur taille
+   visible reste la même. Les boutons listés ici n'utilisent pas ::after.
+   Pour en ajouter un : vérifier qu'il n'a pas déjà de ::after, puis le placer
+   dans le premier groupe s'il n'est pas positionné (position: static), sinon
+   seulement dans le second. La croix des fenêtres est déjà positionnée
+   (sticky ou absolute, voir theme.css et catalogue-details.css) : ne pas lui
+   imposer position: relative, sinon elle ne resterait plus en haut. */
+
+/* Boutons non positionnés : ils deviennent le repère de leur zone invisible. */
+.browse-sets,
+.account-privacy-chip,
+.wish-new,
+.help-pill,
+.appearance-sections [data-section],
+.binder-pill,
+#prevpage,
+#nextpage,
+.tray-add,
+.back,
+.bulk-mode-button,
+#cardgrid .tile-heart,
+#cardgrid [data-quick],
+#gallery-wish,
+.illustrator-link,
+.detail-add,
+.detail-remove {
+  position: relative;
+}
+
+/* Tous les petits boutons, déjà positionnés ou non. */
+.searchgo::after,
+.account-gear::after,
+.browse-sets::after,
+.account-privacy-chip::after,
+.wish-new::after,
+#modal > .close::after,
+.help-pill::after,
+.appearance-sections [data-section]::after,
+.binder-pill::after,
+#prevpage::after,
+#nextpage::after,
+.tray-add::after,
+.back::after,
+.bulk-mode-button::after,
+#cardgrid .tile-heart::after,
+#cardgrid [data-quick]::after,
+#gallery-wish::after,
+.illustrator-link::after,
+.detail-add::after,
+.detail-remove::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100%, 44px);
+  height: max(100%, 44px);
+  transform: translate(-50%, -50%);
+}
+
+/* Les appuis successifs sur ＋ sont des actions indépendantes. La faible
+   spécificité conserve les gestes dédiés au classeur et à la visionneuse. */
+:where(
+  html,
+  body,
+  dialog,
+  button,
+  a,
+  input,
+  select,
+  textarea,
+  [role="button"]
+) {
+  touch-action: manipulation;
+  touch-action: pan-x pan-y;
+}

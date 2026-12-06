@@ -1,0 +1,1603 @@
+{
+  "30th-c-019": {
+    "localId": "99",
+    "official": 102,
+    "name": "Darkrai & Cresselia Légende"
+  },
+  "30th-c-020": {
+    "localId": "100",
+    "official": 102,
+    "name": "Darkrai & Cresselia Légende"
+  },
+  "2021swsh-12": {
+    "name": "Ouisticram"
+  },
+  "2019sm-fr-33b": {
+    "localId": "33",
+    "official": 40,
+    "editionLabel": "Normale · Tête de Fer"
+  },
+  "2018sm-fr-38": {
+    "localId": "39",
+    "official": 40
+  },
+  "30th-c-003": {
+    "name": "Métalosse δ Espèces Delta"
+  },
+  "30th-c-004": {
+    "name": "Genesect-EX"
+  },
+  "30th-c-008": {
+    "name": "Pikachu et Zekrom-GX"
+  },
+  "30th-c-011": {
+    "name": "Nostenfer G"
+  },
+  "30th-c-013": {
+    "name": "Mouscoto-GX"
+  },
+  "30th-c-016": {
+    "name": "Rayquaza-EX"
+  },
+  "30th-c-017": {
+    "name": "Solgaleo-GX"
+  },
+  "30th-c-022": {
+    "name": "Palkia Niv.X"
+  },
+  "30th-c-023": {
+    "name": "M-Gardevoir-EX"
+  },
+  "30th-c-024": {
+    "name": "Celebi Brillant"
+  },
+  "mep-011": {
+    "name": "Méga-Latias ex"
+  },
+  "mep-012": {
+    "name": "Méga-Lucario ex"
+  },
+  "mep-013": {
+    "name": "Méga-Florizarre ex"
+  },
+  "mep-023": {
+    "name": "Méga-Dracaufeu X ex"
+  },
+  "mep-024": {
+    "name": "Plumeline ex"
+  },
+  "mep-025": {
+    "name": "Méga-Kangourex ex"
+  },
+  "mep-029": {
+    "name": "Méga-Dracaufeu X ex"
+  },
+  "mep-030": {
+    "name": "Méga-Dracaufeu Y ex"
+  },
+  "mep-032": {
+    "name": "Méga-Gardevoir ex"
+  },
+  "mep-033": {
+    "name": "Méga-Lucario ex"
+  },
+  "mep-034": {
+    "name": "Méga-Méganium ex"
+  },
+  "mep-035": {
+    "name": "Méga-Roitiflam ex"
+  },
+  "mep-036": {
+    "name": "Méga-Aligatueur ex"
+  },
+  "mep-071": {
+    "name": "Méga-Zygarde ex"
+  },
+  "mep-072": {
+    "name": "Méga-Mélodelfe ex"
+  },
+  "mep-073": {
+    "name": "Méga-Ectoplasma ex"
+  },
+  "mep-081": {
+    "name": "Méga-Amphinobi ex"
+  },
+  "mep-089": {
+    "name": "Méga-Zeraora ex"
+  },
+  "mep-090": {
+    "name": "Méga-Darkrai ex"
+  },
+  "mep-091": {
+    "name": "Méga-Dracolosse ex"
+  },
+  "mep-092": {
+    "name": "Hôtel « Au Paradis Des Pokémon »"
+  },
+  "mep-099": {
+    "name": "Amphinobi ex"
+  },
+  "mep-100": {
+    "name": "Nymphali ex"
+  },
+  "mep-107": {
+    "name": "Pikachu ex"
+  },
+  "mep-108": {
+    "name": "Mentali ex"
+  },
+  "mep-109": {
+    "name": "Pikachu ex"
+  },
+  "mep-110": {
+    "name": "Noctali ex"
+  },
+  "mee-001": {
+    "name": "Énergie Plante de Base"
+  },
+  "mee-002": {
+    "name": "Énergie Feu de Base"
+  },
+  "mee-003": {
+    "name": "Énergie Eau de Base"
+  },
+  "mee-004": {
+    "name": "Énergie Électrique de Base"
+  },
+  "mee-005": {
+    "name": "Énergie Psy de base"
+  },
+  "mee-006": {
+    "name": "Énergie Combat de base"
+  },
+  "mee-007": {
+    "name": "Énergie Obscur de base"
+  },
+  "mee-008": {
+    "name": "Énergie Métal de base"
+  },
+  "mee-009": {
+    "name": "Énergie Plante de Base"
+  },
+  "mee-010": {
+    "name": "Énergie Feu de Base"
+  },
+  "mee-011": {
+    "name": "Énergie Eau de Base"
+  },
+  "mee-012": {
+    "name": "Énergie Électrique de Base"
+  },
+  "mee-015": {
+    "name": "Énergie Obscur de base"
+  },
+  "svp-175": {
+    "name": "Mentali ex"
+  },
+  "svp-176": {
+    "name": "Noctali ex"
+  },
+  "svp-179": {
+    "name": "Xerneas ex"
+  },
+  "svp-193": {
+    "name": "Zacian ex de Nabil"
+  },
+  "svp-196": {
+    "name": "Dracaufeu ex"
+  },
+  "svp-204": {
+    "name": "Carchacrok ex de Cynthia"
+  },
+  "svp-205": {
+    "name": "Mewtwo ex de la Team Rocket"
+  },
+  "svp-216": {
+    "name": "Mewtwo ex de la Team Rocket"
+  },
+  "svp-217": {
+    "name": "Nidoking ex de la Team Rocket"
+  },
+  "svp-218": {
+    "name": "Persian ex de la Team Rocket"
+  },
+  "svp-221": {
+    "name": "Recherches Professorales Professeur Seko"
+  },
+  "svp-222": {
+    "name": "Recherches Professorales Professeur Euphorbe"
+  },
+  "svp-223": {
+    "name": "Recherches Professorales Professeure Magnolia"
+  },
+  "sve-001": {
+    "name": "Énergie Plante (2023)"
+  },
+  "sve-002": {
+    "name": "Énergie Feu (2023)"
+  },
+  "sve-003": {
+    "name": "Énergie Eau (2023)"
+  },
+  "sve-004": {
+    "name": "Énergie Électrique (2023)"
+  },
+  "sve-005": {
+    "name": "Énergie Psy (2023)"
+  },
+  "sve-006": {
+    "name": "Énergie Combat (2023)"
+  },
+  "sve-007": {
+    "name": "Énergie Obscurité de base (2023)"
+  },
+  "sve-008": {
+    "name": "Énergie Métal (2023)"
+  },
+  "sve-009": {
+    "name": "Énergie Plante (2024)"
+  },
+  "sve-010": {
+    "name": "Énergie Feu (2024)"
+  },
+  "sve-011": {
+    "name": "Énergie Eau (2024)"
+  },
+  "sve-012": {
+    "name": "Énergie Électrique (2024)"
+  },
+  "sve-013": {
+    "name": "Énergie Psy (2024)"
+  },
+  "sve-014": {
+    "name": "Énergie Combat (2024)"
+  },
+  "sve-015": {
+    "name": "Énergie Obscurité de base (2024)"
+  },
+  "sve-016": {
+    "name": "Énergie Métal (2024)"
+  },
+  "sve-017": {
+    "name": "Énergie Plante de Base"
+  },
+  "sve-018": {
+    "name": "Énergie Feu de Base"
+  },
+  "sve-019": {
+    "name": "Énergie Eau de Base"
+  },
+  "sve-020": {
+    "name": "Énergie Électrique de Base"
+  },
+  "sve-021": {
+    "name": "Énergie Psy de base"
+  },
+  "sve-022": {
+    "name": "Énergie Combat de base"
+  },
+  "sve-023": {
+    "name": "Énergie Obscurité de base"
+  },
+  "sve-024": {
+    "name": "Énergie Métal de base"
+  },
+  "swsh12.5gg-GG22": {
+    "name": "Métamorph (Chamallot)"
+  },
+  "swsh12.5gg-GG35": {
+    "name": "Phyllali-VSTAR"
+  },
+  "swsh12.5gg-GG36": {
+    "name": "Entei-V"
+  },
+  "swsh12.5gg-GG37": {
+    "name": "Flamoutan-VSTAR"
+  },
+  "swsh12.5gg-GG38": {
+    "name": "Suicune-V"
+  },
+  "swsh12.5gg-GG39": {
+    "name": "Luminéon-V"
+  },
+  "swsh12.5gg-GG40": {
+    "name": "Givrali-VSTAR"
+  },
+  "swsh12.5gg-GG41": {
+    "name": "Raikou-V"
+  },
+  "swsh12.5gg-GG42": {
+    "name": "Zeraora-VMAX"
+  },
+  "swsh12.5gg-GG43": {
+    "name": "Zeraora-VSTAR"
+  },
+  "swsh12.5gg-GG44": {
+    "name": "Mewtwo-VSTAR"
+  },
+  "swsh12.5gg-GG45": {
+    "name": "Deoxys-VMAX"
+  },
+  "swsh12.5gg-GG46": {
+    "name": "Deoxys-VSTAR"
+  },
+  "swsh12.5gg-GG47": {
+    "name": "Sorcilence-VMAX"
+  },
+  "swsh12.5gg-GG48": {
+    "name": "Zacian-V"
+  },
+  "swsh12.5gg-GG49": {
+    "name": "Drascore-V"
+  },
+  "swsh12.5gg-GG50": {
+    "name": "Darkrai-VSTAR"
+  },
+  "swsh12.5gg-GG51": {
+    "name": "Clamiral de Hisui-V"
+  },
+  "swsh12.5gg-GG52": {
+    "name": "Clamiral de Hisui-VSTAR"
+  },
+  "swsh12.5gg-GG53": {
+    "name": "Hoopa-V"
+  },
+  "swsh12.5gg-GG54": {
+    "name": "Zamazenta-V"
+  },
+  "swsh12.5gg-GG55": {
+    "name": "Regigigas-VSTAR"
+  },
+  "swsh12.5gg-GG56": {
+    "name": "Zoroark de Hisui-VSTAR"
+  },
+  "swsh12.5gg-GG67": {
+    "name": "Palkia Originel-VSTAR"
+  },
+  "swsh12.5gg-GG68": {
+    "name": "Dialga Originel-VSTAR"
+  },
+  "swsh12.5gg-GG69": {
+    "name": "Giratina-VSTAR"
+  },
+  "swsh12.5gg-GG70": {
+    "name": "Arceus-VSTAR"
+  },
+  "swsh12tg-TG12": {
+    "name": "Mélokrik-V"
+  },
+  "swsh12tg-TG13": {
+    "name": "Majaspic-V"
+  },
+  "swsh12tg-TG14": {
+    "name": "Braségali-V"
+  },
+  "swsh12tg-TG15": {
+    "name": "Braségali-VMAX"
+  },
+  "swsh12tg-TG16": {
+    "name": "Zeraora-V"
+  },
+  "swsh12tg-TG17": {
+    "name": "Mysdibule-V"
+  },
+  "swsh12tg-TG18": {
+    "name": "Corvaillus-V"
+  },
+  "swsh12tg-TG19": {
+    "name": "Corvaillus-VMAX"
+  },
+  "swsh12tg-TG20": {
+    "name": "Rayquaza-VMAX"
+  },
+  "swsh12tg-TG21": {
+    "name": "Duralugon-VMAX"
+  },
+  "swsh12tg-TG22": {
+    "name": "Leuphorie-V"
+  },
+  "swsh12tg-TG29": {
+    "name": "Rayquaza-VMAX"
+  },
+  "swsh12tg-TG30": {
+    "name": "Duralugon-VMAX"
+  },
+  "swsh11tg-TG12": {
+    "name": "Astronelle-V"
+  },
+  "swsh11tg-TG13": {
+    "name": "Astronelle-VMAX"
+  },
+  "swsh11tg-TG14": {
+    "name": "Scolocendre-V"
+  },
+  "swsh11tg-TG15": {
+    "name": "Scolocendre-VMAX"
+  },
+  "swsh11tg-TG16": {
+    "name": "Pikachu-V"
+  },
+  "swsh11tg-TG17": {
+    "name": "Pikachu-VMAX"
+  },
+  "swsh11tg-TG18": {
+    "name": "Amovénus-V"
+  },
+  "swsh11tg-TG19": {
+    "name": "Gallame-V"
+  },
+  "swsh11tg-TG20": {
+    "name": "Nostenfer-V"
+  },
+  "swsh11tg-TG21": {
+    "name": "Éthernatos-V"
+  },
+  "swsh11tg-TG22": {
+    "name": "Éthernatos-VMAX"
+  },
+  "swsh11tg-TG24": {
+    "name": "Ordres du Boss Lysandre"
+  },
+  "swsh11tg-TG29": {
+    "name": "Pikachu-VMAX"
+  },
+  "swsh11tg-TG30": {
+    "name": "Mew-VMAX"
+  },
+  "swsh10tg-TG13": {
+    "name": "Staross-V"
+  },
+  "swsh10tg-TG14": {
+    "name": "Sylveroy Cavalier du Froid-V"
+  },
+  "swsh10tg-TG15": {
+    "name": "Sylveroy Cavalier du Froid-VMAX"
+  },
+  "swsh10tg-TG16": {
+    "name": "Artikodin de Galar-V"
+  },
+  "swsh10tg-TG17": {
+    "name": "Sylveroy Cavalier d'Effroi-V"
+  },
+  "swsh10tg-TG18": {
+    "name": "Sylveroy Cavalier d'Effroi-VMAX"
+  },
+  "swsh10tg-TG19": {
+    "name": "Électhor de Galar-V"
+  },
+  "swsh10tg-TG20": {
+    "name": "Sulfura de Galar-V"
+  },
+  "swsh10tg-TG21": {
+    "name": "Zacian-V"
+  },
+  "swsh10tg-TG22": {
+    "name": "Zamazenta-V"
+  },
+  "swsh10tg-TG23": {
+    "name": "Carchacrok-V"
+  },
+  "swsh10tg-TG29": {
+    "name": "Sylveroy Cavalier du Froid-VMAX"
+  },
+  "swsh10tg-TG30": {
+    "name": "Sylveroy Cavalier d'Effroi-VMAX"
+  },
+  "swsh9tg-TG13": {
+    "name": "Fulgudog-V"
+  },
+  "swsh9tg-TG14": {
+    "name": "Nymphali-V"
+  },
+  "swsh9tg-TG15": {
+    "name": "Nymphali-VMAX"
+  },
+  "swsh9tg-TG16": {
+    "name": "Mimiqui-V"
+  },
+  "swsh9tg-TG17": {
+    "name": "Mimiqui-VMAX"
+  },
+  "swsh9tg-TG18": {
+    "name": "Shifours Poing Final-V"
+  },
+  "swsh9tg-TG19": {
+    "name": "Shifours Poing Final-VMAX"
+  },
+  "swsh9tg-TG20": {
+    "name": "Shifours Mille Poings-V"
+  },
+  "swsh9tg-TG21": {
+    "name": "Shifours Mille Poings-VMAX"
+  },
+  "swsh9tg-TG22": {
+    "name": "Noctali-V"
+  },
+  "swsh9tg-TG23": {
+    "name": "Noctali-VMAX"
+  },
+  "swsh9tg-TG29": {
+    "name": "Shifours Poing Final-VMAX"
+  },
+  "swsh9tg-TG30": {
+    "name": "Shifours Mille Poings-VMAX"
+  },
+  "cel25cc-CC006": {
+    "name": "Et voilà la Team Rocket !"
+  },
+  "cel25cc-CC008": {
+    "name": "Pikachu de _____"
+  },
+  "cel25cc-CC014": {
+    "name": "Gardevoir ex δ Espèces Delta"
+  },
+  "cel25cc-CC015": {
+    "name": "Noctali Star"
+  },
+  "cel25cc-CC017": {
+    "name": "Luxray GL Niv.X"
+  },
+  "cel25cc-CC018": {
+    "name": "Carchacrok C Niv.X"
+  },
+  "swsh4.5sv-SV105": {
+    "name": "Gorythmic-V"
+  },
+  "swsh4.5sv-SV106": {
+    "name": "Gorythmic-VMAX"
+  },
+  "swsh4.5sv-SV107": {
+    "name": "Dracaufeu-VMAX"
+  },
+  "swsh4.5sv-SV108": {
+    "name": "Scolocendre-V"
+  },
+  "swsh4.5sv-SV109": {
+    "name": "Scolocendre-VMAX"
+  },
+  "swsh4.5sv-SV110": {
+    "name": "Lokhlass-V"
+  },
+  "swsh4.5sv-SV111": {
+    "name": "Lokhlass-VMAX"
+  },
+  "swsh4.5sv-SV112": {
+    "name": "Salarsen-V"
+  },
+  "swsh4.5sv-SV113": {
+    "name": "Salarsen-VMAX"
+  },
+  "swsh4.5sv-SV114": {
+    "name": "Wimessir-V"
+  },
+  "swsh4.5sv-SV115": {
+    "name": "Hexadron-V"
+  },
+  "swsh4.5sv-SV116": {
+    "name": "Angoliath-V"
+  },
+  "swsh4.5sv-SV117": {
+    "name": "Angoliath-VMAX"
+  },
+  "swsh4.5sv-SV118": {
+    "name": "Métamorph-V"
+  },
+  "swsh4.5sv-SV119": {
+    "name": "Métamorph-VMAX"
+  },
+  "swsh4.5sv-SV120": {
+    "name": "Moumouflon-V"
+  },
+  "swsh4.5sv-SV121": {
+    "name": "Éthernatos-V"
+  },
+  "swsh4.5sv-SV122": {
+    "name": "Éthernatos-VMAX"
+  },
+  "swshp-SWSH251": {
+    "name": "Ordres du Boss Hélio"
+  },
+  "swshp-SWSH287": {
+    "name": "Morpeko-V-UNION"
+  },
+  "swshp-SWSH288": {
+    "name": "Morpeko-V-UNION"
+  },
+  "swshp-SWSH289": {
+    "name": "Morpeko-V-UNION"
+  },
+  "swshp-SWSH290": {
+    "name": "Morpeko-V-UNION"
+  },
+  "swshp-SWSH292": {
+    "name": "Zacian-V"
+  },
+  "swshp-SWSH293": {
+    "name": "Zamazenta-V"
+  },
+  "swshp-SWSH299": {
+    "name": "Jirachi-V"
+  },
+  "swshp-SWSH300": {
+    "name": "Zarbi-V"
+  },
+  "swshp-SWSH301": {
+    "name": "Lugia-V"
+  },
+  "swshp-SWSH306": {
+    "name": "Arceus-V"
+  },
+  "swshp-SWSH307": {
+    "name": "Arceus-VSTAR"
+  },
+  "sm115-44": {
+    "name": "Sulfura et Électhor et Artikodin-GX"
+  },
+  "sm115-54": {
+    "name": "Arène d'Argenta de Pierre"
+  },
+  "sm115-56": {
+    "name": "Hospitalité d'Erika"
+  },
+  "sm115-61": {
+    "name": "Arène d'Azuria d'Ondine"
+  },
+  "sm115-62": {
+    "name": "Détermination d'Ondine"
+  },
+  "sm115-63": {
+    "name": "Maîtrise Aquatique d'Ondine"
+  },
+  "sm115-66": {
+    "name": "Sulfura et Électhor et Artikodin-GX"
+  },
+  "sm115-69": {
+    "name": "Sulfura et Électhor et Artikodin-GX"
+  },
+  "sma-SV53": {
+    "name": "Feunard d'Alola-GX"
+  },
+  "sma-SV8": {
+    "name": "Goupix d'Alola"
+  },
+  "sma-SV81": {
+    "name": "Employés de la fondation Æther"
+  },
+  "sm11-47": {
+    "name": "Keldeo-GX"
+  },
+  "sm11-54": {
+    "name": "Raichu et Raichu d'Alola-GX"
+  },
+  "sm11-57": {
+    "name": "Raichu d'Alola"
+  },
+  "sm11-71": {
+    "name": "Mewtwo et Mew-GX"
+  },
+  "sm11-72": {
+    "name": "Mentali et Deoxys-GX"
+  },
+  "sm11-75": {
+    "name": "Ossatueur d'Alola"
+  },
+  "sm11-78": {
+    "name": "Latios-GX"
+  },
+  "sm11-79": {
+    "name": "Jirachi-GX"
+  },
+  "sm10-82": {
+    "name": "Marshadow et Mackogneur-GX"
+  },
+  "sm7.5-7": {
+    "name": "Victini Prisme Étoile"
+  },
+  "sm7.5-11": {
+    "name": "Reshiram-GX"
+  },
+  "sm7.5-18": {
+    "name": "Hyporoi-GX"
+  },
+  "sm7.5-37": {
+    "name": "Dracolosse-GX"
+  },
+  "sm7.5-41": {
+    "name": "Altaria-GX"
+  },
+  "sm7.5-44": {
+    "name": "Drattak-GX"
+  },
+  "sm7.5-48": {
+    "name": "Kyurem Blanc-GX"
+  },
+  "sm7.5-61": {
+    "name": "Peter Prisme Étoile"
+  },
+  "sm7.5-65": {
+    "name": "Reshiram-GX"
+  },
+  "sm7.5-66": {
+    "name": "Hyporoi-GX"
+  },
+  "sm7.5-67": {
+    "name": "Dracolosse-GX"
+  },
+  "sm7.5-68": {
+    "name": "Altaria-GX"
+  },
+  "sm7.5-71": {
+    "name": "Reshiram-GX"
+  },
+  "sm7.5-72": {
+    "name": "Altaria-GX"
+  },
+  "sm7.5-73": {
+    "name": "Drattak-GX"
+  },
+  "sm7.5-74": {
+    "name": "Kyurem Blanc-GX"
+  },
+  "sm7.5-78": {
+    "name": "Ultra Necrozma-GX"
+  },
+  "sm3.5-10": {
+    "name": "Entei-GX"
+  },
+  "sm3.5-29": {
+    "name": "Raichu-GX"
+  },
+  "sm3.5-39": {
+    "name": "Mewtwo-GX"
+  },
+  "sm3.5-53": {
+    "name": "Zoroark-GX"
+  },
+  "sm3.5-59": {
+    "name": "Récupération d'Énergie"
+  },
+  "sm3.5-71": {
+    "name": "Entei-GX"
+  },
+  "sm3.5-72": {
+    "name": "Mewtwo-GX"
+  },
+  "sm3.5-74": {
+    "name": "Entei-GX"
+  },
+  "sm3.5-75": {
+    "name": "Raichu-GX"
+  },
+  "sm3.5-76": {
+    "name": "Mewtwo-GX"
+  },
+  "sm3.5-77": {
+    "name": "Zoroark-GX"
+  },
+  "sm3.5-78": {
+    "name": "Mewtwo-GX"
+  },
+  "tk-sm-r-17": {
+    "name": "Raichu d'Alola"
+  },
+  "tk-sm-r-30": {
+    "name": "Raichu d'Alola"
+  },
+  "smp-SM05": {
+    "name": "Ronflex-GX"
+  },
+  "smp-SM100": {
+    "name": "Lucario-GX"
+  },
+  "smp-SM101": {
+    "name": "Necrozma Ailes de l'Aurore-GX"
+  },
+  "smp-SM102": {
+    "name": "Necrozma Crinière du Couchant-GX"
+  },
+  "smp-SM103": {
+    "name": "Lunala-GX"
+  },
+  "smp-SM104": {
+    "name": "Solgaleo-GX"
+  },
+  "smp-SM106": {
+    "name": "Necrozma Ailes de l'Aurore"
+  },
+  "smp-SM121": {
+    "name": "Raikou-GX"
+  },
+  "smp-SM122": {
+    "name": "Zygarde-GX"
+  },
+  "smp-SM123": {
+    "name": "Necrozma Ailes de l'Aurore"
+  },
+  "smp-SM125": {
+    "name": "Mandrillon-GX"
+  },
+  "smp-SM126": {
+    "name": "Ultra Necrozma-GX"
+  },
+  "smp-SM127": {
+    "name": "Sablaireau d'Alola"
+  },
+  "smp-SM128": {
+    "name": "Feunard d'Alola"
+  },
+  "smp-SM133": {
+    "name": "Fulguris-GX"
+  },
+  "smp-SM134": {
+    "name": "Boréas-GX"
+  },
+  "smp-SM137": {
+    "name": "Reshiram-GX"
+  },
+  "smp-SM138": {
+    "name": "Zekrom-GX"
+  },
+  "smp-SM139": {
+    "name": "Drattak-GX"
+  },
+  "smp-SM14": {
+    "name": "Lougaroc-GX"
+  },
+  "smp-SM141": {
+    "name": "Kyurem Blanc-GX"
+  },
+  "smp-SM146": {
+    "name": "Phyllali-GX"
+  },
+  "smp-SM147": {
+    "name": "Givrali-GX"
+  },
+  "smp-SM155": {
+    "name": "Hyporoi-GX"
+  },
+  "smp-SM156": {
+    "name": "Dracolosse-GX"
+  },
+  "smp-SM16": {
+    "name": "Solgaleo-GX"
+  },
+  "smp-SM166": {
+    "name": "Magicarpe et Wailord-GX"
+  },
+  "smp-SM167": {
+    "name": "Celebi et Florizarre-GX"
+  },
+  "smp-SM168": {
+    "name": "Pikachu et Zekrom-GX"
+  },
+  "smp-SM169": {
+    "name": "Évoli et Ronflex-GX"
+  },
+  "smp-SM17": {
+    "name": "Lunala-GX"
+  },
+  "smp-SM171": {
+    "name": "Pyroli-GX"
+  },
+  "smp-SM172": {
+    "name": "Aquali-GX"
+  },
+  "smp-SM173": {
+    "name": "Voltali-GX"
+  },
+  "smp-SM174": {
+    "name": "Évoli-GX"
+  },
+  "smp-SM175": {
+    "name": "Évoli-GX"
+  },
+  "smp-SM176": {
+    "name": "Évoli-GX"
+  },
+  "smp-SM178": {
+    "name": "Melmetal-GX"
+  },
+  "smp-SM18": {
+    "name": "Sablaireau d'Alola"
+  },
+  "smp-SM187": {
+    "name": "Ossatueur d'Alola-GX"
+  },
+  "smp-SM188": {
+    "name": "Kangourex-GX"
+  },
+  "smp-SM189": {
+    "name": "Tortank-GX"
+  },
+  "smp-SM191": {
+    "name": "Mewtwo et Mew-GX"
+  },
+  "smp-SM192": {
+    "name": "Lucario et Melmetal-GX"
+  },
+  "smp-SM193": {
+    "name": "Carchacrok et Giratina-GX"
+  },
+  "smp-SM195": {
+    "name": "Dracaufeu-GX"
+  },
+  "smp-SM196": {
+    "name": "Mewtwo-GX"
+  },
+  "smp-SM197": {
+    "name": "Amphinobi-GX"
+  },
+  "smp-SM201": {
+    "name": "Reshiram et Dracaufeu-GX"
+  },
+  "smp-SM210": {
+    "name": "Sulfura et Électhor et Artikodin-GX"
+  },
+  "smp-SM211": {
+    "name": "Dracaufeu-GX"
+  },
+  "smp-SM212": {
+    "name": "Léviator-GX"
+  },
+  "smp-SM213": {
+    "name": "Raichu-GX"
+  },
+  "smp-SM216": {
+    "name": "Porygon-Z-GX"
+  },
+  "smp-SM217": {
+    "name": "Desséliande et Noctunoir-GX"
+  },
+  "smp-SM228": {
+    "name": "Mewtwo en Armure"
+  },
+  "smp-SM229": {
+    "name": "Florizarre et Vipélierre-GX"
+  },
+  "smp-SM230": {
+    "name": "Dracaufeu et Roussil-GX"
+  },
+  "smp-SM232": {
+    "name": "Pikachu-GX"
+  },
+  "smp-SM233": {
+    "name": "Évoli-GX"
+  },
+  "smp-SM236": {
+    "name": "Sablaireau d'Alola-gx"
+  },
+  "smp-SM239": {
+    "name": "Mégapagos-GX"
+  },
+  "smp-SM240": {
+    "name": "Mentali et Deoxys-GX"
+  },
+  "smp-SM241": {
+    "name": "Noctali et Darkrai-GX"
+  },
+  "smp-SM242": {
+    "name": "Évoli-GX"
+  },
+  "smp-SM247": {
+    "name": "Reshiram et Dracaufeu-GX"
+  },
+  "smp-SM248": {
+    "name": "Pikachu et Zekrom-GX"
+  },
+  "smp-SM32": {
+    "name": "Tokotoro-GX"
+  },
+  "smp-SM33": {
+    "name": "Tokorico-GX"
+  },
+  "smp-SM34": {
+    "name": "Chelours-GX"
+  },
+  "smp-SM35": {
+    "name": "Mentali-GX"
+  },
+  "smp-SM36": {
+    "name": "Noctali-GX"
+  },
+  "smp-SM37": {
+    "name": "Archéduc-GX"
+  },
+  "smp-SM38": {
+    "name": "Félinferno-GX"
+  },
+  "smp-SM39": {
+    "name": "Oratoria-GX"
+  },
+  "smp-SM43": {
+    "name": "Miaouss d'Alola"
+  },
+  "smp-SM50": {
+    "name": "Tokorico-GX"
+  },
+  "smp-SM51": {
+    "name": "Miaouss d'Alola"
+  },
+  "smp-SM56": {
+    "name": "Sucreine-GX"
+  },
+  "smp-SM57": {
+    "name": "Ho-Oh-GX"
+  },
+  "smp-SM58": {
+    "name": "Necrozma-GX"
+  },
+  "smp-SM59": {
+    "name": "Marshadow-GX"
+  },
+  "smp-SM60": {
+    "name": "Dracaufeu-GX"
+  },
+  "smp-SM62": {
+    "name": "Sarmuraï-GX"
+  },
+  "smp-SM63": {
+    "name": "Malamandre-GX"
+  },
+  "smp-SM65": {
+    "name": "Raichu d'Alola"
+  },
+  "smp-SM66": {
+    "name": "Cancrelove-GX"
+  },
+  "smp-SM67": {
+    "name": "Bamboiselle-GX"
+  },
+  "smp-SM68": {
+    "name": "Câblifère-GX"
+  },
+  "smp-SM69": {
+    "name": "Mouscoto-GX"
+  },
+  "smp-SM71": {
+    "name": "Ékaïser-GX"
+  },
+  "smp-SM72": {
+    "name": "Raichu d'Alola"
+  },
+  "smp-SM80": {
+    "name": "Ho-Oh-GX"
+  },
+  "smp-SM84": {
+    "name": "Zoroark-GX"
+  },
+  "smp-SM90": {
+    "name": "Raichu-GX"
+  },
+  "smp-SM91": {
+    "name": "Silvallié-GX"
+  },
+  "xya-24a": {
+    "name": "M-Élecsprint-EX"
+  },
+  "xya-28a": {
+    "name": "Voltali-EX"
+  },
+  "xya-54a": {
+    "name": "Zygarde-EX"
+  },
+  "xya-55a": {
+    "name": "M-Lucario-EX"
+  },
+  "tk-bw-e-4": {
+    "name": "Échange d'Énergie"
+  },
+  "tk-bw-e-21": {
+    "name": "Recherche d'Énergie"
+  },
+  "tk-bw-z-16": {
+    "name": "Récupération d'Énergie"
+  },
+  "tk-bw-z-27": {
+    "name": "Recherche d'Énergie"
+  },
+  "col1-36": {
+    "name": "Debugant"
+  },
+  "col1-56": {
+    "name": "Évoli"
+  },
+  "col1-78": {
+    "name": "Double Boule"
+  },
+  "col1-82": {
+    "name": "Méthode d'Entraînement du Professeur Orme"
+  },
+  "hgss4-FOUR": {
+    "name": "Lithographie d'Alpha"
+  },
+  "hgss3-THREE": {
+    "name": "Lithographie d'Alpha"
+  },
+  "tk-hs-r-29": {
+    "name": "Échange d'Énergie"
+  },
+  "tk-hs-g-21": {
+    "name": "Échange d'Énergie"
+  },
+  "tk-hs-g-25": {
+    "name": "Méthode d'Entraînement du Professeur Orme"
+  },
+  "hgss1-ONE": {
+    "name": "Lithographie d'Alpha"
+  },
+  "dp7-52": {
+    "name": "Étourvol"
+  },
+  "dp7-75": {
+    "name": "Étourmi"
+  },
+  "dp7-83": {
+    "name": "Chaîne d'Énergie"
+  },
+  "dp7-91": {
+    "name": "Honor Ball"
+  },
+  "dp7-96": {
+    "name": "Noctunoir Niv.X"
+  },
+  "dp7-97": {
+    "name": "Heatran Niv.X"
+  },
+  "dp7-98": {
+    "name": "Mackogneur Niv.X"
+  },
+  "dp7-99": {
+    "name": "Raichu Niv.X"
+  },
+  "dp7-100": {
+    "name": "Regigigas Niv.X"
+  },
+  "dp6-49": {
+    "name": "Morphéo Pluie"
+  },
+  "dp6-50": {
+    "name": "Morphéo Neige"
+  },
+  "dp6-51": {
+    "name": "Morphéo Soleil"
+  },
+  "dp6-57": {
+    "name": "Démolosse"
+  },
+  "dp6-70": {
+    "name": "Hypocéan"
+  },
+  "dp6-85": {
+    "name": "Chétiflor"
+  },
+  "dp6-89": {
+    "name": "Écrapince"
+  },
+  "dp6-115": {
+    "name": "Têtarte"
+  },
+  "dp6-116": {
+    "name": "Medhyèna"
+  },
+  "dp6-123": {
+    "name": "Marcacrin"
+  },
+  "dp6-126": {
+    "name": "Debugant"
+  },
+  "dp6-130": {
+    "name": "L'Entraînement de Cornil"
+  },
+  "dp6-140": {
+    "name": "Créfadet Niv.X"
+  },
+  "dp6-141": {
+    "name": "Scorvol Niv.X"
+  },
+  "dp6-142": {
+    "name": "Magnézone Niv.X"
+  },
+  "dp6-143": {
+    "name": "Créfollet Niv.X"
+  },
+  "dp6-144": {
+    "name": "Mewtwo Niv.X"
+  },
+  "dp6-145": {
+    "name": "Rhinastoc Niv.X"
+  },
+  "dp6-146": {
+    "name": "Créhelf Niv.X"
+  },
+  "dp5-14": {
+    "name": "Électhor"
+  },
+  "dp5-62": {
+    "name": "Évoli"
+  },
+  "dp5-63": {
+    "name": "Évoli"
+  },
+  "dp5-81": {
+    "name": "Restauration d'Énergie"
+  },
+  "dp5-87": {
+    "name": "Super Rappel"
+  },
+  "dp5-88": {
+    "name": "Point d'Échange"
+  },
+  "dp5-90": {
+    "name": "Recherche d'Énergie"
+  },
+  "dp5-92": {
+    "name": "Appel à l'Énergie"
+  },
+  "dp5-94": {
+    "name": "Énergie Santé"
+  },
+  "dp5-96": {
+    "name": "Énergie Guérison"
+  },
+  "dp5-97": {
+    "name": "Carchacrok Niv.X"
+  },
+  "dp5-98": {
+    "name": "Givrali Niv.X"
+  },
+  "dp5-99": {
+    "name": "Phyllali Niv.X"
+  },
+  "dp5-100": {
+    "name": "Porygon-Z Niv.X"
+  },
+  "dp4-18": {
+    "name": "Démolosse"
+  },
+  "dp4-101": {
+    "name": "Honor Ball"
+  },
+  "dp4-103": {
+    "name": "Cresselia Niv.X"
+  },
+  "dp4-104": {
+    "name": "Darkrai Niv.X"
+  },
+  "dp4-105": {
+    "name": "Dialga Niv.X"
+  },
+  "dp4-106": {
+    "name": "Palkia Niv.X"
+  },
+  "tk-dp-m-10": {
+    "name": "Recherche d'Énergie"
+  },
+  "tk-dp-l-7": {
+    "name": "Étourmi"
+  },
+  "tk-dp-l-8": {
+    "name": "Recherche d'Énergie"
+  },
+  "tk-dp-l-10": {
+    "name": "Rapide Ball"
+  },
+  "dp2-37": {
+    "name": "Zarbi I"
+  },
+  "dp2-45": {
+    "name": "Lamantine"
+  },
+  "dp2-65": {
+    "name": "Zarbi E"
+  },
+  "dp2-91": {
+    "name": "Nidoran ♀"
+  },
+  "dp2-118": {
+    "name": "Énergies Multiples"
+  },
+  "dp2-121": {
+    "name": "Élekable Niv.X"
+  },
+  "dp2-122": {
+    "name": "Lucario Niv.X"
+  },
+  "dp2-123": {
+    "name": "Maganon Niv.X"
+  },
+  "dp1-64": {
+    "name": "Étourvol"
+  },
+  "dp1-81": {
+    "name": "Élektek"
+  },
+  "dp1-89": {
+    "name": "Meditikka"
+  },
+  "dp1-101": {
+    "name": "Étourmi"
+  },
+  "dp1-106": {
+    "name": "Restauration d'Énergie"
+  },
+  "dp1-107": {
+    "name": "Échange d'Énergie"
+  },
+  "dp1-115": {
+    "name": "Super Rappel"
+  },
+  "dp1-116": {
+    "name": "Point d'Échange"
+  },
+  "dp1-117": {
+    "name": "Recherche d'Énergie"
+  },
+  "dp1-120": {
+    "name": "Pingoléon Niv.X"
+  },
+  "dp1-121": {
+    "name": "Simiabraz Niv.X"
+  },
+  "dp1-122": {
+    "name": "Torterra Niv.X"
+  },
+  "dp1-125": {
+    "name": "Énergie Eau"
+  },
+  "dpp-DP09": {
+    "name": "Torterra Niv.X"
+  },
+  "dpp-DP10": {
+    "name": "Simiabraz Niv.X"
+  },
+  "dpp-DP11": {
+    "name": "Pingoléon Niv.X"
+  },
+  "dpp-DP12": {
+    "name": "Lucario Niv.X"
+  },
+  "dpp-DP17": {
+    "name": "Dialga Niv.X"
+  },
+  "dpp-DP18": {
+    "name": "Palkia Niv.X"
+  },
+  "dpp-DP19": {
+    "name": "Darkrai Niv.X"
+  },
+  "dpp-DP28": {
+    "name": "Mewtwo Niv.X"
+  },
+  "dpp-DP29": {
+    "name": "Rhinastoc Niv.X"
+  },
+  "dpp-DP30": {
+    "name": "Regigigas Niv.X"
+  },
+  "dpp-DP31": {
+    "name": "Heatran Niv.X"
+  },
+  "dpp-DP37": {
+    "name": "Dialga Niv.X"
+  },
+  "dpp-DP38": {
+    "name": "Giratina Niv.X"
+  },
+  "dpp-DP39": {
+    "name": "Shaymin Niv.X"
+  },
+  "dpp-DP42": {
+    "name": "Vortente G"
+  },
+  "dpp-DP43": {
+    "name": "Tarinorme G"
+  },
+  "dpp-DP53": {
+    "name": "Arceus Niv.X"
+  },
+  "tk-ex-p-8": {
+    "name": "Recherche d'Énergie"
+  },
+  "tk-ex-m-8": {
+    "name": "Le Réseau de Cileo"
+  },
+  "tk-ex-m-9": {
+    "name": "Recherche d'Énergie"
+  },
+  "exu-!": {
+    "name": "Zarbi !"
+  },
+  "exu-%3F": {
+    "name": "Zarbi ?"
+  },
+  "exu-A": {
+    "name": "Zarbi A"
+  },
+  "exu-B": {
+    "name": "Zarbi B"
+  },
+  "exu-C": {
+    "name": "Zarbi C"
+  },
+  "exu-D": {
+    "name": "Zarbi D"
+  },
+  "exu-E": {
+    "name": "Zarbi E"
+  },
+  "exu-F": {
+    "name": "Zarbi F"
+  },
+  "exu-G": {
+    "name": "Zarbi G"
+  },
+  "exu-H": {
+    "name": "Zarbi H"
+  },
+  "exu-I": {
+    "name": "Zarbi I"
+  },
+  "exu-J": {
+    "name": "Zarbi J"
+  },
+  "exu-K": {
+    "name": "Zarbi K"
+  },
+  "exu-L": {
+    "name": "Zarbi L"
+  },
+  "exu-M": {
+    "name": "Zarbi M"
+  },
+  "exu-N": {
+    "name": "Zarbi N"
+  },
+  "exu-O": {
+    "name": "Zarbi O"
+  },
+  "exu-P": {
+    "name": "Zarbi P"
+  },
+  "exu-Q": {
+    "name": "Zarbi Q"
+  },
+  "exu-R": {
+    "name": "Zarbi R"
+  },
+  "exu-S": {
+    "name": "Zarbi S"
+  },
+  "exu-T": {
+    "name": "Zarbi T"
+  },
+  "exu-U": {
+    "name": "Zarbi U"
+  },
+  "exu-V": {
+    "name": "Zarbi V"
+  },
+  "exu-W": {
+    "name": "Zarbi W"
+  },
+  "exu-X": {
+    "name": "Zarbi X"
+  },
+  "exu-Y": {
+    "name": "Zarbi Y"
+  },
+  "exu-Z": {
+    "name": "Zarbi Z"
+  },
+  "tk-ex-latio-9": {
+    "name": "Recherche d'Énergie"
+  },
+  "tk-ex-latia-9": {
+    "name": "Recherche d'Énergie"
+  },
+  "np-25": {
+    "name": "Libégon"
+  },
+  "np-33": {
+    "name": "Électhor ex"
+  },
+  "ecard2-H32": {
+    "name": "Électhor"
+  },
+  "basep-3": {
+    "name": "Mewtwo (Deuxmiaou)"
+  },
+  "basep-24": {
+    "name": "Pikachu de _____"
+  },
+  "basep-28": {
+    "name": "Pikachu Surfeur"
+  },
+  "2019sm-fr-33": {
+    "editionLabel": "Holographique · Spéléologue",
+    "imageUnavailable": true
+  },
+  "bw7-109": {
+    "scanUrl": "https://pokecardex-scans.b-cdn.net/sets/BCR/FR/109.jpg?class=hd",
+    "image": null
+  },
+  "ecard2-132": {
+    "scanUrl": "https://pokecardex-scans.b-cdn.net/sets/AQ/FR/136.jpg?class=hd",
+    "image": null
+  },
+  "ecard2-8": {
+    "scanUrl": "https://pokecardex-scans.b-cdn.net/sets/AQ/FR/8.jpg?class=hd",
+    "image": null
+  },
+  "ecard2-H21": {
+    "scanUrl": "https://pokecardex-scans.b-cdn.net/sets/AQ/FR/175.jpg?class=hd",
+    "image": null
+  },
+  "ex11-38": {
+    "scanUrl": "https://pokecardex-scans.b-cdn.net/sets/DS/FR/38.jpg?class=hd",
+    "image": null
+  },
+  "ex13-93": {
+    "scanUrl": "https://pokecardex-scans.b-cdn.net/sets/HP/FR/93.jpg?class=hd",
+    "image": null
+  },
+  "ex2-19": {
+    "scanUrl": "https://pokecardex-scans.b-cdn.net/sets/SS/FR/19.jpg?class=hd",
+    "image": null
+  },
+  "ex2-65": {
+    "scanUrl": "https://pokecardex-scans.b-cdn.net/sets/SS/FR/65.jpg?class=hd",
+    "image": null
+  },
+  "ex2-8": {
+    "scanUrl": "https://pokecardex-scans.b-cdn.net/sets/SS/FR/8.jpg?class=hd",
+    "image": null
+  },
+  "ex4-12": {
+    "scanUrl": "https://pokecardex-scans.b-cdn.net/sets/TMTA/FR/12.jpg?class=hd",
+    "image": null
+  },
+  "ex4-25": {
+    "scanUrl": "https://pokecardex-scans.b-cdn.net/sets/TMTA/FR/25.jpg?class=hd",
+    "image": null
+  },
+  "pl1-25": {
+    "scanUrl": "https://pokecardex-scans.b-cdn.net/sets/PT/FR/25.jpg?class=hd",
+    "image": null
+  },
+  "pl2-RT5": {
+    "scanUrl": "https://pokecardex-scans.b-cdn.net/sets/RR/FR/119.jpg?class=hd",
+    "image": null
+  },
+  "pl3-17": {
+    "scanUrl": "https://pokecardex-scans.b-cdn.net/sets/SV/FR/17.jpg?class=hd",
+    "image": null
+  },
+  "sv03-098": {
+    "scanUrl": "https://pokecardex-scans.b-cdn.net/sets/OBF/FR/98.jpg?class=hd",
+    "image": null
+  },
+  "swsh11-215": {
+    "scanUrl": "https://pokecardex-scans.b-cdn.net/sets/LOR/FR/215.jpg?class=hd",
+    "image": null
+  },
+  "xyp-XY15": {
+    "scanUrl": "https://pokecardex-scans.b-cdn.net/sets/PRXY/FR/15.jpg?class=hd",
+    "image": null
+  },
+  "xyp-XY176": {
+    "scanUrl": "https://pokecardex-scans.b-cdn.net/sets/PRXY/FR/176.jpg?class=hd",
+    "image": null
+  },
+  "30th-B": {
+    "scanUrl": "https://pokecardex-scans.b-cdn.net/sets/30C/FR/191.jpg?class=hd",
+    "image": null
+  },
+  "30th-G": {
+    "scanUrl": "https://pokecardex-scans.b-cdn.net/sets/30C/FR/190.jpg?class=hd",
+    "image": null
+  },
+  "30th-R": {
+    "scanUrl": "https://pokecardex-scans.b-cdn.net/sets/30C/FR/189.jpg?class=hd",
+    "image": null
+  }
+}

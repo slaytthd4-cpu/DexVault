@@ -1,0 +1,397 @@
+"""Site d'essai beta.dexvault.fr : installation et publication (docs/BETA.md).
+
+Lancé à la main depuis GitHub Actions (.github/workflows/beta.yml). Ne touche
+JAMAIS au vrai site dexvault.fr ni à sa base :
+- dossier, base et comptes PostgreSQL de l'essai sont écrits en dur ici et
+  différents de ceux de la production (vérifié au démarrage) ;
+- le site alwaysdata visé doit avoir l'adresse beta.dexvault.fr et seulement
+  des adresses « beta. » ;
+- le SQL refuse lui-même de tourner ailleurs que dans myvault_beta.
+
+Commandes, dans l'ordre de la première installation :
+  site          passe le site alwaysdata de l'essai en Node.js 22
+  comptes       crée les comptes PostgreSQL et la base de l'essai, écrit
+                myvault.env (mots de passe tirés au hasard, jamais affichés)
+  base          installe schéma + catalogue (une seule fois)
+  faux-joueurs  ajoute ou remet les comptes fictifs
+  publier       envoie le code (dist/, server/, node_modules) et redémarre
+
+Les mots de passe ne quittent pas le serveur : le propriétaire de la base est
+gardé dans ~/admin-beta/ (dossier privé, hors de tout site), celui du site
+dans myvault.env (droits 600), comme pour la production.
+"""
+import base64
+import binascii
+import hashlib
+import hmac
+import json
+import os
+import pathlib
+import secrets
+import shlex
+import socket
+import stat
+import subprocess
+import sys
+import urllib.error
+import urllib.request
+from contextlib import contextmanager
+
+SSH_HOTE = "ssh-myvault.alwaysdata.net"
+# Empreinte ED25519 relevée dans alwaysdata → Accès distant → SSH/SFTP.
+SSH_EMPREINTE = "5i/vJYokzNsnXAeHkwzEm+3kxPQWwsRzwXFPQ7oOvNI"
+PG_CLES = ("PGHOST", "PGPORT", "PGDATABASE", "PGUSER", "PGPASSWORD")
+
+COMPTE = "myvault"
+ADRESSE = "beta.dexvault.fr"
+ORIGINE = "https://" + ADRESSE
+DOSSIER = "/home/myvault/beta-dexvault"
+APP = DOSSIER + "/myvault-app"
+ADMIN = "/home/myvault/admin-beta"
+PGHOST = "postgresql-myvault.alwaysdata.net"
+BASE = "myvault_beta"
+PROPRIETAIRE = "myvault_beta"
+ROLE_SITE = "myvault_betaapp"
+COMMANDE = f"node --env-file={APP}/myvault.env {APP}/server/start.cjs"
+
+# Ce que la production utilise : interdit ici.
+PROD_SITE = 1106271
+PROD_DOSSIER = "/home/myvault/MyVault-comptes"
+PROD_NOMS = {"myvault_v2", "myvault_authapp"}
+
+
+def garde_fous():
+    """Les cibles de l'essai ne recoupent jamais celles de la production."""
+    assert not APP.startswith(PROD_DOSSIER) and not PROD_DOSSIER.startswith(DOSSIER)
+    assert not {BASE, PROPRIETAIRE, ROLE_SITE} & PROD_NOMS
+    assert ADMIN != DOSSIER and not ADMIN.startswith(DOSSIER + "/")
+
+
+def lire_reglages_pg(texte):
+    """Variables PG* d'un fichier .env (KEY=VALUE, guillemets permis ; le mot
+    de passe peut être encodé en base64 dans PGPASSWORD_B64)."""
+    reglages = {}
+    for ligne in texte.splitlines():
+        ligne = ligne.strip()
+        if not ligne or ligne.startswith("#") or "=" not in ligne:
+            continue
+        cle, valeur = ligne.split("=", 1)
+        cle, valeur = cle.removeprefix("export ").strip(), valeur.strip()
+        if len(valeur) >= 2 and valeur[0] == valeur[-1] and valeur[0] in "'\"":
+            valeur = valeur[1:-1]
+        if cle in PG_CLES or cle == "PGPASSWORD_B64":
+            reglages[cle] = valeur
+    encode = reglages.pop("PGPASSWORD_B64", "")
+    if encode and not reglages.get("PGPASSWORD"):
+        try:
+            reglages["PGPASSWORD"] = base64.b64decode(encode, validate=True).decode()
+        except (binascii.Error, UnicodeDecodeError):
+            raise ValueError("PGPASSWORD_B64 illisible") from None
+    manquants = [k for k in PG_CLES if k != "PGPORT" and not reglages.get(k)]
+    if manquants:
+        raise ValueError("Paramètres manquants : " + ", ".join(manquants))
+    return reglages
+
+
+@contextmanager
+def ouvrir_serveur():
+    """Connexion SSH, après vérification de l'identité du serveur."""
+    import paramiko
+
+    with socket.create_connection((SSH_HOTE, 22), timeout=20) as sock:
+        with paramiko.Transport(sock) as transport:
+            transport.get_security_options().key_types = ("ssh-ed25519",)
+            transport.start_client(timeout=20)
+            cle = transport.get_remote_server_key()
+            empreinte = base64.b64encode(hashlib.sha256(cle.asbytes()).digest()).decode().rstrip("=")
+            if cle.get_name() != "ssh-ed25519" or not hmac.compare_digest(empreinte, SSH_EMPREINTE):
+                raise RuntimeError("Empreinte ED25519 différente de celle publiée par alwaysdata.")
+            print("Identité ED25519 du serveur vérifiée.", flush=True)
+            transport.auth_password(os.environ["SSH_USER"], os.environ["SSH_PASSWORD"], fallback=False)
+            yield transport
+
+
+# --- API alwaysdata ----------------------------------------------------------
+
+
+def api(methode, chemin, donnees=None):
+    jeton = os.environ["ALWAYSDATA_API_TOKEN"]
+    requete = urllib.request.Request(
+        "https://api.alwaysdata.com/v1/" + chemin,
+        method=methode,
+        data=None if donnees is None else json.dumps(donnees).encode(),
+        headers={
+            "Authorization": "Basic "
+            + base64.b64encode(f"{jeton} account={COMPTE}:".encode()).decode(),
+            "Content-Type": "application/json",
+        },
+    )
+    try:
+        with urllib.request.urlopen(requete, timeout=30) as reponse:
+            texte = reponse.read().decode()
+    except urllib.error.HTTPError as erreur:
+        # Le corps d'erreur d'alwaysdata décrit le champ refusé, sans secret.
+        raise SystemExit(f"API alwaysdata {methode} {chemin} : {erreur.code} {erreur.read().decode()[:500]}")
+    return json.loads(texte) if texte.strip() else None
+
+
+def adresses(site):
+    return {a.rstrip("/").lower() for a in site.get("addresses") or []}
+
+
+def site_beta(sites):
+    """Le seul site dont toutes les adresses sont « beta. » et qui a
+    beta.dexvault.fr. Jamais celui de la production."""
+    trouves = [s for s in sites if ADRESSE in adresses(s)]
+    if len(trouves) != 1:
+        raise SystemExit(f"Il faut exactement un site alwaysdata avec l'adresse {ADRESSE} ({len(trouves)} trouvé(s)).")
+    site = trouves[0]
+    if site["id"] == PROD_SITE or not all(a.startswith("beta.") for a in adresses(site)):
+        raise SystemExit("Refusé : ce site porte aussi une adresse du vrai site.")
+    return site
+
+
+def trouver_site():
+    return site_beta(api("GET", "site/"))
+
+
+def commande_site():
+    site = trouver_site()
+    if str(site.get("type", "")).lower() == "nodejs" and site.get("command") == COMMANDE:
+        print(f"Le site d'essai ({site['id']}) est déjà en Node.js.")
+        return
+    api(
+        "PATCH",
+        f"site/{site['id']}/",
+        {"type": "nodejs", "command": COMMANDE, "working_directory": APP, "nodejs_version": "22"},
+    )
+    site = api("GET", f"site/{site['id']}/")
+    if str(site.get("type", "")).lower() != "nodejs":
+        raise SystemExit("alwaysdata n'a pas pris le changement : passer le site en Node.js à la main (docs/BETA.md).")
+    print(f"Site d'essai ({site['id']}) passé en Node.js : {COMMANDE}")
+
+
+def redemarrer():
+    site = trouver_site()
+    api("POST", f"site/{site['id']}/restart/")
+    print("Site d'essai redémarré.")
+
+
+# --- Serveur (SSH) -----------------------------------------------------------
+
+
+def lire(sftp, chemin):
+    try:
+        with sftp.open(chemin, "r") as f:
+            return f.read().decode()
+    except FileNotFoundError:
+        return None
+
+
+def ecrire_prive(sftp, chemin, texte):
+    """Fichier créé directement en 600, jamais écrasé."""
+    with sftp.open(chemin, "wx") as f:
+        f.chmod(0o600)
+        f.write(texte.encode())
+
+
+def dossier_prive(sftp, chemin):
+    try:
+        info = sftp.lstat(chemin)
+    except FileNotFoundError:
+        sftp.mkdir(chemin, 0o700)
+        info = sftp.lstat(chemin)
+    if not stat.S_ISDIR(info.st_mode):
+        raise SystemExit(f"Dossier attendu : {chemin}")
+    sftp.chmod(chemin, 0o700)
+
+
+def dossier(sftp, chemin):
+    try:
+        if not stat.S_ISDIR(sftp.lstat(chemin).st_mode):
+            raise SystemExit(f"Dossier attendu : {chemin}")
+    except FileNotFoundError:
+        sftp.mkdir(chemin, 0o755)
+
+
+def fichier_env(app_mdp, secret):
+    return "\n".join(
+        [
+            "# Site d'essai beta.dexvault.fr (deployment/beta.py). Ne pas copier en production.",
+            "NODE_ENV=production",
+            "PUBLIC_ORIGIN=" + ORIGINE,
+            "PGHOST=" + PGHOST,
+            "PGPORT=5432",
+            "PGDATABASE=" + BASE,
+            "PGUSER=" + ROLE_SITE,
+            "PGPASSWORD_B64=" + base64.b64encode(app_mdp.encode()).decode(),
+            "AUTH_SECRET=" + secret,
+            "TRUST_PROXY=1",
+            # Sur l'essai, les nouveautés en cours sont ouvertes à tous.
+            "ACCES_DEVELOPPEMENT=*",
+            "",
+        ]
+    )
+
+
+def fichier_proprietaire(mdp):
+    return "\n".join(
+        [
+            "# Propriétaire de la base d'essai (deployment/beta.py).",
+            "PGHOST=" + PGHOST,
+            "PGPORT=5432",
+            "PGDATABASE=" + BASE,
+            "PGUSER=" + PROPRIETAIRE,
+            "PGPASSWORD_B64=" + base64.b64encode(mdp.encode()).decode(),
+            "",
+        ]
+    )
+
+
+def existe(liste, nom):
+    return any(e.get("name") == nom for e in liste)
+
+
+def comptes():
+    """Comptes PostgreSQL + base + myvault.env. Rejouable : ce qui existe
+    déjà, avec son mot de passe sur le serveur, est gardé."""
+    utilisateurs = api("GET", "database/user/?type=POSTGRESQL")
+    bases = api("GET", "database/?type=POSTGRESQL")
+    with ouvrir_serveur() as transport, transport.open_sftp_client() as sftp:
+        dossier_prive(sftp, ADMIN)
+        dossier(sftp, DOSSIER)
+        dossier(sftp, APP)
+        a_proprio = lire(sftp, ADMIN + "/proprietaire.env") is not None
+        a_env = lire(sftp, APP + "/myvault.env") is not None
+        for nom, connu in ((PROPRIETAIRE, a_proprio), (ROLE_SITE, a_env)):
+            if existe(utilisateurs, nom) and not connu:
+                raise SystemExit(
+                    f"L'utilisateur PostgreSQL {nom} existe déjà mais son mot de passe n'est pas sur le "
+                    "serveur : le supprimer dans l'administration alwaysdata, puis relancer."
+                )
+        if not existe(utilisateurs, PROPRIETAIRE):
+            mdp = secrets.token_urlsafe(32)
+            api("POST", "database/user/", {"name": PROPRIETAIRE, "password": mdp, "type": "POSTGRESQL",
+                                           "annotation": "Essai beta.dexvault.fr : propriétaire"})
+            ecrire_prive(sftp, ADMIN + "/proprietaire.env", fichier_proprietaire(mdp))
+            print(f"Utilisateur {PROPRIETAIRE} créé.")
+        if not existe(utilisateurs, ROLE_SITE):
+            mdp = secrets.token_urlsafe(32)
+            api("POST", "database/user/", {"name": ROLE_SITE, "password": mdp, "type": "POSTGRESQL",
+                                           "annotation": "Essai beta.dexvault.fr : site"})
+            ecrire_prive(sftp, APP + "/myvault.env", fichier_env(mdp, secrets.token_hex(32)))
+            print(f"Utilisateur {ROLE_SITE} créé, myvault.env écrit (droits 600).")
+        if not existe(bases, BASE):
+            # Droits précis du site donnés ensuite par le SQL (comme en production).
+            api("POST", "database/", {"name": BASE, "type": "POSTGRESQL",
+                                      "permissions": {PROPRIETAIRE: "FULL"},
+                                      "annotation": "Essai beta.dexvault.fr (faux joueurs)"})
+            print(f"Base {BASE} créée.")
+    print("Comptes et base de l'essai prêts.")
+
+
+def lancer_sql(fichier_sql, verifier_installee=False):
+    """Envoie le SQL à psql sur le serveur, avec le compte propriétaire de
+    la base d'essai lu dans ~/admin-beta (mot de passe sur l'entrée standard,
+    jamais dans la commande ni les journaux)."""
+    sql = pathlib.Path(fichier_sql).read_bytes()
+    deja = ""
+    if verifier_installee:
+        deja = (
+            'if [ "$(psql -X -tA -c "SELECT count(*) FROM pg_namespace WHERE nspname = \'myvault\'" < /dev/null)" = 1 ]; '
+            "then echo DEJA; exit 0; fi\n"
+        )
+    script = f"""set -euo pipefail
+IFS= read -r PGPASSWORD
+export PGPASSWORD PGHOST={shlex.quote(PGHOST)} PGPORT=5432 PGDATABASE={BASE} PGUSER={PROPRIETAIRE}
+{deja}psql -X -q -v ON_ERROR_STOP=1
+echo OK
+"""
+    with ouvrir_serveur() as transport:
+        with transport.open_sftp_client() as sftp:
+            texte = lire(sftp, ADMIN + "/proprietaire.env")
+        if texte is None:
+            raise SystemExit("Lancer d'abord la commande « comptes ».")
+        reglages = lire_reglages_pg(texte)
+        if reglages["PGDATABASE"] != BASE or reglages["PGUSER"] != PROPRIETAIRE:
+            raise SystemExit("proprietaire.env ne vise pas la base d'essai : arrêt.")
+        canal = transport.open_session(timeout=20)
+        canal.settimeout(900)
+        canal.exec_command("bash -c " + shlex.quote(script))
+        canal.sendall(reglages["PGPASSWORD"].encode() + b"\n" + sql)
+        canal.shutdown_write()
+        sortie = canal.makefile("r").read().decode(errors="replace")
+        erreurs = canal.makefile_stderr("r").read().decode(errors="replace")
+        code = canal.recv_exit_status()
+    if "DEJA" in sortie.split():
+        print("La base d'essai est déjà installée : rien à faire.")
+        return
+    if code != 0 or "OK" not in sortie.split():
+        print(erreurs.strip()[-2000:])
+        raise SystemExit("Le SQL a échoué ; la transaction est annulée, rien n'a été gardé.")
+    print("SQL appliqué à la base d'essai.")
+
+
+# --- Publication du code -----------------------------------------------------
+
+
+def script_installation(commit):
+    """Remplace dist/, server/ et node_modules/ d'un coup, sans toucher à
+    myvault.env. L'ancienne version reste à côté jusqu'à la fin."""
+    assert len(commit) == 40 and all(c in "0123456789abcdef" for c in commit)
+    return f"""set -euo pipefail
+app={shlex.quote(APP)}
+archive="$app/.publication.tar.gz"
+neuf="$app/.nouveau"
+rm -rf "$neuf"
+mkdir -p "$neuf"
+tar -xzf "$archive" -C "$neuf"
+test -f "$neuf/server/start.cjs" && test -f "$neuf/dist/index.html"
+test -f "$app/myvault.env"
+for d in dist server node_modules; do
+  rm -rf "$app/$d.ancien"
+  if [ -e "$app/$d" ]; then mv "$app/$d" "$app/$d.ancien"; fi
+  mv "$neuf/$d" "$app/$d"
+done
+cp "$neuf/package.json" "$app/package.json"
+rm -rf "$neuf" "$archive" "$app/dist.ancien" "$app/server.ancien" "$app/node_modules.ancien"
+echo {commit} > "$app/.myvault-version"
+echo OK
+"""
+
+
+def publier(archive):
+    commit = subprocess.check_output(["git", "rev-parse", "HEAD"]).decode().strip()
+    with ouvrir_serveur() as transport:
+        with transport.open_sftp_client() as sftp:
+            if lire(sftp, APP + "/myvault.env") is None:
+                raise SystemExit("Pas de myvault.env : lancer d'abord la commande « comptes ».")
+            sftp.put(archive, APP + "/.publication.tar.gz")
+        canal = transport.open_session(timeout=20)
+        canal.settimeout(600)
+        canal.exec_command("bash -c " + shlex.quote(script_installation(commit)))
+        sortie = canal.makefile("r").read().decode(errors="replace")
+        erreurs = canal.makefile_stderr("r").read().decode(errors="replace")
+        code = canal.recv_exit_status()
+    if code != 0 or "OK" not in sortie.split():
+        print(erreurs.strip()[-2000:])
+        raise SystemExit("La publication sur l'essai a échoué.")
+    print(f"Version {commit[:7]} installée sur l'essai.")
+    redemarrer()
+
+
+if __name__ == "__main__":
+    garde_fous()
+    action = sys.argv[1] if len(sys.argv) > 1 else ""
+    if action == "site":
+        commande_site()
+    elif action == "comptes":
+        comptes()
+    elif action == "base":
+        lancer_sql(sys.argv[2], verifier_installee=True)
+    elif action == "faux-joueurs":
+        lancer_sql(sys.argv[2])
+    elif action == "publier":
+        publier(sys.argv[2])
+    else:
+        raise SystemExit("Usage : beta.py site|comptes|base FICHIER|faux-joueurs FICHIER|publier ARCHIVE")

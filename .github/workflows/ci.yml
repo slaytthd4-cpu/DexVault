@@ -1,0 +1,32 @@
+name: Tests DexVault
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v6
+      - name: Installer Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Installer les dépendances
+        run: npm ci
+      - name: Exécuter les tests
+        run: npm test
+      - name: Vérifier le format
+        run: npm run format:check
+      - name: Tester la veille des nouvelles cartes
+        run: python3 -I deployment/test-veille-cartes.py
+      - name: Tester l'outil du site d'essai
+        run: python3 -I deployment/test-beta.py

@@ -1,0 +1,571 @@
+// Messagerie (docs/COMMUNAUTE.md, « Brique Messagerie ») : conversations
+// privées entre deux joueurs, texte et cartes du catalogue, demandes de
+// message pour les inconnus, blocage et signalement.
+//
+// La sécurité par ligne de PostgreSQL (migration 015) limite chaque compte à
+// ses conversations et vérifie chaque envoi (myvault.can_send : blocage,
+// réglage « Qui peut m'écrire ? », demande en attente). Ce module vérifie la
+// forme des messages (longueur, carte, pas de lien) et applique les limites
+// du parcours (demandes en attente, messages lisibles).
+const { HttpError } = require("./security.cjs");
+const { collectionTransaction } = require("./collection.cjs");
+const { catalogId } = require("./collection-validation.cjs");
+
+const MAX_LENGTH = 1000;
+const MAX_PENDING_REQUESTS = 20;
+const PAGE_SIZE = 50;
+const SETTINGS = ["everyone", "friends", "nobody"];
+const REASONS = {
+  harcelement: "Insulte ou harcèlement",
+  arnaque: "Arnaque",
+  choquant: "Contenu choquant",
+  spam: "Spam",
+  autre: "Autre",
+};
+// Adresses de sites : refusées (pas d'arnaque par lien). Seulement les fins
+// d'adresse qui ne ressemblent pas à un mot français (« Merci.ca marche »
+// passe). Le texte n'est jamais transformé en lien à l'affichage.
+const LINK =
+  /(https?:\/\/|www\.|\b[a-z0-9-]{2,}\.(com|fr|net|org|io|gg|biz|xyz|shop|link|online|store|ru|cn|tk)\b)/i;
+
+const uuid = (value) =>
+  typeof value === "string" &&
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(value);
+const refused = () =>
+  new HttpError(403, "Ce joueur ne reçoit pas de messages pour l’instant.");
+
+function conversationId(value) {
+  if (!uuid(value)) throw new HttpError(400, "Conversation inconnue.");
+  return value;
+}
+
+// Texte et carte d'un message : au moins l'un des deux.
+function content(body) {
+  let text = body.text ?? "";
+  if (typeof text !== "string") throw new HttpError(400, "Message non valide.");
+  text = text
+    .replace(/\r\n?/g, "\n")
+    // Caractères de contrôle et d'écriture invisibles (sauf retour à la ligne).
+    .replace(/[\u0000-\u0009\u000b-\u001f\u007f​-‏‪-‮⁦-⁩]/g, "")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+  if (text.length > MAX_LENGTH)
+    throw new HttpError(
+      400,
+      `Ton message est trop long (${MAX_LENGTH} caractères au plus).`,
+    );
+  if (LINK.test(text))
+    throw new HttpError(
+      400,
+      "Les liens vers d’autres sites ne sont pas autorisés dans les messages.",
+    );
+  const card = body.cardId ?? null;
+  if (card !== null && !catalogId(card))
+    throw new HttpError(400, "Carte non valide.");
+  if (!text && !card) throw new HttpError(400, "Ton message est vide.");
+  return { text, card };
+}
+
+const player = (row) => ({
+  id: row.other_id ?? row.user_id,
+  displayName: row.display_name,
+  handle: row.handle || null,
+  avatarCardId: row.avatar_card_id || null,
+});
+
+// État d'une conversation pour le compte connecté : ouverte, demande
+// envoyée (en attente) ou demande reçue (à accepter).
+function status(row, me) {
+  if (row.friends) return "open";
+  if (row.started_by === me) return row.other_accepted ? "open" : "sent";
+  return row.mine_accepted ? "open" : "received";
+}
+
+function summary(row, me) {
+  return {
+    id: row.id,
+    player: player(row),
+    status: status(row, me),
+    friends: row.friends === true,
+    canSend: row.can_send === true,
+    unread: row.unread || 0,
+    last: {
+      text: row.last_body || "",
+      cardId: row.last_card_id || null,
+      mine: row.last_sender === me,
+      at: row.last_at,
+    },
+  };
+}
+
+const message = (row, me) => ({
+  id: row.id,
+  mine: row.sender_id === me,
+  text: row.body || "",
+  cardId: row.card_id || null,
+  at: row.created_at,
+});
+
+async function conversations(tx, me, wanted = null) {
+  const { rows } = await tx.query(
+    "SELECT * FROM myvault.my_conversations($1)",
+    [wanted],
+  );
+  return rows.map((row) => summary(row, me));
+}
+
+async function setting(tx, me) {
+  const {
+    rows: [profile],
+  } = await tx.query(
+    "SELECT handle, messages_from FROM myvault.profiles WHERE user_id=$1",
+    [me],
+  );
+  return {
+    handle: !!profile?.handle,
+    messagesFrom: profile?.messages_from || "everyone",
+  };
+}
+
+// Boîte de réception : conversations ouvertes et demandes reçues.
+async function inbox(db, me) {
+  return collectionTransaction(db, me, async (tx) => {
+    const list = await conversations(tx, me);
+    return {
+      conversations: list,
+      ...(await setting(tx, me)),
+      ...counts(list),
+    };
+  });
+}
+
+function counts(list) {
+  return {
+    unread: list.filter((c) => c.status !== "received" && c.unread > 0).length,
+    requests: list.filter((c) => c.status === "received").length,
+  };
+}
+
+async function unread(db, me) {
+  return collectionTransaction(db, me, async (tx) =>
+    counts(await conversations(tx, me)),
+  );
+}
+
+// Joueur à qui écrire : un ami (identifiant) ou un pseudo exact.
+async function findTarget(tx, me, body) {
+  let id = null;
+  if (body.id !== undefined) {
+    if (!uuid(body.id) || body.id === me)
+      throw new HttpError(400, "Joueur inconnu.");
+    id = body.id;
+  } else {
+    const wanted =
+      typeof body.handle === "string"
+        ? body.handle.trim().replace(/^@/, "").toLowerCase()
+        : "";
+    if (!/^[a-z0-9_]{3,20}$/.test(wanted))
+      throw new HttpError(400, "Indique le pseudo exact du joueur.");
+    const {
+      rows: [found],
+    } = await tx.query("SELECT user_id FROM myvault.find_player($1)", [wanted]);
+    if (!found) throw new HttpError(404, "Aucun joueur n’a ce pseudo.");
+    id = found.user_id;
+  }
+  const {
+    rows: [row],
+  } = await tx.query("SELECT * FROM myvault.message_target($1)", [id]);
+  if (!row) throw new HttpError(404, "Aucun joueur n’a ce pseudo.");
+  return row;
+}
+
+async function requireHandle(tx, me) {
+  if (!(await setting(tx, me)).handle)
+    throw new HttpError(
+      400,
+      "Choisis d’abord ton pseudo (⚙ → Modifier mon profil) : c’est lui que les autres joueurs verront.",
+    );
+}
+
+// `allowed(id)` : le joueur a-t-il accès à la messagerie (comptes de test
+// pendant le développement, server/dev-access.cjs) ?
+async function target(db, me, body, allowed = async () => true) {
+  return collectionTransaction(db, me, async (tx) => {
+    await requireHandle(tx, me);
+    const row = await findTarget(tx, me, body);
+    const open = (await allowed(row.user_id)) ? row.access : null;
+    return {
+      player: player(row),
+      access: open || "refused",
+      conversationId: row.conversation_id || null,
+    };
+  });
+}
+
+// Insère un message (la base refuse s'il n'est pas permis) et note que
+// l'expéditeur a lu la conversation et accepté de l'avoir.
+async function insertMessage(tx, me, id, { text, card }) {
+  let row;
+  try {
+    await tx.query("SAVEPOINT message_send");
+    ({
+      rows: [row],
+    } = await tx.query(
+      `INSERT INTO myvault.messages(conversation_id,sender_id,body,card_id)
+      VALUES ($1,$2,$3,$4) RETURNING id,sender_id,body,card_id,created_at`,
+      [id, me, text, card],
+    ));
+    await tx.query("RELEASE SAVEPOINT message_send");
+  } catch (e) {
+    await tx.query("ROLLBACK TO SAVEPOINT message_send");
+    // rls : refus de la base ; le site dira « compte suspendu » si c’est le cas.
+    if (e.code === "42501") throw Object.assign(refused(), { rls: true });
+    throw e;
+  }
+  await tx.query(
+    `INSERT INTO myvault.conversation_members(conversation_id,user_id,accepted,read_at)
+    VALUES ($1,$2,true,$3)
+    ON CONFLICT (conversation_id,user_id) DO UPDATE SET accepted=true, read_at=EXCLUDED.read_at`,
+    [id, me, row.created_at],
+  );
+  return row;
+}
+
+async function sendIn(tx, me, id, parsed) {
+  const [conversation] = await conversations(tx, me, id);
+  if (!conversation)
+    throw new HttpError(404, "Cette conversation n’existe plus.");
+  if (!conversation.canSend)
+    throw conversation.status === "sent"
+      ? new HttpError(
+          409,
+          "Ta demande est envoyée. Attends que ce joueur l’accepte pour lui écrire à nouveau.",
+        )
+      : refused();
+  const row = await insertMessage(tx, me, id, parsed);
+  return {
+    message: message(row, me),
+    notify: {
+      conversation: id,
+      request: conversation.status === "sent",
+      text: parsed.text,
+      card: parsed.card,
+    },
+  };
+}
+
+// Premier message à un joueur (ou message dans la conversation existante).
+async function start(db, me, body, allowed = async () => true) {
+  const parsed = content(body);
+  return collectionTransaction(db, me, async (tx) => {
+    await requireHandle(tx, me);
+    const other = await findTarget(tx, me, body);
+    if (!other.access || !(await allowed(other.user_id))) throw refused();
+    if (other.conversation_id) {
+      // La conversation existe : on y écrit. Effacée de sa liste, elle
+      // réapparaît avec ce nouveau message (la base vérifie l'envoi).
+      const id = other.conversation_id;
+      const [visible] = await conversations(tx, me, id);
+      if (visible)
+        return { conversationId: id, ...(await sendIn(tx, me, id, parsed)) };
+      const row = await insertMessage(tx, me, id, parsed);
+      const [now] = await conversations(tx, me, id);
+      return {
+        conversationId: id,
+        message: message(row, me),
+        notify: {
+          conversation: id,
+          request: now?.status === "sent",
+          text: parsed.text,
+          card: parsed.card,
+        },
+      };
+    }
+    if (other.access === "request") {
+      const pending = (await conversations(tx, me)).filter(
+        (c) => c.status === "sent",
+      ).length;
+      if (pending >= MAX_PENDING_REQUESTS)
+        throw new HttpError(
+          409,
+          "Trop de demandes en attente. Attends qu’on te réponde.",
+        );
+    }
+    const [a, b] = [me, other.user_id].sort();
+    let id;
+    try {
+      ({
+        rows: [{ id }],
+      } = await tx.query(
+        `INSERT INTO myvault.conversations(user_a,user_b,started_by)
+        VALUES ($1,$2,$3) RETURNING id`,
+        [a, b, me],
+      ));
+    } catch (e) {
+      if (e.code === "42501") throw Object.assign(refused(), { rls: true });
+      if (e.code === "23505")
+        throw new HttpError(409, "Cette conversation existe déjà. Réessaie.");
+      throw e;
+    }
+    const row = await insertMessage(tx, me, id, parsed);
+    return {
+      conversationId: id,
+      message: message(row, me),
+      notify: {
+        conversation: id,
+        request: other.access === "request",
+        text: parsed.text,
+        card: parsed.card,
+      },
+    };
+  });
+}
+
+async function send(db, me, body) {
+  const id = conversationId(body.id);
+  const parsed = content(body);
+  return collectionTransaction(db, me, (tx) => sendIn(tx, me, id, parsed));
+}
+
+// Messages d'une conversation : les plus récents (50), ou plus anciens que
+// `before`, ou plus récents que `after` (rafraîchissement).
+async function thread(db, me, id, { before, after } = {}) {
+  conversationId(id);
+  const limit = (value) => {
+    if (value === undefined) return null;
+    const date = new Date(value);
+    if (typeof value !== "string" || !Number.isFinite(date.getTime()))
+      throw new HttpError(400, "Date non valide.");
+    return date.toISOString();
+  };
+  const older = limit(before),
+    newer = limit(after);
+  return collectionTransaction(db, me, async (tx) => {
+    const [conversation] = await conversations(tx, me, id);
+    if (!conversation)
+      throw new HttpError(404, "Cette conversation n’existe plus.");
+    const { rows } = await tx.query(
+      `SELECT m.id, m.sender_id, m.body, m.card_id, m.created_at
+      FROM myvault.messages m
+      LEFT JOIN myvault.conversation_members me
+        ON me.conversation_id = m.conversation_id AND me.user_id = $2
+      WHERE m.conversation_id = $1
+        AND m.created_at > coalesce(me.cleared_at, '-infinity')
+        AND NOT EXISTS (SELECT 1 FROM myvault.hidden_content h
+          WHERE h.kind = 'message' AND h.target_id = m.id)
+        AND ($3::timestamptz IS NULL OR m.created_at < $3)
+        AND ($4::timestamptz IS NULL OR m.created_at > $4)
+      ORDER BY m.created_at ${newer ? "ASC" : "DESC"}, m.id
+      LIMIT $5`,
+      [id, me, older, newer, PAGE_SIZE],
+    );
+    const messages = rows.map((row) => message(row, me));
+    if (!newer) messages.reverse();
+    return {
+      conversation,
+      messages,
+      more: !newer && rows.length === PAGE_SIZE,
+    };
+  });
+}
+
+async function member(tx, me, id, values) {
+  const [conversation] = await conversations(tx, me, id);
+  if (!conversation)
+    throw new HttpError(404, "Cette conversation n’existe plus.");
+  const set = Object.keys(values);
+  await tx.query(
+    `INSERT INTO myvault.conversation_members(conversation_id,user_id,${set.join(",")})
+    VALUES ($1,$2,${set.map((_, i) => "$" + (i + 3)).join(",")})
+    ON CONFLICT (conversation_id,user_id) DO UPDATE SET ${set.map((k) => `${k}=EXCLUDED.${k}`).join(",")}`,
+    [id, me, ...Object.values(values)],
+  );
+  return conversation;
+}
+
+async function markRead(db, me, body) {
+  const id = conversationId(body.id);
+  return collectionTransaction(db, me, async (tx) => {
+    const {
+      rows: [now],
+    } = await tx.query("SELECT now() AS at");
+    await member(tx, me, id, { read_at: now.at });
+    return { status: "read" };
+  });
+}
+
+// Accepter une demande reçue : la conversation s'ouvre.
+async function accept(db, me, body) {
+  const id = conversationId(body.id);
+  return collectionTransaction(db, me, async (tx) => {
+    const {
+      rows: [now],
+    } = await tx.query("SELECT now() AS at");
+    await member(tx, me, id, { accepted: true, read_at: now.at });
+    return { status: "open" };
+  });
+}
+
+// Refuser une demande, ou supprimer une conversation de sa liste : son
+// historique est effacé pour soi seulement. Une demande refusée ne peut plus
+// recevoir de message (l'autre a déjà envoyé le sien).
+async function remove(db, me, body) {
+  const id = conversationId(body.id);
+  return collectionTransaction(db, me, async (tx) => {
+    const {
+      rows: [now],
+    } = await tx.query("SELECT now() AS at");
+    await member(tx, me, id, { cleared_at: now.at, read_at: now.at });
+    return { status: "removed" };
+  });
+}
+
+// Bloquer l'autre joueur d'une conversation : plus aucun message, plus
+// d'amitié ni de demande d'ami, et la conversation disparaît de sa liste.
+async function blockIn(tx, me, id) {
+  const {
+    rows: [row],
+  } = await tx.query(
+    `SELECT CASE WHEN user_a=$2 THEN user_b ELSE user_a END AS other
+    FROM myvault.conversations WHERE id=$1`,
+    [id, me],
+  );
+  if (!row) throw new HttpError(404, "Cette conversation n’existe plus.");
+  await tx.query(
+    `DELETE FROM myvault.friendships
+    WHERE (requester_id=$1 AND addressee_id=$2) OR (requester_id=$2 AND addressee_id=$1)`,
+    [me, row.other],
+  );
+  await tx.query(
+    "INSERT INTO myvault.blocks(blocker_id,blocked_id) VALUES ($1,$2) ON CONFLICT DO NOTHING",
+    [me, row.other],
+  );
+  await tx.query(
+    `INSERT INTO myvault.conversation_members(conversation_id,user_id,cleared_at,read_at)
+    VALUES ($1,$2,now(),now())
+    ON CONFLICT (conversation_id,user_id) DO UPDATE SET cleared_at=now(), read_at=now()`,
+    [id, me],
+  );
+  return { status: "blocked" };
+}
+
+async function block(db, me, body) {
+  const id = conversationId(body.id);
+  return collectionTransaction(db, me, (tx) => blockIn(tx, me, id));
+}
+
+// Signaler un message reçu. Rend aussi de quoi prévenir le propriétaire
+// (e-mail) : motif, pseudos et copie du message.
+async function report(db, me, body) {
+  if (!uuid(body.messageId)) throw new HttpError(400, "Message inconnu.");
+  if (!Object.hasOwn(REASONS, body.reason))
+    throw new HttpError(400, "Choisis un motif.");
+  const thenBlock = body.block === true;
+  return collectionTransaction(db, me, async (tx) => {
+    const {
+      rows: [m],
+    } = await tx.query(
+      "SELECT id, conversation_id, sender_id, body, card_id, created_at FROM myvault.messages WHERE id=$1",
+      [body.messageId],
+    );
+    if (!m || m.sender_id === me)
+      throw new HttpError(404, "Ce message n’existe plus.");
+    const excerpt = (
+      m.body + (m.card_id ? `\n[carte ${m.card_id}]` : "")
+    ).slice(0, 1200);
+    const { rows: saved } = await tx.query(
+      `INSERT INTO myvault.message_reports(reporter_id,reported_id,message_id,reason,excerpt)
+      VALUES ($1,$2,$3,$4,$5) ON CONFLICT (reporter_id,message_id) DO NOTHING RETURNING created_at`,
+      [me, m.sender_id, m.id, body.reason, excerpt],
+    );
+    const [conversation] = await conversations(tx, me, m.conversation_id);
+    const {
+      rows: [mine],
+    } = await tx.query(
+      `SELECT u.display_name, p.handle FROM myvault.users u
+      LEFT JOIN myvault.profiles p ON p.user_id = u.id WHERE u.id=$1`,
+      [me],
+    );
+    if (thenBlock) await blockIn(tx, me, m.conversation_id);
+    return {
+      status: saved.length ? "reported" : "already",
+      blocked: thenBlock,
+      alert: saved.length
+        ? {
+            reason: REASONS[body.reason],
+            reporter: { displayName: mine.display_name, handle: mine.handle },
+            reported: conversation
+              ? {
+                  displayName: conversation.player.displayName,
+                  handle: conversation.player.handle,
+                }
+              : { displayName: "?", handle: null },
+            excerpt,
+            sentAt: m.created_at,
+          }
+        : null,
+    };
+  });
+}
+
+// « Qui peut m'écrire ? »
+async function saveSetting(db, me, body) {
+  if (!SETTINGS.includes(body.messagesFrom))
+    throw new HttpError(400, "Réglage non valide.");
+  return collectionTransaction(db, me, async (tx) => {
+    const { rows } = await tx.query(
+      "UPDATE myvault.profiles SET messages_from=$2, updated_at=now() WHERE user_id=$1 RETURNING messages_from",
+      [me, body.messagesFrom],
+    );
+    if (!rows.length)
+      throw new HttpError(
+        400,
+        "Choisis d’abord ton pseudo (⚙ → Modifier mon profil).",
+      );
+    return { messagesFrom: rows[0].messages_from };
+  });
+}
+
+// Notification envoyée au destinataire.
+function pushMessage(sender, notify) {
+  const name = sender.displayName || "Un joueur";
+  const text = notify.text
+    ? notify.text.length > 120
+      ? notify.text.slice(0, 119) + "…"
+      : notify.text
+    : "🃏 t’a envoyé une carte";
+  return notify.request
+    ? {
+        title: "💬 Nouvelle demande de message",
+        body: `${name} veut t’écrire sur DexVault : « ${text} »`,
+        url: "/?vue=messages&conversation=" + notify.conversation,
+        tag: "message-" + notify.conversation,
+      }
+    : {
+        title: "💬 " + name,
+        body: text,
+        url: "/?vue=messages&conversation=" + notify.conversation,
+        tag: "message-" + notify.conversation,
+      };
+}
+
+module.exports = {
+  LINK,
+  inbox,
+  unread,
+  target,
+  start,
+  send,
+  thread,
+  markRead,
+  accept,
+  remove,
+  block,
+  report,
+  saveSetting,
+  pushMessage,
+  content,
+  REASONS,
+  MAX_LENGTH,
+  MAX_PENDING_REQUESTS,
+};

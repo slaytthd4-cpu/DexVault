@@ -1,0 +1,8 @@
+/* Ordre de la cascade commun à la connexion et à la collection. */
+@import url("./base.css?v=35");
+@import url("./catalogue.css?v=40");
+@import url("./palette.css?v=35");
+@import url("./classeurs.css?v=35");
+@import url("./catalogue-details.css?v=41");
+@import url("./classeurs-actions.css?v=52");
+@import url("./comptes.css?v=45");

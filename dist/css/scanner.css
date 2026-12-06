@@ -1,0 +1,535 @@
+/* Scanner plein écran (dist/js/scanner/scanner.js). */
+#scanner {
+  width: 100vw;
+  max-width: 100vw;
+  height: 100dvh;
+  max-height: 100dvh;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  background: #000;
+  color: white;
+}
+#scanner[open] {
+  display: block;
+}
+#scanner::backdrop {
+  background: #000;
+}
+#scanner-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Cadre en forme de carte : le reste de l'image est assombri. */
+.scanner-guide {
+  position: absolute;
+  top: 46%;
+  left: 50%;
+  width: min(74vw, calc(58dvh * 0.716), 420px);
+  aspect-ratio: 63 / 88;
+  border-radius: 4.5% / 3.2%;
+  box-shadow: 0 0 0 100vmax #000000a6;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.scanner-guide i {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  border: 3px solid #6af1d0;
+  transition: border-color 0.2s;
+}
+.scanner-guide i:nth-child(1) {
+  top: -3px;
+  left: -3px;
+  border-right: 0;
+  border-bottom: 0;
+  border-top-left-radius: 12px;
+}
+.scanner-guide i:nth-child(2) {
+  top: -3px;
+  right: -3px;
+  border-left: 0;
+  border-bottom: 0;
+  border-top-right-radius: 12px;
+}
+.scanner-guide i:nth-child(3) {
+  bottom: -3px;
+  left: -3px;
+  border-right: 0;
+  border-top: 0;
+  border-bottom-left-radius: 12px;
+}
+.scanner-guide i:nth-child(4) {
+  right: -3px;
+  bottom: -3px;
+  border-left: 0;
+  border-top: 0;
+  border-bottom-right-radius: 12px;
+}
+/* Ligne lumineuse qui balaie le cadre pendant la recherche. */
+.scanner-beam {
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  top: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, #6af1d0, transparent);
+  box-shadow: 0 0 12px #6af1d0;
+  opacity: 0;
+}
+#scanner.scanning .scanner-beam {
+  opacity: 0.9;
+  animation: scanner-beam 2.2s ease-in-out infinite;
+}
+#scanner.found .scanner-guide i {
+  border-color: #ffffff;
+}
+#scanner.found .scanner-guide {
+  animation: scanner-found 0.5s ease-out;
+}
+@keyframes scanner-beam {
+  0%,
+  100% {
+    top: 3%;
+  }
+  50% {
+    top: 96%;
+  }
+}
+@keyframes scanner-found {
+  40% {
+    transform: translate(-50%, -50%) scale(1.03);
+  }
+}
+
+.scanner-top {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + 12px);
+  left: 14px;
+  right: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.scanner-round {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid #ffffff33;
+  border-radius: 50%;
+  background: #0d2330b3;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  color: white;
+  font-size: 24px;
+  line-height: 1;
+}
+.scanner-round[aria-pressed="true"] {
+  background: #ffe28a;
+  color: #2b2100;
+}
+.scanner-round[hidden] {
+  visibility: hidden;
+  display: grid;
+}
+.scanner-count {
+  padding: 7px 13px;
+  border-radius: 999px;
+  background: #27dcb5;
+  color: #062019;
+  font-size: 13px;
+  font-weight: 800;
+}
+.scanner-hint {
+  position: absolute;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom) + 92px);
+  width: max-content;
+  max-width: calc(100% - 40px);
+  margin: 0;
+  padding: 9px 16px;
+  border-radius: 14px;
+  background: #0d2330cc;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  font-size: 14px;
+  line-height: 1.4;
+  text-align: center;
+  transform: translateX(-50%);
+}
+.scanner-hint:empty {
+  display: none;
+}
+.scanner-hint.error {
+  background: #46242de6;
+  color: #ffd2da;
+}
+.scanner-hint.success {
+  background: #27dcb5;
+  color: #062019;
+  font-weight: 700;
+}
+.scanner-manual {
+  position: absolute;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom) + 34px);
+  padding: 10px 18px;
+  border: 1px solid #ffffff40;
+  border-radius: 999px;
+  background: #00000066;
+  color: white;
+  font-size: 14px;
+  font-weight: 700;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+/* Fiche de la carte reconnue, par-dessus la caméra. */
+.scanner-sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-height: 86dvh;
+  overflow-y: auto;
+  padding: 18px 18px calc(env(safe-area-inset-bottom) + 18px);
+  border-top: 1px solid #ffffff26;
+  border-radius: 24px 24px 0 0;
+  background: #0b1a28f2;
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 -12px 40px #000a;
+  animation: scanner-sheet 0.32s cubic-bezier(0.2, 1, 0.3, 1);
+}
+.scanner-sheet[hidden] {
+  display: none;
+}
+@keyframes scanner-sheet {
+  from {
+    transform: translateY(40%);
+    opacity: 0;
+  }
+}
+.scanner-sheet h2 {
+  margin: 0 0 4px;
+  font-size: 22px;
+  letter-spacing: 0;
+}
+.scanner-handle {
+  display: block;
+  width: 42px;
+  height: 5px;
+  margin: -6px auto 14px;
+  border-radius: 5px;
+  background: #ffffff40;
+}
+.scanner-card {
+  display: grid;
+  grid-template-columns: 118px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.scanner-card-art {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  perspective: 700px;
+  touch-action: none;
+}
+.scanner-card-art .cardart {
+  border-radius: 7px;
+  background: linear-gradient(135deg, #1c2440, #0a1028);
+  aspect-ratio: 63 / 88;
+  box-shadow:
+    0 10px 26px #000c,
+    0 0 0 1px #ffffff1a;
+}
+.scanner-card-info {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.scanner-found {
+  margin: 0;
+  color: #6af1d0;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+}
+.scanner-card-info h2 {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: 22px;
+  line-height: 1.15;
+}
+.scanner-set {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: #c9dde3;
+  font-size: 14px;
+}
+.scanner-set .code {
+  min-width: 0;
+  height: auto;
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-size: 11px;
+}
+.scanner-number {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.scanner-card-info .rarity-mark {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 8px;
+  background: #e3ecf1;
+  color: #10202b;
+  font-size: 12px;
+  font-weight: 700;
+}
+.scanner-card-info .rarity-mark.gold {
+  background: #30291a;
+  color: #ffdb72;
+}
+.scanner-card-info .rarity-mark.silver {
+  background: #30414f;
+  color: #e2e6e9;
+}
+.scanner-card-info .rarity-mark.mega-gold {
+  background: #e8c767;
+  color: #302515;
+}
+.scanner-card-info .rarity-mark.mega-attack {
+  background: #473c56;
+  color: #8fedbb;
+}
+.scanner-price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 12px;
+  margin-top: 16px;
+  padding: 12px 14px;
+  border: 1px solid #29d9bd33;
+  border-radius: 14px;
+  background: #27dcb50f;
+}
+.scanner-price small {
+  flex-basis: 100%;
+  color: var(--muted);
+  font-size: 12px;
+}
+.scanner-price strong {
+  background: linear-gradient(90deg, #4fb4ff, #3ff0a8);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-size: 28px;
+  font-variant-numeric: tabular-nums;
+}
+.scanner-price strong.none {
+  background: none;
+  color: var(--muted);
+  font-size: 16px;
+}
+.scanner-price .price-change {
+  font-size: 13px;
+  font-weight: 700;
+}
+.scanner-owned {
+  margin: 10px 0 0;
+  color: #a6f5e2;
+  font-size: 13px;
+  font-weight: 700;
+}
+.scanner-options {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+}
+.scanner-version {
+  display: flex;
+  flex: 1;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 12px;
+  background: #ffffff0d;
+}
+.scanner-version button {
+  flex: 1;
+  min-height: 40px;
+  border-radius: 9px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 700;
+}
+.scanner-version button[aria-pressed="true"] {
+  background: #27dcb526;
+  color: #a6f5e2;
+}
+.scanner-qty {
+  display: flex;
+  align-items: center;
+  padding: 3px;
+  border-radius: 12px;
+  background: #ffffff0d;
+}
+.scanner-qty button {
+  width: 40px;
+  height: 40px;
+  border-radius: 9px;
+  color: white;
+  font-size: 22px;
+  font-weight: 700;
+}
+.scanner-qty button:disabled {
+  opacity: 0.3;
+}
+.scanner-qty output {
+  min-width: 26px;
+  font-size: 16px;
+  font-weight: 800;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.scanner-add {
+  width: 100%;
+  min-height: 52px;
+  margin-top: 12px;
+  font-size: 16px;
+}
+.scanner-sheet-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 8px;
+}
+.scanner-sheet-actions .secondary {
+  margin: 0;
+}
+.scanner-wrong {
+  display: block;
+  min-height: 40px;
+  margin: 8px auto 0;
+  color: var(--muted);
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Contour posé sur la carte repérée par la caméra. */
+.scanner-lock {
+  position: absolute;
+  border: 3px solid #6af1d0;
+  border-radius: 12px;
+  box-shadow:
+    0 0 0 1px #0007,
+    0 0 22px #6af1d0aa,
+    inset 0 0 18px #6af1d055;
+  pointer-events: none;
+  transition:
+    left 0.12s linear,
+    top 0.12s linear,
+    width 0.12s linear,
+    height 0.12s linear;
+}
+.scanner-lock[hidden] {
+  display: none;
+}
+#scanner.locked .scanner-guide i,
+#scanner.locked .scanner-beam {
+  opacity: 0.25;
+}
+.scanner-sheet {
+  transition: transform 0.2s;
+}
+.scanner-choices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 10px 0 4px;
+}
+.scanner-choice {
+  display: grid;
+  gap: 4px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #0d1e2c;
+  text-align: left;
+}
+.scanner-choice b {
+  overflow: hidden;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.scanner-choice small {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+/* Page Scanner (avant l'ouverture de la caméra). */
+.scanner-page .secondary {
+  margin-top: 10px;
+}
+.scanner-tips {
+  display: grid;
+  gap: 6px;
+  margin: 22px auto 0;
+  padding: 0;
+  color: var(--muted);
+  font-size: 14px;
+  list-style: none;
+}
+.scanner-tips li::before {
+  content: "✓ ";
+  color: #6af1d0;
+}
+@media (prefers-reduced-motion: reduce) {
+  #scanner.scanning .scanner-beam,
+  #scanner.found .scanner-guide,
+  .scanner-sheet {
+    animation: none;
+  }
+}
+
+/* Lampe proposée quand il fait sombre. */
+.scanner-round.suggest {
+  border-color: #ffe28a;
+  color: #ffe28a;
+  animation: scanner-torch 1.2s ease-in-out infinite;
+}
+@keyframes scanner-torch {
+  50% {
+    box-shadow:
+      0 0 0 8px #ffe28a33,
+      0 0 22px #ffe28a99;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scanner-round.suggest {
+    animation: none;
+  }
+}

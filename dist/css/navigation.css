@@ -1,0 +1,263 @@
+.app-shell {
+  --dock-height: 116px;
+  --dock-bottom: max(16px, env(safe-area-inset-bottom));
+  --dock-top: calc(var(--dock-height) + var(--dock-bottom));
+}
+
+.page-header {
+  justify-content: center;
+  margin-bottom: 16px;
+}
+
+.page-header h1 {
+  margin: 0;
+  font-size: clamp(1.25rem, 3vw, 1.625rem);
+  line-height: 1.25;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+#bottomnav:not([hidden]) {
+  position: fixed;
+  left: max(18px, env(safe-area-inset-left));
+  right: max(18px, env(safe-area-inset-right));
+  bottom: var(--dock-bottom);
+  z-index: 5;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: stretch;
+  height: var(--dock-height);
+  max-width: 800px;
+  margin-inline: auto;
+  padding: 0 9px;
+  border: 1px solid #2a313e;
+  border-radius: 32px;
+  background: #131a25f7;
+  box-shadow:
+    0 6px 28px #060b1680,
+    inset 0 1px 0 #ffffff05;
+}
+
+.dock-button {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  border-radius: 22px;
+  padding: 17px 0 0;
+  color: #a6b4c4;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.dock-button:focus-visible {
+  outline-offset: -3px;
+}
+
+.dock-icon {
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 52px;
+  border-radius: 16px;
+}
+
+.nav-icon-definitions {
+  position: absolute;
+}
+
+.nav-icon {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.dock-icon .nav-icon {
+  width: 42px;
+  height: 42px;
+}
+
+.dock-button[aria-current="page"] {
+  color: #48e5d1;
+}
+
+.dock-button[aria-current="page"] .dock-icon {
+  background: #19343e;
+}
+
+.dock-button[aria-current="page"]::after {
+  position: absolute;
+  bottom: 11px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  content: "";
+}
+
+.dock-scanner {
+  gap: 4px;
+  padding-top: 5px;
+  color: #f6f8ff;
+}
+
+.dock-scanner .dock-icon {
+  width: 74px;
+  height: 74px;
+  border-radius: 50%;
+  background: linear-gradient(115deg, #00c7ed, #55efbc);
+  color: #0a202d;
+  box-shadow: 0 5px 16px #05cfe126;
+}
+
+.dock-scanner .nav-icon {
+  width: 44px;
+  height: 44px;
+  stroke-width: 1.35;
+}
+
+@media (hover: hover) {
+  .dock-button:hover {
+    color: #f6f8ff;
+  }
+
+  .dock-button[aria-current="page"]:hover {
+    color: #48e5d1;
+  }
+
+  .dock-scanner:hover .dock-icon {
+    filter: brightness(1.1);
+  }
+}
+
+@media (max-width: 650px) {
+  .desktop-only {
+    display: none;
+  }
+
+  .app-shell {
+    --dock-height: calc(68px + env(safe-area-inset-bottom, 0px));
+    --dock-bottom: 0px;
+  }
+
+  #bottomnav:not([hidden]) {
+    inset-inline: 0;
+    bottom: 0;
+    max-width: none;
+    margin: 0;
+    padding: 0 max(4px, env(safe-area-inset-right)) env(safe-area-inset-bottom)
+      max(4px, env(safe-area-inset-left));
+    border: 0;
+    border-top: 1px solid #2b3845;
+    border-radius: 0;
+    box-shadow: none;
+    background: #101923;
+  }
+
+  .dock-button {
+    justify-content: center;
+    gap: 3px;
+    padding: 0 0 4px;
+    border-radius: 8px;
+    font-size: clamp(10px, 2.9vw, 12px);
+    touch-action: pan-y pinch-zoom;
+  }
+
+  .dock-icon {
+    width: 39px;
+    height: 30px;
+    border-radius: 10px;
+  }
+  .dock-icon .nav-icon {
+    width: 25px;
+    height: 25px;
+  }
+  .dock-button[aria-current="page"]::after {
+    bottom: 3px;
+    width: 4px;
+    height: 4px;
+  }
+  .dock-scanner {
+    gap: 2px;
+    padding-bottom: 2px;
+  }
+  .dock-scanner .dock-icon {
+    width: 39px;
+    height: 39px;
+    box-shadow: none;
+  }
+  .dock-scanner .nav-icon {
+    width: 26px;
+    height: 26px;
+  }
+}
+
+/* Les pages courtes gardent une surface de balayage jusqu’à la barre. */
+@media (max-width: 650px) {
+  html:has(body.app-shell) {
+    overscroll-behavior-x: contain;
+  }
+  .app-shell:not(.binder-view) .app {
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+  .scanner-page,
+  .account-page {
+    touch-action: pan-y pinch-zoom;
+  }
+  .dock-scanner[aria-current="page"] .dock-icon {
+    background: linear-gradient(115deg, #00c7ed, #55efbc);
+  }
+}
+
+/* Pastille des demandes d'amis sur l'icône Compte (core/friends.js). */
+[data-nav="Compte"] {
+  position: relative;
+}
+.dock-icon {
+  position: relative;
+}
+.nav-badge {
+  position: absolute;
+  top: 4px;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border: 2px solid #060e16;
+  border-radius: 999px;
+  background: #ff5f8a;
+  color: white;
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 800;
+  line-height: 1;
+  animation: nav-badge-pop 0.4s ease-out;
+}
+.navbtn .nav-badge,
+.account-button .nav-badge {
+  position: static;
+  margin-left: auto;
+  border: 0;
+}
+@keyframes nav-badge-pop {
+  from {
+    transform: scale(0.3);
+  }
+  60% {
+    transform: scale(1.2);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-badge {
+    animation: none;
+  }
+}

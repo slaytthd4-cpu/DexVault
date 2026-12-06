@@ -1,0 +1,438 @@
+/* Animation d'ajout d'une carte (dist/js/collection/celebrate.js). */
+.celebrate {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--dock-top, 0px) + env(safe-area-inset-bottom) + 18px);
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: min(380px, calc(100vw - 28px));
+  padding: 12px 16px 12px 12px;
+  border: 1px solid #29d9bd59;
+  border-radius: 20px;
+  background:
+    radial-gradient(circle at 0% 50%, #27dcb52e, transparent 60%), #0b1a28f2;
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  box-shadow:
+    0 14px 40px #000b,
+    0 0 30px #27dcb52b;
+  color: white;
+  transform: translateX(-50%);
+  animation: celebrate-in 0.5s cubic-bezier(0.2, 1.3, 0.4, 1) both;
+}
+#scanner .celebrate {
+  bottom: calc(env(safe-area-inset-bottom) + 90px);
+}
+.celebrate.leaving {
+  animation: celebrate-out 0.35s ease-in forwards;
+}
+.celebrate.complete {
+  border-color: #ffd86f99;
+  background:
+    radial-gradient(circle at 0% 50%, #ffd86f33, transparent 60%), #1a1a10f2;
+  box-shadow:
+    0 14px 40px #000b,
+    0 0 40px #ffd86f40;
+}
+
+/* La carte (ou une petite pile) qui apparaît en tournant, avec un reflet. */
+.celebrate-cards {
+  position: relative;
+  flex: none;
+  width: 62px;
+  height: 86px;
+}
+.celebrate-card {
+  position: absolute;
+  inset: 0;
+  animation: celebrate-card 0.6s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+.celebrate-card:nth-last-child(2) {
+  transform: rotate(-8deg) translateX(-6px);
+  animation-delay: 0.05s;
+  opacity: 0.85;
+}
+.celebrate-card:nth-last-child(3) {
+  transform: rotate(-15deg) translateX(-11px);
+  animation-delay: 0.1s;
+  opacity: 0.7;
+}
+.celebrate-card .cardart {
+  position: relative;
+  overflow: hidden;
+  border-radius: 5px;
+  box-shadow: 0 6px 16px #000a;
+}
+.celebrate-card .missing-art small {
+  display: none;
+}
+.celebrate-shine {
+  position: absolute;
+  inset: -20% -60%;
+  background: linear-gradient(
+    105deg,
+    transparent 38%,
+    #ffffffb3 48%,
+    #ffffff00 58%
+  );
+  transform: translateX(-70%);
+  animation: celebrate-shine 0.9s 0.35s ease-in-out both;
+  pointer-events: none;
+}
+.celebrate-card.holo-rainbow .celebrate-shine,
+.celebrate-card.holo-art .celebrate-shine {
+  background: linear-gradient(
+    105deg,
+    transparent 30%,
+    #ff6fd880 40%,
+    #ffd86f99 47%,
+    #6fffc799 54%,
+    #6fb8ff80 61%,
+    transparent 70%
+  );
+}
+.celebrate-card.holo-gold .celebrate-shine {
+  background: linear-gradient(
+    105deg,
+    transparent 35%,
+    #ffe7a0cc 48%,
+    transparent 60%
+  );
+}
+
+.celebrate-info {
+  display: grid;
+  flex: 1;
+  gap: 3px;
+  min-width: 0;
+}
+.celebrate-title {
+  color: #6af1d0;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+}
+.celebrate.complete .celebrate-title {
+  color: #ffd86f;
+}
+.celebrate-name {
+  overflow: hidden;
+  font-size: 16px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.celebrate-set {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  color: #c9dde3;
+  font-size: 12px;
+}
+.celebrate-set-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.celebrate-count {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+.celebrate-count b {
+  display: inline-block;
+  color: white;
+}
+.celebrate-count.bump b {
+  animation: celebrate-bump 0.35s ease-out;
+}
+.celebrate-bar {
+  height: 5px;
+  margin-top: 3px;
+  overflow: hidden;
+  border-radius: 5px;
+  background: #ffffff1a;
+}
+.celebrate-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 5px;
+  background: linear-gradient(90deg, #148bff, #36ed99);
+  transition: width 0.7s cubic-bezier(0.3, 0.9, 0.3, 1);
+}
+.celebrate.complete .celebrate-bar i {
+  background: linear-gradient(90deg, #ffb83a, #ffe7a0);
+}
+
+/* Étincelles autour de la carte, et confettis pour une extension complète. */
+.celebrate-sparks i,
+.celebrate-confetti i {
+  position: absolute;
+  top: 50%;
+  left: 43px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #a6f5e2;
+  box-shadow: 0 0 8px #6af1d0;
+  opacity: 0;
+  pointer-events: none;
+  animation: celebrate-spark 0.8s 0.25s ease-out both;
+}
+.celebrate-sparks i:nth-child(1) {
+  --dx: -38px;
+  --dy: -46px;
+}
+.celebrate-sparks i:nth-child(2) {
+  --dx: 30px;
+  --dy: -50px;
+}
+.celebrate-sparks i:nth-child(3) {
+  --dx: 44px;
+  --dy: 4px;
+}
+.celebrate-sparks i:nth-child(4) {
+  --dx: 26px;
+  --dy: 48px;
+}
+.celebrate-sparks i:nth-child(5) {
+  --dx: -34px;
+  --dy: 44px;
+}
+.celebrate-sparks i:nth-child(6) {
+  --dx: -48px;
+  --dy: -2px;
+}
+.celebrate.fresh .celebrate-sparks i {
+  background: #ffe7a0;
+  box-shadow: 0 0 8px #ffd86f;
+}
+.celebrate-confetti i {
+  left: 50%;
+  width: 7px;
+  height: 11px;
+  border-radius: 2px;
+  box-shadow: none;
+  animation: celebrate-confetti 1.6s 0.2s cubic-bezier(0.2, 0.7, 0.4, 1) both;
+}
+.celebrate-confetti i:nth-child(4n + 1) {
+  background: #ffd86f;
+}
+.celebrate-confetti i:nth-child(4n + 2) {
+  background: #6af1d0;
+}
+.celebrate-confetti i:nth-child(4n + 3) {
+  background: #ff8fb8;
+}
+.celebrate-confetti i:nth-child(4n + 4) {
+  background: #6fb8ff;
+}
+.celebrate-confetti i:nth-child(1) {
+  --dx: -170px;
+  --dy: -150px;
+  --r: 260deg;
+}
+.celebrate-confetti i:nth-child(2) {
+  --dx: -140px;
+  --dy: -190px;
+  --r: -200deg;
+}
+.celebrate-confetti i:nth-child(3) {
+  --dx: -110px;
+  --dy: -120px;
+  --r: 300deg;
+}
+.celebrate-confetti i:nth-child(4) {
+  --dx: -80px;
+  --dy: -210px;
+  --r: -280deg;
+}
+.celebrate-confetti i:nth-child(5) {
+  --dx: -50px;
+  --dy: -160px;
+  --r: 220deg;
+}
+.celebrate-confetti i:nth-child(6) {
+  --dx: -20px;
+  --dy: -230px;
+  --r: -240deg;
+}
+.celebrate-confetti i:nth-child(7) {
+  --dx: 10px;
+  --dy: -180px;
+  --r: 330deg;
+}
+.celebrate-confetti i:nth-child(8) {
+  --dx: 40px;
+  --dy: -220px;
+  --r: -310deg;
+}
+.celebrate-confetti i:nth-child(9) {
+  --dx: 70px;
+  --dy: -150px;
+  --r: 280deg;
+}
+.celebrate-confetti i:nth-child(10) {
+  --dx: 100px;
+  --dy: -200px;
+  --r: -260deg;
+}
+.celebrate-confetti i:nth-child(11) {
+  --dx: 130px;
+  --dy: -130px;
+  --r: 240deg;
+}
+.celebrate-confetti i:nth-child(12) {
+  --dx: 165px;
+  --dy: -175px;
+  --r: -220deg;
+}
+.celebrate-confetti i:nth-child(13) {
+  --dx: -160px;
+  --dy: -90px;
+  --r: 200deg;
+}
+.celebrate-confetti i:nth-child(14) {
+  --dx: -125px;
+  --dy: -240px;
+  --r: -330deg;
+}
+.celebrate-confetti i:nth-child(15) {
+  --dx: -95px;
+  --dy: -175px;
+  --r: 260deg;
+}
+.celebrate-confetti i:nth-child(16) {
+  --dx: -60px;
+  --dy: -110px;
+  --r: -200deg;
+}
+.celebrate-confetti i:nth-child(17) {
+  --dx: -30px;
+  --dy: -195px;
+  --r: 310deg;
+}
+.celebrate-confetti i:nth-child(18) {
+  --dx: 0px;
+  --dy: -140px;
+  --r: -260deg;
+}
+.celebrate-confetti i:nth-child(19) {
+  --dx: 25px;
+  --dy: -245px;
+  --r: 220deg;
+}
+.celebrate-confetti i:nth-child(20) {
+  --dx: 55px;
+  --dy: -120px;
+  --r: -300deg;
+}
+.celebrate-confetti i:nth-child(21) {
+  --dx: 85px;
+  --dy: -235px;
+  --r: 280deg;
+}
+.celebrate-confetti i:nth-child(22) {
+  --dx: 115px;
+  --dy: -165px;
+  --r: -240deg;
+}
+.celebrate-confetti i:nth-child(23) {
+  --dx: 145px;
+  --dy: -215px;
+  --r: 330deg;
+}
+.celebrate-confetti i:nth-child(24) {
+  --dx: 175px;
+  --dy: -105px;
+  --r: -210deg;
+}
+
+@keyframes celebrate-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 24px) scale(0.92);
+  }
+}
+@keyframes celebrate-out {
+  to {
+    opacity: 0;
+    transform: translate(-50%, 16px) scale(0.96);
+  }
+}
+@keyframes celebrate-card {
+  from {
+    opacity: 0;
+    transform: translateY(14px) rotate(-14deg) scale(0.6);
+  }
+}
+@keyframes celebrate-shine {
+  to {
+    transform: translateX(70%);
+  }
+}
+@keyframes celebrate-bump {
+  50% {
+    color: #6af1d0;
+    transform: scale(1.35);
+  }
+}
+@keyframes celebrate-spark {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) scale(0.4);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) scale(1);
+  }
+}
+@keyframes celebrate-confetti {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0);
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), calc(var(--dy) + 120px)) rotate(var(--r));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .celebrate,
+  .celebrate.leaving,
+  .celebrate-card,
+  .celebrate-shine,
+  .celebrate-count.bump b {
+    animation-duration: 0.01s;
+  }
+  .celebrate-sparks,
+  .celebrate-confetti {
+    display: none;
+  }
+}
+
+/* Ligne « Rangée dans … » et version souhaits (cœur). */
+.celebrate-place {
+  color: #c9dde3;
+  font-size: 12px;
+}
+.celebrate.wish {
+  border-color: #ff8fb866;
+  background:
+    radial-gradient(circle at 0% 50%, #ff8fb82e, transparent 60%), #1a1020f2;
+  box-shadow:
+    0 14px 40px #000b,
+    0 0 30px #ff8fb82b;
+}
+.celebrate.wish .celebrate-title {
+  color: #ffb3cf;
+}
+.celebrate.wish .celebrate-sparks i {
+  background: #ffb3cf;
+  box-shadow: 0 0 8px #ff8fb8;
+}

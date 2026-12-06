@@ -1,0 +1,385 @@
+// Profils publics (migration 017, /api/players, /@pseudo) avec une base comme
+// chez alwaysdata : « Qui peut voir mon profil ? », chiffres de la collection,
+// réglages, Suivre, blocage, page publique sans compte. Comptes fictifs.
+const fs = require("node:fs");
+const assert = require("node:assert/strict");
+const { PGlite } = require("@electric-sql/pglite");
+const { createApp } = require("../server/app.cjs");
+
+const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
+(async () => {
+  const db = new PGlite();
+  let server,
+    checks = 0;
+  const check = (actual, expected, label) => {
+    assert.deepEqual(actual, expected, label);
+    checks++;
+  };
+  try {
+    for (const file of ["001_initial.sql", "002_auth.sql"])
+      await db.exec(read(file));
+    await db.exec(
+      "CREATE ROLE myvault_authapp NOLOGIN NOSUPERUSER NOBYPASSRLS",
+    );
+    await db.exec(
+      fs
+        .readFileSync("database/auth-grants.sql", "utf8")
+        .replace(
+          "GRANT CONNECT ON DATABASE myvault_v2 TO myvault_authapp;",
+          "",
+        ),
+    );
+    await db.exec(read("003_collection_sync.sql"));
+    await db.exec("CREATE ROLE proprio NOSUPERUSER NOBYPASSRLS");
+    await db.exec("ALTER SCHEMA myvault OWNER TO proprio");
+    for (const t of [
+      "users",
+      "schema_migrations",
+      "owned_copies",
+      "binders",
+      "binder_slots",
+      "wishlists",
+      "wishlist_entries",
+      "mutation_requests",
+      "collection_snapshots",
+    ])
+      await db.exec(`ALTER TABLE myvault.${t} OWNER TO proprio`);
+    await db.exec("ALTER FUNCTION myvault.current_user_id() OWNER TO proprio");
+    await db.exec("GRANT myvault_authapp TO proprio");
+    await db.exec("SET ROLE proprio");
+    for (const file of [
+      "004_backup_read.sql",
+      "005_account_deletion.sql",
+      "006_value_history.sql",
+      "007_profiles.sql",
+      "008_friends.sql",
+      "009_friend_collection.sql",
+      "010_push_subscriptions.sql",
+      "011_badge_showcase.sql",
+      "014_community.sql",
+      "015_messages.sql",
+      "016_moderation.sql",
+      "017_public_profiles.sql",
+    ])
+      await db.exec(read(file));
+    await db.exec("RESET ROLE");
+    await db.exec("SET ROLE myvault_authapp");
+
+    const adapter = {
+      query: (q, p) => db.query(q, p),
+      transaction: (fn) => db.transaction(fn),
+    };
+    const mails = [];
+    const config = {
+      origin: "http://127.0.0.1",
+      secret: "a".repeat(64),
+      reportEmail: "proprio@example.test",
+      mailer: async (m) => m.purpose === "report" && mails.push(m),
+    };
+    const { app, auth } = createApp(adapter, config);
+    server = app.listen(0, "127.0.0.1");
+    await new Promise((r) => server.once("listening", r));
+    config.origin = "http://127.0.0.1:" + server.address().port;
+    auth.origin = config.origin;
+
+    class Player {
+      constructor() {
+        this.cookies = new Map();
+        this.csrf = "";
+      }
+      async call(path, body) {
+        const response = await fetch(config.origin + "/api/" + path, {
+          method: body ? "POST" : "GET",
+          headers: {
+            Cookie: [...this.cookies].map(([k, v]) => k + "=" + v).join("; "),
+            Origin: config.origin,
+            ...(body
+              ? {
+                  "Content-Type": "application/json",
+                  "X-CSRF-Token": this.csrf,
+                }
+              : {}),
+          },
+          body: body ? JSON.stringify(body) : undefined,
+        });
+        for (const value of response.headers.getSetCookie()) {
+          const [pair] = value.split(";"),
+            at = pair.indexOf("=");
+          this.cookies.set(pair.slice(0, at), pair.slice(at + 1));
+        }
+        const data = await response.json();
+        if (data.csrf) this.csrf = data.csrf;
+        return { status: response.status, data };
+      }
+      async join(name, handle) {
+        await db.query(
+          "DELETE FROM myvault_auth.rate_limits WHERE bucket LIKE 'register-ip:%'",
+        );
+        await this.call("auth/session");
+        const password = "une phrase de test longue et unique";
+        const r = await this.call("auth/register", {
+          email: name.toLowerCase() + "@example.test",
+          displayName: name,
+          password,
+          confirmPassword: password,
+        });
+        assert.equal(r.status, 201, "inscription " + name);
+        this.id = r.data.user.id;
+        await this.call("auth/session");
+        assert.equal(
+          (
+            await this.call("profile", {
+              displayName: name,
+              handle,
+              avatarCardId: null,
+              visibility: "friends",
+              showValue: false,
+            })
+          ).status,
+          200,
+        );
+        return this;
+      }
+    }
+    const asOwner = async (fn) => {
+      await db.exec("RESET ROLE");
+      try {
+        return await fn();
+      } finally {
+        await db.exec("SET ROLE myvault_authapp");
+      }
+    };
+    const asPlayer = (p, sql, params = []) =>
+      db.transaction(async (tx) => {
+        await tx.query("SELECT set_config('myvault.user_id',$1,true)", [p.id]);
+        return tx.query(sql, params);
+      });
+    const sqlRefused = async (p, sql, params, label) => {
+      let error = null;
+      try {
+        await asPlayer(p, sql, params);
+      } catch (e) {
+        error = e;
+      }
+      check(!!error, true, label);
+    };
+    const befriend = async (a, b) => {
+      await a.call("friends/request", { handle: b.handle });
+      await b.call("friends/respond", { id: a.id, accept: true });
+    };
+
+    const alice = await new Player().join("Alice", "alice");
+    const bob = await new Player().join("Bob", "bob");
+    const chloe = await new Player().join("Chloe", "chloe");
+    Object.assign(alice, { handle: "alice" });
+    Object.assign(bob, { handle: "bob" });
+    Object.assign(chloe, { handle: "chloe" });
+    await befriend(alice, bob);
+    await asPlayer(
+      bob,
+      `INSERT INTO myvault.collection_snapshots(owner_id,revision,content) VALUES ($1,1,$2)
+      ON CONFLICT (owner_id) DO UPDATE SET content=EXCLUDED.content`,
+      [
+        bob.id,
+        JSON.stringify({
+          cards: [
+            { cardId: "sv03.5-199", qty: 3 },
+            { cardId: "sv03.5-199", variant: "Reverse" },
+            { cardId: "me05-001" },
+          ],
+          wishes: [{ name: "A", entries: [{ cardId: "sv01-001" }] }],
+        }),
+      ],
+    );
+
+    // Son profil, puis « Mes amis » par défaut.
+    let r = await bob.call("players/me");
+    check(
+      [r.status, r.data.mine, r.data.visibility, r.data.collection?.copies],
+      [200, true, "friends", 5],
+      "Mon profil",
+    );
+    r = await alice.call("players/bob");
+    check(
+      [r.status, r.data.friends, r.data.collection?.doubles, r.data.visibility],
+      [200, true, 2, undefined],
+      "Une amie voit le profil et ses chiffres",
+    );
+    check(
+      [
+        r.data.collection.sets,
+        r.data.collection.wishes,
+        r.data.collection.value,
+      ],
+      [2, 1, null],
+      "Extensions, souhaits, valeur cachée",
+    );
+    check((await chloe.call("players/bob")).status, 404, "Inconnue : refus");
+    check(
+      (await chloe.call("players/follow", { id: bob.id })).status,
+      404,
+      "On ne suit pas un profil invisible",
+    );
+    check((await new Player().call("players/bob")).status, 401, "Sans compte");
+
+    // Réglages.
+    const settings = {
+      bio: "Fan de Dracaufeu",
+      favoritePokemon: "Dracaufeu",
+      grailCardId: "sv03.5-006",
+      showcaseCards: ["sv03.5-199", "me05-001"],
+      banner: "hall",
+      visibility: "players",
+    };
+    check(
+      (
+        await bob.call("players/settings", {
+          ...settings,
+          bio: "Viens sur www.arnaque.com",
+        })
+      ).status,
+      400,
+      "Lien refusé dans la bio",
+    );
+    check(
+      (await bob.call("players/settings", { ...settings, banner: "../x" }))
+        .status,
+      400,
+      "Bannière inconnue refusée",
+    );
+    r = await bob.call("players/settings", settings);
+    check(
+      [r.status, r.data.bio, r.data.banner, r.data.showcaseCards],
+      [200, "Fan de Dracaufeu", "hall", ["sv03.5-199", "me05-001"]],
+      "Réglages enregistrés",
+    );
+
+    // Tous les joueurs : Chloé voit et suit.
+    r = await chloe.call("players/bob");
+    check([r.status, r.data.iFollow], [200, false], "Visible de tous");
+    check(
+      (await chloe.call("players/follow", { id: bob.id })).data,
+      { following: true },
+      "Chloé suit Bob",
+    );
+    check((await bob.call("players/me")).data.followers, 1, "Un abonné");
+    check((await chloe.call("players/me")).data.following, 1, "Un abonnement");
+    await sqlRefused(
+      chloe,
+      "INSERT INTO myvault.follows(follower_id,followed_id) VALUES ($1,$2)",
+      [alice.id, bob.id],
+      "SQL : on ne suit pas au nom d'un autre",
+    );
+
+    // Page publique : seulement si « Tout le monde ».
+    const page = (h) => fetch(config.origin + "/@" + h, { redirect: "manual" });
+    check((await page("bob")).status, 302, "Page publique fermée");
+    await bob.call("players/settings", { ...settings, visibility: "public" });
+    let html = await page("BOB");
+    check(html.status, 200, "Page publique ouverte");
+    html = await html.text();
+    check(
+      [
+        html.includes("@bob"),
+        html.includes("Fan de Dracaufeu"),
+        /<script/i.test(html),
+      ],
+      [true, true, false],
+      "Page publique : profil, sans script",
+    );
+    check((await page("inconnu")).status, 302, "Pseudo inconnu");
+
+    // Blocage depuis le profil.
+    check(
+      (await chloe.call("players/block", { id: bob.id })).data,
+      { status: "blocked" },
+      "Chloé bloque Bob",
+    );
+    check((await chloe.call("players/bob")).status, 404, "Plus de profil");
+    check((await bob.call("players/chloe")).status, 404, "Dans les deux sens");
+    check(
+      (await bob.call("players/me")).data.followers,
+      0,
+      "Abonnement retiré",
+    );
+
+    // Le même formulaire enregistre le compte et le profil dans une transaction.
+    const privateSettings = {
+      displayName: "Bob",
+      handle: "bob",
+      avatarCardId: null,
+      visibility: "friends",
+      showValue: true,
+      showcase: ["f:collectionneur"],
+    };
+    check(
+      (await bob.call("profile", privateSettings)).status,
+      200,
+      "Prépare les réglages de collection et de badges",
+    );
+    const identity = {
+      displayName: "Bobby",
+      handle: "@Bobby",
+      avatarCardId: "sv03.5-199",
+    };
+    const combined = { ...settings, bio: "Ma nouvelle bio", identity };
+    check(
+      (
+        await bob.call("players/settings", {
+          ...combined,
+          identity: { ...identity, handle: "alice" },
+        })
+      ).status,
+      409,
+      "Profil unifié : pseudo déjà pris",
+    );
+    const [priorAccount, priorPlayer] = [
+      await bob.call("profile"),
+      await bob.call("players/me"),
+    ];
+    check(
+      priorAccount.data,
+      privateSettings,
+      "Identité conservée après le refus",
+    );
+    check(priorPlayer.data.bio, settings.bio, "Bio conservée après le refus");
+
+    r = await bob.call("players/settings", combined);
+    check(r.status, 200, "Profil unifié enregistré");
+    check(
+      r.data.profile,
+      { ...privateSettings, ...identity, handle: "bobby" },
+      "Identité modifiée sans toucher à la valeur ni aux badges",
+    );
+    check(
+      [
+        r.data.player.displayName,
+        r.data.player.handle,
+        r.data.player.bio,
+        r.data.player.visibility,
+      ],
+      ["Bobby", "bobby", combined.bio, "players"],
+      "Carte de profil actualisée avec les deux modifications",
+    );
+    check(
+      (await bob.call("profile")).data,
+      r.data.profile,
+      "Le profil du compte renvoie les données enregistrées",
+    );
+    check(
+      (await alice.call("players/bobby")).data.bio,
+      combined.bio,
+      "La nouvelle identité ouvre le profil actualisé",
+    );
+
+    console.log(
+      `PASS: profils publics — ${checks} vérifications (visibilité, chiffres, réglages, liens refusés, Suivre, page publique, blocage).`,
+    );
+  } finally {
+    server?.close();
+    await db.close();
+  }
+})().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});

@@ -1,0 +1,72 @@
+name: Veille des nouvelles cartes (chaque semaine)
+
+# Chaque lundi matin, compare le catalogue à TCGdex et aux scans Pokécardex
+# (deployment/veille-cartes.py, lecture seule). Nouveautés : une alerte
+# « 🆕 Nouvelles cartes à ajouter » est ouverte dans les Issues (GitHub prévient
+# par e-mail), mise à jour si la liste change, fermée quand le catalogue est de
+# nouveau à jour. Rien n'est ajouté automatiquement : on vérifie chaque carte.
+on:
+  schedule:
+    - cron: "41 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: dexvault-veille-cartes
+  cancel-in-progress: false
+
+jobs:
+  veille:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Comparer le catalogue à TCGdex et Pokécardex
+        id: veille
+        run: |
+          set +e
+          python3 -I deployment/veille-cartes.py rapport.md
+          echo "code=$?" >> "$GITHUB_OUTPUT"
+      - name: Ouvrir, mettre à jour ou fermer l'alerte
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CODE: ${{ steps.veille.outputs.code }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ "$CODE" = "1" ]; then
+            echo "TCGdex ou Pokécardex injoignable : nouvel essai la semaine prochaine."
+            exit 1
+          fi
+          open=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --label nouvelles-cartes --json number --jq '.[0].number // empty')
+          when=$(TZ=Europe/Paris date '+%d/%m/%Y')
+          if [ "$CODE" = "10" ]; then
+            {
+              echo "Veille du $when : des cartes existent chez TCGdex ou Pokécardex mais pas encore dans DexVault."
+              echo
+              cat rapport.md
+              echo
+              echo "Que faire : vérifier et ajouter ces cartes au catalogue (une carte écartée volontairement va dans catalogue/cartes-ignorees.json). Cette alerte se fermera toute seule quand le catalogue sera à jour."
+              echo
+              echo "Détail : $RUN_URL"
+            } > alerte.md
+            if [ -z "$open" ]; then
+              gh label create nouvelles-cartes --repo "$GITHUB_REPOSITORY" --color 1D76DB --description "Cartes à ajouter au catalogue" --force
+              gh issue create --repo "$GITHUB_REPOSITORY" --title "🆕 Nouvelles cartes à ajouter" --label nouvelles-cartes --body-file alerte.md
+            else
+              # Nouveau commentaire (donc un e-mail) seulement si la liste a changé.
+              gh issue view "$open" --repo "$GITHUB_REPOSITORY" --json body --jq .body | sed -n '/^###/,/^Que faire/p' > avant.md
+              sed -n '/^###/,/^Que faire/p' alerte.md > apres.md
+              if ! cmp -s avant.md apres.md; then
+                gh issue edit "$open" --repo "$GITHUB_REPOSITORY" --body-file alerte.md
+                gh issue comment "$open" --repo "$GITHUB_REPOSITORY" --body "Liste mise à jour le $when : de nouvelles cartes sont apparues."
+              fi
+            fi
+          elif [ -n "$open" ]; then
+            gh issue close "$open" --repo "$GITHUB_REPOSITORY" --comment "✅ Catalogue à jour ($when)."
+          fi

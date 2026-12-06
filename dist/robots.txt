@@ -1,0 +1,6 @@
+# DexVault : seule la page de connexion est publique ; le reste demande un compte.
+User-agent: *
+Allow: /
+Disallow: /api/
+
+Sitemap: https://dexvault.fr/sitemap.xml

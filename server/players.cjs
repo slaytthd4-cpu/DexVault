@@ -1,0 +1,324 @@
+// Profils publics (docs/COMMUNAUTE.md, « Brique Profils publics », migration
+// 017) : bio, Pokémon préféré, carte Graal, vitrine, bannière, « Qui peut voir
+// mon profil ? » et abonnements. La base décide qui voit quoi
+// (myvault.profile_visible, player_profile, public_profile) et calcule les
+// chiffres de la collection ; ce module vérifie la forme des réglages.
+const fs = require("node:fs");
+const path = require("node:path");
+const { HttpError } = require("./security.cjs");
+const { collectionTransaction } = require("./collection.cjs");
+const { catalogId } = require("./collection-validation.cjs");
+const { containsLink, communityName } = require("./community-text.cjs");
+const {
+  accountProfile,
+  profileIdentity,
+  writeProfileName,
+} = require("./profile.cjs");
+
+// Décors DexVault proposés en bannière (dist/img/entetes, jour et nuit).
+const BANNERS = [
+  "jardin",
+  "hall",
+  "catalogue",
+  "badges",
+  "classeurs",
+  "souhaits",
+  "statistiques",
+  "compte-salon",
+  "illustrateurs",
+  "doubles",
+];
+const VISIBILITIES = ["friends", "players", "public"];
+const MAX_BIO = 160;
+const MAX_POKEMON = 30;
+const MAX_SHOWCASE = 4;
+const MAX_FOLLOWING = 2000;
+
+const uuid = (value) =>
+  typeof value === "string" &&
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(value);
+const handleOf = (value) =>
+  typeof value === "string" && /^@?[A-Za-z0-9_]{3,20}$/.test(value.trim())
+    ? value.trim().replace(/^@/, "").toLowerCase()
+    : null;
+const notVisible = () =>
+  new HttpError(404, "Ce profil n’existe pas ou n’est pas visible.");
+
+// Ligne de myvault.player_card → profil envoyé à l'appli.
+function playerCard(row, me = null) {
+  const mine = !!me && row.user_id === me;
+  return {
+    id: row.user_id,
+    displayName: communityName(row.display_name, row.handle),
+    handle: row.handle || null,
+    avatarCardId: row.avatar_card_id || null,
+    bio: row.bio || "",
+    favoritePokemon: row.favorite_pokemon || "",
+    grailCardId: row.grail_card_id || null,
+    showcaseCards: Array.isArray(row.showcase_cards) ? row.showcase_cards : [],
+    badges: Array.isArray(row.showcase) ? row.showcase : [],
+    banner: BANNERS.includes(row.banner) ? row.banner : BANNERS[0],
+    memberSince: row.member_since,
+    followers: row.followers || 0,
+    following: row.following || 0,
+    iFollow: row.i_follow === true,
+    friends: row.friends === true,
+    mine,
+    ...(mine ? { visibility: row.profile_visibility } : {}),
+    collection: row.collection_open
+      ? {
+          copies: row.copies || 0,
+          doubles: row.doubles || 0,
+          sets: row.sets || 0,
+          wishes: row.wishes || 0,
+          value: row.value_cents == null ? null : Number(row.value_cents) / 100,
+        }
+      : null,
+  };
+}
+
+// Profil d'un joueur (« me » : le sien), pour le compte connecté.
+async function readPlayer(db, me, wanted) {
+  const handle = wanted === "me" ? null : handleOf(wanted);
+  if (wanted !== "me" && !handle) throw notVisible();
+  return collectionTransaction(db, me, async (tx) => {
+    let id = me;
+    if (handle) {
+      const {
+        rows: [found],
+      } = await tx.query("SELECT myvault.player_by_handle($1) AS id", [handle]);
+      id = found?.id;
+    }
+    if (!id) throw notVisible();
+    const {
+      rows: [row],
+    } = await tx.query("SELECT * FROM myvault.player_profile($1)", [id]);
+    if (!row) throw notVisible();
+    return playerCard(row, me);
+  });
+}
+
+function cleanText(value, max, label) {
+  if (value == null) return "";
+  if (typeof value !== "string")
+    throw new HttpError(400, label + " non valide.");
+  const text = value.replace(/\s+/g, " ").trim();
+  if (text.length > max)
+    throw new HttpError(400, `${label} : ${max} caractères au plus.`);
+  if (containsLink(text))
+    throw new HttpError(
+      400,
+      "Les adresses de sites ne sont pas acceptées sur le profil.",
+    );
+  return text;
+}
+
+// Réglages du profil public (Modifier mon profil).
+async function savePlayer(db, me, body) {
+  const bio = cleanText(body.bio, MAX_BIO, "Bio");
+  const pokemon = cleanText(
+    body.favoritePokemon,
+    MAX_POKEMON,
+    "Pokémon préféré",
+  );
+  const grail =
+    body.grailCardId == null || body.grailCardId === ""
+      ? null
+      : body.grailCardId;
+  if (grail !== null && !catalogId(grail))
+    throw new HttpError(400, "Carte Graal non valide.");
+  const showcase = body.showcaseCards ?? [];
+  if (
+    !Array.isArray(showcase) ||
+    showcase.length > MAX_SHOWCASE ||
+    new Set(showcase).size !== showcase.length ||
+    !showcase.every(catalogId)
+  )
+    throw new HttpError(400, "Vitrine non valide (4 cartes au plus).");
+  if (!BANNERS.includes(body.banner))
+    throw new HttpError(400, "Bannière non valide.");
+  if (!VISIBILITIES.includes(body.visibility))
+    throw new HttpError(
+      400,
+      "Réglage « Qui peut voir mon profil ? » non valide.",
+    );
+  const identity =
+    body.identity === undefined ? null : profileIdentity(body.identity);
+  if (identity && !identity.pseudo)
+    throw new HttpError(400, "Choisis un pseudo.");
+  try {
+    return await collectionTransaction(db, me, async (tx) => {
+      const params = [
+        me,
+        bio,
+        pokemon,
+        grail,
+        showcase,
+        body.banner,
+        body.visibility,
+      ];
+      const user = identity
+        ? await writeProfileName(tx, me, identity.name)
+        : null;
+      if (identity) params.push(identity.pseudo, identity.avatar);
+      // Les réglages de collection, de valeur et de badges sont conservés en base.
+      const {
+        rows: [saved],
+      } = await tx.query(
+        `UPDATE myvault.profiles SET bio=$2, favorite_pokemon=$3, grail_card_id=$4,
+          showcase_cards=$5::text[], banner=$6, profile_visibility=$7, updated_at=now()
+          ${identity ? ", handle=$8, avatar_card_id=$9" : ""}
+        WHERE user_id=$1${identity ? "" : " AND handle IS NOT NULL"}
+        RETURNING handle,avatar_card_id,collection_visibility,show_value,showcase`,
+        params,
+      );
+      if (!saved)
+        throw new HttpError(
+          400,
+          "Choisis d’abord ton pseudo (⚙ → Modifier mon profil).",
+        );
+      const {
+        rows: [row],
+      } = await tx.query("SELECT * FROM myvault.player_profile($1)", [me]);
+      const player = playerCard(row, me);
+      return identity
+        ? { player, profile: accountProfile(user, saved) }
+        : player;
+    });
+  } catch (e) {
+    if (identity && e.code === "23505")
+      throw new HttpError(409, "Ce pseudo est déjà pris. Choisis-en un autre.");
+    throw e;
+  }
+}
+
+// Suivre un joueur dont on voit le profil (il faut avoir un pseudo).
+async function follow(db, me, body) {
+  if (!uuid(body.id) || body.id === me)
+    throw new HttpError(400, "Joueur inconnu.");
+  return collectionTransaction(db, me, async (tx) => {
+    const {
+      rows: [mine],
+    } = await tx.query(
+      `SELECT p.handle, (SELECT count(*)::int FROM myvault.follows f
+        WHERE f.follower_id = $1) AS following
+      FROM myvault.profiles p WHERE p.user_id = $1`,
+      [me],
+    );
+    if (!mine?.handle)
+      throw new HttpError(
+        400,
+        "Choisis d’abord ton pseudo (⚙ → Modifier mon profil).",
+      );
+    if (mine.following >= MAX_FOLLOWING)
+      throw new HttpError(
+        409,
+        `Tu suis déjà ${MAX_FOLLOWING} joueurs : c’est le maximum.`,
+      );
+    try {
+      await tx.query(
+        `INSERT INTO myvault.follows(follower_id,followed_id) VALUES ($1,$2)
+        ON CONFLICT DO NOTHING`,
+        [me, body.id],
+      );
+    } catch (e) {
+      // rls : le site dira « compte suspendu » si c'est le cas.
+      if (e.code === "42501") throw Object.assign(notVisible(), { rls: true });
+      throw e;
+    }
+    return { following: true };
+  });
+}
+
+// Ne plus suivre, ou retirer un abonné (« remove »).
+async function unfollow(db, me, body) {
+  if (!uuid(body.id)) throw new HttpError(400, "Joueur inconnu.");
+  return collectionTransaction(db, me, async (tx) => {
+    await tx.query(
+      body.remove === true
+        ? "DELETE FROM myvault.follows WHERE follower_id=$2 AND followed_id=$1"
+        : "DELETE FROM myvault.follows WHERE follower_id=$1 AND followed_id=$2",
+      [me, body.id],
+    );
+    return { following: false };
+  });
+}
+
+// Bloquer un joueur dont on voit le profil : plus d'amitié ni d'abonnement
+// entre vous (comme « Bloquer » dans Mes amis, même sans lien d'amitié).
+async function block(db, me, body) {
+  if (!uuid(body.id) || body.id === me)
+    throw new HttpError(400, "Joueur inconnu.");
+  return collectionTransaction(db, me, async (tx) => {
+    const {
+      rows: [visible],
+    } = await tx.query("SELECT myvault.profile_visible($1) AS ok", [body.id]);
+    if (!visible?.ok) throw notVisible();
+    await blockPlayer(tx, me, body.id);
+    return { status: "blocked" };
+  });
+}
+
+// À appeler après avoir vérifié que le joueur est visible.
+async function blockPlayer(tx, me, target) {
+  await tx.query(
+    `DELETE FROM myvault.friendships
+      WHERE (requester_id=$1 AND addressee_id=$2) OR (requester_id=$2 AND addressee_id=$1)`,
+    [me, target],
+  );
+  await tx.query(
+    `DELETE FROM myvault.follows
+      WHERE (follower_id=$1 AND followed_id=$2) OR (follower_id=$2 AND followed_id=$1)`,
+    [me, target],
+  );
+  await tx.query(
+    "INSERT INTO myvault.blocks(blocker_id,blocked_id) VALUES ($1,$2) ON CONFLICT DO NOTHING",
+    [me, target],
+  );
+}
+
+// Profil « Tout le monde », pour la page publique /@pseudo (sans compte).
+async function publicPlayer(db, wanted, viewer = null) {
+  const handle = handleOf(wanted);
+  if (!handle) return null;
+  const {
+    rows: [row],
+  } = await collectionTransaction(db, viewer || "", (tx) =>
+    tx.query("SELECT * FROM myvault.public_profile($1)", [handle]),
+  );
+  return row ? playerCard(row) : null;
+}
+
+// Nom et image des cartes du catalogue, pour la page publique (lu une fois).
+let catalogCache = null;
+function catalogCard(id) {
+  if (!catalogCache) {
+    catalogCache = new Map();
+    try {
+      const file = path.join(__dirname, "../dist/data/catalog.json");
+      for (const c of JSON.parse(fs.readFileSync(file, "utf8")).cards || [])
+        catalogCache.set(c.id, {
+          name: c.name,
+          setName: c.setName,
+          image: c.image && !c.imageUnavailable ? c.image : null,
+        });
+    } catch {
+      // Sans catalogue, la page publique s'affiche sans images.
+    }
+  }
+  return catalogCache.get(id) || null;
+}
+
+module.exports = {
+  readPlayer,
+  savePlayer,
+  follow,
+  unfollow,
+  block,
+  blockPlayer,
+  publicPlayer,
+  playerCard,
+  catalogCard,
+  BANNERS,
+  VISIBILITIES,
+};

@@ -1,0 +1,324 @@
+const {
+  HttpError,
+  digest,
+  randomToken,
+  mac,
+  hashPassword,
+  verifyPassword,
+  validatePassword,
+  emailAddress,
+  displayName,
+} = require("./security.cjs");
+const { handle: playerHandle } = require("./profile.cjs");
+const REMEMBER_SECONDS = 400 * 86400;
+const publicUser = (u) => ({
+  id: u.id,
+  email: u.email,
+  displayName: u.display_name,
+  emailVerified: !!u.email_verified_at,
+});
+class AuthService {
+  constructor(db, { secret, origin, mailer = null, onError }) {
+    Object.assign(this, { db, secret, origin, mailer, onError });
+  }
+  async limit(kind, value, max, seconds) {
+    const bucket = kind + ":" + mac(this.secret, String(value));
+    const r = await this.db.query(
+      `INSERT INTO myvault_auth.rate_limits(bucket,hits,expires_at)
+      VALUES ($1,1,now()+$2*interval '1 second') ON CONFLICT(bucket) DO UPDATE SET
+      hits=CASE WHEN myvault_auth.rate_limits.expires_at<=now() THEN 1 ELSE myvault_auth.rate_limits.hits+1 END,
+      expires_at=CASE WHEN myvault_auth.rate_limits.expires_at<=now() THEN now()+$2*interval '1 second' ELSE myvault_auth.rate_limits.expires_at END
+      RETURNING hits`,
+      [bucket, seconds],
+    );
+    if (r.rows[0].hits > max)
+      throw new HttpError(
+        429,
+        "Trop de tentatives. Patientez quelques minutes avant de réessayer.",
+      );
+  }
+  async createSession(tx, userId, oldToken, rememberMe) {
+    if (oldToken)
+      await tx.query("DELETE FROM myvault_auth.sessions WHERE token_hash=$1", [
+        digest(oldToken),
+      ]);
+    const token = randomToken();
+    await tx.query(
+      `INSERT INTO myvault_auth.sessions(token_hash,user_id,expires_at,idle_expires_at)
+      VALUES ($1,$2,
+        now()+CASE WHEN $3 THEN $4*interval '1 second' ELSE interval '7 days' END,
+        CASE WHEN $3 THEN 'infinity'::timestamptz ELSE now()+interval '1 day' END)`,
+      [digest(token), userId, rememberMe === true, REMEMBER_SECONDS],
+    );
+    // Borne le nombre de sessions actives d'un compte.
+    await tx.query(
+      `DELETE FROM myvault_auth.sessions WHERE token_hash IN
+      (SELECT token_hash FROM myvault_auth.sessions WHERE user_id=$1 ORDER BY created_at DESC,token_hash LIMIT ALL OFFSET 10)`,
+      [userId],
+    );
+    return token;
+  }
+  async register(body, ip, oldToken) {
+    await this.limit("register-ip", ip, 5, 3600);
+    await this.limit("register-global", "all", 100, 3600);
+    // Le pseudo de l'inscription est le @pseudo unique : majuscules gardées
+    // pour l'affichage (« SlayTthd »), recherche en minuscules (@slaytthd).
+    const email = emailAddress(body.email),
+      pseudo = playerHandle(body.displayName),
+      name = displayName(String(body.displayName).trim().replace(/^@/, ""));
+    if (!pseudo) throw new HttpError(400, "Choisis ton pseudo.");
+    if (body.password !== body.confirmPassword)
+      throw new HttpError(400, "Les mots de passe ne correspondent pas.");
+    const hash = await hashPassword(body.password);
+    try {
+      const result = await this.db.transaction(async (tx) => {
+        const {
+          rows: [user],
+        } = await tx.query(
+          `INSERT INTO myvault.users(email,display_name,password_hash) VALUES ($1,$2,$3)
+          RETURNING id,email,display_name,email_verified_at`,
+          [email, name, hash],
+        );
+        await tx.query("SELECT set_config('myvault.user_id',$1,true)", [
+          user.id,
+        ]);
+        await tx.query(
+          "INSERT INTO myvault.profiles(user_id,handle) VALUES ($1,$2)",
+          [user.id, pseudo],
+        );
+        return {
+          user: publicUser(user),
+          token: await this.createSession(
+            tx,
+            user.id,
+            oldToken,
+            body.rememberMe,
+          ),
+        };
+      });
+      if (this.mailer)
+        await this.issueMail(result.user.id, "verify").catch(() => {});
+      return result;
+    } catch (e) {
+      if (
+        e.code === "23505" &&
+        (e.table === "profiles" ||
+          /profiles|handle/.test(String(e.constraint || e.message)))
+      )
+        throw new HttpError(
+          409,
+          "Ce pseudo est déjà pris. Choisis-en un autre.",
+        );
+      if (e.code === "23505")
+        throw new HttpError(
+          409,
+          "Création impossible avec ces informations. Essayez de vous connecter ou de récupérer votre compte.",
+        );
+      throw e;
+    }
+  }
+  async login(body, ip, oldToken) {
+    await this.limit("login-ip", ip, 40, 900);
+    const email = emailAddress(body.email);
+    await this.limit("login-email", email, 10, 900);
+    const {
+      rows: [user],
+    } = await this.db.query(
+      "SELECT id,email,display_name,email_verified_at,password_hash FROM myvault.users WHERE email=$1",
+      [email],
+    );
+    if (!(await verifyPassword(body.password, user?.password_hash)))
+      throw new HttpError(401, "Adresse e-mail ou mot de passe incorrect.");
+    return this.db.transaction(async (tx) => {
+      // Un changement de mot de passe concurrent ne doit pas rouvrir une ancienne session.
+      const {
+        rows: [fresh],
+      } = await tx.query(
+        "SELECT id,email,display_name,email_verified_at,password_hash FROM myvault.users WHERE id=$1 FOR UPDATE",
+        [user.id],
+      );
+      if (!fresh || fresh.password_hash !== user.password_hash)
+        throw new HttpError(401, "Adresse e-mail ou mot de passe incorrect.");
+      return {
+        user: publicUser(fresh),
+        token: await this.createSession(
+          tx,
+          fresh.id,
+          oldToken,
+          body.rememberMe,
+        ),
+      };
+    });
+  }
+  async session(token) {
+    if (typeof token !== "string" || !/^[A-Za-z0-9_-]{43}$/.test(token))
+      return null;
+    // L'échéance d'inactivité infinie distingue les sessions renouvelables.
+    const {
+      rows: [user],
+    } = await this.db.query(
+      `WITH active AS (
+      UPDATE myvault_auth.sessions SET
+        expires_at=CASE WHEN idle_expires_at='infinity' THEN now()+$2*interval '1 second' ELSE expires_at END,
+        idle_expires_at=CASE WHEN idle_expires_at='infinity' THEN idle_expires_at ELSE LEAST(expires_at,now()+interval '1 day') END
+      WHERE token_hash=$1 AND expires_at>now() AND idle_expires_at>now()
+      RETURNING user_id,idle_expires_at='infinity' AS remember_me)
+      SELECT u.id,u.email,u.display_name,u.email_verified_at,a.remember_me FROM myvault.users u JOIN active a ON a.user_id=u.id`,
+      [digest(token), REMEMBER_SECONDS],
+    );
+    return user
+      ? { user: publicUser(user), rememberMe: user.remember_me }
+      : null;
+  }
+  // Droit à l'effacement : collection puis compte, après le mot de passe.
+  // Sessions et liens e-mail sont supprimés avec le compte (ON DELETE CASCADE).
+  async deleteAccount(userId, password) {
+    await this.limit("delete-account", userId, 5, 3600);
+    const {
+      rows: [user],
+    } = await this.db.query(
+      "SELECT password_hash FROM myvault.users WHERE id=$1",
+      [userId],
+    );
+    if (!(await verifyPassword(password, user?.password_hash)))
+      throw new HttpError(401, "Mot de passe incorrect.");
+    await this.db.transaction(async (tx) => {
+      await tx.query("SELECT set_config('myvault.user_id',$1,true)", [userId]);
+      await tx.query(
+        "DELETE FROM myvault.collection_snapshots WHERE owner_id=$1",
+        [userId],
+      );
+      await tx.query("DELETE FROM myvault.value_history WHERE owner_id=$1", [
+        userId,
+      ]);
+      await tx.query("DELETE FROM myvault.profiles WHERE user_id=$1", [userId]);
+      const { rows } = await tx.query(
+        "DELETE FROM myvault.users WHERE id=$1 AND password_hash=$2 RETURNING id",
+        [userId, user.password_hash],
+      );
+      if (rows.length !== 1)
+        throw new HttpError(
+          409,
+          "Le mot de passe vient de changer. Reconnectez-vous puis réessayez.",
+        );
+    });
+  }
+  async logout(token) {
+    if (token)
+      await this.db.query(
+        "DELETE FROM myvault_auth.sessions WHERE token_hash=$1",
+        [digest(token)],
+      );
+  }
+  async issueMail(userId, purpose) {
+    if (!this.mailer)
+      throw new HttpError(
+        503,
+        "Les e-mails de récupération ne sont pas encore disponibles.",
+      );
+    const token = randomToken();
+    const email = await this.db.transaction(async (tx) => {
+      const {
+        rows: [u],
+      } = await tx.query(
+        "SELECT email,email_verified_at FROM myvault.users WHERE id=$1 FOR UPDATE",
+        [userId],
+      );
+      if (!u || (purpose === "verify" && u.email_verified_at)) return null;
+      await tx.query(
+        "DELETE FROM myvault_auth.tokens WHERE user_id=$1 AND purpose=$2",
+        [userId, purpose],
+      );
+      await tx.query(
+        `INSERT INTO myvault_auth.tokens(token_hash,user_id,purpose,expires_at) VALUES ($1,$2,$3,now()+$4*interval '1 minute')`,
+        [digest(token), userId, purpose, purpose === "reset" ? 30 : 1440],
+      );
+      return u.email;
+    });
+    if (email)
+      await this.mailer({
+        to: email,
+        purpose,
+        url: `${this.origin}/connexion#account=${purpose}&token=${token}`,
+      });
+  }
+  async forgot(body, ip) {
+    if (!this.mailer)
+      throw new HttpError(
+        503,
+        "La récupération par e-mail n’est pas encore disponible.",
+      );
+    await this.limit("forgot-ip", ip, 10, 3600);
+    const email = emailAddress(body.email);
+    await this.limit("forgot-email", email, 3, 3600);
+    const {
+      rows: [u],
+    } = await this.db.query("SELECT id FROM myvault.users WHERE email=$1", [
+      email,
+    ]);
+    // La durée d'un envoi SMTP ne doit pas révéler l'existence du compte.
+    if (u)
+      setImmediate(() => {
+        this.issueMail(u.id, "reset").catch(() =>
+          this.onError?.("password_reset_email_failed"),
+        );
+      });
+    return {
+      message:
+        "Si un compte correspond à cette adresse, un lien de récupération vous sera envoyé.",
+    };
+  }
+  async consumeToken(token, purpose, password) {
+    if (typeof token !== "string" || !/^[A-Za-z0-9_-]{43}$/.test(token))
+      throw new HttpError(400, "Ce lien est invalide ou a expiré.");
+    const hash = purpose === "reset" ? await hashPassword(password) : null;
+    await this.db.transaction(async (tx) => {
+      const {
+        rows: [ticket],
+      } = await tx.query(
+        "SELECT user_id FROM myvault_auth.tokens WHERE token_hash=$1 AND purpose=$2 AND expires_at>now()",
+        [digest(token), purpose],
+      );
+      if (!ticket)
+        throw new HttpError(400, "Ce lien est invalide ou a expiré.");
+      await tx.query("SELECT id FROM myvault.users WHERE id=$1 FOR UPDATE", [
+        ticket.user_id,
+      ]);
+      const used = await tx.query(
+        "DELETE FROM myvault_auth.tokens WHERE token_hash=$1 AND purpose=$2 AND expires_at>now() RETURNING user_id",
+        [digest(token), purpose],
+      );
+      if (!used.rows.length)
+        throw new HttpError(400, "Ce lien est invalide ou a expiré.");
+      if (purpose === "reset") {
+        await tx.query(
+          "UPDATE myvault.users SET password_hash=$1 WHERE id=$2",
+          [hash, ticket.user_id],
+        );
+        await tx.query("DELETE FROM myvault_auth.sessions WHERE user_id=$1", [
+          ticket.user_id,
+        ]);
+        await tx.query(
+          "DELETE FROM myvault_auth.tokens WHERE user_id=$1 AND purpose='reset'",
+          [ticket.user_id],
+        );
+      } else
+        await tx.query(
+          "UPDATE myvault.users SET email_verified_at=now() WHERE id=$1",
+          [ticket.user_id],
+        );
+    });
+  }
+  async cleanup() {
+    await this.db.query(
+      "DELETE FROM myvault_auth.sessions WHERE expires_at<=now() OR idle_expires_at<=now()",
+    );
+    await this.db.query(
+      "DELETE FROM myvault_auth.tokens WHERE expires_at<=now()",
+    );
+    await this.db.query(
+      "DELETE FROM myvault_auth.rate_limits WHERE expires_at<=now()",
+    );
+  }
+}
+module.exports = { AuthService, REMEMBER_SECONDS };

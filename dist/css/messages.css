@@ -1,0 +1,515 @@
+/* Messagerie (docs/COMMUNAUTE.md, « Brique Messagerie ») : bouton 💬 de
+   l'en-tête, boîte de réception, conversation. Seulement les variables
+   --ds-… de css/theme.css : le même fichier sert aux thèmes clair et sombre. */
+
+/* Bouton 💬 en haut à droite (téléphone), à gauche de l'avatar Mon compte. */
+.header-messages {
+  position: absolute;
+  top: calc(env(safe-area-inset-top, 0px) + var(--ds-space-3));
+  right: calc(
+    max(var(--ds-space-3), env(safe-area-inset-right)) + 46px +
+      var(--ds-space-2)
+  );
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 2px solid var(--ds-color-surface);
+  border-radius: 50%;
+  background: var(--ds-color-surface);
+  color: var(--ds-color-text);
+  box-shadow:
+    var(--ds-shadow-card),
+    0 2px 10px #0003;
+  cursor: pointer;
+}
+.header-messages .nav-icon {
+  width: 24px;
+  height: 24px;
+}
+.header-messages[aria-current="page"] {
+  border-color: var(--ds-color-error);
+}
+.header-messages .nav-badge {
+  top: -4px;
+  right: -6px;
+}
+.header-messages[hidden] {
+  display: none;
+}
+@media (min-width: 651px) {
+  .header-messages {
+    display: none;
+  }
+}
+
+/* Boîte de réception. */
+.messages-page,
+.chat-page {
+  display: grid;
+  gap: var(--ds-space-3);
+}
+/* Onglets Messages et Demandes : deux moitiés égales, même forme et mêmes
+   icônes que la barre du bas. */
+.messages-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--ds-space-1);
+  padding: var(--ds-space-1);
+  border: 1px solid var(--ds-color-border);
+  border-radius: 999px;
+  background: var(--ds-color-surface);
+  box-shadow: var(--ds-shadow-card);
+}
+.messages-tab {
+  display: flex;
+  gap: var(--ds-space-2);
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 var(--ds-space-3);
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ds-color-text-muted);
+  font: inherit;
+  font-size: var(--ds-font-size-sm);
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.messages-tab .nav-icon {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.8;
+}
+.messages-tab[aria-selected="true"] {
+  background: var(--ds-color-accent);
+  color: var(--ds-color-background);
+}
+.messages-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  margin-left: var(--ds-space-1);
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--ds-color-error);
+  color: var(--ds-color-surface);
+  font-size: var(--ds-font-size-xs);
+}
+.messages-new {
+  justify-self: start;
+}
+/* « Aucune discussion commencée » : centré, sans texte en plus. */
+.messages-empty {
+  text-align: center;
+}
+.messages-list {
+  display: grid;
+  gap: var(--ds-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.message-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--ds-space-3);
+  align-items: center;
+  width: 100%;
+  min-height: 64px;
+  padding: var(--ds-space-2) var(--ds-space-3);
+  border: 1px solid var(--ds-color-border);
+  border-radius: var(--ds-radius-lg);
+  background: var(--ds-color-surface);
+  box-shadow: var(--ds-shadow-card);
+  color: var(--ds-color-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.message-row-text {
+  display: grid;
+  min-width: 0;
+}
+.message-row-text b,
+.message-row-text small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.message-row-text small {
+  color: var(--ds-color-text-muted);
+  font-size: var(--ds-font-size-sm);
+}
+.message-row.unread .message-row-text small {
+  color: var(--ds-color-text);
+  font-weight: 800;
+}
+.message-row-meta {
+  display: grid;
+  gap: var(--ds-space-1);
+  justify-items: end;
+  color: var(--ds-color-text-muted);
+  font-size: var(--ds-font-size-xs);
+}
+.message-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--ds-color-accent);
+}
+.message-wait {
+  font-weight: 800;
+}
+.messages-empty {
+  margin: var(--ds-space-2) 0;
+}
+
+/* Conversation. */
+.chat-bar {
+  display: flex;
+  gap: var(--ds-space-2);
+  align-items: center;
+  padding: var(--ds-space-2);
+  border: 1px solid var(--ds-color-border);
+  border-radius: var(--ds-radius-lg);
+  background: var(--ds-color-surface);
+  box-shadow: var(--ds-shadow-card);
+}
+.chat-back,
+.chat-more {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ds-color-text);
+  font: inherit;
+  font-size: var(--ds-font-size-lg);
+  font-weight: 800;
+  cursor: pointer;
+}
+.chat-who {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.chat-who b,
+.chat-who small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.chat-who small {
+  color: var(--ds-color-text-muted);
+  font-size: var(--ds-font-size-xs);
+}
+.chat-older {
+  justify-self: center;
+}
+.chat-messages {
+  display: grid;
+  gap: var(--ds-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.chat-day {
+  justify-self: center;
+  margin: var(--ds-space-2) 0;
+  color: var(--ds-color-text-muted);
+  font-size: var(--ds-font-size-xs);
+  font-weight: 800;
+}
+.chat-day::first-letter {
+  text-transform: uppercase;
+}
+.chat-bubble {
+  display: grid;
+  gap: var(--ds-space-1);
+  max-width: min(80%, 460px);
+  padding: var(--ds-space-2) var(--ds-space-3);
+  border-radius: var(--ds-radius-lg);
+  overflow-wrap: anywhere;
+}
+.chat-bubble p {
+  margin: 0;
+  white-space: pre-wrap;
+}
+.chat-bubble.mine {
+  justify-self: end;
+  border-bottom-right-radius: var(--ds-radius-sm);
+  background: var(--ds-color-accent);
+  color: var(--ds-color-background);
+}
+.chat-bubble.theirs {
+  justify-self: start;
+  border: 1px solid var(--ds-color-border);
+  border-bottom-left-radius: var(--ds-radius-sm);
+  background: var(--ds-color-surface);
+  color: var(--ds-color-text);
+  cursor: pointer;
+}
+.chat-meta {
+  display: flex;
+  gap: var(--ds-space-2);
+  align-items: center;
+  justify-content: flex-end;
+  font-size: var(--ds-font-size-xs);
+  opacity: 0.8;
+}
+.chat-report {
+  display: none;
+  min-height: 32px;
+  padding: 0 var(--ds-space-2);
+  border: 1px solid var(--ds-color-error);
+  border-radius: 999px;
+  background: var(--ds-color-surface);
+  color: var(--ds-color-error);
+  font: inherit;
+  font-size: var(--ds-font-size-xs);
+  font-weight: 800;
+  cursor: pointer;
+}
+.chat-bubble.show-actions .chat-report {
+  display: inline-block;
+}
+.chat-card {
+  display: flex;
+  gap: var(--ds-space-2);
+  align-items: center;
+  min-width: 0;
+  padding: var(--ds-space-1);
+  border: 1px solid var(--ds-color-border);
+  border-radius: var(--ds-radius-md);
+  background: var(--ds-color-surface);
+  color: var(--ds-color-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.chat-card img {
+  flex: none;
+  width: 56px;
+  aspect-ratio: 63 / 88;
+  border-radius: var(--ds-radius-sm);
+  object-fit: cover;
+}
+.chat-card span {
+  display: grid;
+  min-width: 0;
+}
+.chat-card small {
+  color: var(--ds-color-text-muted);
+  font-size: var(--ds-font-size-xs);
+}
+.chat-card.unknown {
+  cursor: default;
+}
+.chat-empty {
+  text-align: center;
+}
+.chat-info,
+.chat-closed,
+.chat-request {
+  margin: 0;
+  padding: var(--ds-space-3);
+  border-radius: var(--ds-radius-lg);
+  background: var(--ds-color-surface-muted);
+  color: var(--ds-color-text);
+  font-size: var(--ds-font-size-sm);
+}
+.chat-request {
+  display: grid;
+  gap: var(--ds-space-3);
+  border: 1px solid var(--ds-color-accent);
+}
+.chat-request p {
+  margin: 0;
+}
+.chat-request-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-2);
+}
+.chat-closed {
+  text-align: center;
+}
+
+/* Zone de saisie, toujours visible en bas de la conversation. */
+.chat-composer {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  display: grid;
+  gap: var(--ds-space-2);
+  margin: 0 calc(-1 * var(--ds-space-2));
+  padding: var(--ds-space-2);
+  padding-bottom: calc(var(--ds-space-2) + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--ds-color-border);
+  background: var(--ds-color-background);
+}
+.chat-input-row {
+  display: flex;
+  gap: var(--ds-space-2);
+  align-items: flex-end;
+}
+.chat-input-row textarea {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  max-height: 160px;
+  padding: var(--ds-space-2) var(--ds-space-3);
+  border: 1px solid var(--ds-color-border);
+  border-radius: 22px;
+  background: var(--ds-color-surface);
+  color: var(--ds-color-text);
+  font: inherit;
+  /* 16 px : iPhone ne zoome pas sur la zone de saisie. */
+  font-size: max(16px, var(--ds-font-size-md));
+  line-height: 1.4;
+  resize: none;
+}
+.chat-tool,
+.chat-send {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  font: inherit;
+  font-size: var(--ds-font-size-lg);
+  cursor: pointer;
+}
+.chat-tool {
+  border: 1px solid var(--ds-color-border);
+  background: var(--ds-color-surface);
+}
+.chat-send {
+  background: var(--ds-color-accent);
+  color: var(--ds-color-background);
+}
+.chat-send:disabled {
+  opacity: 0.5;
+}
+.chat-attach {
+  display: flex;
+  gap: var(--ds-space-2);
+  align-items: center;
+}
+.chat-attach .chat-card {
+  flex: 1;
+}
+.chat-attach-remove {
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--ds-color-border);
+  border-radius: 50%;
+  background: var(--ds-color-surface);
+  color: var(--ds-color-text);
+  font: inherit;
+  cursor: pointer;
+}
+.chat-composer .auth-error:empty {
+  display: none;
+}
+
+/* Fenêtres : choix d'une carte, signalement. */
+.message-card-grid {
+  max-height: 50vh;
+  overflow-y: auto;
+}
+/* Cartes entières (pas le rond des avatars) pour bien les reconnaître. */
+.message-card-grid {
+  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+  grid-auto-rows: auto;
+}
+.avatar-choice.message-card-choice {
+  width: auto;
+  height: auto;
+  aspect-ratio: 63 / 88;
+  border-radius: var(--ds-radius-sm);
+  background: var(--ds-color-surface-muted);
+}
+.avatar-choice.message-card-choice img {
+  position: static;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.message-card-choice span {
+  padding: var(--ds-space-1);
+  font-size: var(--ds-font-size-xs);
+}
+.chat-report-quote {
+  margin: 0;
+  padding: var(--ds-space-2) var(--ds-space-3);
+  border-left: 4px solid var(--ds-color-error);
+  border-radius: var(--ds-radius-sm);
+  background: var(--ds-color-surface-muted);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+/* Motifs serrés : la fenêtre tient sur un écran de téléphone. */
+.chat-report-form .privacy-option {
+  margin: 0;
+  padding: var(--ds-space-2) var(--ds-space-3);
+}
+.chat-report-form select {
+  width: 100%;
+  min-height: 44px;
+}
+
+@media (min-width: 651px) {
+  .chat-composer {
+    margin: 0;
+    border: 1px solid var(--ds-color-border);
+    border-radius: var(--ds-radius-lg);
+    background: var(--ds-color-surface);
+    box-shadow: var(--ds-shadow-card);
+  }
+}
+
+/* Téléphone : dans une conversation, la zone de saisie prend la place de la
+   barre du bas (et du bouton ➕). */
+@media (max-width: 650px) {
+  .chat-view #bottomnav {
+    display: none;
+  }
+  /* Zone de saisie collée au bas de l'écran, même si la conversation est
+     courte ; la page garde la place pour la voir en entier. */
+  .chat-composer {
+    position: fixed;
+    right: 0;
+    left: 0;
+    margin: 0;
+    padding-right: max(var(--ds-space-3), env(safe-area-inset-right));
+    padding-left: max(var(--ds-space-3), env(safe-area-inset-left));
+    box-shadow: var(--ds-shadow-nav);
+  }
+  .chat-page:has(.chat-composer) {
+    padding-bottom: 88px;
+  }
+  .chat-page:has(.chat-attach) {
+    padding-bottom: 170px;
+  }
+  .app-shell.new-nav.chat-view:not(.binder-view) .app {
+    padding-bottom: 0;
+  }
+  .chat-view footer {
+    display: none;
+  }
+}

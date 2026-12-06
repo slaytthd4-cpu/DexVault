@@ -1,0 +1,297 @@
+# Mode Communauté
+
+Fiche de cadrage demandée par le propriétaire le 4 décembre 2026. Inspiration : les fonctions sociales des applis de collection (fil d'activité, profils, défis, messagerie, annonces), refaites à la façon DexVault, avec son identité visuelle.
+
+**Règle du chantier :** tout est d'abord construit et essayé **hors ligne**, sur l'aperçu local (`npm run dev`, faux comptes éphémères, aucune donnée réelle). Rien n'est publié et aucune migration n'est appliquée sur la base d'alwaysdata sans l'accord du propriétaire. On avance **une brique à la fois**, dans l'ordre ci-dessous.
+
+## Ce qui existe déjà (à conserver)
+
+Profil (@pseudo, avatar, vitrine de 3 badges), amis (demandes, invitation par lien, blocage), notifications sur le téléphone, collection d'un ami en lecture seule (seulement s'il l'a ouverte), badges. L'onglet Échanges a été retiré à la demande du propriétaire en novembre 2026 ; il revient dans la Communauté (décision du 4 décembre, plus bas).
+
+## Principes communs
+
+- **Confidentialité d'abord.** Le réglage « Qui peut voir ma collection ? » reste la référence : un joueur à la collection privée n'apparaît dans aucun fil, classement ni profil public. La valeur n'est montrée que s'il a coché « Montrer la valeur de ma collection ». Jamais d'e-mail, de prix d'achat, de notes ni de provenance.
+- **Blocage = disparition.** Un joueur bloqué ne voit plus rien de toi et ne peut plus te contacter.
+- **Sécurité par ligne** (comme les amis) : chaque table nouvelle est protégée dans PostgreSQL, pas seulement dans le code du site. Les lectures croisées passent par des fonctions dédiées qui vérifient l'amitié et la visibilité.
+- **Tout est supprimé avec le compte.**
+- **Identité DexVault** : thème clair blanc, bleu et rouge et thème sombre bleu nuit, variables `--ds-…`, vérifié sur téléphone.
+
+## Les briques
+
+Ce tableau reprend le premier découpage du chantier. L’ordre retenu pour le réseau social figure dans les décisions du 4 décembre après-midi et les sections détaillées donnent l’état de chaque brique.
+
+| #   | Brique                                    | Ce qui change pour l'utilisateur                                                                                                                                                                                                                                                    | Base de données                                                                        | État                                   |
+| --- | ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- | -------------------------------------- |
+| 1   | **Fil d'actu, réactions et « Coucou ! »** | Page « Communauté » (onglet de la barre du bas, et Mon compte en attendant) : nouveautés de ses amis (cartes ajoutées, belles prises, badges, extensions complétées), réactions 👏 🔥 😍, bouton 👋 « Coucou ! » avec notification. Ses propres nouveautés aussi, avec qui a réagi. | Migration 014 : `activities`, `activity_reactions`, `pokes`                            | **En ligne**, réservée au propriétaire |
+| 2   | **Profils publics**                       | Nouveau choix « Tout le monde (lien public) » : page `dexvault.fr/@pseudo` visible sans compte (avatar, vitrine, chiffres clés, plus belles cartes, extensions), bouton « Rejoins-moi sur DexVault », aperçu soigné quand on partage le lien.                                       | Migration à venir : fonction de lecture publique                                       | À faire                                |
+| 3   | **Défis, XP et classement**               | Défis de la semaine (« Ajoute 10 cartes », « Range 20 cartes »…), points d'expérience et niveau de Dresseur, classement de la semaine entre amis (remis à zéro le lundi).                                                                                                           | Migration à venir : `xp_events`, défis de la semaine                                   | À faire                                |
+| 4   | **Messagerie**                            | Conversations privées avec **tout joueur** (réglage « Qui peut m'écrire ? »), demandes de message pour les inconnus, texte et cartes du catalogue, pastille de nouveaux messages, notification, signalement d'un message, blocage depuis la conversation. Détail plus bas.          | Migration 015 : `conversations`, `conversation_members`, `messages`, `message_reports` | **En ligne**, réservée au propriétaire |
+| 5   | **Place de marché**                       | Annonces « à vendre / à échanger » créées depuis ses doubles, recherche par carte, contact du vendeur par la messagerie. DexVault ne gère ni paiement ni envoi.                                                                                                                     | Migration à venir : `listings`                                                         | À faire — décisions à prendre          |
+
+## Décisions du 4 décembre 2026 (après les captures de PokéItem)
+
+Le propriétaire a montré des captures de PokéItem comme modèle **dans les grandes lignes**, en gardant l'identité DexVault. Démo cliquable (faux joueurs, rien d'enregistré) : nouvelle barre du bas, Communauté à onglets, Quêtes, Marché.
+
+| Sujet            | Décision                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | État                 |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
+| **Fil**          | **Ouvert à tous** : onglets « Pour toi » (tous les joueurs), « Abonnements » (amis et joueurs suivis), « Amis » (les nouveautés automatiques de la brique 1). Posts libres avec texte et photos de cartes, réponses, « j'aime », partage, bouton « Suivre ».                                                                                                                                                                                                                                               | Décidé               |
+| **Modération**   | **Validée.** Obligatoire avant d'ouvrir le fil public : ⋯ « Signaler » sur chaque post, échange, annonce et conversation, « Bloquer » en un appui, liste des joueurs bloqués dans Mon compte. Chaque signalement envoie un **e-mail au propriétaire**, et une **page d'administration** réservée au propriétaire permet de masquer un contenu ou de suspendre un compte en un appui.                                                                                                                       | Décidé               |
+| **Échanges**     | **On les remet**, dans la Communauté : « Je cherche / Je propose » avec des cartes du catalogue, repère « Pour moi » (il a mes souhaits ou cherche mes doubles), « Proposer un échange » ouvre une conversation. DexVault ne gère ni envoi ni paiement.                                                                                                                                                                                                                                                    | Décidé               |
+| **Vrai ou faux** | Un joueur montre une carte (recto, verso), la communauté vote Authentique / Contrefaçon pendant 48 h, résultats en pourcentages. Avis de joueurs, pas une expertise.                                                                                                                                                                                                                                                                                                                                       | Proposé dans la démo |
+| **Quêtes et XP** | Quêtes quotidiennes, de collection, sociales et « une seule fois », XP, niveau de Dresseur, saisons avec une récompense cosmétique, classement des amis de la semaine. Rien ne s'achète. Remplace la brique 3.                                                                                                                                                                                                                                                                                             | Proposé dans la démo |
+| **Marché**       | **Option A + B validée.** A : les joueurs publient leurs annonces (photo, prix, état) et peuvent coller leur lien Vinted, eBay ou Leboncoin ; sans lien, on écrit au vendeur. B : en plus, des annonces eBay automatiques par le programme officiel d'eBay (eBay Partner Network, commission possible). **Le propriétaire doit créer le compte partenaire eBay** (les clés ne vont jamais dans GitHub). Vinted n'a pas d'accès officiel : pas d'import automatique. DexVault ne gère ni paiement ni envoi. | Décidé               |
+| **Barre du bas** | **Validée** : Accueil · Classeurs · Scanner · Communauté · Marché, avec un bouton rouge ➕ (ajouter une carte, publier, échanger, vrai ou faux, vendre) — **retiré pour l'instant** (décembre 2026), à remettre plus tard. Mon compte passe sur l'avatar en haut à droite, avec 🔔 notifications et 💬 messages ; Souhaits se range dans Mon compte. **L'Accueil reste inchangé** (pas d'encart Communauté, Quêtes ni Marché).                                                                             | Décidé               |
+
+## Décisions du 4 décembre 2026 (après-midi) : la Communauté façon réseau social
+
+Le propriétaire veut faire de la Communauté un vrai lieu de découverte et d'échange entre collectionneurs. La démo cliquable (faux joueurs) a été complétée et validée (« ça me semble pas trop mal maintenant »).
+
+| Sujet                              | Décision                                                                                                                                                                                                            |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Match automatique des échanges** | **Refusé.** Pas de repère « Pour moi » ni de message pré-rempli avec ses doubles. Le filtre devient « Tout · Mes amis · Mes échanges ». Le joueur choisit lui-même avec qui échanger.                               |
+| **Nouveautés automatiques**        | Cartes ajoutées, badges et extensions complétées restent **dans l'onglet Amis seulement**, jamais dans le fil public « Pour toi ».                                                                                  |
+| **Accueil**                        | Pas de bloc « Au Marché » sur l'Accueil.                                                                                                                                                                            |
+| **Profils de collectionneur**      | Bio, **carte Graal** (« Je l'ai ! Lui écrire »), Pokémon préféré, vitrine, cartes, extensions, abonnés, abonnements, clubs, note d'échangeur et posts. Jamais la valeur, les prix d'achat ni une collection privée. |
+| **Posts**                          | Carte taguée du catalogue (« + Souhaits »), posts d'ouverture de booster (meilleure prise mise en avant), sondages, hashtags cliquables.                                                                            |
+| **Explorer**                       | Hashtags du moment, cartes tendance avec « Qui l'a en double ? » (seulement les joueurs qui montrent leurs doubles), belles prises du jour, « Collectionneurs comme toi » (d'après les profils publics), recherche. |
+| **Clubs**                          | Clubs régionaux (sans adresse), par Pokémon, par époque, entraide ; défi de la semaine avec hashtag ; sondage de la semaine.                                                                                        |
+| **Avis de confiance**              | Après un échange : étoiles et qualités (Fiable, Rapide, Bien emballé, Sympa), visibles sur le profil.                                                                                                               |
+
+**Ordre de construction décidé** (une brique à la fois, réservée aux comptes de test jusqu'à l'ouverture) : 1. Modération ; 2. Profils publics ; 3. Posts et « Suivre » ; 4. Explorer, puis Clubs, puis avis de confiance.
+
+## Questions encore ouvertes
+
+- **Âge** : DexVault ne demande pas l'âge, alors que le fil public et la messagerie touchent des mineurs. Proposition : pas de lien cliquable ni de coordonnées dans les posts, photos de cartes seulement, signalement et blocage en un appui.
+- **Textes légaux** : mettre à jour `dist/confidentialite.html` (et des règles de publication) avant de publier le fil public, les profils publics, les messages et les annonces.
+- **Ordre de construction** : décidé le 4 décembre après-midi (voir plus haut). Restent à placer : échanges, vrai ou faux, quêtes, marché.
+
+## Brique 1 — Fil d'actu, réactions et « Coucou ! »
+
+### Ce que l'on voit
+
+- **Accueil** : **inchangé** (décision du propriétaire). La Communauté aura son onglet dans la nouvelle barre du bas.
+- **Barre du bas** : l'onglet **Communauté** ouvre la page, sur son onglet « Fil ».
+- **Page Communauté** :
+  - en haut, la rangée de ses amis (avatars) : un appui sur 👋 leur fait coucou ;
+  - un rappel si sa collection est privée (« Tes amis ne voient pas tes nouveautés » → réglage) et, sans amis, un bouton pour en ajouter ;
+  - le fil, du plus récent au plus ancien, 30 nouveautés à la fois (« Voir plus ») :
+    - **cartes ajoutées** : « Léo a ajouté 12 cartes », regroupées par jour, avec jusqu'à 6 vignettes (les cartes spéciales d'abord, avec une étincelle) ; un appui sur une vignette ouvre la fiche de la carte ;
+    - **badge** : médaille et nom (« Badge or · Collectionneur », « Badge secret découvert : Vintage »), et **extension complétée** avec son logo ;
+    - **coucou reçu** : « 👋 Léo te fait coucou ! » avec « Répondre 👋 » ;
+  - sous chaque nouveauté, les réactions 👏 🔥 😍 (une par personne, un nouvel appui la retire) ; sur ses propres nouveautés, les prénoms de ceux qui ont réagi, et « Retirer de mon fil ».
+
+### Ce qui est enregistré
+
+- Une nouveauté est envoyée par l'appli **après** l'enregistrement réussi d'une modification de la collection : cartes ajoutées, nouveau niveau de badge, badge secret, extension complétée (100 %).
+- Le serveur vérifie la forme de chaque nouveauté, que les cartes citées sont bien dans la collection enregistrée, et ignore les doublons (un même badge n'apparaît qu'une fois). Rien n'est enregistré si la collection est privée. Badges jamais partagés : Sociable ; Trésorier et Pépite seulement pour les amis qui voient la valeur.
+- Coucou : au plus un par ami toutes les 12 heures, seulement entre amis acceptés.
+- Le fil ne montre que ses amis acceptés dont la collection est ouverte, et ses propres nouveautés. Les nouveautés de plus de 90 jours ne sont plus montrées.
+
+### Impacts
+
+- Nouvelle migration 014 (trois tables, une fonction de lecture du fil). Aucune donnée existante modifiée.
+- Nouvelles adresses `/api/community/…`. Aucune adresse existante modifiée.
+- Nouveaux fichiers `dist/js/core/community.js` et `dist/css/communaute.css`. Petits ajouts dans Mon compte, la navigation et la synchronisation de la collection.
+- Tests : `scripts/test-community.cjs` (sécurité, confidentialité, réactions, coucou), ajouté à `npm test`.
+
+### Publication réservée au propriétaire
+
+**En ligne depuis le 4 décembre 2026** (pull request #180, migration 014 appliquée, publication du commit `8c49960`, qui contenait aussi « Sécuriser les sauvegardes de collection » #179, avec l'accord du propriétaire).
+
+Le propriétaire a demandé (4 décembre 2026) de **mettre en ligne en ne la montrant qu'à lui**. La nouvelle navigation, la Communauté et le Marché sont donc réservés aux comptes de test de `server/dev-access.cjs`, comme les combats : seul le pseudo SlayTthd (ou la liste `ACCES_DEVELOPPEMENT`) les voit ; le serveur refuse `/api/community` aux autres, qui gardent l'ancienne barre du bas et n'envoient aucune nouveauté. Ses nouveautés n'apparaissent que pour ses amis eux-mêmes autorisés : pour essayer le fil à deux, ajouter un second compte de test à `ACCES_DEVELOPPEMENT`.
+
+### Pour publier (plus tard, avec l'accord du propriétaire)
+
+1. Appliquer la migration 014 avec le propriétaire de `myvault_v2` (comme les migrations 008 à 013).
+2. Publier le site.
+3. Vérifier sur deux téléphones : un ajout de carte chez l'un apparaît chez l'autre, réaction, coucou et notification.
+
+## Brique Messagerie
+
+Demandée par le propriétaire le 4 décembre 2026. Ses trois choix :
+
+1. **Tout le monde peut écrire à tout le monde**, pas seulement entre amis.
+2. **Chaque joueur choisit « Qui peut m'écrire ? »** dans ses réglages : **Tout le monde** (par défaut ; le premier message d'un inconnu arrive dans « Demandes »), **Mes amis seulement**, ou **Personne**.
+3. On envoie **du texte (avec emojis) et des cartes du catalogue** (vignette cliquable). **Pas de photo, pas de lien.**
+
+### Ce que l'on voit
+
+- Un bouton **💬** en haut à droite, à côté de l'avatar Mon compte (sur ordinateur : « Messages » dans le menu), avec une pastille rouge du nombre de conversations non lues.
+- **Page Messages** : deux onglets, **Messages** (ses conversations, la plus récente en haut : avatar, nom, début du dernier message, heure, point bleu si non lu) et **Demandes** (premiers messages d'inconnus). **« Nouveau message »** : sur téléphone, un crayon bleu en bas à droite, uniquement sur cette page (demande du propriétaire) ; choisir un ami, ou écrire le @pseudo exact d'un joueur. Liste vide : « Aucune discussion commencée ».
+- **Conversation** : bulles (les siennes à droite en bleu, celles de l'autre à gauche), heure, cartes en vignette (un appui ouvre la fiche). En bas : zone de texte, bouton **🃏** pour joindre une carte, bouton Envoyer. Menu **⋯** : **Signaler**, **Bloquer**, **Supprimer la conversation** (pour soi seulement).
+- **Demande reçue** : « Léo veut t'écrire » avec le premier message, et **Accepter**, **Refuser** ou **Bloquer**. Tant qu'elle n'est pas acceptée, l'autre ne peut pas envoyer d'autre message (un seul message en attente).
+- Depuis la liste de ses amis : un bouton **💬 Écrire**.
+- **Réglages** (Mon compte → ⚙) : **« Qui peut m'écrire ? »**.
+- Notification sur le téléphone : « 💬 Léo : Salut ! T'as la Dracaufeu ? », ou « Léo veut t'écrire » pour une demande. Elle ouvre la conversation.
+
+### Règles
+
+- Il faut avoir choisi son **pseudo** pour écrire ou recevoir des messages.
+- Entre **amis**, la conversation est ouverte tout de suite (sauf si l'autre a choisi « Personne »). Avec un **inconnu**, le premier message est une **demande** (sauf s'il a choisi « Mes amis seulement » ou « Personne » : on ne peut pas lui écrire). La conversation s'ouvre quand il accepte ou répond.
+- **Blocage** (dans un sens ou dans l'autre) : plus aucun message possible, et le joueur bloqué ne peut plus trouver celui qui l'a bloqué. La conversation disparaît chez celui qui bloque. On débloque dans Mon compte → Amis → joueurs bloqués (liste existante).
+- Message : **1 000 caractères au plus**, et/ou **une carte du catalogue**. Les **liens** (adresses de sites) sont refusés, avec une explication. Le texte est toujours affiché tel quel (jamais transformé en lien).
+- Limites contre le spam : 30 nouvelles conversations par heure, 300 messages par heure, 20 demandes en attente au plus.
+- **Signaler un message** : le joueur choisit un motif (insulte ou harcèlement, arnaque, contenu choquant, spam, autre). Le signalement garde une copie du message signalé et, si le réglage `SIGNALEMENTS_EMAIL` est rempli dans `myvault.env`, il **envoie un e-mail au propriétaire** (motif, pseudos, message). Il propose aussi de bloquer. La page d'administration (masquer un message, suspendre un compte) viendra avec la brique « Modération ».
+- **Supprimer une conversation** la retire de sa liste et efface son historique pour soi seulement ; l'autre garde le sien. Un nouveau message la fait réapparaître, vide.
+- Tout est supprimé avec le compte. Le propriétaire peut tout lire pour la sauvegarde.
+
+### Ce qui est enregistré (migration 015)
+
+- `profiles.messages_from` : « Qui peut m'écrire ? » (`everyone`, `friends`, `nobody`).
+- `conversations` : les deux joueurs, qui l'a commencée, sa date. Jamais modifiée.
+- `conversation_members` : pour chaque joueur, ce qui ne regarde que lui (demande acceptée, dernier message lu, historique effacé jusqu'à). Chacun ne modifie que sa ligne.
+- `messages` : expéditeur, texte, carte, date. Lisible seulement par les deux joueurs de la conversation ; l'envoi est vérifié dans PostgreSQL (blocage, réglage de l'autre, demande en attente).
+- `message_reports` : signalements (motif, copie du message). Le joueur ne voit que les siens.
+
+### Impacts
+
+- Nouvelle migration 015 (quatre tables, une colonne de profil, des fonctions de lecture). Aucune donnée existante modifiée.
+- Nouvelles adresses `/api/messages/…`, réservées comme la Communauté aux comptes de test (`server/dev-access.cjs`). Aucune adresse existante modifiée.
+- Nouveaux fichiers `server/messages.cjs`, `server/http/messages-routes.cjs`, `dist/js/core/messages.js`, `dist/css/messages.css`, `scripts/test-messages.cjs` (92 vérifications). Petits ajouts : bouton 💬 de l'en-tête, Réglages, liste des amis, notifications, e-mail de signalement.
+- **Avant d'ouvrir la messagerie à tout le monde** : mettre à jour `dist/confidentialite.html` (messages conservés, signalements), et remplir `SIGNALEMENTS_EMAIL`.
+- **Pour l'essayer en ligne à deux**, les deux comptes doivent être autorisés (`ACCES_DEVELOPPEMENT`), puisque les autres joueurs n'ont pas encore accès aux messages.
+
+**En ligne depuis le 4 décembre 2026**, réservée aux comptes de test : pull request #181, migration 015 appliquée, publication du commit `b00da0e`, avec l'accord du propriétaire.
+
+### Pour publier (avec l'accord du propriétaire)
+
+1. Fusionner la pull request, puis appliquer la migration 015 (comme la 014).
+2. Facultatif : ajouter `SIGNALEMENTS_EMAIL=…` dans `myvault.env` pour recevoir les signalements par e-mail.
+3. Publier le site, puis essayer à deux comptes autorisés (`ACCES_DEVELOPPEMENT`) : message, carte, demande, signalement, notification.
+
+## Brique Modération
+
+Demandée par le propriétaire le 4 décembre 2026 : obligatoire avant d'ouvrir le fil public, les profils publics, les posts et les annonces.
+
+### Ce que l'on voit
+
+- **Fil (onglet Amis)** : sur la nouveauté d'un autre joueur, un bouton **⋯** → **Signaler** (motif : insulte ou harcèlement, arnaque, contenu choquant, spam, autre ; case « Bloquer aussi » cochée) ou **Bloquer**. Le joueur signalé n'est pas prévenu.
+- **Messages** : inchangé (le signalement existait déjà).
+- **Joueurs bloqués** : liste existante dans Mon compte → Mes amis → « Joueurs bloqués », avec « Débloquer ».
+- **Page Modération** (réservée aux modérateurs, c'est-à-dire le propriétaire) : Mon compte → 🛡️ **Modération**. Deux onglets :
+  - **À traiter** : chaque signalement (message ou nouveauté), avec le motif, la copie du contenu, qui a signalé, l'auteur et combien de fois il a déjà été signalé. Trois boutons : **Masquer** (le contenu disparaît pour tout le monde), **Suspendre** (masque le contenu et suspend le compte, avec un motif), **Classer** (rien à faire).
+  - **Comptes suspendus** : nom, motif, date, et **Lever la suspension**.
+- **Compte suspendu** : le joueur peut toujours se connecter et voir sa collection, mais ne peut plus écrire de message, commencer une conversation, réagir, faire coucou, partager ses nouveautés ni demander quelqu'un en ami. Il voit « Ton compte est suspendu… ». Ses nouveautés disparaissent du fil des autres.
+- **E-mail au propriétaire** à chaque signalement (comme pour les messages), si `SIGNALEMENTS_EMAIL` est rempli.
+
+### Règles
+
+- On ne signale que ce qu'on a le droit de voir, et jamais soi-même. Un seul signalement par joueur et par contenu.
+- Seuls les modérateurs lisent les signalements des autres et décident. Un modérateur ne peut pas se suspendre lui-même.
+- Tout est vérifié dans PostgreSQL (sécurité par ligne) : un compte suspendu est refusé par la base elle-même, pas seulement par le site.
+- Masquer ne supprime rien : le contenu reste lisible par le propriétaire pour la sauvegarde. Tout est supprimé avec le compte.
+
+### Ce qui est enregistré (migration 016)
+
+- `moderators` : les comptes modérateurs. La migration y met le compte au pseudo **slaytthd** (le propriétaire), s'il existe.
+- `content_reports` : signalements des nouveautés du fil (et plus tard des posts, profils et annonces), avec une copie du contenu et leur suite (à traiter, masqué, suspendu, classé).
+- `message_reports` : trois colonnes en plus pour la suite donnée (`status`, `handled_by`, `handled_at`). Aucune ligne existante modifiée : les signalements déjà reçus sont « à traiter ».
+- `hidden_content` : contenus masqués (message ou nouveauté).
+- `suspensions` : comptes suspendus, avec le motif et le modérateur.
+- Des règles « compte actif » (politiques restrictives) refusent à un compte suspendu d'écrire dans les messages, conversations, nouveautés, réactions, coucous et demandes d'ami.
+- `community_feed()`, `activity_visible()` et `my_conversations()` sont remplacées à l'identique, avec en plus : sans contenu masqué ni nouveautés d'un compte suspendu.
+- Nouvelles fonctions : `is_moderator()`, `is_suspended()`, `activity_for_report()`, `moderation_queue()`, `moderation_suspended()`.
+
+### Impacts
+
+- Nouvelle migration 016. Aucune donnée existante modifiée ou supprimée.
+- Nouvelles adresses : `POST /api/community/report` (réservée aux comptes de test comme la Communauté), `/api/moderation/…` (réservées aux modérateurs, vérifié dans la base). `/api/auth/session` dit en plus si le compte est modérateur.
+- Nouveaux fichiers `server/moderation.cjs`, `server/http/moderation-routes.cjs`, `dist/js/core/moderation.js`, `dist/css/moderation.css`, `scripts/test-moderation.cjs`. Petits ajouts : fil (⋯), Mon compte (entrée Modération), e-mail de signalement, message d'erreur « compte suspendu », messages masqués.
+
+**En ligne depuis le 4 décembre 2026**, réservée aux comptes de test : pull request #184, migration 016 appliquée, publication du commit `aa6b4ae`, avec l'accord du propriétaire.
+
+### Pour publier (avec l'accord du propriétaire)
+
+1. Fusionner la pull request, puis appliquer la migration 016 avec le propriétaire de `myvault_v2` (comme les migrations 014 et 015). Vérifier : `SELECT count(*) FROM myvault.moderators;` doit valoir 1.
+2. Publier le site.
+3. Essayer avec deux comptes de test : signaler une nouveauté, la masquer depuis Modération, suspendre puis lever la suspension.
+
+## Brique Profils publics
+
+**En ligne depuis le 4 décembre 2026**, réservée aux comptes de test. La pull request #186 a introduit les profils et les abonnements (migration 017). La pull request #187 a intégré la carte de profil à Mon compte.
+
+Demandée par le propriétaire le 4 décembre 2026, avec une capture de PokéItem comme modèle **dans les grandes lignes** (bannière, avatar, nom, abonnés, Suivre / Message / ⋯, tuiles de chiffres), refaite avec l'identité DexVault. Ses choix :
+
+1. **Valeur** : affichée seulement si le joueur a coché « Montrer la valeur de ma collection ».
+2. **Pas de liens** vers d'autres réseaux (Discord, Instagram…) : le bouton Message suffit, plus sûr pour les mineurs. Les adresses de sites sont refusées dans la bio.
+3. **Lien public** `dexvault.fr/@pseudo` (visible sans compte) **seulement si le joueur l'active**.
+4. **Suivre, abonnés et abonnements** construits maintenant, avec le profil.
+
+### Ce que l'on voit
+
+- **Page profil** : bannière (un des décors DexVault, jour et nuit), avatar, nom, @pseudo, « Membre depuis 2026 », abonnés et abonnements, boutons **Suivre** (ou « Abonné ✓ »), **Message** et **⋯** (Signaler, Bloquer). Sur son propre profil : **Modifier mon profil** et **Partager**.
+- **Bio** (160 caractères, sans lien), **Pokémon préféré**, **carte Graal** (« Je l'ai ! Lui écrire »), **vitrine** de 4 cartes et vitrine de badges existante.
+- **Tuiles** : Valeur (si le joueur l'accepte), Cartes, Extensions, Doublons, Souhaits. « Scellés » de la capture n'existe pas : DexVault ne compte pas les produits scellés. Si la collection est privée, les tuiles sont remplacées par « Collection privée ».
+- **Voir sa collection** : si vous êtes amis et que sa collection est ouverte (page existante « Collection d'un ami »).
+- **Accès** : depuis le fil (avatar ou nom). **Un seul profil** (demande du propriétaire, 4 décembre 2026) : pour les comptes de test, la carte de profil remplace la carte de Dresseur en haut de **Mon compte**. L’avatar, « Modifier » et « Modifier mon profil » dans les Réglages ouvrent le même formulaire. Il comporte « Identité » (nom, pseudo, avatar), « Vitrine » (bio, Pokémon préféré, bannière, carte Graal, cartes de la vitrine) et « Visibilité » (qui peut voir le profil et les publications). Les changements sont conservés d’un onglet à l’autre et un seul bouton « Enregistrer », visible en bas, les applique ensemble. La puce de confidentialité ouvre le réglage de la collection. Mes souhaits, Mes badges, la Modération et Mes amis figurent sous la carte. Les chiffres viennent de l'appareil et la valeur estimée est toujours affichée (« visible par toi seul » si elle est cachée aux autres).
+- **Réglage « Qui peut voir mon profil ? »** : **Mes amis** (par défaut, rien ne change pour les comptes existants), **Tous les joueurs DexVault**, **Tout le monde (lien public)**.
+- **Mon compte** : le salon sert de décor unique. La bannière choisie dans « Modifier » apparaît sur le profil vu par les autres. Sur téléphone, l’avatar est à côté du nom et les boutons sont alignés. La liste Publications reste ouverte quand Mon compte s’actualise.
+- **Page publique** `dexvault.fr/@pseudo` (si « Tout le monde ») : la même chose sans les boutons, avec « Rejoins-moi sur DexVault » et un aperçu soigné quand on partage le lien.
+
+### Règles
+
+- On ne voit jamais un profil si l'un des deux a bloqué l'autre, ni celui d'un compte suspendu.
+- On ne peut suivre qu'un joueur dont on voit le profil, et il faut avoir un pseudo. 2 000 abonnements au plus. Un joueur peut retirer un abonné.
+- Jamais l'e-mail, les prix d'achat, les notes ni la provenance ; les chiffres sont calculés par la base à partir de la collection enregistrée.
+- Tout est supprimé avec le compte.
+
+### Ce qui est enregistré (migration 017)
+
+- `profiles` : `profile_visibility` (`friends` par défaut, `players`, `public`), `bio`, `favorite_pokemon`, `grail_card_id`, `showcase_cards` (4 au plus), `banner`.
+- `follows` : qui suit qui. Chacun ne voit que les lignes qui le concernent ; un compte suspendu ne peut plus suivre.
+- Fonctions : `profile_visible()`, `player_profile()`, `player_by_handle()`, `public_profile()` (seulement les profils « Tout le monde »), qui rendent les chiffres (cartes, doublons, extensions, souhaits, valeur si acceptée) sans jamais rendre la collection elle-même.
+
+### Impacts
+
+- Nouvelle migration 017. Aucune donnée existante modifiée : tous les profils restent « Mes amis ».
+- Nouvelles adresses `/api/players/…`, réservées aux comptes de test pendant le développement, et page `/@pseudo` (seulement pour les profils publics des comptes de test pendant le développement).
+- Nouveaux fichiers `server/players.cjs`, `server/http/players-routes.cjs`, `dist/js/core/player-profile.js`, `dist/css/profil.css`, `scripts/test-players.cjs`. Petits ajouts : fil (avatar cliquable), Mon compte.
+- **Avant d'ouvrir à tous** : mettre à jour `dist/confidentialite.html` (profils publics, abonnements).
+
+## Brique 3 — Posts et Suivre
+
+**Plan validé le 4 décembre 2026.** L’essai utilise des comptes fictifs en local, puis la brique reste réservée aux comptes de test de `server/dev-access.cjs`.
+
+### Ce que l’on verra
+
+- Dans le **Fil** de la Communauté, **Pour toi** montre les publications des joueurs auxquelles tu as accès. **Abonnements** rassemble les publications de tes amis et des joueurs que tu suis, une seule fois si une personne est dans les deux groupes. **Amis** garde le fil actuel, avec ses cartes ajoutées, badges, extensions complétées, réactions et « Coucou ! ». Les nouveautés automatiques restent dans **Amis**, y compris quand elles concernent un joueur suivi. Les notifications « Coucou ! » y conduisent directement.
+- **Publier**, dans la Communauté, ouvre une fenêtre pour écrire un texte, montrer une trouvaille avec **Ma prise** et joindre des cartes du catalogue ou des photos de cartes, raconter une **ouverture de booster** en choisissant la carte à mettre en avant, ou créer un **sondage**. Un appui sur une carte ouvre sa fiche. **+ Souhaits** utilise le parcours habituel d’ajout à tes listes.
+- Sous une publication, **J’aime** s’active ou se retire, **Répondre** ouvre les réponses au même endroit et **Partager** copie ou partage un lien DexVault vers la publication. Le lien garde les mêmes droits d’accès que le fil et son aperçu ne dévoile aucun contenu à un visiteur. Un **#hashtag** ouvre un filtre qui affiche les publications visibles portant ce mot-clé.
+- Le nom et l’avatar mènent au profil existant lorsque son réglage le permet. Le bouton **Suivre** réutilise les abonnements déjà enregistrés. La liste **Publications** du profil, dans l’appli connectée, applique les mêmes droits que le fil. L’auteur peut retirer sa propre publication ou sa propre réponse.
+- Le menu **⋯** donne accès à **Signaler** et **Bloquer** sur chaque publication et réponse. Dans ce menu, un appui ouvre le choix du motif ou bloque le joueur. Le menu du profil permet déjà de bloquer. Il proposera aussi de signaler le profil. Les signalements arrivent dans **Mon compte → Modération**, avec le motif et une copie du contenu. L’e-mail de signalement reprend le fonctionnement actuel. Les nouveautés du fil Amis et les messages gardent leurs actions de modération.
+
+### Règles et confidentialité
+
+- Tout accès à une publication ou une réponse, y compris via un lien, un hashtag ou un profil, exige une connexion et les droits correspondants. Une réponse suit le réglage de profil de son auteur et reste accessible seulement aux joueurs qui peuvent aussi lire la publication. Un blocage dans un sens ou dans l’autre coupe l’accès au contenu concerné et les interactions. Un contenu masqué disparaît des listes, des liens et des compteurs visibles. Un compte suspendu ne peut ni publier, ni répondre, ni aimer, ni voter, ni suivre, et ses publications et réponses disparaissent des vues des autres.
+- Le joueur peut joindre des cartes du catalogue et ses propres photos de cartes. Les publications ne rendent visibles ni la collection privée, ni sa valeur, ni les prix d’achat, ni les notes ou la provenance. La valeur dans les vues de profil reste soumise au choix « Montrer la valeur de ma collection ».
+- Les adresses de sites et de réseaux sociaux, les adresses e-mail et les numéros de téléphone sont refusés dans les textes des publications, réponses, questions et choix de sondage. Les profils et messages conservent leurs contrôles de liens. Les textes des joueurs sont affichés comme du texte. Les liens DexVault de partage sont produits par l’appli. Le formulaire demande de cadrer uniquement les cartes et de vérifier qu’aucune coordonnée n’est visible dans la photo. Une coordonnée visible dans une image relève du signalement.
+- L’Accueil ne reçoit aucun bloc Marché. La suite du chantier reste **Explorer**, puis **Clubs**, puis **Avis de confiance**. Les échanges restent choisis par les joueurs.
+
+### Impacts et vérifications
+
+- **Base** : nouvelle migration **018** pour les publications, cartes associées, photos, hashtags, réponses, mentions J’aime, choix et votes. Sécurité par ligne sur chaque nouvelle table et fonctions `SECURITY DEFINER` avec vérification des droits. Prévoir un seul J’aime et un seul vote par personne et par publication, des limites d’envoi et la suppression des données liées lors de la fermeture d’un compte. Réutiliser les données de `follows` de la migration 017.
+- **Modération** : la migration 018 étend `content_reports` et `hidden_content` aux publications, réponses et profils. La base vérifie que le contenu signalé est visible, que le joueur ne se signale pas lui-même et qu’un signalement n’est enregistré qu’une fois par joueur et par contenu. Réutiliser les suspensions, la file de traitement et les actions **Masquer**, **Suspendre** et **Classer**. Vérifier le masquage d’un profil dans l’appli et sur `/@pseudo`, ainsi que l’effacement des copies des nouveaux contenus signalés à la suppression du compte. Conserver les données existantes et les fichiers des migrations 014 à 017.
+- **Serveur et écrans** : routes de publication sous `/api/community/`, avec les contrôles de session, d’accès aux tests et de protection des envois déjà utilisés. Les réponses réservées à une session ne sont pas conservées hors ligne. Ajouter 018 à l’aperçu local `npm run dev`. Fil paginé, écran pensé pour le téléphone, styles `--ds-…` de `dist/css/theme.css`, vérifications en clair et sombre, et `?v=` augmenté dans `server/collection.html` pour les fichiers JS/CSS modifiés.
+- **Tests** : ajouter `scripts/test-posts.cjs` à `npm test` sur le modèle de `scripts/test-players.cjs`. Vérifier les trois onglets, les cartes et hashtags, les droits et blocages dans les deux sens, la suspension, le masquage, les signalements, les limites, les votes, les liens partagés et la suppression de compte. Exécuter `npm test`, `npm run format:check` et vérifier la CI GitHub sur la pull request de `feature/posts-et-suivre` vers `main`.
+- **Mise en ligne de test** : sur le site d'essai, avec l'accord du propriétaire (voir [BETA.md](BETA.md)).
+
+### Choix validés
+
+1. **Visibilité** : les publications suivent le réglage du profil. « Mes amis » réserve les publications aux amis. « Tous les joueurs » et « Tout le monde » les ouvrent aux joueurs connectés.
+2. **Collection privée** : le joueur peut publier volontairement et garde sa collection privée.
+3. **Images** : cartes du catalogue et photos de cartes prises par les joueurs. Deux photos par publication, redimensionnées et débarrassées de leurs métadonnées. Elles sont visibles avec les mêmes droits que la publication et disparaissent du fil si elle est retirée. En cas de signalement, la copie jointe au signalement reste accessible aux modérateurs jusqu’à la fermeture du compte. Prévenir les joueurs de cette conservation dans la politique de confidentialité avant l’ouverture à tous.
+4. **Coordonnées** : refuser les adresses e-mail et les numéros de téléphone en plus des liens externes dans les publications et les réponses.
+5. **Ordre** : les publications les plus récentes d’abord dans « Pour toi » et « Abonnements ».
+6. **Sondages** : de 2 à 4 choix, un vote par joueur, fermeture après 7 jours. Résultats après le vote ou à la fermeture.
+
+## Brique 4 — Explorer
+
+### Plan et impacts
+
+- Ajouter **Explorer** à la Communauté réservée aux comptes de test. L’accueil d’Explorer affiche les **hashtags du moment**, les **cartes tendance**, les **belles prises du jour** et des **collectionneurs comme toi**. Une recherche permet de retrouver des cartes du catalogue, des hashtags et des joueurs.
+- Pour cette première version, les tendances comptent les publications visibles des sept derniers jours. Les belles prises et ouvertures visibles des dernières 24 heures sont classées par mentions J’aime visibles, puis par date. Un appui ouvre le hashtag, la fiche de la carte, le profil ou la publication concernée.
+- Les suggestions rapprochent les goûts renseignés sur les profils (Pokémon préféré, carte Graal et cartes en vitrine). Elles écartent les joueurs que tu suis déjà et ne consultent ni les souhaits ni la collection privée.
+- **Qui l’a en double ?** répond pour la carte demandée. Chaque joueur peut activer ou couper depuis Explorer ce partage, désactivé par défaut. Quand il l’active, les joueurs connectés qui peuvent voir son profil peuvent le retrouver pour une carte précise, même si sa collection est privée. La même carte dans deux versions différentes ne constitue pas un double. Aucun match automatique d’échange.
+- Les résultats et les tendances suivent les droits existants sur les profils et les publications, y compris les blocages, suspensions, masquages et l’accès aux comptes de test. Le menu « ⋯ » reprend Signaler et Bloquer sur les prises et les profils. Les doubles n’indiquent ni quantité, ni valeur, ni contenu du reste de la collection.
+- Migration **019** pour le choix de partager les doubles et les fonctions de lecture en PostgreSQL. Réutiliser les contrôles de visibilité de la migration 018 et les protections du serveur. L’aperçu local utilise des comptes fictifs. Ajouter `scripts/test-explorer.cjs` à `npm test`, passer Prettier et vérifier les deux thèmes sur téléphone.
+- Demander l’accord avant la fusion, l’application de 019 et la publication, dans cet ordre. Avant l’ouverture à tous, ajouter les détails d’Explorer et du partage des doubles à la politique de confidentialité.

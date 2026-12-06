@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- Logo DexVault pour Android (icône adaptative) : même dessin, réduit à 80 % pour rester entier dans les ronds et les gouttes. Source : myvault.svg. -->
+  <defs>
+    <linearGradient id="fond" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3a9bff"/><stop offset="0.55" stop-color="#1767ea"/><stop offset="1" stop-color="#0c3fb8"/>
+    </linearGradient>
+    <linearGradient id="acier" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f5f8ff"/><stop offset="1" stop-color="#a9b6cf"/>
+    </linearGradient>
+    <linearGradient id="blanc" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dfe6f2"/>
+    </linearGradient>
+    <linearGradient id="carte" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#168dff"/><stop offset="0.5" stop-color="#18cbd5"/><stop offset="1" stop-color="#39ed98"/>
+    </linearGradient>
+    <linearGradient id="orange" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffd45c"/><stop offset="1" stop-color="#ff8a3d"/>
+    </linearGradient>
+    <linearGradient id="violet" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff7ab0"/><stop offset="1" stop-color="#a45cff"/>
+    </linearGradient>
+    <linearGradient id="holo" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff7ab0"/><stop offset="0.25" stop-color="#ffd45c"/><stop offset="0.5" stop-color="#39ed98"/><stop offset="0.75" stop-color="#18cbd5"/><stop offset="1" stop-color="#a45cff"/>
+    </linearGradient>
+    <linearGradient id="nuit" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#243b78"/><stop offset="1" stop-color="#13204a"/>
+    </linearGradient>
+    <linearGradient id="vitre" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.55"/><stop offset="1" stop-color="#ffffff" stop-opacity="0.18"/>
+    </linearGradient>
+    <radialGradient id="reflet" cx="0.3" cy="0.2" r="0.75">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#fond)"/>
+  <g transform="translate(256 256) scale(0.8) translate(-256 -256)">
+  <circle cx="256" cy="256" r="236" fill="none" stroke="#fff" stroke-opacity="0.1" stroke-width="34"/>
+  <ellipse cx="256" cy="414" rx="140" ry="16" fill="#06215f" opacity="0.35"/>
+  <g transform="rotate(-24 256 420)"><rect x="181.0" y="176" width="150" height="212" rx="16" fill="#13204a"/>
+    <rect x="189.0" y="184" width="134" height="196" rx="12" fill="url(#violet)"/>
+    <rect x="199.0" y="194" width="114" height="176" rx="8" fill="url(#violet)"/></g>
+  <g transform="rotate(24 256 420)"><rect x="181.0" y="176" width="150" height="212" rx="16" fill="#13204a"/>
+    <rect x="189.0" y="184" width="134" height="196" rx="12" fill="url(#orange)"/>
+    <rect x="199.0" y="194" width="114" height="176" rx="8" fill="url(#orange)"/></g>
+  <g><rect x="181.0" y="176" width="150" height="212" rx="16" fill="#13204a"/>
+    <rect x="189.0" y="184" width="134" height="196" rx="12" fill="url(#carte)"/>
+    <rect x="199.0" y="194" width="114" height="176" rx="8" fill="url(#blanc)"/>
+    <rect x="209.0" y="206" width="94" height="86" rx="8" fill="url(#carte)"/>
+    <path d="M256 219Q262.0 243.0 286 249Q262.0 255.0 256 279Q250.0 255.0 226 249Q250.0 243.0 256 219z" fill="#fff"/>
+    <rect x="209.0" y="306" width="94" height="10" rx="5" fill="#13204a" fill-opacity="0.75"/>
+    <rect x="209.0" y="326" width="61" height="10" rx="5" fill="#13204a" fill-opacity="0.35"/>
+    <rect x="199.0" y="194" width="114" height="176" rx="8" fill="url(#reflet)"/></g>
+  <path d="M396 78Q402.8 105.2 430 112Q402.8 118.8 396 146Q389.2 118.8 362 112Q389.2 105.2 396 78z" fill="#ffd45c"/>
+  </g>
+</svg>

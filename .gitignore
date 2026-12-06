@@ -1,0 +1,32 @@
+node_modules/
+.env
+.env.*
+*.env
+!server/.env.example
+*.log
+
+# Configuration locale et secrets
+myvault.env
+**/myvault.env
+*.pem
+*.key
+
+# Éditeurs / système
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+coverage/
+
+# Archives et exports hors Git
+*.bak
+*.sql.gz
+*.zip
+__pycache__/
+
+# Appli Android : projet fabriqué et clé de signature (jamais dans Git)
+android/projet/
+android/cle/
+*.jks
+*.keystore
+

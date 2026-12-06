@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Plan du site pour Google : les pages publiques de DexVault (présentation et connexion). -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://dexvault.fr/</loc>
+  </url>
+  <url>
+    <loc>https://dexvault.fr/connexion</loc>
+  </url>
+  <url>
+    <loc>https://dexvault.fr/confidentialite</loc>
+  </url>
+  <url>
+    <loc>https://dexvault.fr/supprimer-compte</loc>
+  </url>
+</urlset>

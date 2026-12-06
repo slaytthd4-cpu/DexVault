@@ -1,0 +1,502 @@
+/* Communauté (dist/js/core/community.js, docs/COMMUNAUTE.md) : fil d'actu des
+   amis, réactions et « Coucou ! ». Uniquement les variables --ds-… de
+   css/theme.css : les thèmes clair et sombre s'appliquent d'eux-mêmes. */
+
+.community-page {
+  display: grid;
+  gap: var(--ds-space-3);
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.community-hero {
+  display: block;
+  padding: var(--ds-space-4);
+  border: 1px solid var(--ds-color-border);
+  border-radius: var(--ds-radius-lg);
+  background: var(--ds-color-surface);
+  box-shadow: var(--ds-shadow-card);
+}
+.community-hero h2 {
+  margin: 0 0 var(--ds-space-1);
+  color: var(--ds-color-text);
+  font-size: var(--ds-font-size-lg);
+}
+.community-hero p {
+  margin: 0;
+  color: var(--ds-color-text-muted);
+  font-size: var(--ds-font-size-sm);
+}
+
+/* Rangée des amis : avatar, prénom, bouton 👋. */
+.community-friends {
+  display: flex;
+  gap: var(--ds-space-2);
+  padding: var(--ds-space-1) var(--ds-space-1) var(--ds-space-2);
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+.community-friends::-webkit-scrollbar {
+  display: none;
+}
+.community-friend {
+  position: relative;
+  display: grid;
+  flex: none;
+  justify-items: center;
+  gap: var(--ds-space-1);
+  width: 74px;
+  padding: var(--ds-space-2) var(--ds-space-1);
+  border: 1px solid var(--ds-color-border);
+  border-radius: var(--ds-radius-md);
+  background: var(--ds-color-surface);
+  scroll-snap-align: start;
+}
+.community-friend > span:not(.account-avatar) {
+  overflow: hidden;
+  width: 100%;
+  color: var(--ds-color-text);
+  font-size: var(--ds-font-size-xs);
+  font-weight: 700;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.community-wave {
+  position: absolute;
+  top: 34px;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 2px solid var(--ds-color-surface);
+  border-radius: 50%;
+  background: var(--ds-color-surface-muted);
+  box-shadow: var(--ds-shadow-card);
+  font-size: var(--ds-font-size-sm);
+  cursor: pointer;
+}
+.community-wave:not(:disabled):active {
+  transform: scale(0.9) rotate(-12deg);
+}
+.community-wave:disabled {
+  border-color: var(--ds-color-success);
+  background: var(--ds-color-surface);
+  color: var(--ds-color-success);
+  font-weight: 800;
+  cursor: default;
+}
+
+/* Encadrés : collection privée, pas encore d'amis. */
+.community-notice {
+  display: grid;
+  gap: var(--ds-space-2);
+  padding: var(--ds-space-3) var(--ds-space-4);
+  border: 1px dashed var(--ds-color-border);
+  border-radius: var(--ds-radius-lg);
+  background: var(--ds-color-surface-muted);
+}
+.community-notice p {
+  margin: 0;
+  color: var(--ds-color-text);
+  font-size: var(--ds-font-size-sm);
+}
+.community-notice button {
+  justify-self: start;
+}
+
+/* Le fil. */
+.community-feed {
+  display: grid;
+  gap: var(--ds-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.community-item {
+  display: grid;
+  gap: var(--ds-space-2);
+  padding: var(--ds-space-3);
+  border: 1px solid var(--ds-color-border);
+  border-radius: var(--ds-radius-lg);
+  background: var(--ds-color-surface);
+  box-shadow: var(--ds-shadow-card);
+}
+.community-item.fresh {
+  border-color: var(--ds-color-accent);
+  box-shadow:
+    inset 4px 0 0 var(--ds-color-accent),
+    var(--ds-shadow-card);
+}
+.community-head {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-3);
+}
+.community-head .account-avatar.small {
+  width: 40px;
+  height: 40px;
+}
+.community-head p {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+  margin: 0;
+}
+.community-head p > span {
+  color: var(--ds-color-text);
+  font-size: var(--ds-font-size-sm);
+  line-height: 1.35;
+}
+.community-head small {
+  color: var(--ds-color-text-muted);
+  font-size: var(--ds-font-size-xs);
+}
+.community-hint {
+  margin: 0;
+  color: var(--ds-color-text-muted);
+  font-size: var(--ds-font-size-xs);
+}
+
+/* Vignettes des cartes ajoutées. */
+.community-cards {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--ds-space-2);
+}
+.community-card {
+  position: relative;
+  aspect-ratio: 63 / 88;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--ds-color-border);
+  border-radius: 6px;
+  background: var(--ds-color-surface-muted);
+  cursor: pointer;
+}
+.community-card img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.community-card > span {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  padding: 2px;
+  color: var(--ds-color-text-muted);
+  font-size: 9px;
+}
+.community-card.special {
+  border-color: var(--ds-color-warning);
+  box-shadow: 0 0 0 1px var(--ds-color-warning);
+}
+.community-card > i {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  font-size: 12px;
+  font-style: normal;
+  filter: drop-shadow(0 1px 1px #0008);
+}
+
+/* Réactions. */
+.community-reactions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-2);
+}
+.community-react,
+.community-poke-back,
+.community-more {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-space-1);
+  min-height: 36px;
+  padding: 0 var(--ds-space-3);
+  border: 1px solid var(--ds-color-border);
+  border-radius: 999px;
+  background: var(--ds-color-surface-muted);
+  color: var(--ds-color-text);
+  font: inherit;
+  font-size: var(--ds-font-size-sm);
+  cursor: pointer;
+}
+.community-react span {
+  font-size: var(--ds-font-size-md);
+}
+.community-react small {
+  font-weight: 800;
+}
+.community-react.on {
+  border-color: var(--ds-color-accent);
+  color: var(--ds-color-accent);
+  box-shadow: inset 0 0 0 1px var(--ds-color-accent);
+}
+.community-react.on span {
+  animation: community-pop 0.35s ease-out;
+}
+.community-more {
+  margin-left: auto;
+  padding: 0 var(--ds-space-3);
+  color: var(--ds-color-text-muted);
+  font-weight: 800;
+}
+.community-poke-back {
+  border-color: var(--ds-color-accent);
+  color: var(--ds-color-accent);
+  font-weight: 800;
+}
+.community-poke-back:disabled {
+  border-color: var(--ds-color-border);
+  color: var(--ds-color-success);
+  cursor: default;
+}
+.community-who {
+  margin: 0;
+  color: var(--ds-color-text-muted);
+  font-size: var(--ds-font-size-xs);
+}
+.community-load-more {
+  justify-self: center;
+}
+.community-empty {
+  text-align: center;
+}
+@keyframes community-pop {
+  50% {
+    transform: scale(1.35);
+  }
+}
+
+@media (max-width: 380px) {
+  .community-cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .community-react.on span {
+    animation: none;
+  }
+}
+
+/* Onglets de la Communauté. */
+.community-tabs {
+  display: flex;
+  gap: var(--ds-space-2);
+  margin: 0 calc(-1 * var(--ds-space-4));
+  padding: var(--ds-space-1) var(--ds-space-4) var(--ds-space-2);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.community-tabs::-webkit-scrollbar {
+  display: none;
+}
+.community-tab {
+  flex: none;
+  min-height: 40px;
+  padding: 0 var(--ds-space-4);
+  border: 1px solid var(--ds-color-border);
+  border-radius: 999px;
+  background: var(--ds-color-surface);
+  color: var(--ds-color-text);
+  font: inherit;
+  font-size: var(--ds-font-size-sm);
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.community-tab[aria-selected="true"] {
+  border-color: var(--ds-color-accent);
+  background: var(--ds-color-accent);
+  color: var(--ds-color-background);
+}
+
+/* Onglets et pages pas encore construits. */
+.community-soon {
+  display: grid;
+  gap: var(--ds-space-2);
+  justify-items: start;
+  padding: var(--ds-space-5) var(--ds-space-4);
+  border: 1px dashed var(--ds-color-border);
+  border-radius: var(--ds-radius-lg);
+  background: var(--ds-color-surface-muted);
+}
+.community-soon h2 {
+  margin: 0;
+  color: var(--ds-color-text);
+  font-size: var(--ds-font-size-lg);
+}
+.community-soon p {
+  margin: 0;
+  color: var(--ds-color-text-muted);
+  font-size: var(--ds-font-size-sm);
+}
+.community-soon-tag {
+  padding: 2px var(--ds-space-2);
+  border-radius: 999px;
+  background: var(--ds-color-error);
+  color: #fff;
+  font-size: var(--ds-font-size-xs);
+  font-weight: 800;
+}
+
+/* Menu « Créer » du bouton ➕ (core/create-menu.js). */
+.create-menu {
+  display: grid;
+  gap: var(--ds-space-2);
+}
+.create-menu button {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-3);
+  min-height: 52px;
+  padding: 0 var(--ds-space-4);
+  border: 1px solid var(--ds-color-border);
+  border-radius: var(--ds-radius-md);
+  background: var(--ds-color-surface-muted);
+  color: var(--ds-color-text);
+  font: inherit;
+  font-weight: 800;
+  text-align: left;
+  cursor: pointer;
+}
+.create-menu button > span {
+  font-size: var(--ds-font-size-lg);
+}
+.create-menu button:disabled {
+  color: var(--ds-color-text-muted);
+  cursor: default;
+  opacity: 0.75;
+}
+.create-menu small {
+  margin-left: auto;
+  padding: 2px var(--ds-space-2);
+  border-radius: 999px;
+  background: var(--ds-color-surface);
+  font-size: var(--ds-font-size-xs);
+}
+
+/* Nouvelle barre du bas (docs/COMMUNAUTE.md) : Mon compte passe sur l'avatar
+   en haut à droite, et un bouton rouge ➕ ouvre le menu « Créer »
+   (core/create-menu.js). Téléphone seulement : l'ordinateur garde son menu. Ici et non dans
+   navigation.css, pour que scripts/themes.cjs ne convertisse pas ces couleurs. */
+.header-account {
+  position: absolute;
+  top: calc(env(safe-area-inset-top, 0px) + var(--ds-space-3));
+  right: max(var(--ds-space-3), env(safe-area-inset-right));
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 2px solid var(--ds-color-surface);
+  border-radius: 50%;
+  background: var(--ds-color-surface);
+  color: var(--ds-color-text);
+  box-shadow:
+    var(--ds-shadow-card),
+    0 2px 10px #0003;
+  cursor: pointer;
+}
+.header-account .account-avatar {
+  width: 100%;
+  height: 100%;
+  font-size: var(--ds-font-size-md);
+}
+.header-account .nav-icon {
+  width: 24px;
+  height: 24px;
+}
+.header-account[aria-current="page"] {
+  border-color: var(--ds-color-error);
+}
+.header-account .nav-badge {
+  top: -4px;
+  right: -6px;
+}
+
+.create-button {
+  position: fixed;
+  right: max(var(--ds-space-4), env(safe-area-inset-right));
+  bottom: calc(var(--dock-top) + var(--ds-space-3));
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  padding: 0;
+  border: 3px solid var(--ds-color-background);
+  border-radius: 50%;
+  background: var(--ds-color-error);
+  color: #fff;
+  box-shadow:
+    var(--ds-shadow-card),
+    0 8px 20px -8px var(--ds-color-error);
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+/* Page Messages : crayon « Nouveau message », bleu comme les boutons
+   principaux (core/create-menu.js). */
+.create-button[data-create-mode="write"] {
+  background: linear-gradient(
+    160deg,
+    var(--ds-brand-blue),
+    color-mix(in srgb, var(--ds-brand-blue) 78%, #000)
+  );
+  box-shadow:
+    var(--ds-shadow-card),
+    0 8px 20px -8px var(--ds-brand-blue);
+}
+.create-button[data-create-mode="write"]:active {
+  transform: scale(0.92);
+}
+.create-button[hidden] {
+  display: none;
+}
+.create-button svg {
+  width: 28px;
+  height: 28px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+.create-button:active {
+  transform: scale(0.92) rotate(45deg);
+}
+
+@media (min-width: 651px) {
+  .header-account,
+  .create-button,
+  .mobile-only {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .create-button {
+    transition: none;
+  }
+}
+
+/* Nouvelle navigation réservée aux comptes de test : les boutons cachés
+   (attribut hidden) le restent malgré leur display. */
+#bottomnav [hidden],
+#desktopnav [hidden],
+.header-account[hidden] {
+  display: none;
+}
+
+/* Sur téléphone, le bas de chaque page remonte au-dessus du bouton ➕. */
+@media (max-width: 650px) {
+  .app-shell.new-nav:not(.binder-view) .app {
+    padding-bottom: calc(var(--dock-top) + 84px);
+  }
+}

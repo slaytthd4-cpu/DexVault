@@ -1,0 +1,149 @@
+/* Modération (docs/COMMUNAUTE.md, « Brique Modération ») : page réservée aux
+   modérateurs (Mon compte → 🛡️ Modération), et menu ⋯ des nouveautés du fil.
+   Couleurs et tailles : variables --ds-… de css/theme.css (clair et sombre). */
+.moderation-page {
+  display: grid;
+  gap: var(--ds-space-3);
+  padding-bottom: var(--ds-space-8);
+}
+.moderation-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--ds-space-1);
+  padding: var(--ds-space-1);
+  border: 1px solid var(--ds-color-border);
+  border-radius: 999px;
+  background: var(--ds-color-surface-muted);
+}
+.moderation-tab {
+  display: flex;
+  gap: var(--ds-space-2);
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 var(--ds-space-3);
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--ds-color-text);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+.moderation-tab[aria-selected="true"] {
+  background: var(--ds-color-accent);
+  color: var(--ds-color-background);
+}
+.moderation-count {
+  min-width: 22px;
+  padding: 0 var(--ds-space-1);
+  border-radius: 999px;
+  background: var(--ds-color-error);
+  color: var(--ds-color-surface);
+  font-size: var(--ds-font-size-xs);
+  line-height: 22px;
+  text-align: center;
+}
+.moderation-list {
+  display: grid;
+  gap: var(--ds-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.moderation-item {
+  display: grid;
+  gap: var(--ds-space-2);
+  padding: var(--ds-space-3) var(--ds-space-4);
+  border: 1px solid var(--ds-color-border);
+  border-radius: var(--ds-radius-lg);
+  background: var(--ds-color-surface);
+  box-shadow: var(--ds-shadow-card);
+}
+.moderation-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-2);
+  align-items: baseline;
+}
+.moderation-kind {
+  padding: 2px var(--ds-space-2);
+  border-radius: 999px;
+  background: var(--ds-color-surface-muted);
+  font-size: var(--ds-font-size-xs);
+  font-weight: 800;
+}
+.moderation-reason {
+  color: var(--ds-color-error);
+}
+.moderation-head small {
+  margin-left: auto;
+  color: var(--ds-color-text-muted);
+  font-size: var(--ds-font-size-xs);
+}
+.moderation-excerpt {
+  margin: 0;
+  padding: var(--ds-space-2) var(--ds-space-3);
+  border-radius: var(--ds-radius-md);
+  background: var(--ds-color-surface-muted);
+  font-size: var(--ds-font-size-sm);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.moderation-photos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ds-space-2);
+}
+.moderation-photos img {
+  display: block;
+  width: 100%;
+  max-height: 16rem;
+  object-fit: contain;
+  border-radius: var(--ds-radius-md);
+  background: var(--ds-color-surface-muted);
+}
+.moderation-who,
+.moderation-notes {
+  margin: 0;
+  font-size: var(--ds-font-size-sm);
+}
+.moderation-who small,
+.moderation-notes {
+  color: var(--ds-color-text-muted);
+}
+.moderation-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-2);
+  justify-content: flex-end;
+}
+.moderation-actions button {
+  min-height: 44px;
+}
+.moderation-suspend:not(:disabled) {
+  background: var(--ds-color-error);
+  color: var(--ds-color-surface);
+}
+.moderation-empty {
+  margin: var(--ds-space-6) 0;
+  color: var(--ds-color-text-muted);
+  text-align: center;
+}
+.moderation-form textarea {
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+}
+.community-menu-actions {
+  display: grid;
+  gap: var(--ds-space-2);
+  margin: var(--ds-space-3) 0;
+}
+.community-menu-actions button {
+  min-height: 48px;
+  text-align: left;
+}
+.community-menu-block {
+  color: var(--ds-color-error);
+}

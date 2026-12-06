@@ -1,0 +1,571 @@
+/* Fichier généré par scripts/themes.cjs — ne pas modifier à la main. */
+/* base.css */
+html[data-theme="sombre"] {
+  --bg: #08101e;
+  --panel: #101f3a;
+  --line: #293f65;
+}
+html[data-theme="sombre"] .search input,
+html[data-theme="sombre"] input,
+html[data-theme="sombre"] select {
+  background: #0e182b;
+}
+html[data-theme="sombre"] .tile {
+  background: linear-gradient(120deg, #1f304c, #0c1a31);
+}
+html[data-theme="sombre"] .tag {
+  border: 1px solid #4468a6;
+}
+html[data-theme="sombre"] .group {
+  background: linear-gradient(120deg, #1a273f, #0a172d);
+}
+html[data-theme="sombre"] .grid .set {
+  background: #1c2b44;
+}
+html[data-theme="sombre"] .collectionitem {
+  background: linear-gradient(115deg, #1d2c47, #0b182e);
+}
+html[data-theme="sombre"] footer {
+  border-top: 1px solid #223453;
+}
+html[data-theme="sombre"] dialog {
+  background: #142035;
+  border: 1px solid #4468a6;
+}
+html[data-theme="sombre"] dialog::backdrop {
+  background: #050c17b8;
+}
+html[data-theme="sombre"] #toast {
+  background: #101f3ad9;
+}
+html[data-theme="sombre"] .stat {
+  background: #1c2b44;
+}
+html[data-theme="sombre"] .cardrow {
+  background: #1f2f4b;
+}
+html[data-theme="sombre"] .offline-badge {
+  background: #131f33e6;
+}
+/* catalogue.css */
+html[data-theme="sombre"] .searchgo {
+  background: #273c61;
+}
+html[data-theme="sombre"] .cardtile {
+  background: #101e35;
+  border: 1px solid #293e64;
+}
+@media (hover: hover) {
+  html[data-theme="sombre"] .cardtile:hover {
+    border-color: #456cae;
+  }
+}
+html[data-theme="sombre"] .cardart {
+  background: linear-gradient(140deg, #1f3251, #111d32);
+}
+html[data-theme="sombre"] .card-number {
+  background: #1c3052;
+}
+html[data-theme="sombre"] .cardactions {
+  border-top: 1px solid #25395b;
+}
+html[data-theme="sombre"] .cardactions button {
+  background: #304975;
+}
+html[data-theme="sombre"] .selectionnotice {
+  background: #13233e;
+}
+html[data-theme="sombre"] dialog .secondary {
+  border: 1px solid #577bba;
+}
+html[data-theme="sombre"] .copyrow {
+  border-bottom: 1px solid #2d456e;
+}
+html[data-theme="sombre"] .copyrow button {
+  background: #273b5e;
+}
+html[data-theme="sombre"] dialog.filter-sheet {
+  background: #131f32;
+}
+html[data-theme="sombre"] .filter-sheet::backdrop {
+  background: #060c18b8;
+}
+html[data-theme="sombre"] .filter-sheet header,
+html[data-theme="sombre"] .filter-sheet footer {
+  background: #131f32;
+}
+html[data-theme="sombre"] .filter-sheet button[aria-pressed="true"] {
+  background: #1d3153;
+  border-color: #678ac5;
+}
+html[data-theme="sombre"] .active-filter-chips button {
+  background: #1d3153;
+}
+/* palette.css */
+html[data-theme="sombre"] body {
+  background: radial-gradient(ellipse at 90% 0%, #17326025, transparent 45%),
+    radial-gradient(ellipse at 20% 10%, #0874c51c, transparent 50%), var(--bg);
+}
+html[data-theme="sombre"] .tile,
+html[data-theme="sombre"] .group,
+html[data-theme="sombre"] .collectionitem {
+  background: linear-gradient(120deg, #152643, #0a1529);
+  border-color: #2b4168;
+}
+html[data-theme="sombre"] .stat {
+  background: linear-gradient(130deg, #13284b, #13223d);
+}
+html[data-theme="sombre"] .search input,
+html[data-theme="sombre"] input,
+html[data-theme="sombre"] select {
+  background: #0b182f;
+}
+html[data-theme="sombre"] .tag {
+  border-color: #34507f;
+}
+html[data-theme="sombre"] .secondary,
+html[data-theme="sombre"] dialog .secondary {
+  background: #101e35;
+}
+html[data-theme="sombre"] .secondary:hover,
+html[data-theme="sombre"] .secondary:focus-visible {
+  border-color: #456cae;
+  background: #142645;
+}
+/* classeurs.css */
+html[data-theme="sombre"] .binder-sheet {
+  background: linear-gradient(130deg, #132442, #0b1629);
+  border: 1px solid #2d466f;
+}
+html[data-theme="sombre"] .binder-slot {
+  border: 1px solid #39588c;
+  background: #081222b3;
+}
+html[data-theme="sombre"] .binder-view .binder-slot {
+  background: #091221;
+  border: 1px solid #324c79;
+}
+html[data-theme="sombre"] .binder-view .binder-slot.filled > .cardart:has(> img:not([hidden])) {
+  background: #080c13;
+}
+html[data-theme="sombre"] .pocket-badges > span {
+  border: 1px solid #476dae;
+}
+html[data-theme="sombre"] .binder-view .binder-pagination {
+  background: #091324f5;
+  border-top: 1px solid #2d446d;
+}
+html[data-theme="sombre"] .binder-view .binder-pagination select {
+  background: #0f1c34;
+  border: 1px solid #5f81bd;
+}
+html[data-theme="sombre"] .binder-icon-group input:checked + span {
+  background: #1b2f51;
+}
+html[data-theme="sombre"] .cover-options input:checked + span {
+  background: #1d3153;
+}
+html[data-theme="sombre"] .appearance-sections {
+  background: #0d182c;
+}
+html[data-theme="sombre"] .appearance-sections button[aria-pressed="true"] {
+  background: #2b4269;
+}
+html[data-theme="sombre"] .appearance-editor .cover-effect-sample {
+  background: linear-gradient(115deg, var(--cover-tone), #132036);
+}
+/* catalogue-details.css */
+html[data-theme="sombre"] dialog.card-view .close {
+  background: #0e203ded;
+}
+html[data-theme="sombre"] #copy-dialog {
+  background: #0f1b31;
+}
+html[data-theme="sombre"] .copy-fields :is(input, select, textarea) {
+  border: 1px solid #334e7c;
+  background: #0b182f;
+}
+html[data-theme="sombre"] .copy-stepper button {
+  border: 1px solid #334e7c;
+  background: #15294a;
+}
+html[data-theme="sombre"] .illustrator-tile {
+  background: linear-gradient(160deg, #1f304c, #0c1a31);
+}
+html[data-theme="sombre"] .illustrator-owned {
+  background: #112547ee;
+}
+html[data-theme="sombre"] .card-facts > .illustrator-link {
+  background: #182640;
+  border: 1px solid #2f4874;
+}
+html[data-theme="sombre"] .wish-list-card {
+  background: linear-gradient(160deg, #1f304c, #0c1a31);
+}
+html[data-theme="sombre"] .hero-summary {
+  background: radial-gradient(circle at 100% 0%, #39ed9826, transparent 55%),
+    radial-gradient(circle at 0% 100%, #168dff22, transparent 50%),
+    linear-gradient(135deg, #152d56, #0c1a31);
+}
+html[data-theme="sombre"] .hero-best {
+  background: linear-gradient(160deg, #1f304c, #0c1a31);
+}
+html[data-theme="sombre"] .hero-welcome {
+  background: linear-gradient(135deg, #152d56, #0c1a31);
+}
+/* classeurs-actions.css */
+html[data-theme="sombre"] .bulk-bar {
+  background: #101f3af5;
+}
+html[data-theme="sombre"] .reorder-notice {
+  background: #132646f5;
+}
+html[data-theme="sombre"] #bindertray {
+  background: #0c192f;
+}
+html[data-theme="sombre"] .tray-placeholder {
+  background: #1a2b48;
+}
+html[data-theme="sombre"] .tray-card b {
+  background: #13223c;
+}
+html[data-theme="sombre"] .binder-slot.drop-target {
+  background: #1a2c4b;
+}
+html[data-theme="sombre"] .unfiled-image b {
+  background: #0d1c35eb;
+}
+html[data-theme="sombre"] .unfiled-placeholder {
+  background: #142541;
+}
+html[data-theme="sombre"] .danger-zone {
+  border-top: 1px solid #233657;
+}
+html[data-theme="sombre"] dialog .secondary.danger {
+  border-color: #6687c1;
+}
+html[data-theme="sombre"] dialog .secondary.danger:hover,
+html[data-theme="sombre"] dialog .secondary.danger:focus-visible {
+  background: #1d2d47;
+}
+html[data-theme="sombre"] .remove-summary {
+  border: 1px solid #2c436b;
+  background: #142239;
+}
+html[data-theme="sombre"] #bindertray {
+  background: linear-gradient(160deg, #12223d, #0d182b);
+}
+html[data-theme="sombre"] #bindertray .tray-card b {
+  background: #112547;
+}
+html[data-theme="sombre"] .tray-card .tray-tag {
+  background: #0e1b31e6;
+}
+/* comptes.css */
+html[data-theme="sombre"] #auth-form input {
+  background: #0f1a2e;
+  border: 1px solid #324d7b;
+}
+html[data-theme="sombre"] .auth-panel #reset-confirm,
+html[data-theme="sombre"] .auth-panel #delete-submit {
+  background: #233657;
+  border-color: #5c7fbc;
+}
+html[data-theme="sombre"] .account-page,
+html[data-theme="sombre"] .scanner-page {
+  background: linear-gradient(125deg, #132442, #0b172b);
+}
+html[data-theme="sombre"] .scanner-viewfinder {
+  background: radial-gradient(ellipse, #152e59, #0c1a31 72%);
+}
+html[data-theme="sombre"] .account-v2 {
+  background: radial-gradient(circle at 100% 0%, #39ed981a, transparent 50%),
+    linear-gradient(160deg, #132442, #0b172b);
+}
+html[data-theme="sombre"] .account-group {
+  background: #0e1a30;
+}
+html[data-theme="sombre"] .account-danger {
+  border-top: 1px solid #233657;
+}
+html[data-theme="sombre"] .account-avatar.card-avatar {
+  background: #0e1a30;
+}
+html[data-theme="sombre"] .profile-preview {
+  background: linear-gradient(160deg, #132545, #0c1a31);
+}
+html[data-theme="sombre"] .handle-field {
+  background: #091323;
+}
+html[data-theme="sombre"] .avatar-choice {
+  background: #0e1a30;
+}
+html[data-theme="sombre"] .privacy-option,
+html[data-theme="sombre"] .privacy-value {
+  background: #0e1a30;
+}
+html[data-theme="sombre"] .friends-add,
+html[data-theme="sombre"] .friends-need-handle {
+  background: radial-gradient(circle at 100% 0%, #39ed981a, transparent 55%),
+    linear-gradient(135deg, #152d56, #0c1a31);
+}
+html[data-theme="sombre"] .friend-row {
+  background: linear-gradient(160deg, #132545, #0c1a31);
+}
+html[data-theme="sombre"] .friend-cancel {
+  background: #0e1a30;
+}
+html[data-theme="sombre"] .friend-write {
+  background: #131f34;
+}
+html[data-theme="sombre"] .friend-more {
+  background: #0e1a30;
+}
+html[data-theme="sombre"] .friend-options .friend-block,
+html[data-theme="sombre"] .friend-options .confirm {
+  border-color: #5c7fbc;
+}
+html[data-theme="sombre"] .friend-hero {
+  background: radial-gradient(circle at 100% 0%, #39ed981a, transparent 55%),
+    linear-gradient(135deg, #152d56, #0c1a31);
+}
+html[data-theme="sombre"] .friend-stats > div {
+  background: #0e1a30;
+}
+html[data-theme="sombre"] .friend-badge {
+  background: #0e1b31e6;
+}
+html[data-theme="sombre"] .account-social .account-hero {
+  background: radial-gradient(circle at 100% 0%, #39ed981a, transparent 55%),
+    linear-gradient(135deg, #152d56, #0c1a31);
+}
+html[data-theme="sombre"] .account-gear {
+  background: #0e1b31cc;
+}
+html[data-theme="sombre"] .account-gear-dot {
+  border: 2px solid #0e1b31;
+}
+html[data-theme="sombre"] .friend-locked {
+  background: radial-gradient(circle at 50% 0%, #27dcb51a, transparent 60%),
+    linear-gradient(160deg, #132545, #0c1a31);
+}
+html[data-theme="sombre"] .friend-lock-art i {
+  background: repeating-linear-gradient(45deg, #ffffff08 0 6px, transparent 6px 12px),
+    linear-gradient(150deg, #1b335f, #0d1c35);
+}
+html[data-theme="sombre"] .friend-lock-art span {
+  background: #0e1b31;
+}
+html[data-theme="sombre"] .friend-binder-page {
+  background: linear-gradient(160deg, #12213c, #0d1728);
+}
+html[data-theme="sombre"] .friend-slot.reserved small {
+  background: #0e1b31e6;
+}
+html[data-theme="sombre"] .friend-binder-nav button {
+  background: #0e1a30;
+}
+/* badges.css */
+html[data-theme="sombre"] .medal-face.set {
+  background: #0e192ed9;
+}
+html[data-theme="sombre"] .badges-hero {
+  background: radial-gradient(circle at 100% 0%, #f5c36b26, transparent 55%),
+    linear-gradient(135deg, #152033, #0c1a31);
+}
+html[data-theme="sombre"] .badge-card {
+  background: linear-gradient(160deg, #132545, #0c1a31);
+}
+html[data-theme="sombre"] .badge-unlock {
+  background: linear-gradient(135deg, #132035, #131f33);
+}
+html[data-theme="sombre"] .badge-card.secret.earned {
+  background: linear-gradient(160deg, #192843, #0c1a31);
+}
+html[data-theme="sombre"] .badge-pin {
+  background: #0e1a30;
+}
+html[data-theme="sombre"] .badge-nudge {
+  background: radial-gradient(circle at 0% 50%, #ffd45c1f, transparent 50%),
+    linear-gradient(160deg, #1b2a43, #0c1a31);
+}
+/* valeur.css */
+html[data-theme="sombre"] .value-hero {
+  background: radial-gradient(circle at 100% 0%, #39ed9826, transparent 55%),
+    linear-gradient(135deg, #152d56, #0c1a31);
+}
+html[data-theme="sombre"] .value-pair > div {
+  background: #101f3a;
+}
+html[data-theme="sombre"] .value-row {
+  background: #101e35;
+}
+html[data-theme="sombre"] .value-row:hover:not(:disabled),
+html[data-theme="sombre"] .value-row:focus-visible {
+  border-color: #456cae;
+}
+html[data-theme="sombre"] .history-card {
+  background: linear-gradient(160deg, #132545, #0c1a31);
+}
+html[data-theme="sombre"] .history-tip {
+  background: #101f3af2;
+}
+html[data-theme="sombre"] .stats-set {
+  background: linear-gradient(160deg, #132545, #0c1a31);
+}
+html[data-theme="sombre"] .stats-set:hover,
+html[data-theme="sombre"] .stats-set:focus-visible {
+  border-color: #456cae;
+}
+/* doubles.css */
+html[data-theme="sombre"] .doubles-hero {
+  background: radial-gradient(circle at 100% 0%, #39ed9826, transparent 55%),
+    linear-gradient(135deg, #152d56, #0c1a31);
+}
+html[data-theme="sombre"] .double-row {
+  background: linear-gradient(160deg, #132545, #0c1a31);
+}
+html[data-theme="sombre"] .double-sold {
+  border: 1px solid #5c7fbc80;
+  background: #233657;
+}
+html[data-theme="sombre"] .doubles-link {
+  background: linear-gradient(160deg, #1f304c, #0c1a31);
+}
+html[data-theme="sombre"] .suggest-wish {
+  background: #0e1b31d9;
+}
+/* scanner.css */
+html[data-theme="sombre"] .scanner-choice {
+  background: #101e35;
+}
+/* card-gallery.css */
+html[data-theme="sombre"] .view-switch {
+  background: #0f1b30;
+  border: 1px solid #293f65;
+}
+html[data-theme="sombre"] .series-row {
+  border: 1px solid #283d62;
+  background: linear-gradient(105deg, #182845, #101c32);
+}
+html[data-theme="sombre"] .series-code {
+  border: 1px solid #3e5f99;
+}
+html[data-theme="sombre"] .series-overview {
+  border: 1px solid #304a76;
+  background: radial-gradient(ellipse at 100% 0, #1c3157, transparent 68%), #12213c;
+}
+html[data-theme="sombre"] .series-progress progress {
+  background: #293f65;
+}
+html[data-theme="sombre"] .series-progress progress::-webkit-progress-bar {
+  background: #293f65;
+}
+html[data-theme="sombre"] #cardgrid .tile-heart {
+  background: #172a4a;
+}
+html[data-theme="sombre"] #modal.gallery-dialog {
+  background: #0e182b;
+  border-color: #2c446c;
+}
+html[data-theme="sombre"] #modal.gallery-dialog .card-detail-heading {
+  background: linear-gradient(110deg, #1b2c4b, #101e35);
+  border-bottom: 1px solid #283d61;
+}
+html[data-theme="sombre"] .card-stage {
+  background: #131f33;
+}
+html[data-theme="sombre"] .card-stage::before {
+  background: var(--scan, linear-gradient(130deg, #456aaa, #235071))
+    center/cover;
+}
+html[data-theme="sombre"] .card-stage::after {
+  background: linear-gradient(180deg, #07101f55, #09152880 50%, #0e182b);
+}
+html[data-theme="sombre"] .step-arrow {
+  background: #0c1a33d9;
+}
+html[data-theme="sombre"] .card-facts > span {
+  background: #182640;
+  border: 1px solid #2f4874;
+}
+html[data-theme="sombre"] .card-facts .rarity-mark.gold {
+  background: #19273e;
+}
+html[data-theme="sombre"] .card-facts .rarity-mark.silver {
+  background: #2a4067;
+}
+html[data-theme="sombre"] .card-facts .rarity-mark.mega-attack {
+  background: #304975;
+}
+html[data-theme="sombre"] .detail-shortcuts button {
+  border: 1px solid #324c79;
+  background: #0e203d;
+}
+html[data-theme="sombre"] .detail-shortcuts button[aria-pressed="true"] {
+  background: #1b2e4e;
+}
+html[data-theme="sombre"] .tile-owned {
+  background: #112547ee;
+}
+html[data-theme="sombre"] .scan-control {
+  border: 1px solid #223454;
+}
+html[data-theme="sombre"] .scan-code,
+html[data-theme="sombre"] .scan-quantity {
+  background: #132037ef;
+}
+html[data-theme="sombre"] .detail-price {
+  background: radial-gradient(circle at 100% 0%, #39ed981f, transparent 60%),
+    linear-gradient(135deg, #152d56, #0d1b33);
+}
+html[data-theme="sombre"] .copy-card {
+  background: #101e35;
+}
+html[data-theme="sombre"] .copy-qty {
+  background: #112547;
+}
+html[data-theme="sombre"] .card-detail-controls .copy-remove {
+  background: #1e2f4b;
+}
+html[data-theme="sombre"] .detail-place {
+  background: #101e35;
+}
+/* navigation.css */
+html[data-theme="sombre"] #bottomnav:not([hidden]) {
+  border: 1px solid #233555;
+  background: #141e30f7;
+}
+html[data-theme="sombre"] .dock-button[aria-current="page"] .dock-icon {
+  background: #1d2d48;
+}
+@media (max-width: 650px) {
+  html[data-theme="sombre"] #bottomnav:not([hidden]) {
+    border-top: 1px solid #25395b;
+    background: #121c2d;
+  }
+}
+html[data-theme="sombre"] .nav-badge {
+  border: 2px solid #08101e;
+}
+/* navigation-desktop.css */
+html[data-theme="sombre"] #sidebar {
+  border-right: 1px solid #233656;
+  background: #0b1629;
+}
+html[data-theme="sombre"] .account-button {
+  border: 1px solid #334e7c;
+  background: #1b2942;
+}
+/* connexion.css */
+html[data-theme="sombre"] .auth-page {
+  background: radial-gradient(ellipse at 16% 8%, #16305e 0, transparent 48%),
+    radial-gradient(ellipse at 90% 95%, #142b54 0, transparent 46%), #0b1220;
+}
+html[data-theme="sombre"] .auth-shell {
+  border: 1px solid #2c436b;
+  background: #131f33;
+}
+html[data-theme="sombre"] .password-toggle:hover {
+  background: #1d2f4d;
+}

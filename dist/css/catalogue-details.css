@@ -1,0 +1,937 @@
+/* Large card preview followed by collection actions. */
+dialog.card-view {
+  width: min(560px, 96vw);
+  max-height: 92dvh;
+  overflow-y: auto;
+  padding: 18px 24px 28px;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+dialog.card-view .close {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  float: none;
+  display: block;
+  margin: 0 0 12px auto;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #0b2334ed;
+  border: 1px solid var(--line);
+  line-height: 1;
+}
+#modal.card-view #modalbody > .cardart {
+  width: min(100%, 360px);
+  margin: 0 auto 26px;
+  box-shadow: 0 12px 40px #0008;
+}
+dialog.card-view h2 {
+  margin: 20px 0 10px;
+}
+dialog.card-view .tag {
+  display: inline-block;
+  max-width: 100%;
+  line-height: 1.5;
+}
+dialog.card-view #modalbody > .primary {
+  margin-top: 24px;
+}
+#modal .card-detail-heading {
+  margin: 0 0 16px;
+  overflow-wrap: anywhere;
+}
+#modal .card-detail-heading h2 {
+  margin: 0 0 6px;
+  font-size: clamp(22px, 5vw, 29px);
+}
+.card-detail-heading p {
+  margin: 4px 0 0;
+  color: #bfd4dd;
+  font-size: 13px;
+}
+.card-detail-heading .card-number {
+  margin-inline-start: 5px;
+}
+.card-detail-controls #own {
+  margin-top: 16px;
+}
+#copy-dialog {
+  width: min(510px, 96vw);
+  max-height: 92dvh;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: #0c1d28;
+}
+#copy-form {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(92dvh - 2px);
+}
+.copy-header,
+.copy-actions {
+  flex: none;
+  padding: 14px 18px;
+}
+.copy-header {
+  border-bottom: 1px solid var(--line);
+}
+.copy-header h2 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+.copy-header p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+.copy-header h2:focus {
+  outline: none;
+}
+.copy-actions {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px;
+  margin: 0;
+  padding-bottom: max(14px, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+  letter-spacing: normal;
+}
+.copy-actions button {
+  margin: 0;
+  min-height: 44px;
+}
+.copy-cancel {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding-inline: 14px;
+}
+#copy-error {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: #ffc4b3;
+  font-size: 14px;
+}
+.copy-fields {
+  padding: 14px 18px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.copy-fields label,
+.copy-field {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 5px;
+  min-width: 0;
+  color: #c1d4e0;
+  font-size: 12px;
+}
+.copy-fields :is(input, select, textarea) {
+  width: 100%;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid #365865;
+  border-radius: 9px;
+  background: #091b26;
+  color: #f4f9ff;
+  font: inherit;
+  font-size: 16px;
+}
+.copy-fields :is(input, select) {
+  height: 46px;
+}
+/* Safari sur iPhone dessine la date plus large et plus haute que les autres
+   champs : on la ramène au même gabarit. */
+.copy-fields input[type="date"] {
+  display: block;
+  -webkit-appearance: none;
+  appearance: none;
+  text-align: left;
+}
+.copy-fields input[type="date"]::-webkit-date-and-time-value {
+  text-align: left;
+}
+.copy-fields textarea {
+  resize: vertical;
+}
+.copy-wide {
+  grid-column: 1 / -1;
+}
+.copy-stepper {
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr) 46px;
+  gap: 6px;
+}
+.copy-stepper button {
+  height: 46px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid #365865;
+  border-radius: 9px;
+  background: #12303f;
+  color: #f4f9ff;
+  font-size: 22px;
+  line-height: 1;
+}
+.copy-stepper button:disabled {
+  opacity: 0.4;
+}
+.copy-stepper input {
+  text-align: center;
+  -moz-appearance: textfield;
+}
+.copy-stepper input::-webkit-inner-spin-button,
+.copy-stepper input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.copy-more {
+  margin-top: 4px;
+  border-top: 1px solid var(--line);
+}
+.copy-more summary {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  align-items: center;
+  column-gap: 6px;
+  min-height: 52px;
+  padding: 8px 0 0;
+  list-style: none;
+  cursor: pointer;
+  color: #f4f9ff;
+  font-size: 15px;
+  font-weight: 600;
+}
+.copy-more summary::-webkit-details-marker {
+  display: none;
+}
+.copy-more summary::after {
+  content: none;
+}
+.copy-more summary::before {
+  content: "›";
+  font-size: 22px;
+  line-height: 1;
+  transition: transform 0.2s;
+}
+.copy-more[open] summary::before {
+  transform: rotate(90deg);
+}
+.copy-more summary small {
+  grid-column: 2;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+.copy-more-body {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  padding-top: 6px;
+}
+.copy-group {
+  grid-column: 1 / -1;
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+@media (prefers-reduced-motion: reduce) {
+  .copy-more summary::before {
+    transition: none;
+  }
+}
+.card-detail-controls .copyrow > button {
+  flex: none;
+}
+@media (min-width: 820px) {
+  dialog.card-view:has(.card-detail-controls) {
+    width: min(850px, 94vw);
+  }
+  #modal.card-view #modalbody:has(> .card-detail-controls) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    column-gap: 30px;
+  }
+  #modal .card-detail-heading {
+    grid-column: 1 / -1;
+  }
+}
+@media (min-width: 820px) and (min-height: 680px) {
+  #modal.card-view #modalbody:has(> .card-detail-controls) > .cardart {
+    position: sticky;
+    top: 0;
+  }
+}
+@media (max-width: 380px) {
+  .copy-fields,
+  .copy-more-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 650px) {
+  dialog.card-view {
+    padding: 12px 14px 24px;
+    border-radius: 20px;
+    width: 96vw;
+    max-height: 92dvh;
+  }
+  #modal.card-view #modalbody > .cardart {
+    width: 100%;
+    max-width: 360px;
+  }
+  dialog.card-view .close {
+    margin-bottom: 10px;
+  }
+}
+
+.set-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 94px;
+  height: 56px;
+  flex: 0 0 94px;
+}
+.set-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.set-logo img[hidden],
+.set-logo span[hidden] {
+  display: none;
+}
+.set-logo > span {
+  font-size: 12px;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  padding: 10px;
+  border-radius: 10px;
+}
+.grid .set-logo {
+  margin: auto;
+}
+@media (max-width: 650px) {
+  .set-logo {
+    width: 72px;
+    height: 46px;
+    flex: 0 0 72px;
+  }
+  .set .row {
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .set .setname {
+    font-size: 14px;
+    min-width: 90px;
+  }
+  .set .count {
+    margin-left: auto;
+  }
+  .set .code {
+    min-width: 30px;
+    width: 30px;
+    height: 34px;
+    font-size: 8px;
+    border-width: 1px;
+  }
+  .grid .setname {
+    min-width: 100%;
+  }
+}
+
+#groups > .group > summary:after {
+  content: "›";
+  float: right;
+  transition: transform 0.15s;
+}
+#groups > .group[open] > summary:after {
+  transform: rotate(90deg);
+}
+#groups > .group > summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Illustrateurs : liste et lien depuis la fiche d'une carte. */
+.illustrator-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 14px;
+}
+.illustrator-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  overflow: hidden;
+  padding: 0 14px 14px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: linear-gradient(160deg, #1c2440, #0a1028);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    transform 0.15s;
+}
+.illustrator-tile:hover,
+.illustrator-tile:focus-visible {
+  border-color: #6af1d0;
+}
+.illustrator-tile:focus-visible {
+  outline: 2px solid #6af1d0;
+  outline-offset: 3px;
+}
+.illustrator-tile:active {
+  transform: scale(0.98);
+}
+.illustrator-tile.owned {
+  border-color: #29d9bd66;
+}
+/* Éventail de trois cartes, comme posées sur la table. */
+.illustrator-fan {
+  position: relative;
+  display: block;
+  align-self: stretch;
+  height: 118px;
+  margin: 0 -14px 12px;
+  background: radial-gradient(
+    circle at 50% 75%,
+    #168dff33,
+    #39ed9814 45%,
+    transparent 72%
+  );
+}
+.illustrator-fan img {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  width: 62px;
+  aspect-ratio: 63 / 88;
+  object-fit: cover;
+  border-radius: 5px;
+  box-shadow: 0 6px 14px #0009;
+  transform-origin: 50% 100%;
+  translate: -50% 0;
+}
+.illustrator-fan.count-3 img:nth-child(1) {
+  rotate: -14deg;
+  translate: -105% 4px;
+}
+.illustrator-fan.count-3 img:nth-child(2) {
+  z-index: 1;
+}
+.illustrator-fan.count-3 img:nth-child(3) {
+  rotate: 14deg;
+  translate: 5% 4px;
+}
+.illustrator-fan.count-2 img:nth-child(1) {
+  rotate: -8deg;
+  translate: -85% 2px;
+}
+.illustrator-fan.count-2 img:nth-child(2) {
+  rotate: 8deg;
+  translate: -15% 2px;
+}
+.illustrator-initial {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: auto;
+  width: 56px;
+  height: 56px;
+  border: 1px solid #29d9bd40;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #168dff22, #39ed9822);
+  color: #6af1d0;
+  font-size: 26px;
+  font-weight: 700;
+}
+/* L'initiale ne sert que si aucune image ne s'affiche. */
+.illustrator-fan img ~ .illustrator-initial {
+  display: none;
+}
+.illustrator-owned {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+  padding: 3px 7px;
+  border-radius: 8px;
+  background: #0a4039ee;
+  color: #effff8;
+  font-size: 11px;
+  font-weight: 700;
+}
+.illustrator-name {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  min-height: 2.5em;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.illustrator-count {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.illustrator-progress {
+  display: block;
+  align-self: stretch;
+  height: 4px;
+  margin-top: 10px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: #ffffff14;
+}
+.illustrator-progress i {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #148bff, #36ed99);
+}
+@media (max-width: 650px) {
+  .illustrator-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .illustrator-fan {
+    height: 104px;
+  }
+  .illustrator-fan img {
+    width: 54px;
+  }
+}
+.card-facts > .illustrator-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: #142a36;
+  border: 1px solid #35525b;
+  border-radius: 8px;
+  padding: 5px 8px;
+  color: inherit;
+  font: inherit;
+  font-size: 0.75rem;
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.card-facts > .illustrator-link:hover,
+.card-facts > .illustrator-link:focus-visible {
+  border-color: var(--accent);
+}
+
+/* Accueil en mode Grille : chaque série en titre, ses extensions en vignettes. */
+#groups.grid .group-grid {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+#groups.grid .group-grid > h3 {
+  margin: 22px 2px 10px;
+  font-size: 18px;
+}
+#groups.grid .group-grid .series {
+  padding: 0;
+}
+
+/* Valeur estimée d'un classeur, dans la liste des classeurs. */
+.binder-value {
+  display: block;
+  margin-top: 3px;
+  color: #9af1d5;
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.binder-value:empty {
+  display: none;
+}
+
+/* Souhaits (refonte) : chaque liste en carte avec un aperçu de ses cartes. */
+.wish-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.wish-head .note {
+  margin: 0;
+}
+.wish-new {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid #29d9bd80;
+  border-radius: 999px;
+  background: #27dcb51f;
+  color: #a6f5e2;
+  font-size: 14px;
+  font-weight: 700;
+}
+.wish-lists {
+  display: grid;
+  gap: 10px;
+}
+.wish-list-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 12px 14px 12px 10px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: linear-gradient(160deg, #1c2440, #0a1028);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.wish-list-card:hover,
+.wish-list-card:focus-visible {
+  border-color: #6af1d0;
+}
+.wish-fan {
+  position: relative;
+  flex: 0 0 104px;
+  height: 84px;
+}
+.wish-fan img {
+  position: absolute;
+  bottom: 2px;
+  left: 50%;
+  width: 46px;
+  aspect-ratio: 63 / 88;
+  object-fit: cover;
+  border-radius: 4px;
+  box-shadow: 0 4px 10px #0009;
+  transform-origin: 50% 100%;
+  translate: -50% 0;
+}
+.wish-fan.count-3 img:nth-child(1) {
+  rotate: -12deg;
+  translate: -88% 3px;
+}
+.wish-fan.count-3 img:nth-child(2) {
+  z-index: 1;
+}
+.wish-fan.count-3 img:nth-child(3) {
+  rotate: 12deg;
+  translate: -12% 3px;
+}
+.wish-fan.count-2 img:nth-child(1) {
+  rotate: -8deg;
+  translate: -80% 2px;
+}
+.wish-fan.count-2 img:nth-child(2) {
+  rotate: 8deg;
+  translate: -20% 2px;
+}
+.wish-heart {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #168dff22, #39ed9822);
+  color: #6af1d0;
+  font-size: 34px;
+}
+.wish-info {
+  display: grid;
+  flex: 1;
+  gap: 3px;
+  min-width: 0;
+}
+.wish-info strong {
+  overflow: hidden;
+  font-size: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wish-info small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.wish-info em {
+  color: #8be8c5;
+  font-style: normal;
+}
+.wish-value {
+  color: #9af1d5;
+  font-size: 13px;
+  font-weight: 700;
+}
+.wish-value:empty {
+  display: none;
+}
+.wish-progress {
+  display: block;
+  height: 4px;
+  margin-top: 4px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: #ffffff14;
+}
+.wish-progress i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #148bff, #36ed99);
+}
+.wish-list-card .arrow {
+  color: var(--muted);
+}
+.wish-empty {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 34px 20px;
+  border: 1px dashed var(--line);
+  border-radius: 18px;
+  text-align: center;
+}
+.wish-empty-heart {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #168dff33, #39ed9833);
+  color: #6af1d0;
+  font-size: 36px;
+}
+.wish-empty strong {
+  font-size: 18px;
+}
+.wish-empty p {
+  max-width: 34ch;
+  margin: 0 0 6px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.wish-empty .primary {
+  width: auto;
+  padding-inline: 22px;
+}
+
+/* Silhouettes de chargement. */
+.skeleton {
+  display: block;
+  border-radius: 12px;
+  background:
+    linear-gradient(100deg, transparent 30%, #ffffff12 50%, transparent 70%) 0
+      0 / 200% 100%,
+    #ffffff0a;
+  animation: skeleton-shine 1.4s linear infinite;
+}
+.skeleton-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 14px 10px;
+}
+.skeleton-card {
+  aspect-ratio: 0.716;
+  border-radius: 10px;
+}
+.skeleton-list {
+  display: grid;
+  gap: 12px;
+}
+.skeleton-row {
+  height: 74px;
+  border-radius: 18px;
+}
+.skeleton-text {
+  display: inline-block;
+  width: 7ch;
+  height: 0.9em;
+  vertical-align: middle;
+}
+@keyframes skeleton-shine {
+  to {
+    background-position:
+      -200% 0,
+      0 0;
+  }
+}
+@media (max-width: 650px) {
+  .skeleton-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
+}
+
+/* Accueil : la collection en bref. */
+.home-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  margin: 16px 0 22px;
+}
+.home-hero > .skeleton-row {
+  height: 120px;
+}
+.hero-summary {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  padding: 18px 20px;
+  overflow: hidden;
+  border: 1px solid #29d9bd40;
+  border-radius: 20px;
+  background:
+    radial-gradient(circle at 100% 0%, #39ed9826, transparent 55%),
+    radial-gradient(circle at 0% 100%, #168dff22, transparent 50%),
+    linear-gradient(135deg, #12304a, #0a1028);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.hero-label {
+  color: var(--muted);
+  font-size: 13px;
+}
+.hero-value {
+  background: linear-gradient(90deg, #4fb4ff, #3ff0a8);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-size: clamp(30px, 8vw, 40px);
+  font-weight: 800;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+.hero-facts {
+  color: #c9dde3;
+  font-size: 13px;
+}
+.hero-facts b {
+  color: white;
+}
+.hero-more {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  color: #a6f5e2;
+  font-size: 13px;
+  font-weight: 700;
+}
+.hero-recent h2 {
+  margin: 4px 2px 8px;
+  font-size: 15px;
+}
+.hero-rail {
+  display: flex;
+  gap: 9px;
+  padding: 2px 2px 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  scroll-snap-type: x proximity;
+}
+.hero-rail::-webkit-scrollbar {
+  display: none;
+}
+.hero-card {
+  flex: 0 0 74px;
+  padding: 0;
+  border: 0;
+  background: none;
+  scroll-snap-align: start;
+  cursor: pointer;
+}
+.hero-card .cardart {
+  border-radius: 6px;
+  box-shadow: 0 4px 12px #0008;
+}
+.hero-card .missing-art small {
+  display: none;
+}
+.hero-best {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: linear-gradient(160deg, #1c2440, #0a1028);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.hero-best .set-logo {
+  flex: 0 0 76px;
+  width: 76px;
+  height: 46px;
+}
+.hero-best-text {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+.hero-best-text small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.hero-best-text strong {
+  overflow: hidden;
+  font-size: 15px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.hero-best-count {
+  color: #9af1d5;
+  font-size: 12px;
+  font-weight: 700;
+}
+.hero-best .bar {
+  margin-top: 6px;
+}
+.hero-welcome {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  padding: 20px;
+  border: 1px solid #29d9bd40;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #12304a, #0a1028);
+}
+.hero-welcome strong {
+  font-size: 19px;
+}
+.hero-welcome p {
+  margin: 0 0 6px;
+  color: #c9dde3;
+  font-size: 14px;
+  line-height: 1.5;
+}

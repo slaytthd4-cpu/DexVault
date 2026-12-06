@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="40 100 432 360" width="512" height="512" preserveAspectRatio="xMidYMid meet">
+  <!-- Logo DexVault en silhouette blanche, pour l'icône des notifications Android (Android n'affiche que la forme). Source : myvault.svg. -->
+  <defs>
+    <mask id="devant" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">
+      <rect width="512" height="512" fill="#fff"/>
+      <rect x="181.0" y="176" width="150" height="212" rx="17" fill="#000" stroke="#000" stroke-width="24"/>
+    </mask>
+    <mask id="etoile" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">
+      <rect width="512" height="512" fill="#fff"/>
+      <path d="M256 215Q262.8 242.2 290 249Q262.8 255.8 256 283Q249.2 255.8 222 249Q249.2 242.2 256 215z" fill="#000"/>
+      <rect x="209.0" y="306" width="94" height="12" rx="6" fill="#000"/>
+      <rect x="209.0" y="330" width="61" height="12" rx="6" fill="#000"/>
+    </mask>
+  </defs>
+  <g mask="url(#devant)" fill="#fff">
+    <g transform="rotate(-24 256 420)"><rect x="181.0" y="176" width="150" height="212" rx="17"/></g>
+    <g transform="rotate(24 256 420)"><rect x="181.0" y="176" width="150" height="212" rx="17"/></g>
+  </g>
+  <g mask="url(#etoile)"><rect x="181.0" y="176" width="150" height="212" rx="17" fill="#fff"/></g>
+</svg>

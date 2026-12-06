@@ -1,0 +1,8 @@
+# Fichiers à ne jamais reformater avec « npm run format » :
+# - bibliothèque tierce copiée telle quelle (voir dist/vendor/tesseract/LISEZ-MOI.txt) ;
+# - données fabriquées par les outils du catalogue ;
+# - thèmes générés par « node scripts/themes.cjs » (vérifiés par npm test).
+dist/vendor/
+dist/data/
+dist/css/clair-auto.css
+dist/css/sombre-auto.css
