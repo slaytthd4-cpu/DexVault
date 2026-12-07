@@ -196,7 +196,8 @@ app={shlex.quote(APP)}
 cd "$app" || {{ echo "Dossier absent : $app"; exit 0; }}
 echo "Node : $(node --version 2>&1)"
 echo "Fichiers : $(ls -A | tr '\\n' ' ')"
-echo "Droits de myvault.env : $(stat -c %a myvault.env 2>&1)"
+echo "Droits de myvault.env : $(stat -c '%a %U:%G' myvault.env 2>&1) ; dossier : $(stat -c '%a %U:%G' . 2>&1) ; moi : $(id -un)"
+echo "Moi : $(id)"
 echo "Clés de myvault.env : $(sed -n 's/^\\([A-Z_0-9]*\\)=.*/\\1/p' myvault.env | tr '\\n' ' ')"
 timeout 20 node --env-file=myvault.env -e {shlex.quote(sonde)} 2>&1 | tail -n 5
 sortie=$(mktemp)
