@@ -61,6 +61,7 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
       "017_public_profiles.sql",
       "018_posts.sql",
       "019_explorer.sql",
+      "022_dresseurs.sql",
     ])
       await db.exec(read(file));
     await db.exec("RESET ROLE");
@@ -211,6 +212,8 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
         ...choices,
       });
     const dashboard = (player) => expect(player, explorer, 200, "Explorer");
+    const trainers = (player) =>
+      expect(player, explorer + "/dresseurs", 200, "Dresseurs à suivre");
     const apiSearch = (player, query, status = 200) =>
       expect(
         player,
@@ -406,9 +409,25 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
       ["bob", "elise", "fanny", "gaby"],
       "Les suggestions tiennent compte des préférences visibles, sans consulter les souhaits ou collections",
     );
+    const before = handles((await trainers(alice)).collectors);
+    check(
+      before.includes("alice"),
+      false,
+      "Les dresseurs à suivre ne proposent pas son propre profil",
+    );
+    check(
+      before.includes("bob"),
+      true,
+      "Les dresseurs à suivre ne dépendent pas des goûts du joueur",
+    );
     await expect(alice, "players/follow", 200, "Alice suit Bob", {
       id: bob.id,
     });
+    check(
+      handles((await trainers(alice)).collectors).includes("bob"),
+      false,
+      "Les dresseurs déjà suivis ne sont plus proposés",
+    );
     check(
       handles((await dashboard(alice)).collectors),
       ["elise", "fanny", "gaby"],
