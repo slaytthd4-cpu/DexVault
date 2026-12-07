@@ -20,7 +20,7 @@ Commandes, dans l'ordre de la première installation :
 
 Les mots de passe ne quittent pas le serveur : le propriétaire de la base est
 gardé dans ~/admin-beta/ (dossier privé, hors de tout site), celui du site
-dans myvault.env (droits 600), comme pour la production.
+dans myvault.env (droits 640 : lisible par le groupe du compte, qui fait tourner le site).
 """
 import base64
 import binascii
@@ -267,10 +267,16 @@ def lire(sftp, chemin):
         return None
 
 
-def ecrire_prive(sftp, chemin, texte):
-    """Fichier créé directement en 600, jamais écrasé."""
+# L'utilisateur SSH de l'essai n'est pas celui qui fait tourner le site :
+# ils partagent seulement le groupe du compte alwaysdata. Les réglages du site
+# sont donc lisibles par ce groupe (640), jamais par les autres.
+DROITS_REGLAGES_SITE = 0o640
+
+
+def ecrire_prive(sftp, chemin, texte, droits=0o600):
+    """Fichier créé directement avec ses droits (600 par défaut), jamais écrasé."""
     with sftp.open(chemin, "wx") as f:
-        f.chmod(0o600)
+        f.chmod(droits)
         f.write(texte.encode())
 
 
@@ -358,8 +364,8 @@ def comptes():
             mdp = secrets.token_urlsafe(32)
             api("POST", "database/user/", {"name": ROLE_SITE, "password": mdp, "type": "POSTGRESQL",
                                            "annotation": "Essai beta.dexvault.fr : site"})
-            ecrire_prive(sftp, APP + "/myvault.env", fichier_env(mdp, secrets.token_hex(32)))
-            print(f"Utilisateur {ROLE_SITE} créé, myvault.env écrit (droits 600).")
+            ecrire_prive(sftp, APP + "/myvault.env", fichier_env(mdp, secrets.token_hex(32)), DROITS_REGLAGES_SITE)
+            print(f"Utilisateur {ROLE_SITE} créé, myvault.env écrit (droits 640).")
         if not existe(bases, BASE):
             # Droits précis du site donnés ensuite par le SQL (comme en production).
             api("POST", "database/", {"name": BASE, "type": "POSTGRESQL",
@@ -470,6 +476,7 @@ def publier(archive):
         with transport.open_sftp_client() as sftp:
             if lire(sftp, APP + "/myvault.env") is None:
                 raise SystemExit("Pas de myvault.env : lancer d'abord la commande « comptes ».")
+            sftp.chmod(APP + "/myvault.env", DROITS_REGLAGES_SITE)
             sftp.put(archive, APP + "/.publication.tar.gz")
         canal = transport.open_session(timeout=20)
         canal.settimeout(600)

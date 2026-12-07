@@ -40,7 +40,7 @@ Avant d'envoyer le mot de passe SSH, l'outil vérifie l'empreinte ED25519 du ser
 
 Les mots de passe de l'essai sont tirés au hasard pendant l'installation et ne sont jamais affichés :
 
-- celui du site est dans `beta-dexvault/myvault-app/myvault.env` (droits 600), encodé comme en production (`PGPASSWORD_B64`), avec un `AUTH_SECRET` propre à l'essai ;
+- celui du site est dans `beta-dexvault/myvault-app/myvault.env` (droits 640 : l'utilisateur SSH de l'essai n'est pas celui qui fait tourner le site, ils partagent le groupe du compte), encodé comme en production (`PGPASSWORD_B64`), avec un `AUTH_SECRET` propre à l'essai ;
 - celui du propriétaire de la base est dans `~/admin-beta/proprietaire.env` (dossier 700, hors de tout site). Il sert aux mises à jour de la base de l'essai.
 
 ## Si alwaysdata refuse une étape
