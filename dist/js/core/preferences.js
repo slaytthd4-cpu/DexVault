@@ -39,7 +39,9 @@ const Theme = {
   legacy: { clair: "jour", sombre: "nuit" },
   get() {
     const stored = DisplayPreferences.read().theme;
-    return this.legacy[stored] || (this.choices.includes(stored) ? stored : "auto");
+    return (
+      this.legacy[stored] || (this.choices.includes(stored) ? stored : "auto")
+    );
   },
   night(now = new Date()) {
     const choice = this.get();
@@ -56,7 +58,8 @@ const Theme = {
     root.dataset.theme = "sombre";
     root.dataset.moment = this.night() ? "nuit" : "jour";
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.content = root.dataset.moment === "nuit" ? "#060c20" : "#0e1c34";
+    if (meta)
+      meta.content = root.dataset.moment === "nuit" ? "#060c20" : "#0e1c34";
   },
   set(choice) {
     DisplayPreferences.set("theme", choice);

@@ -6,11 +6,16 @@
 :root {
   /* Verre (maquette : teinte bleu nuit .52, flou 24px, bord blanc). */
   --ds-glass-tint: rgb(14 28 52 / 52%);
-  --ds-glass-sheen: linear-gradient(180deg, rgb(255 255 255 / 20%), rgb(255 255 255 / 8%));
+  --ds-glass-sheen: linear-gradient(
+    180deg,
+    rgb(255 255 255 / 20%),
+    rgb(255 255 255 / 8%)
+  );
   --ds-glass-border: rgb(255 255 255 / 55%);
   --ds-glass-line: rgb(255 255 255 / 22%);
   --ds-glass-blur: blur(24px) saturate(1.5);
-  --ds-glass-shadow: 0 20px 40px -26px rgb(5 15 35 / 70%), inset 0 1px 0 rgb(255 255 255 / 70%);
+  --ds-glass-shadow:
+    0 20px 40px -26px rgb(5 15 35 / 70%), inset 0 1px 0 rgb(255 255 255 / 70%);
   --ds-glass-field: rgb(14 28 52 / 52%);
   --ds-text-shadow: 0 2px 8px rgb(0 0 0 / 55%);
   --ds-radius-glass: 26px;
@@ -18,31 +23,68 @@
 }
 html[data-moment="nuit"] {
   --ds-glass-tint: rgb(6 12 32 / 62%);
-  --ds-glass-sheen: linear-gradient(180deg, rgb(150 170 255 / 14%), rgb(150 170 255 / 4%));
+  --ds-glass-sheen: linear-gradient(
+    180deg,
+    rgb(150 170 255 / 14%),
+    rgb(150 170 255 / 4%)
+  );
   --ds-glass-border: rgb(170 190 255 / 42%);
-  --ds-glass-shadow: 0 20px 40px -24px rgb(0 0 0 / 85%), inset 0 1px 0 rgb(200 215 255 / 35%);
+  --ds-glass-shadow:
+    0 20px 40px -24px rgb(0 0 0 / 85%), inset 0 1px 0 rgb(200 215 255 / 35%);
   --decor: url("../img/entetes/jardin-nuit.webp?v=1");
 }
 
 /* ---------- Décor de chaque rubrique (comme dans la maquette) ---------- */
 html[data-moment="jour"] body[data-art="accueil"],
-html[data-moment="jour"] body[data-art="catalogue"] { --decor: url("../img/entetes/hall.webp?v=1"); }
+html[data-moment="jour"] body[data-art="catalogue"] {
+  --decor: url("../img/entetes/hall.webp?v=1");
+}
 html[data-moment="nuit"] body[data-art="accueil"],
-html[data-moment="nuit"] body[data-art="catalogue"] { --decor: url("../img/entetes/hall-nuit.webp?v=1"); }
-html[data-moment="jour"] body[data-art="classeurs"] { --decor: url("../img/entetes/classeurs-salle.webp?v=1"); }
-html[data-moment="nuit"] body[data-art="classeurs"] { --decor: url("../img/entetes/classeurs-salle-nuit.webp?v=1"); }
-html[data-moment="jour"] body[data-art="souhaits"] { --decor: url("../img/entetes/souhaits-salle.webp?v=1"); }
-html[data-moment="nuit"] body[data-art="souhaits"] { --decor: url("../img/entetes/souhaits-salle-nuit.webp?v=1"); }
-html[data-moment="jour"] body:is([data-art="salon"], [data-art="compte"]) { --decor: url("../img/entetes/compte-salon.webp?v=1"); }
-html[data-moment="nuit"] body:is([data-art="salon"], [data-art="compte"]) { --decor: url("../img/entetes/compte-salon-nuit.webp?v=1"); }
-html[data-moment="jour"] body[data-art="statistiques"] { --decor: url("../img/entetes/statistiques.webp?v=1"); }
-html[data-moment="nuit"] body[data-art="statistiques"] { --decor: url("../img/entetes/statistiques-nuit.webp?v=1"); }
-html[data-moment="jour"] body[data-art="badges"] { --decor: url("../img/entetes/badges.webp?v=1"); }
-html[data-moment="nuit"] body[data-art="badges"] { --decor: url("../img/entetes/badges-nuit.webp?v=1"); }
-html[data-moment="jour"] body[data-art="illustrateurs"] { --decor: url("../img/entetes/illustrateurs.webp?v=1"); }
-html[data-moment="nuit"] body[data-art="illustrateurs"] { --decor: url("../img/entetes/illustrateurs-nuit.webp?v=1"); }
-html[data-moment="jour"] body[data-art="doubles"] { --decor: url("../img/entetes/doubles.webp?v=1"); }
-html[data-moment="nuit"] body[data-art="doubles"] { --decor: url("../img/entetes/doubles-nuit.webp?v=1"); }
+html[data-moment="nuit"] body[data-art="catalogue"] {
+  --decor: url("../img/entetes/hall-nuit.webp?v=1");
+}
+html[data-moment="jour"] body[data-art="classeurs"] {
+  --decor: url("../img/entetes/classeurs-salle.webp?v=1");
+}
+html[data-moment="nuit"] body[data-art="classeurs"] {
+  --decor: url("../img/entetes/classeurs-salle-nuit.webp?v=1");
+}
+html[data-moment="jour"] body[data-art="souhaits"] {
+  --decor: url("../img/entetes/souhaits-salle.webp?v=1");
+}
+html[data-moment="nuit"] body[data-art="souhaits"] {
+  --decor: url("../img/entetes/souhaits-salle-nuit.webp?v=1");
+}
+html[data-moment="jour"] body:is([data-art="salon"], [data-art="compte"]) {
+  --decor: url("../img/entetes/compte-salon.webp?v=1");
+}
+html[data-moment="nuit"] body:is([data-art="salon"], [data-art="compte"]) {
+  --decor: url("../img/entetes/compte-salon-nuit.webp?v=1");
+}
+html[data-moment="jour"] body[data-art="statistiques"] {
+  --decor: url("../img/entetes/statistiques.webp?v=1");
+}
+html[data-moment="nuit"] body[data-art="statistiques"] {
+  --decor: url("../img/entetes/statistiques-nuit.webp?v=1");
+}
+html[data-moment="jour"] body[data-art="badges"] {
+  --decor: url("../img/entetes/badges.webp?v=1");
+}
+html[data-moment="nuit"] body[data-art="badges"] {
+  --decor: url("../img/entetes/badges-nuit.webp?v=1");
+}
+html[data-moment="jour"] body[data-art="illustrateurs"] {
+  --decor: url("../img/entetes/illustrateurs.webp?v=1");
+}
+html[data-moment="nuit"] body[data-art="illustrateurs"] {
+  --decor: url("../img/entetes/illustrateurs-nuit.webp?v=1");
+}
+html[data-moment="jour"] body[data-art="doubles"] {
+  --decor: url("../img/entetes/doubles.webp?v=1");
+}
+html[data-moment="nuit"] body[data-art="doubles"] {
+  --decor: url("../img/entetes/doubles-nuit.webp?v=1");
+}
 
 html[data-moment] {
   background: #0e1c34;
@@ -67,12 +109,28 @@ html[data-moment] body::before {
 }
 html[data-moment] body::after {
   z-index: -1;
-  background: linear-gradient(180deg, rgb(8 20 40 / 35%) 0%, rgb(8 20 40 / 0%) 28%, rgb(8 20 40 / 0%) 70%, rgb(8 20 40 / 40%) 100%);
+  background: linear-gradient(
+    180deg,
+    rgb(8 20 40 / 35%) 0%,
+    rgb(8 20 40 / 0%) 28%,
+    rgb(8 20 40 / 0%) 70%,
+    rgb(8 20 40 / 40%) 100%
+  );
 }
 html[data-moment="nuit"] body::after {
   background:
-    radial-gradient(120% 60% at 50% 0%, rgb(40 60 140 / 25%), rgb(4 8 24 / 35%)),
-    linear-gradient(180deg, rgb(8 20 40 / 35%) 0%, rgb(8 20 40 / 0%) 28%, rgb(8 20 40 / 0%) 70%, rgb(8 20 40 / 40%) 100%);
+    radial-gradient(
+      120% 60% at 50% 0%,
+      rgb(40 60 140 / 25%),
+      rgb(4 8 24 / 35%)
+    ),
+    linear-gradient(
+      180deg,
+      rgb(8 20 40 / 35%) 0%,
+      rgb(8 20 40 / 0%) 28%,
+      rgb(8 20 40 / 0%) 70%,
+      rgb(8 20 40 / 40%) 100%
+    );
 }
 /* Rubriques « intérieures » : léger voile pour lire le texte. */
 html[data-moment] body[data-art]:not([data-art="accueil"]) .app {
@@ -125,20 +183,21 @@ html[data-moment][data-theme] {
 }
 
 /* ---------- Tuiles en verre ---------- */
-html[data-moment] :is(
-  .glass,
-  .hero-recent,
-  .wish-suggest,
-  .unfiled-section,
-  .account-group,
-  .empty,
-  .wish-empty,
-  .detail-price,
-  .menu-row,
-  .home-image-tiles > button,
-  .view-switch,
-  #sidebar
-) {
+html[data-moment]
+  :is(
+    .glass,
+    .hero-recent,
+    .wish-suggest,
+    .unfiled-section,
+    .account-group,
+    .empty,
+    .wish-empty,
+    .detail-price,
+    .menu-row,
+    .home-image-tiles > button,
+    .view-switch,
+    #sidebar
+  ) {
   background: var(--ds-glass-sheen), var(--ds-glass-tint);
   -webkit-backdrop-filter: var(--ds-glass-blur);
   backdrop-filter: var(--ds-glass-blur);
@@ -146,7 +205,16 @@ html[data-moment] :is(
   box-shadow: var(--ds-glass-shadow);
   color: #fff;
 }
-html[data-moment][data-theme] body :is(.hero-recent, .wish-suggest, .unfiled-section, .account-group, .empty, .wish-empty) {
+html[data-moment][data-theme]
+  body
+  :is(
+    .hero-recent,
+    .wish-suggest,
+    .unfiled-section,
+    .account-group,
+    .empty,
+    .wish-empty
+  ) {
   border-radius: var(--ds-radius-glass);
 }
 
@@ -169,17 +237,26 @@ html[data-moment] #bottomnav :is(button, a) {
 /* Fenêtres (fiches, réglages) : verre plus opaque pour bien lire. */
 html[data-moment] :is(#modal, dialog) {
   color: #fff;
-  background: linear-gradient(180deg, rgb(255 255 255 / 12%), rgb(255 255 255 / 4%)), rgb(14 28 52 / 86%);
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 12%), rgb(255 255 255 / 4%)),
+    rgb(14 28 52 / 86%);
   -webkit-backdrop-filter: var(--ds-glass-blur);
   backdrop-filter: var(--ds-glass-blur);
   border: 1.5px solid var(--ds-glass-border);
 }
 html[data-moment="nuit"] :is(#modal, dialog) {
-  background: linear-gradient(180deg, rgb(150 170 255 / 10%), rgb(150 170 255 / 3%)), rgb(6 12 32 / 90%);
+  background:
+    linear-gradient(180deg, rgb(150 170 255 / 10%), rgb(150 170 255 / 3%)),
+    rgb(6 12 32 / 90%);
 }
 
 /* Champs de saisie : verre clair. */
-html[data-moment] :is(input:not([type="checkbox"], [type="radio"], [type="range"]), select, textarea) {
+html[data-moment]
+  :is(
+    input:not([type="checkbox"], [type="radio"], [type="range"]),
+    select,
+    textarea
+  ) {
   color: #fff;
   background: var(--ds-glass-field);
   -webkit-backdrop-filter: var(--ds-glass-blur);
@@ -187,26 +264,46 @@ html[data-moment] :is(input:not([type="checkbox"], [type="radio"], [type="range"
   border-color: rgb(255 255 255 / 35%);
 }
 
-html[data-moment="nuit"] { --ds-glass-field: rgb(6 12 32 / 62%); }
+html[data-moment="nuit"] {
+  --ds-glass-field: rgb(6 12 32 / 62%);
+}
 html[data-moment] .view-switch button:not([aria-pressed="true"], .active) {
   color: #fff;
 }
 
 /* Le bouton principal reste rouge DexVault. */
-html[data-moment] :is(button.primary, .button.primary, button[type="submit"]:not(.secondary, .auth-link)) {
+html[data-moment]
+  :is(
+    button.primary,
+    .button.primary,
+    button[type="submit"]:not(.secondary, .auth-link)
+  ) {
   background: #d51821;
   color: #fff;
   border-color: transparent;
 }
 
 /* Textes posés directement sur le décor : ombre pour la lisibilité. */
-html[data-moment] :is(#main > p.note, .sectionhead, .sectionhead h2, .sectionhead button, .account-section) {
+html[data-moment]
+  :is(
+    #main > p.note,
+    .sectionhead,
+    .sectionhead h2,
+    .sectionhead button,
+    .account-section
+  ) {
   color: #fff;
   text-shadow: var(--ds-text-shadow);
 }
 
 /* Navigateurs sans flou : verre plus opaque. */
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  html[data-moment] { --ds-glass-tint: rgb(14 28 52 / 86%); }
-  html[data-moment="nuit"] { --ds-glass-tint: rgb(6 12 32 / 90%); }
+@supports not (
+  (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
+) {
+  html[data-moment] {
+    --ds-glass-tint: rgb(14 28 52 / 86%);
+  }
+  html[data-moment="nuit"] {
+    --ds-glass-tint: rgb(6 12 32 / 90%);
+  }
 }
