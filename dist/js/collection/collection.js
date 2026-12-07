@@ -173,7 +173,7 @@ async function removeCopyFromDetail(c, recordId) {
   else render();
   return true;
 }
-// Page Statistiques : la valeur et sa courbe d'abord, puis les chiffres clés,
+// Page Statistiques (maquette) : les chiffres clés, la valeur et sa courbe,
 // les cartes les plus chères et une seule liste « Mes extensions »
 // (progression et valeur ensemble).
 function stats() {
@@ -182,20 +182,16 @@ function stats() {
     state.cards.filter((c) => c.cardId).map((c) => c.cardId),
   );
   const total = state.cards.reduce((n, c) => n + Number(c.qty || 1), 0);
-  $("#main").innerHTML =
-    `<section class="collection-value" id="collection-value" aria-live="polite"></section>
+  $("#main").innerHTML = `<div class="statgrid stats-key">${[
+    [total, total > 1 ? "Exemplaires" : "Exemplaire"],
+    [known.size, "Cartes différentes"],
+    [counts.size, counts.size > 1 ? "Extensions" : "Extension"],
+    [state.binders.length, state.binders.length > 1 ? "Classeurs" : "Classeur"],
+  ]
+    .map(([n, t]) => `<div class="stat"><b>${n}</b><small>${t}</small></div>`)
+    .join("")}</div>
+    <section class="collection-value" id="collection-value" aria-live="polite"></section>
     <section class="value-history" id="value-history"></section>
-    <div class="statgrid stats-key">${[
-      [total, total > 1 ? "Exemplaires" : "Exemplaire"],
-      [known.size, "Cartes différentes"],
-      [counts.size, counts.size > 1 ? "Extensions" : "Extension"],
-      [
-        state.binders.length,
-        state.binders.length > 1 ? "Classeurs" : "Classeur",
-      ],
-    ]
-      .map(([n, t]) => `<div class="stat"><b>${n}</b><small>${t}</small></div>`)
-      .join("")}</div>
     <button type="button" class="doubles-link" id="doubles-link" hidden></button>
     <section id="value-top"></section>
     <section id="stats-sets"></section>
