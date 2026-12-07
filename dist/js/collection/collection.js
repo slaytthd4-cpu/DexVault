@@ -229,8 +229,7 @@ function drawStatsSets(host, valueBySet) {
         b.have / (b.set.available || 1) - a.have / (a.set.available || 1),
     );
   if (!rows.length) {
-    host.innerHTML =
-      '<h3>Mes extensions</h3><div class="empty">Ajoute tes premières cartes depuis le catalogue.</div>';
+    host.innerHTML = "";
     return;
   }
   const open = host.dataset.open === "1";

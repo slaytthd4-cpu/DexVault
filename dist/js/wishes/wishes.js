@@ -88,7 +88,7 @@ function openList(key, id) {
       .join("");
     root.querySelector("[data-wish-manual]").innerHTML = count
       ? manual.map((e) => `<div class="cardrow">${esc(e.name)}</div>`).join("")
-      : `<div class="empty">${entries.length ? "Aucune carte ne correspond aux filtres." : "Choisissez vos cartes dans le catalogue."}</div>`;
+      : `<div class="empty">${entries.length ? "Aucune carte ne correspond aux filtres." : "Aucune carte dans cette liste."}</div>`;
     root.querySelector("[data-wish-list]").onclick = handleCardGridClick;
   };
   bindCardFilters(root, wishFilters, draw, scope);

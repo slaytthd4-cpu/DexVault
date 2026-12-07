@@ -202,9 +202,7 @@ function renderCollectionValue(section, hosts = {}) {
     if (hosts.sets) drawStatsSets(hosts.sets, v.sets);
     if (hosts.notes)
       hosts.notes.innerHTML = `${
-        v.withPurchase
-          ? ""
-          : '<p class="note stats-tip"><b>Astuce :</b> ajoute un prix d’achat à tes exemplaires (fiche d’une carte → exemplaire) pour suivre ce que tu as dépensé et ta plus-value.</p>'
+        v.withPurchase ? "" : ""
       }<p class="note">Cote officielle Cardmarket (mise à jour chaque jour) selon la version de chaque exemplaire. Les valeurs que tu saisis toi-même sont prioritaires. Estimation indicative : l’état réel d’une carte change son prix.</p>`;
   };
   if (ids.every((id) => marketPrices.has(id))) return draw();

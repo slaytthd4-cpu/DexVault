@@ -51,7 +51,7 @@ function renderUnfiledCards(expanded, createList) {
   section.setAttribute("aria-labelledby", "unfiled-title");
   section.innerHTML = `<div class="unfiled-head"><h2 id="unfiled-title">Cartes à ranger</h2>
     <span>${total} exemplaire${total > 1 ? "s" : ""}</span></div>
-    ${groups.size ? '<div id="unfiled-series"></div>' : '<p class="note">Aucune carte à ranger pour le moment.</p>'}
+    ${groups.size ? '<div id="unfiled-series"></div>' : '<p class="unfiled-empty">Aucune carte à ranger.</p>'}
     ${groups.size > 6 ? '<button id="unfiled-toggle" type="button" aria-controls="unfiled-series"></button>' : ""}`;
   $("#main").append(section);
   if (!groups.size) return;

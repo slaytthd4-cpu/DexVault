@@ -439,3 +439,101 @@ html[data-moment][data-theme]
     margin: 0;
   }
 }
+
+/* ---------- Classeurs, Souhaits, Cartes à ranger : blocs harmonisés ---------- */
+/* Ligne « 0 classeur » + bouton de création : alignés, même hauteur. */
+html[data-moment][data-theme]
+  body:is([data-art="classeurs"], [data-art="souhaits"])
+  #main
+  > :is(.sectionhead, .wish-head) {
+  align-items: center;
+  margin-bottom: var(--ds-space-4);
+}
+html[data-moment][data-theme]
+  body[data-art]
+  :is(.wish-head, #main > .sectionhead)
+  > .note {
+  padding: 0 0 0 4px;
+  background: none;
+  color: rgb(255 255 255 / 85%);
+  font-size: 15px;
+  font-weight: 800;
+  text-shadow: var(--ds-text-shadow);
+}
+html[data-moment][data-theme]
+  body:is([data-art="classeurs"], [data-art="souhaits"])
+  #main
+  > :is(.sectionhead, .wish-head)
+  > #new {
+  min-height: 44px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  font-size: 15px;
+}
+/* Blocs vides : texte centré, à distance du bord. */
+html[data-moment][data-theme] body :is(.empty, .wish-empty) {
+  padding: 24px 20px;
+  line-height: 1.5;
+}
+html[data-moment][data-theme] body :is(.empty, .wish-empty) strong {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
+}
+/* Cartes à ranger, suggestions, ajoutées récemment : un vrai bloc en verre
+   avec de la marge intérieure, titre à la même taille que les autres. */
+html[data-moment][data-theme]
+  body[data-art]
+  :is(.unfiled-section, .wish-suggest, .hero-recent) {
+  margin-top: var(--ds-space-4);
+  padding: 16px 18px;
+  border: 1.5px solid var(--ds-glass-border);
+  border-radius: var(--ds-radius-glass);
+  background: var(--ds-glass-sheen), var(--ds-glass-tint);
+}
+html[data-moment][data-theme] .unfiled-head {
+  align-items: center;
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+}
+html[data-moment][data-theme] .unfiled-head h2 {
+  font-size: 18px;
+  font-weight: 900;
+}
+html[data-moment][data-theme] .unfiled-head > span {
+  color: rgb(255 255 255 / 80%);
+  font-size: 14px;
+  font-weight: 800;
+}
+html[data-moment][data-theme] .unfiled-set h3 {
+  color: #ffe08a;
+  font-size: 15px;
+}
+.unfiled-empty {
+  margin: 0;
+  color: rgb(255 255 255 / 85%);
+  font-size: 15px;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* Statistiques : petites tuiles de chiffres en verre, chiffres en blanc. */
+html[data-moment][data-theme] .statgrid .stat {
+  border: 1.5px solid var(--ds-glass-border);
+  border-radius: 20px;
+  background: var(--ds-glass-sheen), var(--ds-glass-tint);
+  box-shadow: none;
+}
+html[data-moment][data-theme] .statgrid .stat b {
+  color: #fff;
+}
+html[data-moment][data-theme] .statgrid .stat small {
+  color: rgb(255 255 255 / 80%);
+}
+/* « + Nouvelle liste » : même bouton rouge que « + Créer un classeur ». */
+html[data-moment][data-theme] body[data-art="souhaits"] #main #new {
+  border: 0;
+  background: #d51821;
+  color: #fff;
+  box-shadow: none;
+}

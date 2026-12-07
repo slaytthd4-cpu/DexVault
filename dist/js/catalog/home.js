@@ -136,8 +136,7 @@ function drawGroups(q) {
 function drawHomeHero(section) {
   const copies = state.cards.reduce((n, r) => n + Number(r.qty || 1), 0);
   if (!copies) {
-    section.innerHTML = `<div class="hero-welcome"><strong>Bienvenue sur DexVault</strong><p>Ajoute tes premières cartes depuis le catalogue : ta collection, sa valeur et tes progrès s'afficheront ici.</p><button class="primary" id="hero-start" type="button">Parcourir les séries</button></div>`;
-    $("#hero-start").onclick = () => openCatalog();
+    section.innerHTML = "";
     return;
   }
   const counts = countsBySet();

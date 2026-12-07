@@ -105,7 +105,7 @@
 }
 .value-row:hover:not(:disabled),
 .value-row:focus-visible {
-  border-color: #3e9c94;
+  border-color: rgb(255 255 255 / 55%);
 }
 .value-rank {
   flex: 0 0 18px;
@@ -147,7 +147,7 @@
 .value-amount {
   display: grid;
   justify-items: end;
-  color: #9af1d5;
+  color: #ffffff;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -202,7 +202,7 @@
 }
 .history-periods button[aria-pressed="true"] {
   background: #ffffff26;
-  color: #a6f5e2;
+  color: #ffffff;
 }
 .history-summary {
   display: flex;
@@ -303,7 +303,7 @@
 }
 .history-table summary {
   padding: 8px 0 4px;
-  color: #a6f5e2;
+  color: #ffffff;
   font-size: 13px;
   font-weight: 700;
 }
@@ -418,7 +418,7 @@
   border: 1px dashed var(--line);
   border-radius: 12px;
   background: none;
-  color: #a6f5e2;
+  color: #ffffff;
   font: inherit;
   font-size: 14px;
   font-weight: 700;
@@ -446,7 +446,7 @@
 }
 .stats-set:hover,
 .stats-set:focus-visible {
-  border-color: #3e9c94;
+  border-color: rgb(255 255 255 / 55%);
 }
 .stats-set .set-logo {
   grid-area: logo;
@@ -472,7 +472,7 @@
 }
 .stats-set-value {
   grid-area: value;
-  color: #9af1d5;
+  color: #ffffff;
   font-size: 15px;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
