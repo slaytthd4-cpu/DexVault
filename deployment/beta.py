@@ -180,7 +180,7 @@ def redemarrer():
 
 
 
-def script_diagnostic():
+def script_diagnostic(site_id=""):
     """Contrôles en lecture seule sur le serveur : versions, fichiers, essai de
     démarrage du site sur un port local, fin du journal. N'affiche jamais le
     contenu de myvault.env."""
@@ -205,9 +205,11 @@ sleep 8
 echo "Essai de démarrage : HTTP $(curl -s -o /dev/null -w '%{{http_code}}' http://127.0.0.1:38123/connexion)"
 wait
 echo "Sortie du serveur :"; tail -n 10 "$sortie"; rm -f "$sortie"
-journal=$(ls -t "$HOME"/admin/logs/sites/*.log 2>/dev/null | head -n 1)
+echo "Journaux récents : $(find "$HOME"/admin/logs -type f -mmin -1440 2>/dev/null | sed "s#$HOME/##" | tr '\\n' ' ')"
+journal=$(find "$HOME"/admin/logs/sites -type f 2>/dev/null | xargs -r ls -t 2>/dev/null | head -n 1)
 echo "Journal alwaysdata : ${{journal:-introuvable}}"
-[ -n "$journal" ] && grep -v ' GET \\| POST \\| HEAD ' "$journal" | tail -n 25
+# Seulement les lignes du site d'essai : rien de dexvault.fr.
+[ -n "$journal" ] && grep -a 'site{site_id}\\b\\|\\[{site_id}\\]\\|{site_id}\\|beta-dexvault\\|beta\\.dexvault' "$journal" | grep -av ' GET \\| POST \\| HEAD ' | tail -n 40
 exit 0
 """
 
@@ -221,7 +223,7 @@ def diagnostic():
     with ouvrir_serveur() as transport:
         canal = transport.open_session(timeout=20)
         canal.settimeout(120)
-        canal.exec_command("bash -c " + shlex.quote(script_diagnostic()))
+        canal.exec_command("bash -c " + shlex.quote(script_diagnostic(site["id"])))
         print(canal.makefile("r").read().decode(errors="replace"))
         print(canal.makefile_stderr("r").read().decode(errors="replace")[-2000:])
     print("Base, vue par son propriétaire :")
