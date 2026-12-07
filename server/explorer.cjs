@@ -58,6 +58,18 @@ async function dashboard(db, me, testers) {
   });
 }
 
+// Premier lancement : les dresseurs les plus suivis (022_dresseurs.sql).
+async function trainers(db, me, testers) {
+  return collectionTransaction(db, me, async (tx) => {
+    const {
+      rows: [{ result }],
+    } = await tx.query("SELECT myvault.explore_trainers($1) AS result", [
+      testers,
+    ]);
+    return { collectors: result.collectors.map(collector) };
+  });
+}
+
 async function search(db, me, q, testers) {
   const term = searchTerm(q);
   return collectionTransaction(db, me, async (tx) => {
@@ -109,4 +121,4 @@ async function preferences(db, me, enabled = null) {
   }
 }
 
-module.exports = { dashboard, search, doubles, preferences };
+module.exports = { dashboard, search, trainers, doubles, preferences };

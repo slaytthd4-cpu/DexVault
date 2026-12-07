@@ -1,0 +1,664 @@
+/* Premier lancement (core/premier-lancement.js), d'après la maquette :
+   décor plein écran, barre de progression, une grande tuile en verre par
+   étape, gros bouton blanc en bas. */
+#premier-lancement {
+  --pl-decor: url("../img/entetes/jardin.webp?v=1");
+  position: fixed;
+  inset: 0;
+  z-index: 820;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-4);
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: calc(env(safe-area-inset-top, 0px) + 22px) 18px
+    calc(env(safe-area-inset-bottom, 0px) + 22px);
+  color: #fff;
+  text-shadow: 0 1px 6px rgb(0 0 0 / 45%);
+  animation: pl-arrivee 0.35s ease both;
+}
+#premier-lancement::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(
+      180deg,
+      rgb(8 20 40 / 35%) 0%,
+      rgb(8 20 40 / 5%) 30%,
+      rgb(8 20 40 / 10%) 70%,
+      rgb(8 20 40 / 45%) 100%
+    ),
+    #0e1c34 var(--pl-decor) center / cover no-repeat;
+  transition: background-image 0.3s ease;
+}
+html[data-moment="nuit"] #premier-lancement {
+  --pl-decor: url("../img/entetes/jardin-nuit.webp?v=1");
+}
+#premier-lancement[data-decor="hall"] {
+  --pl-decor: url("../img/entetes/hall.webp");
+}
+#premier-lancement[data-decor="catalogue"] {
+  --pl-decor: url("../img/entetes/catalogue.webp");
+}
+#premier-lancement[data-decor="badges"] {
+  --pl-decor: url("../img/entetes/badges.webp");
+}
+#premier-lancement[data-decor="classeurs"] {
+  --pl-decor: url("../img/entetes/classeurs.webp");
+}
+#premier-lancement[data-decor="souhaits"] {
+  --pl-decor: url("../img/entetes/souhaits.webp");
+}
+#premier-lancement[data-decor="statistiques"] {
+  --pl-decor: url("../img/entetes/statistiques.webp");
+}
+#premier-lancement[data-decor="compte-salon"] {
+  --pl-decor: url("../img/entetes/compte-salon.webp");
+}
+#premier-lancement[data-decor="illustrateurs"] {
+  --pl-decor: url("../img/entetes/illustrateurs.webp");
+}
+#premier-lancement[data-decor="doubles"] {
+  --pl-decor: url("../img/entetes/doubles.webp");
+}
+html[data-moment="nuit"] #premier-lancement[data-decor="hall"] {
+  --pl-decor: url("../img/entetes/hall-nuit.webp");
+}
+html[data-moment="nuit"] #premier-lancement[data-decor="catalogue"] {
+  --pl-decor: url("../img/entetes/catalogue-nuit.webp");
+}
+html[data-moment="nuit"] #premier-lancement[data-decor="badges"] {
+  --pl-decor: url("../img/entetes/badges-nuit.webp");
+}
+html[data-moment="nuit"] #premier-lancement[data-decor="classeurs"] {
+  --pl-decor: url("../img/entetes/classeurs-nuit.webp");
+}
+html[data-moment="nuit"] #premier-lancement[data-decor="souhaits"] {
+  --pl-decor: url("../img/entetes/souhaits-nuit.webp");
+}
+html[data-moment="nuit"] #premier-lancement[data-decor="statistiques"] {
+  --pl-decor: url("../img/entetes/statistiques-nuit.webp");
+}
+html[data-moment="nuit"] #premier-lancement[data-decor="compte-salon"] {
+  --pl-decor: url("../img/entetes/compte-salon-nuit.webp");
+}
+html[data-moment="nuit"] #premier-lancement[data-decor="illustrateurs"] {
+  --pl-decor: url("../img/entetes/illustrateurs-nuit.webp");
+}
+html[data-moment="nuit"] #premier-lancement[data-decor="doubles"] {
+  --pl-decor: url("../img/entetes/doubles-nuit.webp");
+}
+body.premier-lancement-ouvert {
+  overflow: hidden;
+}
+body.premier-lancement-ouvert :is(#bottomnav, #create) {
+  visibility: hidden;
+}
+@keyframes pl-arrivee {
+  from {
+    opacity: 0;
+  }
+}
+#premier-lancement :focus {
+  outline: none;
+}
+#premier-lancement :focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+.pl-cache {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* En-tête : retour, barres, n / 6 */
+.pl-tete {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.pl-retour {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 22%);
+  cursor: pointer;
+}
+.pl-retour[hidden] {
+  display: grid;
+  visibility: hidden;
+}
+.pl-retour svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pl-barres {
+  display: flex;
+  flex: 1;
+  gap: 5px;
+}
+.pl-barres span {
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: rgb(255 255 255 / 30%);
+  transition: background 0.3s;
+}
+.pl-barres span.faite {
+  background: #fff;
+}
+.pl-compte {
+  min-width: 40px;
+  font-size: 12px;
+  font-weight: 900;
+  text-align: right;
+}
+
+/* La grande tuile en verre */
+.pl-carte {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 0;
+  padding: 22px 18px;
+  overflow-y: auto;
+  border: 1px solid var(--ds-glass-border);
+  border-radius: 32px;
+  background: var(--ds-glass-sheen), var(--ds-glass-tint);
+  box-shadow: var(--ds-glass-shadow);
+  backdrop-filter: var(--ds-glass-blur);
+  -webkit-backdrop-filter: var(--ds-glass-blur);
+  scrollbar-width: none;
+}
+.pl-titres {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.pl-kicker {
+  color: #ffe08a;
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.8px;
+}
+.pl-titres h2 {
+  margin: 0;
+  color: #fff;
+  font-size: 26px;
+  font-weight: 900;
+  line-height: 1.15;
+}
+.pl-sous-titre {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.pl-contenu {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.pl-vide {
+  margin: 0;
+  font-weight: 800;
+  text-align: center;
+}
+.pl-erreur {
+  min-height: 0;
+  margin: -6px 0 -6px;
+  color: #ffb3b3;
+  font-size: 14px;
+  font-weight: 900;
+  text-align: center;
+}
+.pl-erreur:empty {
+  display: none;
+}
+.pl-suivant {
+  flex: none;
+  padding: 15px;
+  border: 0;
+  border-radius: 20px;
+  background: #fff;
+  color: #13204a;
+  font: inherit;
+  font-size: 17px;
+  font-weight: 900;
+  text-shadow: none;
+  cursor: pointer;
+}
+.pl-suivant[aria-disabled="true"] {
+  background: rgb(255 255 255 / 25%);
+  color: rgb(255 255 255 / 80%);
+  cursor: default;
+}
+.pl-suivant[aria-busy="true"] {
+  opacity: 0.7;
+}
+
+/* Champs (recherche, bio) */
+.pl-recherche input,
+.pl-bio {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 52px;
+  padding: 12px 16px;
+  border: 1.5px solid rgb(255 255 255 / 60%);
+  border-radius: 20px;
+  background: rgb(255 255 255 / 14%);
+  color: #fff;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  text-shadow: 0 1px 6px rgb(0 0 0 / 50%);
+}
+.pl-recherche input::placeholder,
+.pl-bio::placeholder {
+  color: rgb(255 255 255 / 75%);
+}
+.pl-bio {
+  min-height: 130px;
+  line-height: 1.45;
+  resize: none;
+}
+.pl-compteur {
+  align-self: flex-end;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+/* Étape 1 : photo */
+.pl-photo-apercu {
+  display: grid;
+  place-items: center;
+  align-self: center;
+  width: 130px;
+  height: 130px;
+  overflow: hidden;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 18%);
+  font-size: 50px;
+  font-weight: 900;
+}
+.pl-photo-apercu img,
+.pl-photos img,
+.pl-rond img,
+.pl-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 22%;
+  transform: scale(1.7);
+  transform-origin: 50% 25%;
+}
+.pl-photos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+  gap: 10px;
+}
+.pl-photos button {
+  aspect-ratio: 1;
+  padding: 0;
+  overflow: hidden;
+  border: 2px solid rgb(255 255 255 / 55%);
+  border-radius: 50%;
+  background: rgb(255 255 255 / 12%);
+  cursor: pointer;
+}
+.pl-photos button[aria-pressed="true"] {
+  border: 3px solid #fff;
+  box-shadow: 0 0 0 3px #d51821;
+}
+
+/* Étape 3 : Pokémon préféré */
+.pl-pokemons {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.pl-pokemons button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 4px;
+  border: 0;
+  border-radius: 20px;
+  background: rgb(255 255 255 / 12%);
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 900;
+  text-shadow: inherit;
+  cursor: pointer;
+}
+.pl-pokemons button[aria-pressed="true"] {
+  background: #fff;
+  color: #13204a;
+  text-shadow: none;
+}
+.pl-rond {
+  width: 54px;
+  height: 54px;
+  overflow: hidden;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 20%);
+}
+
+/* Étape 4 : décor */
+.pl-decors {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.pl-decors button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fff;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 900;
+  text-shadow: inherit;
+  cursor: pointer;
+}
+.pl-decor-image {
+  display: block;
+  width: 100%;
+  height: 92px;
+  overflow: hidden;
+  border-radius: 16px;
+  opacity: 0.85;
+}
+.pl-decor-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.pl-decor-image .nuit,
+html[data-moment="nuit"] .pl-decor-image .jour {
+  display: none;
+}
+html[data-moment="nuit"] .pl-decor-image .nuit {
+  display: block;
+}
+.pl-decors button[aria-pressed="true"] .pl-decor-image {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+  opacity: 1;
+}
+
+/* Étape 5 : joueurs à suivre */
+.pl-joueurs {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.pl-joueur {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid rgb(255 255 255 / 35%);
+  border-radius: 20px;
+  background: rgb(255 255 255 / 12%);
+}
+#premier-lancement .pl-joueur .account-avatar {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border: 3px solid #fff;
+}
+.pl-joueur-nom {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.pl-joueur-nom b {
+  font-size: 15px;
+}
+.pl-joueur-nom small {
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pl-joueur button {
+  flex: none;
+  padding: 9px 14px;
+  border: 0;
+  border-radius: 14px;
+  background: #fff;
+  color: #13204a;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 900;
+  cursor: pointer;
+}
+.pl-joueur button[aria-pressed="true"] {
+  border: 1.5px solid #fff;
+  background: rgb(255 255 255 / 22%);
+  color: #fff;
+}
+
+/* Étape 6 : règles */
+.pl-regles {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.pl-regle {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 20px;
+  background: rgb(255 255 255 / 12%);
+}
+.pl-regle > span:first-child {
+  font-size: 24px;
+  line-height: 1;
+}
+.pl-regle > span:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.pl-regle b {
+  font-size: 15px;
+}
+.pl-regle small {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.pl-accord {
+  position: relative;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1.5px solid rgb(255 255 255 / 60%);
+  border-radius: 20px;
+  font-size: 15px;
+  font-weight: 900;
+  cursor: pointer;
+}
+.pl-accord input {
+  position: absolute;
+  opacity: 0;
+}
+.pl-case {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border: 2px solid #fff;
+  border-radius: 8px;
+}
+.pl-accord input:checked + .pl-case {
+  background: #fff;
+}
+.pl-accord input:checked + .pl-case::after {
+  content: "✓";
+  color: #13204a;
+  font-size: 16px;
+  text-shadow: none;
+}
+.pl-accord input:focus-visible + .pl-case {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+
+/* Fin : Bienvenue */
+.pl-bienvenue {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  text-align: center;
+}
+.pl-bienvenue h2 {
+  margin: 0;
+  color: #fff;
+  font-size: 28px;
+  font-weight: 900;
+  line-height: 1.15;
+  animation: pl-pop 0.7s 0.2s ease-out both;
+}
+.pl-bienvenue p {
+  max-width: 290px;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.pl-fete {
+  position: relative;
+  width: 220px;
+  height: 200px;
+}
+.pl-flottante {
+  position: absolute;
+  top: 30px;
+  width: 82px;
+  height: 114px;
+  border: 3px solid #fff;
+  border-radius: 10px;
+  animation: pl-flotte 2.6s ease-in-out infinite;
+}
+.pl-flottante.gauche {
+  --r: -14deg;
+  left: 18px;
+  background: #d0502a;
+}
+.pl-flottante.droite {
+  --r: 12deg;
+  right: 18px;
+  background: #1463e6;
+  animation-delay: 0.4s;
+}
+.pl-avatar {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  width: 110px;
+  height: 110px;
+  margin-left: -55px;
+  overflow: hidden;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: #1c3566;
+  box-shadow: 0 14px 30px -10px rgb(0 0 0 / 60%);
+  animation: pl-pop 0.7s ease-out both;
+}
+.pl-etincelle {
+  position: absolute;
+  font-size: 22px;
+  animation: pl-brille 1.6s infinite;
+}
+.pl-etincelle.un {
+  top: 0;
+  left: 30px;
+}
+.pl-etincelle.deux {
+  top: 150px;
+  right: 26px;
+  font-size: 20px;
+  animation-delay: 0.5s;
+}
+.pl-etincelle.trois {
+  top: 160px;
+  left: 60px;
+  font-size: 16px;
+  animation-delay: 0.9s;
+}
+@keyframes pl-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes pl-flotte {
+  0%,
+  100% {
+    transform: translateY(0) rotate(var(--r));
+  }
+  50% {
+    transform: translateY(-14px) rotate(var(--r));
+  }
+}
+@keyframes pl-brille {
+  0%,
+  100% {
+    opacity: 0.2;
+    transform: scale(0.6);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #premier-lancement *,
+  #premier-lancement {
+    animation: none !important;
+  }
+}
