@@ -66,6 +66,7 @@
     <link rel="stylesheet" href="css/moderation.css?v=2" />
     <link rel="stylesheet" href="css/profil.css?v=7" />
     <link rel="stylesheet" href="css/verre.css?v=1" />
+    <link rel="stylesheet" href="css/portes.css?v=1" />
     <script src="js/core/preferences.js?v=3"></script>
   </head>
   <body class="app-shell">
@@ -138,19 +139,34 @@
       </div>
       <p>Chaque carte a sa place.</p>
       <nav id="desktopnav" aria-label="Navigation principale" hidden>
-        <button class="navbtn" type="button" data-nav="Accueil">
+        <button
+          class="navbtn"
+          type="button"
+          data-nav="Accueil"
+          data-espace="collection"
+        >
           <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
             <use href="#nav-icon-home" />
           </svg>
           Accueil
         </button>
-        <button class="navbtn" type="button" data-nav="Classeurs">
+        <button
+          class="navbtn"
+          type="button"
+          data-nav="Classeurs"
+          data-espace="collection"
+        >
           <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
             <use href="#nav-icon-binder" />
           </svg>
           Classeurs
         </button>
-        <button class="navbtn scan" type="button" data-nav="Scan">
+        <button
+          class="navbtn scan"
+          type="button"
+          data-nav="Scan"
+          data-espace="collection"
+        >
           <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
             <use href="#nav-icon-scanner" />
           </svg>
@@ -160,19 +176,19 @@
           class="navbtn"
           type="button"
           data-nav="Communauté"
-          data-new-nav
+          data-espace="commu"
           hidden
         >
           <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
             <use href="#nav-icon-community" />
           </svg>
-          Communauté
+          Fil
         </button>
         <button
           class="navbtn"
           type="button"
           data-nav="Marché"
-          data-new-nav
+          data-espace="commu"
           hidden
         >
           <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -184,7 +200,7 @@
           class="navbtn"
           type="button"
           data-nav="Messages"
-          data-new-nav
+          data-espace="commu"
           hidden
         >
           <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -192,13 +208,23 @@
           </svg>
           Messages
         </button>
-        <button class="navbtn" type="button" data-nav="Souhaits">
+        <button
+          class="navbtn"
+          type="button"
+          data-nav="Souhaits"
+          data-espace="collection"
+        >
           <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
             <use href="#nav-icon-heart" />
           </svg>
           Souhaits
         </button>
-        <button class="navbtn" type="button" data-nav="Compte">
+        <button
+          class="navbtn"
+          type="button"
+          data-nav="Compte"
+          data-espace="collection commu"
+        >
           <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
             <use href="#nav-icon-profile" />
           </svg>
@@ -214,7 +240,17 @@
     </aside>
     <div class="app">
       <header class="page-header">
-        <h1 id="title">Accueil</h1>
+        <button
+          class="portes-button"
+          id="portes-button"
+          type="button"
+          data-new-nav
+          aria-label="DexVault : choisir un espace"
+          hidden
+        >
+          <img src="assets/dexvault-logo.svg" alt="" />
+        </button>
+        <h1 id="title" tabindex="-1">Accueil</h1>
         <button
           class="account-button desktop-only"
           id="desktop-account"
@@ -257,7 +293,12 @@
       <footer>MYVAULT <span>Fait pour les collectionneurs.</span></footer>
     </div>
     <nav id="bottomnav" aria-label="Navigation principale" hidden>
-      <button class="dock-button" type="button" data-nav="Accueil">
+      <button
+        class="dock-button"
+        type="button"
+        data-nav="Accueil"
+        data-espace="collection"
+      >
         <span class="dock-icon">
           <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
             <use href="#nav-icon-home" />
@@ -265,7 +306,12 @@
         </span>
         <span>Accueil</span>
       </button>
-      <button class="dock-button" type="button" data-nav="Classeurs">
+      <button
+        class="dock-button"
+        type="button"
+        data-nav="Classeurs"
+        data-espace="collection"
+      >
         <span class="dock-icon">
           <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
             <use href="#nav-icon-binder" />
@@ -273,7 +319,12 @@
         </span>
         <span>Classeurs</span>
       </button>
-      <button class="dock-button dock-scanner" type="button" data-nav="Scan">
+      <button
+        class="dock-button dock-scanner"
+        type="button"
+        data-nav="Scan"
+        data-espace="collection"
+      >
         <span class="dock-icon">
           <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
             <use href="#nav-icon-scanner" />
@@ -281,7 +332,12 @@
         </span>
         <span>Scanner</span>
       </button>
-      <button class="dock-button" type="button" data-nav="Souhaits">
+      <button
+        class="dock-button"
+        type="button"
+        data-nav="Souhaits"
+        data-espace="collection"
+      >
         <span class="dock-icon">
           <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
             <use href="#nav-icon-heart" />
@@ -289,7 +345,12 @@
         </span>
         <span>Souhaits</span>
       </button>
-      <button class="dock-button" type="button" data-nav="Compte">
+      <button
+        class="dock-button"
+        type="button"
+        data-nav="Compte"
+        data-espace="collection"
+      >
         <span class="dock-icon">
           <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
             <use href="#nav-icon-profile" />
@@ -301,7 +362,7 @@
         class="dock-button"
         type="button"
         data-nav="Communauté"
-        data-new-nav
+        data-espace="commu"
         hidden
       >
         <span class="dock-icon">
@@ -309,13 +370,13 @@
             <use href="#nav-icon-community" />
           </svg>
         </span>
-        <span>Communauté</span>
+        <span>Fil</span>
       </button>
       <button
         class="dock-button"
         type="button"
         data-nav="Marché"
-        data-new-nav
+        data-espace="commu"
         hidden
       >
         <span class="dock-icon">
@@ -324,6 +385,34 @@
           </svg>
         </span>
         <span>Marché</span>
+      </button>
+      <button
+        class="dock-button"
+        type="button"
+        data-nav="Messages"
+        data-espace="commu"
+        hidden
+      >
+        <span class="dock-icon">
+          <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <use href="#nav-icon-messages" />
+          </svg>
+        </span>
+        <span>Messages</span>
+      </button>
+      <button
+        class="dock-button"
+        type="button"
+        data-nav="Compte"
+        data-espace="commu"
+        hidden
+      >
+        <span class="dock-icon">
+          <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <use href="#nav-icon-profile" />
+          </svg>
+        </span>
+        <span>Profil</span>
       </button>
     </nav>
     <button
@@ -359,7 +448,8 @@
     <script src="js/catalog/images.js?v=56"></script>
     <script src="js/catalog/catalog.js?v=82"></script>
     <script src="js/catalog/home.js?v=108"></script>
-    <script src="js/core/navigation.js?v=110"></script>
+    <script src="js/core/navigation.js?v=111"></script>
+    <script src="js/core/portes.js?v=1"></script>
     <script src="js/catalog/illustrators.js?v=8"></script>
     <script src="js/catalog/fuzzy-search.js?v=3"></script>
     <script src="js/catalog/view.js?v=104"></script>
@@ -405,6 +495,6 @@
     <script src="js/core/create-menu.js?v=6"></script>
     <script src="js/core/settings.js?v=81"></script>
     <script src="js/core/tutorial.js?v=6"></script>
-    <script src="js/app.js?v=63"></script>
+    <script src="js/app.js?v=64"></script>
   </body>
 </html>

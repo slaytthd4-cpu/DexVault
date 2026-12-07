@@ -8,6 +8,11 @@ Account.init()
   .then(() => {
     try {
       if (Account.user) {
+        // Lien d'une notification (publication, message) : droit dans l'Espace Commu.
+        const commuLink = /[?&]vue=(communaute|messages)\b/.test(
+          window.location.search,
+        );
+        if (commuLink) Espace.set("commu");
         CollectionSync.refresh();
         Friends.readInvite();
         Community.readLink();
@@ -17,10 +22,15 @@ Account.init()
           Messages.readLink();
         }
         Friends.watch();
-        // Nouveau compte : visite guidée des rubriques (le pseudo est déjà choisi).
-        if (Tutorial.pending) Tutorial.startAfterIntro();
-        // Laisse l'animation d'ouverture se terminer avant de proposer.
-        else window.setTimeout(() => askForHandle().catch(() => {}), 2500);
+        const welcome = () => {
+          // Nouveau compte : visite guidée des rubriques (le pseudo est déjà choisi).
+          if (Tutorial.pending) Tutorial.startAfterIntro();
+          // Laisse l'animation d'ouverture se terminer avant de proposer.
+          else window.setTimeout(() => askForHandle().catch(() => {}), 2500);
+        };
+        // Espace Commu ouvert à ce compte : on choisit d'abord sa porte.
+        if (newNavigation() && !commuLink) Portes.open(welcome);
+        else welcome();
       }
     } catch {
       /* Lien d'invitation illisible : on reste sur l'accueil. */

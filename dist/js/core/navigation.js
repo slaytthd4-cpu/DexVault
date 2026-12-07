@@ -11,12 +11,14 @@ function newNavigation() {
 }
 function applyNavigationLayout() {
   const on = newNavigation();
+  // Deux espaces (core/portes.js) : chacun a sa barre du bas.
+  const espace =
+    on && typeof Espace !== "undefined" ? Espace.current : "collection";
   document.body.classList.toggle("new-nav", on);
+  document.body.dataset.espace = espace;
   for (const el of document.querySelectorAll("[data-new-nav]")) el.hidden = !on;
-  for (const el of bottomNav.querySelectorAll(
-    '[data-nav="Souhaits"], [data-nav="Compte"]',
-  ))
-    el.hidden = on;
+  for (const el of document.querySelectorAll("[data-espace]"))
+    el.hidden = !el.dataset.espace.split(" ").includes(espace);
 }
 // Rubrique allumée dans la navigation (barre du bas, menu ordinateur ou
 // avatar Mon compte), calculée à chaque affichage par render().
@@ -198,7 +200,7 @@ function render() {
     Amis: "Mes amis",
     Ami: "Collection d’un ami",
     Badges: "Mes badges",
-    Communauté: "Communauté",
+    Communauté: "Espace Commu",
     Marché: "Marché",
     Messages: "Messages",
     Conversation: "Messages",
