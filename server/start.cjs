@@ -129,9 +129,12 @@ async function main() {
       server.close(() => db.close().then(() => process.exit(0)));
     });
 }
-main().catch(() => {
+main().catch((error) => {
+  // La cause (code et message PostgreSQL ou de configuration, jamais un mot
+  // de passe) va dans le journal du site pour le diagnostic.
   console.error(
     "Démarrage impossible : vérifiez les paramètres privés, les droits PostgreSQL et les migrations.",
+    [error?.code, error?.message].filter(Boolean).join(" "),
   );
   process.exit(1);
 });

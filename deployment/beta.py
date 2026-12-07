@@ -177,6 +177,53 @@ def redemarrer():
     print("Site d'essai redémarré.")
 
 
+
+def script_diagnostic():
+    """Contrôles en lecture seule sur le serveur : versions, fichiers, essai de
+    démarrage du site sur un port local, fin du journal. N'affiche jamais le
+    contenu de myvault.env."""
+    sonde = (
+        "const e=process.env;if(e.PGPASSWORD_B64)e.PGPASSWORD=Buffer.from(e.PGPASSWORD_B64,\"base64\").toString();"
+        'const {database}=require("./server/database.cjs");const db=database();'
+        "db.query(\"SELECT current_user AS role, current_database() AS base\")"
+        ".then(r=>console.log(\"Base : \"+JSON.stringify(r.rows[0])))"
+        ".catch(e=>console.log(\"Base : ERREUR \"+(e.code||\"\")+\" \"+e.message)).finally(()=>db.close())"
+    )
+    return f"""set +e
+app={shlex.quote(APP)}
+cd "$app" || {{ echo "Dossier absent : $app"; exit 0; }}
+echo "Node : $(node --version 2>&1)"
+echo "Fichiers : $(ls -A | tr '\\n' ' ')"
+echo "Droits de myvault.env : $(stat -c %a myvault.env 2>&1)"
+echo "Clés de myvault.env : $(sed -n 's/^\\([A-Z_0-9]*\\)=.*/\\1/p' myvault.env | tr '\\n' ' ')"
+timeout 20 node --env-file=myvault.env -e {shlex.quote(sonde)} 2>&1 | tail -n 5
+sortie=$(mktemp)
+IP=127.0.0.1 PORT=38123 timeout 15 node --env-file=myvault.env server/start.cjs > "$sortie" 2>&1 &
+sleep 8
+echo "Essai de démarrage : HTTP $(curl -s -o /dev/null -w '%{{http_code}}' http://127.0.0.1:38123/connexion)"
+wait
+echo "Sortie du serveur :"; tail -n 10 "$sortie"; rm -f "$sortie"
+journal=$(ls -t "$HOME"/admin/logs/sites/*.log 2>/dev/null | head -n 1)
+echo "Journal alwaysdata : ${{journal:-introuvable}}"
+[ -n "$journal" ] && grep -v ' GET \\| POST \\| HEAD ' "$journal" | tail -n 25
+exit 0
+"""
+
+
+def diagnostic():
+    site = trouver_site()
+    detail = api("GET", f"site/{site['id']}/")
+    for cle in ("id", "type", "command", "working_directory", "nodejs_version", "path", "addresses"):
+        print(f"Site {cle} : {detail.get(cle)}")
+    print("Site environment : " + ("défini" if detail.get("environment") else "vide"))
+    with ouvrir_serveur() as transport:
+        canal = transport.open_session(timeout=20)
+        canal.settimeout(120)
+        canal.exec_command("bash -c " + shlex.quote(script_diagnostic()))
+        print(canal.makefile("r").read().decode(errors="replace"))
+        print(canal.makefile_stderr("r").read().decode(errors="replace")[-2000:])
+
+
 # --- Serveur (SSH) -----------------------------------------------------------
 
 
@@ -393,5 +440,7 @@ if __name__ == "__main__":
         lancer_sql(sys.argv[2])
     elif action == "publier":
         publier(sys.argv[2])
+    elif action == "diagnostic":
+        diagnostic()
     else:
-        raise SystemExit("Usage : beta.py site|comptes|base FICHIER|faux-joueurs FICHIER|publier ARCHIVE")
+        raise SystemExit("Usage : beta.py site|comptes|base FICHIER|faux-joueurs FICHIER|publier ARCHIVE|diagnostic")

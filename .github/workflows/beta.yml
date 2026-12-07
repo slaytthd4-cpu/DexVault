@@ -8,11 +8,11 @@ on:
   workflow_dispatch:
     inputs:
       action:
-        description: "publier = envoyer le code ; installer = première mise en route (site, base, faux joueurs, code) ; faux-joueurs = remettre les comptes fictifs"
+        description: "publier = envoyer le code ; installer = première mise en route (site, base, faux joueurs, code) ; faux-joueurs = remettre les comptes fictifs ; diagnostic = contrôles en lecture seule si le site ne répond pas"
         required: true
         default: publier
         type: choice
-        options: [publier, installer, faux-joueurs]
+        options: [publier, installer, faux-joueurs, diagnostic]
       branche:
         description: "Branche dont le code part sur l'essai"
         required: true
@@ -85,8 +85,12 @@ jobs:
           node scripts/beta-database.cjs faux-joueurs > "$RUNNER_TEMP/beta-faux-joueurs.sql"
           /usr/bin/python3 deployment/beta.py faux-joueurs "$RUNNER_TEMP/beta-faux-joueurs.sql"
 
+      - name: Diagnostic (lecture seule)
+        if: inputs.action == 'diagnostic'
+        run: /usr/bin/python3 deployment/beta.py diagnostic
+
       - name: Préparer le code (dist, server et modules Node)
-        if: inputs.action != 'faux-joueurs'
+        if: inputs.action == 'installer' || inputs.action == 'publier'
         run: |
           set -euo pipefail
           pkg="$RUNNER_TEMP/paquet"
@@ -98,11 +102,11 @@ jobs:
           tar -czf "$RUNNER_TEMP/publication.tar.gz" -C "$pkg" dist server node_modules package.json
 
       - name: Envoyer le code et redémarrer l'essai
-        if: inputs.action != 'faux-joueurs'
+        if: inputs.action == 'installer' || inputs.action == 'publier'
         run: /usr/bin/python3 deployment/beta.py publier "$RUNNER_TEMP/publication.tar.gz"
 
       - name: Vérifier que beta.dexvault.fr répond et reste caché des moteurs
-        if: inputs.action != 'faux-joueurs'
+        if: inputs.action == 'installer' || inputs.action == 'publier'
         run: |
           set -euo pipefail
           for attempt in {1..15}; do
