@@ -20,6 +20,11 @@ const Account = {
       window.location.replace("/connexion");
       return;
     }
+    // Moins de 15 ans sans l'accord d'un parent : écran d'attente.
+    if (session.user.parentPending) {
+      window.location.replace("/connexion?mode=attente");
+      return;
+    }
     this.user = session.user;
     this.csrf = session.csrf;
     this.emailAvailable = session.emailAvailable;

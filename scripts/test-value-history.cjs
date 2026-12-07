@@ -25,6 +25,7 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
     "008_friends.sql",
     "009_friend_collection.sql",
     "010_push_subscriptions.sql",
+    "021_age.sql",
     "011_badge_showcase.sql",
   ])
     await db.exec(read(file));
@@ -100,6 +101,8 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
       displayName: "test_" + email.split("@")[0].replace(/[^a-z0-9_]/gi, ""),
       password,
       confirmPassword: password,
+      birthDate: "2000-01-01",
+      acceptTerms: true,
     });
     assert.equal(r.status, 201);
     await b.request("/api/auth/session");

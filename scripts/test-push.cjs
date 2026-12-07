@@ -245,7 +245,9 @@ function device() {
     "011_badge_showcase.sql",
   ])
     await db.exec(read(file));
-  await db.exec("RESET ROLE; SET ROLE myvault_authapp");
+  await db.exec("RESET ROLE");
+  await db.exec(read("021_age.sql"));
+  await db.exec("SET ROLE myvault_authapp");
   const adapter = {
     query: (q, p) => db.query(q, p),
     transaction: (fn) => db.transaction(fn),
@@ -308,6 +310,8 @@ function device() {
         displayName: name,
         password,
         confirmPassword: password,
+        birthDate: "2000-01-01",
+        acceptTerms: true,
       });
       assert.equal(r.status, 201);
       this.id = r.data.user.id;
@@ -554,6 +558,8 @@ function device() {
       displayName: "Dan",
       password,
       confirmPassword: password,
+      birthDate: "2000-01-01",
+      acceptTerms: true,
     },
     plainOrigin,
   );

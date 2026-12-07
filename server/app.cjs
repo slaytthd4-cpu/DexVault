@@ -120,6 +120,7 @@ function createApp(db, config) {
   app.use("/api", session.readAuthCookies);
   app.use("/api/auth", express.json({ limit: "8kb", strict: true }));
   app.use("/api", session.protectWrite);
+  app.use("/api", session.requireParentConsent);
   app.use("/api/collection", collectionRoutes(db, session, history));
   app.use("/api/prices", priceRoutes(session, priceService));
   app.use("/api/profile", profileRoutes(db, auth, session));

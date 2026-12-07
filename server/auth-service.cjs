@@ -16,7 +16,34 @@ const publicUser = (u) => ({
   email: u.email,
   displayName: u.display_name,
   emailVerified: !!u.email_verified_at,
+  // Moins de 15 ans sans l'accord d'un parent : compte en attente.
+  parentPending: !!u.parent_pending,
 });
+// Comptes en attente de l'accord d'un parent (migration 021).
+const PARENT_PENDING = `(u.birth_date IS NOT NULL AND u.birth_date > current_date - interval '15 years'
+  AND u.parent_consent_at IS NULL) AS parent_pending`;
+// Date de naissance « AAAA-MM-JJ » : âge en années révolues au jour donné.
+function ageOn(birth, today = new Date()) {
+  const [y, m, d] = birth.split("-").map(Number);
+  let age = today.getUTCFullYear() - y;
+  const month = today.getUTCMonth() + 1;
+  if (month < m || (month === m && today.getUTCDate() < d)) age--;
+  return age;
+}
+function birthDate(value) {
+  const text = typeof value === "string" ? value.trim() : "";
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text);
+  const date = match && new Date(text + "T00:00:00Z");
+  if (
+    !match ||
+    Number.isNaN(date.getTime()) ||
+    date.toISOString().slice(0, 10) !== text ||
+    date > new Date() ||
+    ageOn(text) > 120
+  )
+    throw new HttpError(400, "Indique ta date de naissance.");
+  return text;
+}
 class AuthService {
   constructor(db, { secret, origin, mailer = null, onError }) {
     Object.assign(this, { db, secret, origin, mailer, onError });
@@ -67,6 +94,28 @@ class AuthService {
       pseudo = playerHandle(body.displayName),
       name = displayName(String(body.displayName).trim().replace(/^@/, ""));
     if (!pseudo) throw new HttpError(400, "Choisis ton pseudo.");
+    // Âge : 13 ans minimum ; avant 15 ans, l'accord d'un parent par e-mail.
+    const born = birthDate(body.birthDate);
+    const age = ageOn(born);
+    if (age < 13)
+      throw new HttpError(
+        403,
+        "Il faut avoir au moins 13 ans pour créer un compte DexVault.",
+      );
+    let parent = null;
+    if (age < 15) {
+      parent = emailAddress(body.parentEmail);
+      if (parent === email)
+        throw new HttpError(
+          400,
+          "L’adresse du parent doit être différente de la tienne.",
+        );
+    }
+    if (body.acceptTerms !== true)
+      throw new HttpError(
+        400,
+        "Accepte la politique de confidentialité pour créer ton compte.",
+      );
     if (body.password !== body.confirmPassword)
       throw new HttpError(400, "Les mots de passe ne correspondent pas.");
     const hash = await hashPassword(body.password);
@@ -75,9 +124,11 @@ class AuthService {
         const {
           rows: [user],
         } = await tx.query(
-          `INSERT INTO myvault.users(email,display_name,password_hash) VALUES ($1,$2,$3)
-          RETURNING id,email,display_name,email_verified_at`,
-          [email, name, hash],
+          `INSERT INTO myvault.users(email,display_name,password_hash,birth_date,parent_email)
+          VALUES ($1,$2,$3,$4,$5)
+          RETURNING id,email,display_name,email_verified_at,
+            ($6::boolean) AS parent_pending`,
+          [email, name, hash, born, parent, parent !== null],
         );
         await tx.query("SELECT set_config('myvault.user_id',$1,true)", [
           user.id,
@@ -96,8 +147,11 @@ class AuthService {
           ),
         };
       });
-      if (this.mailer)
+      if (this.mailer) {
         await this.issueMail(result.user.id, "verify").catch(() => {});
+        if (parent)
+          await this.issueMail(result.user.id, "parent").catch(() => {});
+      }
       return result;
     } catch (e) {
       if (
@@ -124,7 +178,8 @@ class AuthService {
     const {
       rows: [user],
     } = await this.db.query(
-      "SELECT id,email,display_name,email_verified_at,password_hash FROM myvault.users WHERE email=$1",
+      `SELECT u.id,u.email,u.display_name,u.email_verified_at,u.password_hash,${PARENT_PENDING}
+      FROM myvault.users u WHERE u.email=$1`,
       [email],
     );
     if (!(await verifyPassword(body.password, user?.password_hash)))
@@ -134,7 +189,8 @@ class AuthService {
       const {
         rows: [fresh],
       } = await tx.query(
-        "SELECT id,email,display_name,email_verified_at,password_hash FROM myvault.users WHERE id=$1 FOR UPDATE",
+        `SELECT u.id,u.email,u.display_name,u.email_verified_at,u.password_hash,${PARENT_PENDING}
+        FROM myvault.users u WHERE u.id=$1 FOR UPDATE`,
         [user.id],
       );
       if (!fresh || fresh.password_hash !== user.password_hash)
@@ -163,7 +219,8 @@ class AuthService {
         idle_expires_at=CASE WHEN idle_expires_at='infinity' THEN idle_expires_at ELSE LEAST(expires_at,now()+interval '1 day') END
       WHERE token_hash=$1 AND expires_at>now() AND idle_expires_at>now()
       RETURNING user_id,idle_expires_at='infinity' AS remember_me)
-      SELECT u.id,u.email,u.display_name,u.email_verified_at,a.remember_me FROM myvault.users u JOIN active a ON a.user_id=u.id`,
+      SELECT u.id,u.email,u.display_name,u.email_verified_at,a.remember_me,${PARENT_PENDING}
+      FROM myvault.users u JOIN active a ON a.user_id=u.id`,
       [digest(token), REMEMBER_SECONDS],
     );
     return user
@@ -221,23 +278,33 @@ class AuthService {
       const {
         rows: [u],
       } = await tx.query(
-        "SELECT email,email_verified_at FROM myvault.users WHERE id=$1 FOR UPDATE",
+        `SELECT email,email_verified_at,parent_email,parent_consent_at
+        FROM myvault.users WHERE id=$1 FOR UPDATE`,
         [userId],
       );
       if (!u || (purpose === "verify" && u.email_verified_at)) return null;
+      if (purpose === "parent" && (!u.parent_email || u.parent_consent_at))
+        return null;
       await tx.query(
         "DELETE FROM myvault_auth.tokens WHERE user_id=$1 AND purpose=$2",
         [userId, purpose],
       );
       await tx.query(
         `INSERT INTO myvault_auth.tokens(token_hash,user_id,purpose,expires_at) VALUES ($1,$2,$3,now()+$4*interval '1 minute')`,
-        [digest(token), userId, purpose, purpose === "reset" ? 30 : 1440],
+        [
+          digest(token),
+          userId,
+          purpose,
+          { reset: 30, verify: 1440, parent: 10080 }[purpose],
+        ],
       );
-      return u.email;
+      return purpose === "parent"
+        ? { to: u.parent_email, account: u.email }
+        : { to: u.email };
     });
     if (email)
       await this.mailer({
-        to: email,
+        ...email,
         purpose,
         url: `${this.origin}/connexion#account=${purpose}&token=${token}`,
       });
@@ -302,7 +369,12 @@ class AuthService {
           "DELETE FROM myvault_auth.tokens WHERE user_id=$1 AND purpose='reset'",
           [ticket.user_id],
         );
-      } else
+      } else if (purpose === "parent")
+        await tx.query(
+          "UPDATE myvault.users SET parent_consent_at=now() WHERE id=$1 AND parent_consent_at IS NULL",
+          [ticket.user_id],
+        );
+      else
         await tx.query(
           "UPDATE myvault.users SET email_verified_at=now() WHERE id=$1",
           [ticket.user_id],
@@ -321,4 +393,8 @@ class AuthService {
     );
   }
 }
-module.exports = { AuthService, REMEMBER_SECONDS };
+module.exports = {
+  ageOn,
+  AuthService,
+  REMEMBER_SECONDS,
+};

@@ -26,6 +26,31 @@ const local = (sql) =>
   assert(!/myvault_v2/.test(joueurs));
   assert.equal(install.match(/^BEGIN;$/gm).length, 1, "une seule transaction");
   assert.equal(install.match(/^COMMIT;$/gm).length, 1);
+  // Nouvelles migrations : chaque fichier n'est appliqué que si sa version
+  // manque, en une transaction, et jamais sur une base vide.
+  const maj = beta.nouvellesMigrations();
+  assert(
+    !/myvault_authapp|myvault_v2/.test(maj),
+    "noms remplacés (mise à jour)",
+  );
+  assert.equal(
+    maj.match(/^BEGIN;$/gm).length,
+    1,
+    "une transaction (mise à jour)",
+  );
+  assert.equal(maj.match(/^COMMIT;$/gm).length, 1);
+  assert.match(maj, /n''est pas encore installée/);
+  for (const [, numero] of install.matchAll(/^-- (\d{3})_[a-z0-9_]+\.sql$/gm))
+    assert(
+      maj.includes(
+        `WHERE version = ${Number(numero)}) AS deja \\gset\n\\if :deja\n\\else`,
+      ),
+      "migration " + numero + " protégée",
+    );
+  assert.equal(
+    maj.match(/^\\if :deja$/gm).length,
+    maj.match(/^\\endif$/gm).length,
+  );
   for (const [handle] of beta.JOUEURS)
     assert.match(handle, /^[a-z0-9_]{3,20}$/, "pseudo valide : " + handle);
 

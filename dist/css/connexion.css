@@ -171,3 +171,106 @@
 .auth-legal a {
   color: inherit;
 }
+
+/* ---------- Nouveau style (maquette) : décor du hall et verre ---------- */
+html[data-moment="jour"] body.auth-page {
+  --decor: url("../img/entetes/hall.webp?v=1");
+}
+html[data-moment="nuit"] body.auth-page {
+  --decor: url("../img/entetes/hall-nuit.webp?v=1");
+}
+html[data-moment] .auth-shell {
+  border: 1.5px solid var(--ds-glass-border);
+  border-radius: 30px;
+  background: var(--ds-glass-sheen), var(--ds-glass-tint);
+  -webkit-backdrop-filter: var(--ds-glass-blur);
+  backdrop-filter: var(--ds-glass-blur);
+  box-shadow: var(--ds-glass-shadow);
+  color: #fff;
+}
+html[data-moment] .auth-brand {
+  justify-content: center;
+  font-size: var(--ds-font-size-xl);
+  font-weight: 900;
+  text-shadow: var(--ds-text-shadow);
+}
+html[data-moment] .auth-brand .auth-ball {
+  width: 44px;
+  height: 44px;
+  background: url("../assets/dexvault-logo.svg") center / contain no-repeat;
+  filter: drop-shadow(0 6px 10px rgb(5 20 60 / 45%));
+}
+html[data-moment] .auth-page h1,
+html[data-moment] .auth-page .note {
+  color: #fff;
+  text-shadow: var(--ds-text-shadow);
+}
+html[data-moment] .auth-page .auth-link {
+  color: #fff;
+}
+
+/* Inscription en étapes : barre de progression, date en trois cases. */
+.signup-progress {
+  display: flex;
+  gap: 6px;
+  margin: 16px 0 4px;
+}
+.signup-progress span {
+  flex: 1;
+  height: 6px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 25%);
+}
+.signup-progress span.on {
+  background: #fff;
+}
+.birth-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.6fr;
+  gap: var(--ds-space-2);
+}
+.birth-fields input {
+  text-align: center;
+  font-size: var(--ds-font-size-lg);
+  font-weight: 800;
+}
+.signup-terms a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+.signup-back {
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+.parent-wait {
+  display: grid;
+  gap: var(--ds-space-3);
+  margin-top: var(--ds-space-5);
+}
+.auth-success {
+  margin: 0;
+  font-weight: 800;
+}
+html[data-moment] #auth-form .handle-field {
+  background: var(--ds-glass-field);
+  border-color: rgb(255 255 255 / 35%);
+}
+html[data-moment] #auth-form .handle-field span {
+  color: #fff;
+}
+html[data-moment] #auth-form .handle-field input {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html[data-moment] .auth-page .signup-back {
+  color: #fff;
+}
