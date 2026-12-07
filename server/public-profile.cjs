@@ -52,7 +52,7 @@ function publicProfilePage(p, origin) {
       </div>`
     : `<p class="player-private">Collection privée</p>`;
   return `<!doctype html>
-<html lang="fr" data-theme="clair">
+<html lang="fr" data-theme="sombre" data-moment="jour">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -71,6 +71,7 @@ function publicProfilePage(p, origin) {
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap">
 <link rel="stylesheet" href="/css/theme.css">
 <link rel="stylesheet" href="/css/profil.css">
+<link rel="stylesheet" href="/css/verre.css?v=1">
 </head>
 <body>
 <main class="player-public">

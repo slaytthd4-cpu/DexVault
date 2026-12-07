@@ -310,6 +310,10 @@ Une modification de la collection est conservée dans IndexedDB, par compte, ava
 
 Les sauvegardes normales restent silencieuses. Un échec persistant propose de réessayer, et un conflit nécessite une décision explicite : aucune version obsolète n'écrase les données en ligne. Avant une déconnexion ou une suppression du compte, l'utilisateur doit explicitement accepter de ne pas renvoyer une modification encore en attente ; elle est alors retirée de l'appareil. La copie locale n'est pas une confirmation de sauvegarde serveur.
 
+## Nouveau style : décors et verre (décembre 2026)
+
+`dist/css/verre.css`, chargé en dernier, pose le style de la maquette validée : un décor réaliste fixe en plein écran (`body::before`, choisi d'après `body[data-art]` : hall pour l'accueil et le catalogue, salle des classeurs, salle des souhaits, salon pour le compte et l'Espace Commu, jardin par défaut) et des tuiles en verre dépoli teinté bleu nuit (`--ds-glass-…`), texte blanc. Le réglage ⚙ Réglages › Apparence propose **Automatique** (nuit de 20 h à 7 h), **Toujours jour** et **Toujours nuit** ; `Theme` (`core/preferences.js`) pose `<html data-theme="sombre" data-moment="jour|nuit">` et change le décor pour sa version de nuit. Les anciens choix enregistrés « clair » et « sombre » deviennent « jour » et « nuit ». La section ci-dessous décrit les couleurs de base, toujours générées, sur lesquelles le verre s'appuie.
+
 ## Thèmes clair et sombre
 
 Le site est blanc, bleu et rouge par défaut (thème clair), avec un thème sombre bleu nuit, d'après les maquettes du propriétaire (style Pokémon Center). Le choix **Clair / Sombre / Automatique** est dans ⚙ Réglages › Apparence ; il est gardé sur l'appareil (`Theme` dans `core/preferences.js`, chargé dans `<head>` pour éviter un flash) et pose `<html data-theme="clair|sombre">`. « Automatique » suit le réglage du téléphone.
