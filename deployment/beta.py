@@ -349,6 +349,15 @@ def comptes():
                                       "permissions": {PROPRIETAIRE: "FULL"},
                                       "annotation": "Essai beta.dexvault.fr (faux joueurs)"})
             print(f"Base {BASE} créée.")
+    # La base appartient au compte alwaysdata : seul son panneau (ou l'API)
+    # peut donner au site le droit de s'y connecter. « READONLY » n'ouvre que
+    # la connexion ; les droits précis du site viennent du SQL, et le site
+    # refuse de démarrer s'il pouvait lire les collections directement.
+    base = next(b for b in api("GET", "database/?type=POSTGRESQL") if b.get("name") == BASE)
+    droits = {PROPRIETAIRE: "FULL", ROLE_SITE: "READONLY"}
+    if (base.get("permissions") or {}) != droits:
+        api("PATCH", f"database/{base['id']}/", {"permissions": droits})
+        print(f"Droits de la base : {PROPRIETAIRE} complet, {ROLE_SITE} connexion seulement.")
     print("Comptes et base de l'essai prêts.")
 
 
