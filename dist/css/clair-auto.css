@@ -1642,3 +1642,28 @@ html[data-theme="clair"] .auth-invite {
 html[data-theme="clair"] #pseudo-help.bad {
   color: #a5130d;
 }
+html[data-theme="clair"][data-moment] .auth-shell {
+  color: #141d34;
+}
+html[data-theme="clair"][data-moment] .auth-brand .auth-ball {
+  filter: drop-shadow(0 6px 10px #13204a28);
+}
+html[data-theme="clair"][data-moment] .auth-page h1,
+html[data-theme="clair"][data-moment] .auth-page .note {
+  color: #141d34;
+}
+html[data-theme="clair"][data-moment] .auth-page .auth-link {
+  color: #141d34;
+}
+html[data-theme="clair"] .signup-progress span {
+  background: #7e8eb440;
+}
+html[data-theme="clair"][data-moment] #auth-form .handle-field {
+  border-color: #7e8eb459;
+}
+html[data-theme="clair"][data-moment] #auth-form .handle-field span {
+  color: #141d34;
+}
+html[data-theme="clair"][data-moment] .auth-page .signup-back {
+  color: #141d34;
+}

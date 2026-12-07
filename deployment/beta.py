@@ -500,11 +500,11 @@ if __name__ == "__main__":
         comptes()
     elif action == "base":
         lancer_sql(sys.argv[2], verifier_installee=True)
-    elif action in ("faux-joueurs", "droits"):
+    elif action in ("faux-joueurs", "droits", "migrations"):
         lancer_sql(sys.argv[2])
     elif action == "publier":
         publier(sys.argv[2])
     elif action == "diagnostic":
         diagnostic()
     else:
-        raise SystemExit("Usage : beta.py site|comptes|base FICHIER|faux-joueurs FICHIER|droits FICHIER|publier ARCHIVE|diagnostic")
+        raise SystemExit("Usage : beta.py site|comptes|base FICHIER|migrations FICHIER|faux-joueurs FICHIER|droits FICHIER|publier ARCHIVE|diagnostic")

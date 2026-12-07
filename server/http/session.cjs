@@ -14,11 +14,26 @@ function createHttpSession(auth, config) {
   };
 
   async function currentUser(req, res) {
+    // Une seule lecture de la session par requête.
+    if (req.sessionUser !== undefined) return req.sessionUser;
     const token = req.cookies[sessionName];
     const session = await auth.session(token);
     if (session?.rememberMe) res.cookie(sessionName, token, rememberedCookie);
     else if (!session && token) clearSession(res);
-    return session?.user || null;
+    req.sessionUser = session?.user || null;
+    return req.sessionUser;
+  }
+  // Compte de moins de 15 ans sans l'accord d'un parent : seules les routes
+  // de compte (/api/auth) répondent.
+  async function requireParentConsent(req, res, next) {
+    if (req.path.startsWith("/auth/")) return next();
+    const user = await currentUser(req, res);
+    if (user?.parentPending)
+      return res.status(403).json({
+        error: "Un parent doit d’abord accepter ton inscription.",
+        parentPending: true,
+      });
+    next();
   }
   function readAuthCookies(req, res, next) {
     res.set("Cache-Control", "no-store");
@@ -103,6 +118,7 @@ function createHttpSession(auth, config) {
     protectWrite,
     currentUser,
     requireAccount,
+    requireParentConsent,
     csrfToken,
     sessionToken,
     setSession,

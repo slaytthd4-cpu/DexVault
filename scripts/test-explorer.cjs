@@ -64,6 +64,7 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
     ])
       await db.exec(read(file));
     await db.exec("RESET ROLE");
+    await db.exec(read("021_age.sql"));
     await db.exec("SET ROLE myvault_authapp");
 
     const adapter = {
@@ -126,6 +127,8 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
           displayName: handle,
           password,
           confirmPassword: password,
+          birthDate: "2000-01-01",
+          acceptTerms: true,
         });
         assert.equal(r.status, 201, "inscription " + name);
         this.id = r.data.user.id;

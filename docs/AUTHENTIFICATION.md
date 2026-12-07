@@ -42,6 +42,8 @@ Le rôle PostgreSQL lit et écrit les champs nécessaires aux comptes et les tab
 | POST    | `/api/auth/reset`             | Changement du mot de passe avec un lien valide                   |
 | POST    | `/api/auth/resend`            | Renvoi de la confirmation pour le compte connecté                |
 | POST    | `/api/auth/verify`            | Confirmation de l'adresse                                        |
+| POST    | `/api/auth/parent`            | Accord du parent (lien de son e-mail)                            |
+| POST    | `/api/auth/resend-parent`     | Renvoi de l'e-mail au parent (compte en attente)                 |
 | GET     | `/api/collection`             | Lecture de la collection du compte connecté                      |
 | POST    | `/api/collection`             | Sauvegarde de la collection si la révision correspond            |
 | GET     | `/api/profile`                | Profil du compte connecté (nom, pseudo, avatar, confidentialité) |
@@ -73,6 +75,16 @@ Sur le site en ligne, l'envoi d'e-mails est configuré et la récupération par 
 Un échec de remise d'un e-mail ne révèle pas l'existence d'un compte dans le parcours de récupération ; un nouvel envoi reste possible. Cette version n'intègre pas encore de file d'attente d'e-mails, de MFA, de modification d'adresse ou de session d'administration. Un doublon à l'inscription retourne un conflit générique ; la réponse reste distinguable d'une inscription réussie, malgré les limites de fréquence.
 
 Les collections du navigateur ne sont pas chiffrées sur le poste : la séparation par compte évite les mélanges dans l'interface, mais ne protège pas contre une personne ayant accès aux outils du navigateur ou au profil système.
+
+## Âge à l'inscription (migration 021)
+
+L'inscription se fait en étapes (`dist/js/core/auth-page.js`) : date de naissance, e-mail d'un parent avant 15 ans, e-mail + mot de passe (8 caractères minimum) + accord de la politique de confidentialité, puis pseudo. Le serveur vérifie tout de nouveau :
+
+- moins de 13 ans : refus (403), aucun compte créé ;
+- 13 et 14 ans : l'adresse d'un parent est obligatoire (différente de celle du compte). Le compte est créé mais reste **en attente** (`parentPending`) : toutes les routes `/api/…` sauf `/api/auth/…` répondent 403 (`requireParentConsent` dans `server/http/session.cjs`) et l'appli affiche l'écran « Plus qu'une étape ! » (renvoyer l'e-mail, se déconnecter). Le parent reçoit un lien valable 7 jours (`purpose = 'parent'`) qui active le compte ;
+- 15 ans et plus : compte actif tout de suite.
+
+`myvault.users` garde `birth_date`, `parent_email` et `parent_consent_at`. Les comptes créés avant la migration n'ont pas de date et ne sont pas concernés. Sans SMTP (site d'essai), l'e-mail au parent ne part pas : le compte reste en attente.
 
 ## Validation
 

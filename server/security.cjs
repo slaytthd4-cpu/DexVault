@@ -38,14 +38,11 @@ async function derive(password, salt) {
 function validatePassword(password) {
   if (
     typeof password !== "string" ||
-    [...password].length < 6 ||
+    [...password].length < 8 ||
     [...password].length > 128 ||
     password.includes("\0")
   )
-    throw new HttpError(
-      400,
-      "Choisissez un mot de passe de 6 à 128 caractères.",
-    );
+    throw new HttpError(400, "Choisis un mot de passe de 8 à 128 caractères.");
 }
 async function hashPassword(password) {
   validatePassword(password);

@@ -62,6 +62,24 @@ function authRoutes(auth, session, config, devAccess, isModerator = null) {
     await auth.issueMail(user.id, "verify");
     res.json({ message: "Le lien de confirmation a été envoyé." });
   });
+  // Moins de 15 ans : renvoyer l'e-mail d'accord au parent.
+  router.post("/resend-parent", async (req, res) => {
+    const user = await session.currentUser(req, res);
+    if (!user) throw new HttpError(401, "Reconnectez-vous pour continuer.");
+    if (!user.parentPending)
+      return res.json({ message: "Ton compte est déjà activé." });
+    await auth.limit("resend-parent", user.id, 3, 3600);
+    await auth.issueMail(user.id, "parent");
+    res.json({ message: "L’e-mail a été renvoyé à ton parent." });
+  });
+  // Lien de l'e-mail du parent : il donne son accord.
+  router.post("/parent", async (req, res) => {
+    await auth.limit("parent-ip", req.ip, 20, 900);
+    await auth.consumeToken(req.body.token, "parent");
+    res.json({
+      message: "Merci ! Le compte DexVault de votre enfant est activé.",
+    });
+  });
   router.post("/verify", async (req, res) => {
     await auth.limit("verify-ip", req.ip, 20, 900);
     await auth.consumeToken(req.body.token, "verify");

@@ -21,6 +21,16 @@ const MESSAGES = {
     footer:
       "Tu n’as rien demandé ? Ignore simplement ce message : ton mot de passe ne change pas.",
   },
+  parent: {
+    subject: "DexVault — votre accord pour le compte de votre enfant",
+    title: "Votre enfant veut rejoindre DexVault",
+    intro:
+      "Un compte DexVault, une appli pour ranger ses cartes Pokémon et échanger avec d’autres collectionneurs, vient d’être créé avec votre adresse comme contact d’un parent. Son titulaire a moins de 15 ans : il ne pourra s’en servir qu’avec votre accord.",
+    button: "Je donne mon accord",
+    validity: "Ce lien est valable 7 jours.",
+    footer:
+      "Vous ne connaissez pas ce compte ou vous refusez ? Ignorez ce message : le compte restera bloqué.",
+  },
   verify: {
     subject: "DexVault — confirmer votre adresse e-mail",
     title: "Confirme ton adresse e-mail",
@@ -87,9 +97,14 @@ function reportMessage(report = {}, origin = "") {
   return { subject, text };
 }
 
-function emailMessage({ purpose, url, report }) {
+function emailMessage({ purpose, url, report, account }) {
   if (purpose === "report") return reportMessage(report, url);
-  const m = MESSAGES[purpose === "reset" ? "reset" : "verify"];
+  const base = MESSAGES[Object.hasOwn(MESSAGES, purpose) ? purpose : "verify"];
+  // E-mail au parent : l'adresse du compte concerné, pour le reconnaître.
+  const m =
+    purpose === "parent" && account
+      ? { ...base, intro: `${base.intro} Adresse du compte : ${account}.` }
+      : base;
   const link = escape(url);
   const text = `${m.title}\n\n${m.intro}\n\n${url}\n\n${m.validity}\n\n${m.footer}\n\n— DexVault · Chaque carte a sa place.`;
   // Mise en page en tableaux et styles en ligne : la seule forme fiable dans

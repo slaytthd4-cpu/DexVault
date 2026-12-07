@@ -79,8 +79,14 @@ jobs:
           node scripts/beta-database.cjs installation > "$RUNNER_TEMP/beta-installation.sql"
           /usr/bin/python3 deployment/beta.py base "$RUNNER_TEMP/beta-installation.sql"
 
+      - name: Appliquer les nouvelles migrations de la base
+        if: inputs.action == 'installer' || inputs.action == 'publier'
+        run: |
+          node scripts/beta-database.cjs migrations > "$RUNNER_TEMP/beta-migrations.sql"
+          /usr/bin/python3 deployment/beta.py migrations "$RUNNER_TEMP/beta-migrations.sql"
+
       - name: Rétablir les droits précis du site sur la base
-        if: inputs.action == 'installer'
+        if: inputs.action == 'installer' || inputs.action == 'publier'
         run: |
           node scripts/beta-database.cjs droits > "$RUNNER_TEMP/beta-droits.sql"
           /usr/bin/python3 deployment/beta.py droits "$RUNNER_TEMP/beta-droits.sql"

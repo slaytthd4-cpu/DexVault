@@ -82,6 +82,42 @@ function installation() {
   ].join("\n");
 }
 
+// Nouvelles migrations sur une base d'essai déjà installée : chaque fichier
+// dont la version manque dans myvault.schema_migrations est appliqué (psql
+// \if), le tout en une transaction. Sans effet si tout est déjà là.
+function nouvellesMigrations() {
+  const parts = [];
+  for (const file of migrations()) {
+    const version = Number(file.slice(0, 3));
+    parts.push(
+      `-- ${file}`,
+      `SELECT EXISTS (SELECT 1 FROM myvault.schema_migrations WHERE version = ${version}) AS deja \\gset`,
+      "\\if :deja",
+      "\\else",
+      `\\echo 'Migration ${file}'`,
+      adapt(read("migrations/" + file), file),
+      "\\endif",
+    );
+  }
+  return [
+    "\\set ON_ERROR_STOP on",
+    "BEGIN;",
+    `DO $garde$
+BEGIN
+  IF current_database() <> '${BASE}' THEN
+    RAISE EXCEPTION 'Refusé : réservé à la base ${BASE}.';
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_namespace WHERE nspname = 'myvault') THEN
+    RAISE EXCEPTION 'Refusé : la base ${BASE} n''est pas encore installée.';
+  END IF;
+END
+$garde$;`,
+    ...parts,
+    "COMMIT;",
+    "",
+  ].join("\n");
+}
+
 // Droits précis du site, rétablis. Quand le panneau ou l'API d'alwaysdata
 // donne au site le droit de se connecter (« READONLY »), alwaysdata remplace
 // ses droits par une lecture de toutes les tables. On retire tout au rôle du
@@ -254,6 +290,7 @@ INSERT INTO faux SELECT ${q(handle)}, id FROM u;`,
 
 module.exports = {
   installation,
+  nouvellesMigrations,
   fauxJoueurs,
   droits,
   JOUEURS,
@@ -266,9 +303,10 @@ if (require.main === module) {
   if (what === "installation") process.stdout.write(installation());
   else if (what === "faux-joueurs") process.stdout.write(fauxJoueurs());
   else if (what === "droits") process.stdout.write(droits());
+  else if (what === "migrations") process.stdout.write(nouvellesMigrations());
   else {
     console.error(
-      "Usage : node scripts/beta-database.cjs installation|faux-joueurs|droits",
+      "Usage : node scripts/beta-database.cjs installation|migrations|faux-joueurs|droits",
     );
     process.exit(2);
   }

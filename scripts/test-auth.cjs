@@ -45,6 +45,7 @@ const { digest, verifyPassword } = require("../server/security.cjs");
     await db.exec(
       fs.readFileSync("database/migrations/011_badge_showcase.sql", "utf8"),
     );
+    await db.exec(fs.readFileSync("database/migrations/021_age.sql", "utf8"));
     await db.exec("SET ROLE myvault_authapp;");
     const adapter = {
       query: (q, p) => db.query(q, p),
@@ -177,6 +178,8 @@ const { digest, verifyPassword } = require("../server/security.cjs");
       displayName: name,
       password: pass,
       confirmPassword: pass,
+      birthDate: "2000-01-01",
+      acceptTerms: true,
     });
     check(
       (
@@ -214,13 +217,17 @@ const { digest, verifyPassword } = require("../server/security.cjs");
     assert(!JSON.stringify(ra.data).includes("password"));
     checks++;
     check(
-      (await b.request("register", register("b@example.test", "Bob", "aB8!v")))
-        .status,
+      (
+        await b.request(
+          "register",
+          register("b@example.test", "Bob", "aB8!v3x"),
+        )
+      ).status,
       400,
-      "Mot de passe de cinq caractères refusé",
+      "Mot de passe de sept caractères refusé",
     );
     const rb = await b.request("register", {
-      ...register("b@example.test", "Bob", "aB8!v3"),
+      ...register("b@example.test", "Bob", "aB8!v3x9"),
       rememberMe: true,
     });
     check(rb.status, 201, "Inscription B");
@@ -613,13 +620,15 @@ const { digest, verifyPassword } = require("../server/security.cjs");
     });
     assert(!/Max-Age|Expires/i.test(sessionCookie(temporaryLogin)));
     checks++;
-    const newPassword = "zP6!x2";
+    const newPassword = "zP6!x2qa";
     check(
       (
         await a.request("reset", {
           token: resetToken,
           password: newPassword,
           confirmPassword: newPassword,
+          birthDate: "2000-01-01",
+          acceptTerms: true,
         })
       ).status,
       200,
@@ -651,6 +660,8 @@ const { digest, verifyPassword } = require("../server/security.cjs");
           token: resetToken,
           password: newPassword,
           confirmPassword: newPassword,
+          birthDate: "2000-01-01",
+          acceptTerms: true,
         })
       ).status,
       400,
@@ -817,6 +828,104 @@ const { digest, verifyPassword } = require("../server/security.cjs");
       "compte_d",
       "D garde son pseudo, sans rien voir de celui de C",
     );
+    // Âge (migration 021) : 13 ans minimum, accord d'un parent avant 15 ans.
+    await resetRegisterLimit();
+    const yearsAgo = (years, days = 0) => {
+      const d = new Date();
+      d.setUTCFullYear(d.getUTCFullYear() - years);
+      d.setUTCDate(d.getUTCDate() + days);
+      return d.toISOString().slice(0, 10);
+    };
+    const kid = new Browser();
+    await kid.request("session");
+    for (const [body, status, label] of [
+      [{ birthDate: undefined }, 400, "Date de naissance obligatoire"],
+      [{ birthDate: "2010-02-30" }, 400, "Date impossible refusée"],
+      [{ birthDate: yearsAgo(-1) }, 400, "Date future refusée"],
+      [{ birthDate: yearsAgo(13, 1) }, 403, "Moins de 13 ans refusé"],
+      [{ birthDate: yearsAgo(14) }, 400, "14 ans sans parent refusé"],
+      [
+        { birthDate: yearsAgo(14), parentEmail: "kid@example.test" },
+        400,
+        "Parent avec la même adresse refusé",
+      ],
+      [{ acceptTerms: false }, 400, "Politique de confidentialité à accepter"],
+    ]) {
+      await resetRegisterLimit();
+      check(
+        (
+          await kid.request("register", {
+            ...register("kid@example.test", "Petit_Dresseur"),
+            ...body,
+          })
+        ).status,
+        status,
+        label,
+      );
+    }
+    await resetRegisterLimit();
+    const mailsBefore = mails.length;
+    const young = await kid.request("register", {
+      ...register("kid@example.test", "Petit_Dresseur"),
+      birthDate: yearsAgo(13),
+      parentEmail: " Parent@Example.test ",
+    });
+    check(young.status, 201, "Inscription à 13 ans avec un parent");
+    check(young.data.user.parentPending, true, "Compte en attente du parent");
+    const parentMail = mails
+      .slice(mailsBefore)
+      .find((m) => m.purpose === "parent");
+    check(parentMail?.to, "parent@example.test", "E-mail envoyé au parent");
+    check(parentMail?.account, "kid@example.test", "Compte nommé au parent");
+    check(
+      (await kid.request("collection")).status,
+      403,
+      "Collection bloquée avant l'accord",
+    );
+    check(
+      (await kid.request("session")).data.user.parentPending,
+      true,
+      "Session en attente",
+    );
+    const parentToken = new URLSearchParams(
+      new URL(parentMail.url).hash.slice(1),
+    ).get("token");
+    const parent = new Browser();
+    await parent.request("session");
+    check(
+      (await parent.request("verify", { token: parentToken })).status,
+      400,
+      "Lien du parent inutilisable pour confirmer une adresse",
+    );
+    check(
+      (await parent.request("parent", { token: parentToken })).status,
+      200,
+      "Accord du parent",
+    );
+    check(
+      (await kid.request("session")).data.user.parentPending,
+      false,
+      "Compte activé",
+    );
+    check(
+      (await kid.request("collection")).status,
+      200,
+      "Collection ouverte après l'accord",
+    );
+    check(
+      (await parent.request("parent", { token: parentToken })).status,
+      400,
+      "Accord à usage unique",
+    );
+    const teen = new Browser();
+    await teen.request("session");
+    await resetRegisterLimit();
+    const older = await teen.request("register", {
+      ...register("teen@example.test", "Grand_Dresseur"),
+      birthDate: yearsAgo(15),
+    });
+    check(older.status, 201, "15 ans : pas besoin de parent");
+    check(older.data.user.parentPending, false, "15 ans : compte actif");
     // Inscription : le pseudo est le @pseudo unique.
     await resetRegisterLimit();
     const e = new Browser();
