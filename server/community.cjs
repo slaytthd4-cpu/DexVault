@@ -19,6 +19,7 @@ const FAMILIES = [
   "hunter",
   "archivist",
   "treasurer",
+  "wishes",
 ];
 const SECRETS = ["perfect", "obsessed", "twins", "vintage", "nugget"];
 const VALUE_BADGES = /^(f:treasurer:\d|x:nugget)$/;

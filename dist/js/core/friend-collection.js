@@ -57,32 +57,6 @@ function drawFriendUnavailable(id, error) {
   const locked = error.status === 403 && p;
   // La liste des amis est rafraîchie : le bouton devient « Privée ».
   if (error.status === 403 || error.status === 404) Friends.load();
-  // Chiffres des badges (vitrine et onglet Badges).
-  const badgeData = badgeMetrics({
-    cards: known,
-    binders: d.binders.map((b) => ({
-      capacity: b.pageSize * b.pageCount,
-      filled: b.slots.filter((x) => x && !x.reserved).length,
-    })),
-    filed: d.binders.reduce(
-      (n, b) => n + b.slots.filter((x) => x && !x.reserved).length,
-      0,
-    ),
-    value,
-    topValue:
-      value === null
-        ? null
-        : Math.max(
-            0,
-            ...known.map(
-              (x) =>
-                marketUnitValue(
-                  marketPrices.get(x.cardId),
-                  isReverse(x.variant),
-                ) ?? 0,
-            ),
-          ),
-  });
   $("#main").innerHTML = `<section class="friend-page">
     ${friendBack()}
     ${
@@ -160,8 +134,9 @@ function drawFriendCollection() {
     d.showValue && friend.pricesReady
       ? valueTotals(known, (id) => marketPrices.get(id)).value
       : null;
-  // Chiffres des badges (vitrine et onglet Badges).
+  // Chiffres de l'onglet Badges.
   const badgeData = badgeMetrics({
+    wished: (d.wishes || []).flatMap((l) => l.cards),
     cards: known,
     binders: d.binders.map((b) => ({
       capacity: b.pageSize * b.pageCount,
@@ -190,7 +165,7 @@ function drawFriendCollection() {
     ${friendBack()}
     <header class="friend-hero">
       ${profileAvatar(p.displayName, p.avatarCardId, "big")}
-      <div><h2>${esc(p.displayName)}</h2>${p.handle ? `<p class="account-handle">@${esc(p.handle)}</p>` : ""}${badgeShowcase(badgeData, p.showcase || [], { self: false })}</div>
+      <div><h2>${esc(p.displayName)}</h2>${p.handle ? `<p class="account-handle">@${esc(p.handle)}</p>` : ""}</div>
     </header>
     <div class="friend-stats">
       <div><b>${copies.toLocaleString("fr-FR")}</b><small>carte${copies > 1 ? "s" : ""}</small></div>
@@ -222,7 +197,7 @@ function drawFriendCollection() {
   if (friend.tab === "Extensions") drawFriendSets(host, known, sets);
   else if (friend.tab === "Classeurs") drawFriendBinders(host, d);
   else if (friend.tab === "Souhaits") drawFriendWishes(host, d);
-  else host.innerHTML = badgeGrid(badgeData, { self: false });
+  else host.innerHTML = badgeGrid(badgeData);
   host.querySelectorAll("[data-friend-card]").forEach(
     (b) =>
       (b.onclick = () => {
