@@ -27,28 +27,39 @@ const DisplayPreferences = {
 };
 
 /**
- * Thème d'affichage (clair par défaut, sombre, ou automatique selon le téléphone).
- * Chargé dans <head> pour appliquer le thème avant le premier affichage.
+ * Mode jour ou nuit : « Automatique » (nuit de 20 h à 7 h), « Toujours jour »
+ * ou « Toujours nuit ». Les écrans sont des tuiles en verre posées sur un décor
+ * réaliste (css/verre.css) : le texte reste blanc (palette « sombre ») et seul
+ * le décor change entre le jour et la nuit (html[data-moment]).
+ * Chargé dans <head> pour appliquer le mode avant le premier affichage.
  */
 const Theme = {
-  choices: ["clair", "sombre", "auto"],
+  choices: ["auto", "jour", "nuit"],
+  // Anciens réglages enregistrés sur l'appareil.
+  legacy: { clair: "jour", sombre: "nuit" },
   get() {
-    return DisplayPreferences.get("theme", this.choices, "clair");
+    const stored = DisplayPreferences.read().theme;
+    return (
+      this.legacy[stored] || (this.choices.includes(stored) ? stored : "auto")
+    );
+  },
+  night(now = new Date()) {
+    const choice = this.get();
+    if (choice !== "auto") return choice === "nuit";
+    const hour = now.getHours();
+    return hour >= 20 || hour < 7;
   },
   dark() {
-    const choice = this.get();
-    if (choice !== "auto") return choice === "sombre";
-    return (
-      typeof matchMedia === "function" &&
-      matchMedia("(prefers-color-scheme: dark)").matches
-    );
+    return this.night();
   },
   apply() {
     if (typeof document === "undefined" || !document.documentElement) return;
-    const theme = this.dark() ? "sombre" : "clair";
-    document.documentElement.dataset.theme = theme;
+    const root = document.documentElement;
+    root.dataset.theme = "sombre";
+    root.dataset.moment = this.night() ? "nuit" : "jour";
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.content = theme === "sombre" ? "#0a1629" : "#ffffff";
+    if (meta)
+      meta.content = root.dataset.moment === "nuit" ? "#060c20" : "#0e1c34";
   },
   set(choice) {
     DisplayPreferences.set("theme", choice);
@@ -56,7 +67,5 @@ const Theme = {
   },
 };
 Theme.apply();
-if (typeof matchMedia === "function")
-  matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", () =>
-    Theme.apply(),
-  );
+// En automatique, le décor passe à la nuit (ou au jour) sans recharger.
+if (typeof setInterval === "function") setInterval(() => Theme.apply(), 60000);

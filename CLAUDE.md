@@ -11,6 +11,7 @@ Lis d'abord `README.md` et `docs/ROADMAP.md`, puis la doc du sujet traité.
 ## Nouvelle version
 
 - Les écrans suivent la maquette validée (deux portes « Ma collection » / « Espace Commu », décors réalistes, tuiles en verre, mode nuit). Dans les textes visibles : « DexVault » et « Espace Commu », jamais « MyVault » ni « Réseau ».
+- Le style (décor plein écran, verre, jour/nuit) est dans `dist/css/verre.css` : utilise ses variables `--ds-glass-…` pour tout nouvel écran.
 - Pas de petits textes d'explication sur les écrans. Les confirmations s'affichent dans une petite fenêtre en haut qui disparaît seule ; les erreurs restent en rouge dans la page.
 - Côté collection, n'ajoute rien qui n'existe pas déjà dans DexVault.
 

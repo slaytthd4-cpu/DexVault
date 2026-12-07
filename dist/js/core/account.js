@@ -238,17 +238,16 @@ const Account = {
       </div>
       <h3 class="account-section">Apparence</h3>
       <div class="account-group account-theme">
-        <div class="view-switch" role="group" aria-label="Thème d’affichage">${[
-          ["clair", "☀︎ Clair"],
-          ["sombre", "☾ Sombre"],
-          ["auto", "Automatique"],
+        <div class="view-switch" role="group" aria-label="Mode nuit">${[
+          ["auto", "🌗 Automatique"],
+          ["jour", "☀︎ Toujours jour"],
+          ["nuit", "☾ Toujours nuit"],
         ]
           .map(
             ([value, label]) =>
               `<button type="button" data-theme-choice="${value}" aria-pressed="${Theme.get() === value}">${label}</button>`,
           )
           .join("")}</div>
-        <p class="note">« Automatique » suit le réglage clair ou sombre de ton téléphone.</p>
       </div>
       <h3 class="account-section">Confidentialité</h3>
       <div class="account-group">
