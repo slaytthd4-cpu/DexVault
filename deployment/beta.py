@@ -395,8 +395,13 @@ echo OK
         canal = transport.open_session(timeout=20)
         canal.settimeout(900)
         canal.exec_command("bash -c " + shlex.quote(script))
-        canal.sendall(reglages["PGPASSWORD"].encode() + b"\n" + sql)
-        canal.shutdown_write()
+        try:
+            canal.sendall(reglages["PGPASSWORD"].encode() + b"\n" + sql)
+            canal.shutdown_write()
+        except OSError:
+            # Base déjà installée : le serveur a répondu « DEJA » et fermé
+            # l'entrée sans lire le SQL. On lit quand même sa réponse.
+            pass
         sortie = canal.makefile("r").read().decode(errors="replace")
         erreurs = canal.makefile_stderr("r").read().decode(errors="replace")
         code = canal.recv_exit_status()
