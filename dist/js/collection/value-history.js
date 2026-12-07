@@ -86,7 +86,7 @@ function renderValueHistory(section) {
 function drawValueHistory(section, data) {
   const all = data.points;
   if (!all.length) {
-    section.innerHTML = `<div class="history-card"><h2>Évolution de la valeur</h2><p class="note">Ajoute des cartes à ta collection : leur valeur sera enregistrée chaque jour et tu verras ici son évolution.</p></div>`;
+    section.innerHTML = "";
     return;
   }
   const points = pointsInPeriod(all, historyPeriod, data.today);

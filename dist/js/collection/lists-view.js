@@ -71,15 +71,6 @@ function collections() {
   const plural = key === "binders" ? "classeurs" : "listes de souhaits";
   if (key === "wishes") {
     renderWishLists();
-    // Souhaits se range dans Mon compte : sur téléphone, il n'est plus dans
-    // la barre du bas, d'où ce bouton retour (caché sur ordinateur).
-    if (newNavigation()) {
-      $("#main").insertAdjacentHTML(
-        "afterbegin",
-        '<div class="catalog-selection-tools mobile-only"><button class="back" id="back" type="button">← Mon compte</button></div>',
-      );
-      $("#back").onclick = () => go("Compte");
-    }
     $("#new").onclick = () => createList();
     document
       .querySelectorAll("[data-list]")
@@ -87,7 +78,7 @@ function collections() {
     return;
   }
   $("#main").innerHTML =
-    `<div class="sectionhead"><p class="note">${count} ${count > 1 ? plural : label}</p><button class="primary" id="new">＋ ${key === "binders" ? "Créer un classeur" : "Créer une liste"}</button></div>${state[key].length ? state[key].map((b) => `<button class="collectionitem" ${key === "binders" && b.cover ? `data-color="${esc(b.cover.color)}" data-pattern="${esc(b.cover.pattern)}"` : ""} data-list="${esc(b.id)}">${key === "binders" ? binderListContent(b) : `<span class="symbol" aria-hidden="true">♡</span><div><h3>${esc(b.name)}</h3><small>${(b.entries || []).length} ${b.entries?.length > 1 ? "cartes" : "carte"}</small></div>`}<span class="arrow">›</span></button>`).join("") : `<div class="empty"><strong>${key === "binders" ? "Aucun classeur pour le moment." : "Aucune liste de souhaits pour le moment."}</strong>Crée ${key === "binders" ? "un classeur" : "une liste de souhaits"} pour commencer.</div>`}`;
+    `<div class="sectionhead"><p class="note">${count} ${count > 1 ? plural : label}</p><button class="primary" id="new">＋ ${key === "binders" ? "Créer un classeur" : "Créer une liste"}</button></div>${state[key].length ? state[key].map((b) => `<button class="collectionitem" ${key === "binders" && b.cover ? `data-color="${esc(b.cover.color)}" data-pattern="${esc(b.cover.pattern)}"` : ""} data-list="${esc(b.id)}">${key === "binders" ? binderListContent(b) : `<span class="symbol" aria-hidden="true">♡</span><div><h3>${esc(b.name)}</h3><small>${(b.entries || []).length} ${b.entries?.length > 1 ? "cartes" : "carte"}</small></div>`}<span class="arrow">›</span></button>`).join("") : `<div class="empty"><strong>${key === "binders" ? "Aucun classeur pour le moment." : "Aucune liste de souhaits pour le moment."}</strong></div>`}`;
   $("#new").onclick = () => createList();
   if (key === "binders") showBinderValues();
   function createList(onBinderCreated = openBinder) {
@@ -174,9 +165,8 @@ function renderWishLists() {
               <span class="arrow" aria-hidden="true">›</span></button>`;
           })
           .join("")}</div>`
-      : `<div class="wish-empty"><span class="wish-empty-heart" aria-hidden="true">♡</span><strong>Aucune liste de souhaits</strong><p>Touche le cœur ♡ d’une carte pour l’ajouter à « À trouver », ou crée une liste pour organiser tes recherches.</p><button class="primary" id="new-empty" type="button">Créer ma première liste</button></div>`
+      : `<div class="wish-empty"><span class="wish-empty-heart" aria-hidden="true">♡</span><strong>Aucune liste de souhaits</strong></div>`
   }`;
-  if ($("#new-empty")) $("#new-empty").onclick = () => $("#new").click();
   if (ready) drawWishSuggestions($("#main"));
   const ids = lists
     .flatMap((l) => (l.entries || []).map((e) => e.cardId))

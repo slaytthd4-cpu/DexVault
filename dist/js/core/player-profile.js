@@ -174,7 +174,7 @@ function playerCardHtml(
           : ""
       }
       ${p.showcaseCards.length ? `<section class="player-section"><h3>Vitrine</h3><div class="player-cards">${p.showcaseCards.map(playerCardButton).join("")}</div></section>` : ""}
-      ${p.mine && !p.grailCardId && !p.showcaseCards.length ? `<p class="note">Ajoute ta carte Graal, ta vitrine et ta bannière avec « Modifier ».</p>` : ""}
+      
       ${p.friends && p.collection ? `<button type="button" class="secondary" data-player-collection>Voir sa collection</button>` : ""}
     </div>
   </div>`;

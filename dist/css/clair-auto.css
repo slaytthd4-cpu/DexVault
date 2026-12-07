@@ -1071,10 +1071,10 @@ html[data-theme="clair"] .value-row {
 }
 html[data-theme="clair"] .value-row:hover:not(:disabled),
 html[data-theme="clair"] .value-row:focus-visible {
-  border-color: #c8cfdf;
+  border-color: #7e8eb48c;
 }
 html[data-theme="clair"] .value-amount {
-  color: #169d71;
+  color: #141d34;
 }
 html[data-theme="clair"] .history-card {
   background: linear-gradient(160deg, #ebeef5, #f2f4f8);
@@ -1084,7 +1084,7 @@ html[data-theme="clair"] .history-periods {
 }
 html[data-theme="clair"] .history-periods button[aria-pressed="true"] {
   background: #7e8eb426;
-  color: #0d58c9;
+  color: #141d34;
 }
 html[data-theme="clair"] .history-change.up,
 html[data-theme="clair"] .hero-trend .up {
@@ -1119,7 +1119,7 @@ html[data-theme="clair"] .history-tip {
   box-shadow: 0 6px 18px #13204a2e;
 }
 html[data-theme="clair"] .history-table summary {
-  color: #0d58c9;
+  color: #141d34;
 }
 html[data-theme="clair"] .history-table th,
 html[data-theme="clair"] .history-table td {
@@ -1129,17 +1129,17 @@ html[data-theme="clair"] .hero-spark path {
   stroke: #141d34;
 }
 html[data-theme="clair"] .stats-more {
-  color: #0d58c9;
+  color: #141d34;
 }
 html[data-theme="clair"] .stats-set {
   background: linear-gradient(160deg, #ebeef5, #f2f4f8);
 }
 html[data-theme="clair"] .stats-set:hover,
 html[data-theme="clair"] .stats-set:focus-visible {
-  border-color: #c8cfdf;
+  border-color: #7e8eb48c;
 }
 html[data-theme="clair"] .stats-set-value {
-  color: #169d71;
+  color: #141d34;
 }
 html[data-theme="clair"] .stats-set .bar {
   background: #7e8eb414;

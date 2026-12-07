@@ -400,10 +400,6 @@ html[data-theme="sombre"] .value-pair > div {
 html[data-theme="sombre"] .value-row {
   background: #101e35;
 }
-html[data-theme="sombre"] .value-row:hover:not(:disabled),
-html[data-theme="sombre"] .value-row:focus-visible {
-  border-color: #456cae;
-}
 html[data-theme="sombre"] .history-card {
   background: linear-gradient(160deg, #132545, #0c1a31);
 }
@@ -412,10 +408,6 @@ html[data-theme="sombre"] .history-tip {
 }
 html[data-theme="sombre"] .stats-set {
   background: linear-gradient(160deg, #132545, #0c1a31);
-}
-html[data-theme="sombre"] .stats-set:hover,
-html[data-theme="sombre"] .stats-set:focus-visible {
-  border-color: #456cae;
 }
 /* doubles.css */
 html[data-theme="sombre"] .doubles-hero {
