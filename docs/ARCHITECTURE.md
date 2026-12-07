@@ -316,7 +316,7 @@ Les sauvegardes normales restent silencieuses. Un échec persistant propose de r
 
 ## Deux portes et deux espaces
 
-À l'ouverture, un compte qui a l'Espace Commu (`newNavigation()`, comptes de test pour l'instant) voit l'écran à deux portes (`core/portes.js`, `css/portes.css`) : « Ma collection » et « Espace Commu », en carrousel sur téléphone, côte à côte sur ordinateur. La porte choisie fixe `Espace.current` ; `applyNavigationLayout()` pose `body[data-espace]` et n'affiche que les boutons dont `data-espace` contient cet espace (collection : Accueil, Classeurs, Scanner, Souhaits, Compte ; Espace Commu : Fil, Marché, Messages, Profil). Le logo DexVault en haut des pages ramène aux portes. Un lien de notification (publication, message) ouvre directement l'Espace Commu.
+À l'ouverture, un compte qui a l'Espace Commu (`newNavigation()`, comptes de test pour l'instant) voit l'écran à deux portes (`core/portes.js`, `css/portes.css`) : « Ma collection » et « Espace Commu », en carrousel sur téléphone, côte à côte sur ordinateur. La porte choisie fixe `Espace.current` ; `applyNavigationLayout()` pose `body[data-espace]` et n'affiche que les boutons dont `data-espace` contient cet espace (collection : Accueil, Classeurs, Scanner, Souhaits, Compte ; Espace Commu : Fil, Marché, Messages, Profil). Le logo DexVault en haut des pages ramène aux portes. Un lien de notification (publication, message) ouvre directement l'Espace Commu. Sur téléphone, la barre du haut est une pilule en verre qui reste en haut : logo DexVault (retour aux portes), titre de la page et bouton 💬 ; Mon compte est dans la barre du bas, donc plus d'avatar en haut.
 
 ### Premier lancement
 

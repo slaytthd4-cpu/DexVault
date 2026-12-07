@@ -5,7 +5,7 @@
   --panel: #0d2330;
   --line: #254957;
   --muted: #9ab9c4;
-  --accent: #27dcb5;
+  --accent: #ffffff;
 }
 * {
   box-sizing: border-box;
@@ -95,7 +95,7 @@ h3 {
   font-size: 22px;
 }
 .banner {
-  background: linear-gradient(115deg, #148bff, #12c9d2 60%, #36ed99);
+  background: linear-gradient(115deg, #148bff, #12c9d2 60%, #ffffff);
   border-radius: 20px;
   padding: 24px;
   display: flex;
@@ -174,15 +174,15 @@ select {
   width: 44px;
   height: 44px;
   margin-bottom: 16px;
-  border: 1px solid #29d9bd40;
+  border: 1px solid #ffffff40;
   border-radius: 12px;
-  background: linear-gradient(135deg, #168dff22, #39ed9822);
+  background: linear-gradient(135deg, #168dff22, #ffffff22);
   font-size: 28px;
   line-height: 1;
-  color: #6af1d0;
+  color: #ffffff;
 }
 .tile:focus-visible {
-  outline: 2px solid #6af1d0;
+  outline: 2px solid #ffffff;
   outline-offset: 4px;
 }
 
@@ -233,9 +233,9 @@ summary:after {
   gap: 12px;
 }
 .code {
-  background: #27dcb51a;
+  background: #ffffff1a;
   color: #a6f5e2;
-  border: 1px solid #29d9bd66;
+  border: 1px solid #ffffff66;
   border-radius: 9px;
   min-width: 42px;
   height: 42px;
@@ -266,7 +266,7 @@ summary:after {
 .bar i {
   display: block;
   height: 100%;
-  background: linear-gradient(90deg, #148bff, #36ed99);
+  background: linear-gradient(90deg, #148bff, #ffffff);
   border-radius: 12px;
 }
 .grid .series {
@@ -424,7 +424,7 @@ dialog .primary {
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  background: #27dcb526;
+  background: #ffffff26;
   color: var(--accent);
   font-size: 11px;
   font-weight: 800;

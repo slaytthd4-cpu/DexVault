@@ -42,7 +42,7 @@
   position: absolute;
   width: 26px;
   height: 26px;
-  border: 3px solid #6af1d0;
+  border: 3px solid #ffffff;
   transition: border-color 0.2s;
 }
 .scanner-guide i:nth-child(1) {
@@ -81,8 +81,8 @@
   top: 0;
   height: 2px;
   border-radius: 2px;
-  background: linear-gradient(90deg, transparent, #6af1d0, transparent);
-  box-shadow: 0 0 12px #6af1d0;
+  background: linear-gradient(90deg, transparent, #ffffff, transparent);
+  box-shadow: 0 0 12px #ffffff;
   opacity: 0;
 }
 #scanner.scanning .scanner-beam {
@@ -145,7 +145,7 @@
 .scanner-count {
   padding: 7px 13px;
   border-radius: 999px;
-  background: #27dcb5;
+  background: #ffffff;
   color: #062019;
   font-size: 13px;
   font-weight: 800;
@@ -175,7 +175,7 @@
   color: #ffd2da;
 }
 .scanner-hint.success {
-  background: #27dcb5;
+  background: #ffffff;
   color: #062019;
   font-weight: 700;
 }
@@ -262,7 +262,7 @@
 }
 .scanner-found {
   margin: 0;
-  color: #6af1d0;
+  color: #ffffff;
   font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.3px;
@@ -331,9 +331,9 @@
   gap: 2px 12px;
   margin-top: 16px;
   padding: 12px 14px;
-  border: 1px solid #29d9bd33;
+  border: 1px solid #ffffff33;
   border-radius: 14px;
-  background: #27dcb50f;
+  background: #ffffff0f;
 }
 .scanner-price small {
   flex-basis: 100%;
@@ -385,7 +385,7 @@
   font-weight: 700;
 }
 .scanner-version button[aria-pressed="true"] {
-  background: #27dcb526;
+  background: #ffffff26;
   color: #a6f5e2;
 }
 .scanner-qty {
@@ -441,12 +441,12 @@
 /* Contour posé sur la carte repérée par la caméra. */
 .scanner-lock {
   position: absolute;
-  border: 3px solid #6af1d0;
+  border: 3px solid #ffffff;
   border-radius: 12px;
   box-shadow:
     0 0 0 1px #0007,
-    0 0 22px #6af1d0aa,
-    inset 0 0 18px #6af1d055;
+    0 0 22px #ffffffaa,
+    inset 0 0 18px #ffffff55;
   pointer-events: none;
   transition:
     left 0.12s linear,
@@ -505,7 +505,7 @@
 }
 .scanner-tips li::before {
   content: "✓ ";
-  color: #6af1d0;
+  color: #ffffff;
 }
 @media (prefers-reduced-motion: reduce) {
   #scanner.scanning .scanner-beam,

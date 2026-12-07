@@ -8,10 +8,10 @@
   gap: 4px;
   padding: 22px 20px;
   overflow: hidden;
-  border: 1px solid #29d9bd40;
+  border: 1px solid #ffffff40;
   border-radius: 18px;
   background:
-    radial-gradient(circle at 100% 0%, #39ed9826, transparent 55%),
+    radial-gradient(circle at 100% 0%, #ffffff26, transparent 55%),
     linear-gradient(135deg, #12304a, #0a1028);
 }
 .value-hero small {
@@ -44,7 +44,7 @@
   display: block;
   width: 0;
   height: 100%;
-  background: linear-gradient(90deg, #148bff, #36ed99);
+  background: linear-gradient(90deg, #148bff, #ffffff);
   transition: width 0.3s;
 }
 .value-pair {
@@ -201,7 +201,7 @@
   font-weight: 700;
 }
 .history-periods button[aria-pressed="true"] {
-  background: #27dcb526;
+  background: #ffffff26;
   color: #a6f5e2;
 }
 .history-summary {
@@ -249,7 +249,7 @@
   overflow: visible;
 }
 .history-chart svg:focus-visible {
-  outline: 2px solid #6af1d0;
+  outline: 2px solid #ffffff;
   outline-offset: 4px;
   border-radius: 8px;
 }
@@ -264,14 +264,14 @@
 }
 .history-line {
   fill: none;
-  stroke: #27dcb5;
+  stroke: #ffffff;
   stroke-width: 2;
   stroke-linejoin: round;
   stroke-linecap: round;
 }
 .history-end,
 .history-cursor circle {
-  fill: #27dcb5;
+  fill: #ffffff;
   stroke: #0b1a28;
   stroke-width: 2;
 }
@@ -349,7 +349,7 @@
 }
 .hero-spark path {
   fill: none;
-  stroke: #27dcb5;
+  stroke: #ffffff;
   stroke-width: 2;
   stroke-linejoin: round;
   stroke-linecap: round;
@@ -489,7 +489,7 @@
   display: block;
   height: 100%;
   border-radius: 5px;
-  background: linear-gradient(90deg, #148bff, #36ed99);
+  background: linear-gradient(90deg, #148bff, #ffffff);
 }
 .stats-set.complete .bar i {
   background: linear-gradient(90deg, #f5c542, #ffe9a3);

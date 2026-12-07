@@ -5,7 +5,7 @@ html[data-theme="clair"] {
   --panel: #eff1f7;
   --line: #dee3ef;
   --muted: #3d5ca2;
-  --accent: #0d58c9;
+  --accent: #141d34;
 }
 html[data-theme="clair"] body {
   color: #162039;
@@ -27,7 +27,7 @@ html[data-theme="clair"] header small {
   color: #4365b2;
 }
 html[data-theme="clair"] .banner {
-  background: linear-gradient(115deg, #148bff, #0e5fd8 60%, #36ed99);
+  background: linear-gradient(115deg, #148bff, #0e5fd8 60%, #ffffff);
 }
 html[data-theme="clair"] .search input,
 html[data-theme="clair"] input,
@@ -42,11 +42,12 @@ html[data-theme="clair"] .tile {
   background: linear-gradient(120deg, #e6eaf3, #f2f4f8);
 }
 html[data-theme="clair"] .tile .art {
-  border: 1px solid #126bf040;
-  color: #0d58c9;
+  border: 1px solid #7e8eb440;
+  background: linear-gradient(135deg, #168dff22, #7e8eb422);
+  color: #141d34;
 }
 html[data-theme="clair"] .tile:focus-visible {
-  outline: 2px solid #0d58c9;
+  outline: 2px solid #141d34;
 }
 html[data-theme="clair"] .tag {
   border: 1px solid #cad1e0;
@@ -59,9 +60,9 @@ html[data-theme="clair"] summary:after {
   color: #3b579a;
 }
 html[data-theme="clair"] .code {
-  background: #136bf01a;
+  background: #7e8eb41a;
   color: #0d58c9;
-  border: 1px solid #126bf066;
+  border: 1px solid #7e8eb466;
 }
 html[data-theme="clair"] .count {
   color: #283c69;
@@ -106,7 +107,7 @@ html[data-theme="clair"] #toast {
   color: #1c2949;
 }
 html[data-theme="clair"] .toast-icon {
-  background: #136bf026;
+  background: #7e8eb426;
 }
 html[data-theme="clair"] #toast[data-kind="warning"] .toast-icon {
   color: #a5690d;
@@ -465,22 +466,27 @@ html[data-theme="clair"] .copy-more summary {
 html[data-theme="clair"] .illustrator-tile {
   background: linear-gradient(160deg, #e6eaf3, #f2f4f8);
 }
-html[data-theme="clair"] .illustrator-tile:hover,
 html[data-theme="clair"] .illustrator-tile:focus-visible {
-  border-color: #498df3;
-}
-html[data-theme="clair"] .illustrator-tile:focus-visible {
-  outline: 2px solid #0d58c9;
+  outline: 2px solid #141d34;
 }
 html[data-theme="clair"] .illustrator-tile.owned {
-  border-color: #126bf066;
+  border-color: #7e8eb466;
+}
+html[data-theme="clair"] .illustrator-fan {
+  background: radial-gradient(
+    circle at 50% 75%,
+    #168dff33,
+    #7e8eb414 45%,
+    transparent 72%
+  );
 }
 html[data-theme="clair"] .illustrator-fan img {
   box-shadow: 0 6px 14px #13204a2e;
 }
 html[data-theme="clair"] .illustrator-initial {
-  border: 1px solid #126bf040;
-  color: #0d58c9;
+  border: 1px solid #7e8eb440;
+  background: linear-gradient(135deg, #168dff22, #7e8eb422);
+  color: #141d34;
 }
 html[data-theme="clair"] .illustrator-owned {
   background: #ebeef5ee;
@@ -497,22 +503,19 @@ html[data-theme="clair"] .binder-value {
   color: #169d71;
 }
 html[data-theme="clair"] .wish-new {
-  border: 1px solid #126bf080;
-  background: #136bf01f;
+  border: 1px solid #7e8eb480;
+  background: #7e8eb41f;
   color: #0d58c9;
 }
 html[data-theme="clair"] .wish-list-card {
   background: linear-gradient(160deg, #e6eaf3, #f2f4f8);
 }
-html[data-theme="clair"] .wish-list-card:hover,
-html[data-theme="clair"] .wish-list-card:focus-visible {
-  border-color: #498df3;
-}
 html[data-theme="clair"] .wish-fan img {
   box-shadow: 0 4px 10px #13204a2e;
 }
 html[data-theme="clair"] .wish-heart {
-  color: #0d58c9;
+  background: linear-gradient(135deg, #168dff22, #7e8eb422);
+  color: #141d34;
 }
 html[data-theme="clair"] .wish-info em {
   color: #1e9568;
@@ -524,7 +527,8 @@ html[data-theme="clair"] .wish-progress {
   background: #7e8eb414;
 }
 html[data-theme="clair"] .wish-empty-heart {
-  color: #0d58c9;
+  background: linear-gradient(135deg, #168dff33, #7e8eb433);
+  color: #141d34;
 }
 html[data-theme="clair"] .skeleton {
   background: linear-gradient(100deg, transparent 30%, #7e8eb412 50%, transparent 70%) 0
@@ -532,8 +536,8 @@ html[data-theme="clair"] .skeleton {
     #7e8eb40a;
 }
 html[data-theme="clair"] .hero-summary {
-  border: 1px solid #126bf040;
-  background: radial-gradient(circle at 100% 0%, #39ed9826, transparent 55%),
+  border: 1px solid #7e8eb440;
+  background: radial-gradient(circle at 100% 0%, #7e8eb426, transparent 55%),
     radial-gradient(circle at 0% 100%, #168dff22, transparent 50%),
     linear-gradient(135deg, #e6eaf3, #f2f4f8);
 }
@@ -556,7 +560,7 @@ html[data-theme="clair"] .hero-best-count {
   color: #169d71;
 }
 html[data-theme="clair"] .hero-welcome {
-  border: 1px solid #126bf040;
+  border: 1px solid #7e8eb440;
   background: linear-gradient(135deg, #e6eaf3, #f2f4f8);
 }
 html[data-theme="clair"] .hero-welcome p {
@@ -571,14 +575,11 @@ html[data-theme="clair"] .bulk-bar {
   box-shadow: 0 8px 30px #13204a2e;
 }
 html[data-theme="clair"] .cardtile.selected-card {
-  box-shadow: 0 0 0 2px #136bf033;
+  box-shadow: 0 0 0 2px #13204a12;
 }
 html[data-theme="clair"] .reorder-notice {
   background: #ebeef5f5;
   box-shadow: 0 4px 20px #13204a1e;
-}
-html[data-theme="clair"] .binder-slot.moving:after {
-  background: #136bf0;
 }
 html[data-theme="clair"] #bindertray {
   background: #f2f4f9;
@@ -633,8 +634,8 @@ html[data-theme="clair"] .tray-count {
   color: #a56e0d;
 }
 html[data-theme="clair"] #bindertray .tray-add {
-  border: 1px solid #126bf080;
-  background: #136bf01a;
+  border: 1px solid #7e8eb480;
+  background: #7e8eb41a;
   color: #0d58c9;
 }
 html[data-theme="clair"] #bindertray .tray-card .cardart,
@@ -703,17 +704,17 @@ html[data-theme="clair"] .scanner-viewfinder {
   color: #0d58c9;
 }
 html[data-theme="clair"] .account-v2 {
-  background: radial-gradient(circle at 100% 0%, #39ed981a, transparent 50%),
+  background: radial-gradient(circle at 100% 0%, #7e8eb41a, transparent 50%),
     linear-gradient(160deg, #eceff5, #f3f5f9);
 }
 html[data-theme="clair"] .account-avatar {
-  box-shadow: 0 6px 18px #136bf040;
+  box-shadow: 0 6px 18px #13204a16;
 }
 html[data-theme="clair"] .account-who .auth-email {
   color: #293d6c;
 }
 html[data-theme="clair"] .account-badge.ok {
-  background: #136bf026;
+  background: #7e8eb426;
   color: #1e9568;
 }
 html[data-theme="clair"] .account-badge.todo {
@@ -739,14 +740,14 @@ html[data-theme="clair"] .delete-check {
 }
 html[data-theme="clair"] .account-avatar.card-avatar {
   background: #f2f4f8;
-  box-shadow: 0 0 0 2px #136bf0,
-    0 6px 18px #136bf040;
+  box-shadow: 0 0 0 2px #13204a2e,
+    0 6px 18px #13204a16;
 }
 html[data-theme="clair"] .account-handle {
   color: #169d71;
 }
 html[data-theme="clair"] .account-handle-cta {
-  border: 1px dashed #136bf080;
+  border: 1px dashed #7e8eb480;
   color: #0d58c9;
 }
 html[data-theme="clair"] .profile-preview {
@@ -768,8 +769,7 @@ html[data-theme="clair"] .avatar-choice {
   background: #f2f4f8;
 }
 html[data-theme="clair"] .avatar-choice[aria-pressed="true"] {
-  border-color: #136bf0;
-  box-shadow: 0 0 0 3px #136bf040;
+  box-shadow: 0 0 0 3px #13204a16;
 }
 html[data-theme="clair"] .privacy-soon {
   color: #97690c;
@@ -779,27 +779,22 @@ html[data-theme="clair"] .privacy-value {
   background: #f2f4f8;
 }
 html[data-theme="clair"] .privacy-option:has(input:checked) {
-  border-color: #136bf0;
-  background: #136bf014;
-}
-html[data-theme="clair"] .privacy-form .privacy-option input,
-html[data-theme="clair"] .privacy-form .privacy-value input {
-  accent-color: #136bf0;
+  background: #7e8eb414;
 }
 html[data-theme="clair"] .account-avatar.card-avatar.small {
-  box-shadow: 0 0 0 2px #136bf0;
+  box-shadow: 0 0 0 2px #13204a2e;
 }
 html[data-theme="clair"] .friends-add,
 html[data-theme="clair"] .friends-need-handle {
-  border: 1px solid #126bf040;
-  background: radial-gradient(circle at 100% 0%, #39ed981a, transparent 55%),
+  border: 1px solid #7e8eb440;
+  background: radial-gradient(circle at 100% 0%, #7e8eb41a, transparent 55%),
     linear-gradient(135deg, #e6eaf3, #f2f4f8);
 }
 html[data-theme="clair"] .friends-need-handle p {
   color: #293d6c;
 }
 html[data-theme="clair"] .friends-invite {
-  border: 1px dashed #136bf080;
+  border: 1px dashed #7e8eb480;
   color: #0d58c9;
 }
 html[data-theme="clair"] .friend-row {
@@ -828,8 +823,8 @@ html[data-theme="clair"] .friend-options .confirm {
   color: #141d34;
 }
 html[data-theme="clair"] .friend-hero {
-  border: 1px solid #126bf040;
-  background: radial-gradient(circle at 100% 0%, #39ed981a, transparent 55%),
+  border: 1px solid #7e8eb440;
+  background: radial-gradient(circle at 100% 0%, #7e8eb41a, transparent 55%),
     linear-gradient(135deg, #e6eaf3, #f2f4f8);
 }
 html[data-theme="clair"] .friend-stats > div {
@@ -842,7 +837,7 @@ html[data-theme="clair"] .friend-tabs {
   background: #7e8eb40d;
 }
 html[data-theme="clair"] .friend-tabs button[aria-selected="true"] {
-  background: #136bf026;
+  background: #7e8eb426;
   color: #0d58c9;
 }
 html[data-theme="clair"] .friend-card .cardart {
@@ -853,8 +848,8 @@ html[data-theme="clair"] .friend-badge {
   color: #1f2e51;
 }
 html[data-theme="clair"] .account-social .account-hero {
-  border: 1px solid #126bf040;
-  background: radial-gradient(circle at 100% 0%, #39ed981a, transparent 55%),
+  border: 1px solid #7e8eb440;
+  background: radial-gradient(circle at 100% 0%, #7e8eb41a, transparent 55%),
     linear-gradient(135deg, #e6eaf3, #f2f4f8);
 }
 html[data-theme="clair"] .account-gear {
@@ -871,27 +866,27 @@ html[data-theme="clair"] .account-privacy-chip {
   color: #293d6c;
 }
 html[data-theme="clair"] .account-privacy-chip.open {
-  border-color: #136bf066;
-  background: #136bf01a;
+  border-color: #7e8eb466;
+  background: #7e8eb41a;
   color: #0d58c9;
 }
 html[data-theme="clair"] .friend-locked {
-  background: radial-gradient(circle at 50% 0%, #136bf01a, transparent 60%),
+  background: radial-gradient(circle at 50% 0%, #7e8eb41a, transparent 60%),
     linear-gradient(160deg, #ebeef5, #f2f4f8);
 }
 html[data-theme="clair"] .friend-locked > p {
   color: #293d6c;
 }
 html[data-theme="clair"] .friend-lock-art i {
-  border: 2px solid #136bf055;
+  border: 2px solid #7e8eb455;
   background: repeating-linear-gradient(45deg, #7e8eb408 0 6px, transparent 6px 12px),
     linear-gradient(150deg, #e3e7f1, #f1f3f8);
   box-shadow: 0 8px 20px #13204a2e;
 }
 html[data-theme="clair"] .friend-lock-art span {
   background: #f1f3f8;
-  box-shadow: 0 0 0 2px #136bf0,
-    0 0 24px #136bf066;
+  box-shadow: 0 0 0 2px #13204a2e,
+    0 0 24px #13204a24;
 }
 html[data-theme="clair"] .friend-lock-steps {
   background: #7e8eb40a;
@@ -912,7 +907,6 @@ html[data-theme="clair"] .friend-slot.reserved small {
   color: #293d6c;
 }
 html[data-theme="clair"] .friend-slot-owned {
-  background: #136bf0;
   box-shadow: 0 2px 6px #13204a2e;
 }
 html[data-theme="clair"] .friend-binder-nav {
@@ -940,7 +934,7 @@ html[data-theme="clair"] .push-settings .push-state {
   color: #1f2e51;
 }
 html[data-theme="clair"] .push-settings .push-state.on {
-  background: #136bf01f;
+  background: #7e8eb41f;
   color: #1e9568;
 }
 /* badges.css */
@@ -1053,8 +1047,8 @@ html[data-theme="clair"] .badge-nudge small {
 }
 /* valeur.css */
 html[data-theme="clair"] .value-hero {
-  border: 1px solid #126bf040;
-  background: radial-gradient(circle at 100% 0%, #39ed9826, transparent 55%),
+  border: 1px solid #7e8eb440;
+  background: radial-gradient(circle at 100% 0%, #7e8eb426, transparent 55%),
     linear-gradient(135deg, #e6eaf3, #f2f4f8);
 }
 html[data-theme="clair"] .value-hero span {
@@ -1089,7 +1083,7 @@ html[data-theme="clair"] .history-periods {
   background: #7e8eb40d;
 }
 html[data-theme="clair"] .history-periods button[aria-pressed="true"] {
-  background: #136bf026;
+  background: #7e8eb426;
   color: #0d58c9;
 }
 html[data-theme="clair"] .history-change.up,
@@ -1104,17 +1098,17 @@ html[data-theme="clair"] .history-start {
   color: #293d6c;
 }
 html[data-theme="clair"] .history-chart svg:focus-visible {
-  outline: 2px solid #0d58c9;
+  outline: 2px solid #141d34;
 }
 html[data-theme="clair"] .history-grid {
   stroke: #141d3414;
 }
 html[data-theme="clair"] .history-line {
-  stroke: #0d58c9;
+  stroke: #141d34;
 }
 html[data-theme="clair"] .history-end,
 html[data-theme="clair"] .history-cursor circle {
-  fill: #0d58c9;
+  fill: #141d34;
 }
 html[data-theme="clair"] .history-cursor line {
   stroke: #141d3459;
@@ -1132,7 +1126,7 @@ html[data-theme="clair"] .history-table td {
   border-bottom: 1px solid #7e8eb410;
 }
 html[data-theme="clair"] .hero-spark path {
-  stroke: #0d58c9;
+  stroke: #141d34;
 }
 html[data-theme="clair"] .stats-more {
   color: #0d58c9;
@@ -1152,8 +1146,8 @@ html[data-theme="clair"] .stats-set .bar {
 }
 /* doubles.css */
 html[data-theme="clair"] .doubles-hero {
-  border: 1px solid #126bf040;
-  background: radial-gradient(circle at 100% 0%, #39ed9826, transparent 55%),
+  border: 1px solid #7e8eb440;
+  background: radial-gradient(circle at 100% 0%, #7e8eb426, transparent 55%),
     linear-gradient(135deg, #e6eaf3, #f2f4f8);
 }
 html[data-theme="clair"] .doubles-hero span {
@@ -1190,8 +1184,8 @@ html[data-theme="clair"] .doubles-link {
   background: linear-gradient(160deg, #e6eaf3, #f2f4f8);
 }
 html[data-theme="clair"] .doubles-link-icon {
-  background: #136bf01f;
-  color: #0d58c9;
+  background: #7e8eb41f;
+  color: #141d34;
 }
 html[data-theme="clair"] .doubles-link i {
   color: #0d58c9;
@@ -1212,8 +1206,8 @@ html[data-theme="clair"] .suggest-card small {
 }
 /* scanner.css */
 html[data-theme="clair"] .scanner-price {
-  border: 1px solid #126bf033;
-  background: #136bf00f;
+  border: 1px solid #7e8eb433;
+  background: #7e8eb40f;
 }
 html[data-theme="clair"] .scanner-owned {
   color: #0d58c9;
@@ -1222,7 +1216,7 @@ html[data-theme="clair"] .scanner-version {
   background: #7e8eb40d;
 }
 html[data-theme="clair"] .scanner-version button[aria-pressed="true"] {
-  background: #136bf026;
+  background: #7e8eb426;
   color: #0d58c9;
 }
 html[data-theme="clair"] .scanner-qty {
@@ -1232,16 +1226,15 @@ html[data-theme="clair"] .scanner-qty button {
   color: #141d34;
 }
 html[data-theme="clair"] .scanner-lock {
-  border: 3px solid #498df3;
   box-shadow: 0 0 0 1px #13204a2a,
-    0 0 22px #498df3aa,
-    inset 0 0 18px #498df355;
+    0 0 22px #13204a2e,
+    inset 0 0 18px #13204a1e;
 }
 html[data-theme="clair"] .scanner-choice {
   background: #f0f2f7;
 }
 html[data-theme="clair"] .scanner-tips li::before {
-  color: #0d58c9;
+  color: #141d34;
 }
 /* card-gallery.css */
 html[data-theme="clair"] .browse-sets {
@@ -1385,8 +1378,8 @@ html[data-theme="clair"] .art-tiles .tile-price {
   color: #169d71;
 }
 html[data-theme="clair"] .detail-price {
-  border: 1px solid #126bf040;
-  background: radial-gradient(circle at 100% 0%, #39ed981f, transparent 60%),
+  border: 1px solid #7e8eb440;
+  background: radial-gradient(circle at 100% 0%, #7e8eb41f, transparent 60%),
     linear-gradient(135deg, #e6eaf3, #f1f3f8);
 }
 html[data-theme="clair"] .price-change.up {
@@ -1416,7 +1409,7 @@ html[data-theme="clair"] .detail-place {
   background: #f0f2f7;
 }
 html[data-theme="clair"] .detail-owned {
-  background: #136bf01f;
+  background: #7e8eb41f;
   color: #1e9568;
 }
 html[data-theme="clair"] .card-detail-controls .detail-add {
@@ -1544,7 +1537,7 @@ html[data-theme="clair"] .dock-button {
   color: #3a579a;
 }
 html[data-theme="clair"] .dock-button[aria-current="page"] {
-  color: #0d58c9;
+  color: #141d34;
 }
 html[data-theme="clair"] .dock-button[aria-current="page"] .dock-icon {
   background: #e8ebf4;
@@ -1561,7 +1554,7 @@ html[data-theme="clair"] .dock-scanner .dock-icon {
     color: #16213a;
   }
   html[data-theme="clair"] .dock-button[aria-current="page"]:hover {
-    color: #0d58c9;
+    color: #141d34;
   }
 }
 @media (max-width: 650px) {
@@ -1594,6 +1587,7 @@ html[data-theme="clair"] .navbtn {
   color: #395597;
 }
 html[data-theme="clair"] .navbtn[aria-current="page"] {
+  background: linear-gradient(110deg, #168dff24, #7e8eb424);
   color: #0d58c9;
   box-shadow: inset 3px 0 #0f68ed;
 }

@@ -784,10 +784,10 @@
 .detail-price {
   margin: 12px 0 10px;
   padding: 14px 16px;
-  border: 1px solid #29d9bd40;
+  border: 1px solid #ffffff40;
   border-radius: 16px;
   background:
-    radial-gradient(circle at 100% 0%, #39ed981f, transparent 60%),
+    radial-gradient(circle at 100% 0%, #ffffff1f, transparent 60%),
     linear-gradient(135deg, #12304a, #0b1a2a);
 }
 .detail-price-wait {
@@ -1074,7 +1074,7 @@
   flex: none;
   padding: 8px 12px;
   border-radius: 999px;
-  background: #27dcb51f;
+  background: #ffffff1f;
   color: #8be8c5;
   font-size: 12px;
   font-weight: 700;
@@ -1442,7 +1442,7 @@
   background: none;
   box-shadow:
     0 30px 70px #000c,
-    0 0 60px #27dcb522;
+    0 0 60px #ffffff22;
 }
 .zoom-card > .cardart > img {
   display: block;

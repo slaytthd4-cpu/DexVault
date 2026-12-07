@@ -203,7 +203,7 @@ html[data-theme="sombre"] .wish-list-card {
   background: linear-gradient(160deg, #1f304c, #0c1a31);
 }
 html[data-theme="sombre"] .hero-summary {
-  background: radial-gradient(circle at 100% 0%, #39ed9826, transparent 55%),
+  background: radial-gradient(circle at 100% 0%, #ffffff26, transparent 55%),
     radial-gradient(circle at 0% 100%, #168dff22, transparent 50%),
     linear-gradient(135deg, #152d56, #0c1a31);
 }
@@ -279,7 +279,7 @@ html[data-theme="sombre"] .scanner-viewfinder {
   background: radial-gradient(ellipse, #152e59, #0c1a31 72%);
 }
 html[data-theme="sombre"] .account-v2 {
-  background: radial-gradient(circle at 100% 0%, #39ed981a, transparent 50%),
+  background: radial-gradient(circle at 100% 0%, #ffffff1a, transparent 50%),
     linear-gradient(160deg, #132442, #0b172b);
 }
 html[data-theme="sombre"] .account-group {
@@ -306,7 +306,7 @@ html[data-theme="sombre"] .privacy-value {
 }
 html[data-theme="sombre"] .friends-add,
 html[data-theme="sombre"] .friends-need-handle {
-  background: radial-gradient(circle at 100% 0%, #39ed981a, transparent 55%),
+  background: radial-gradient(circle at 100% 0%, #ffffff1a, transparent 55%),
     linear-gradient(135deg, #152d56, #0c1a31);
 }
 html[data-theme="sombre"] .friend-row {
@@ -326,7 +326,7 @@ html[data-theme="sombre"] .friend-options .confirm {
   border-color: #5c7fbc;
 }
 html[data-theme="sombre"] .friend-hero {
-  background: radial-gradient(circle at 100% 0%, #39ed981a, transparent 55%),
+  background: radial-gradient(circle at 100% 0%, #ffffff1a, transparent 55%),
     linear-gradient(135deg, #152d56, #0c1a31);
 }
 html[data-theme="sombre"] .friend-stats > div {
@@ -336,7 +336,7 @@ html[data-theme="sombre"] .friend-badge {
   background: #0e1b31e6;
 }
 html[data-theme="sombre"] .account-social .account-hero {
-  background: radial-gradient(circle at 100% 0%, #39ed981a, transparent 55%),
+  background: radial-gradient(circle at 100% 0%, #ffffff1a, transparent 55%),
     linear-gradient(135deg, #152d56, #0c1a31);
 }
 html[data-theme="sombre"] .account-gear {
@@ -346,7 +346,7 @@ html[data-theme="sombre"] .account-gear-dot {
   border: 2px solid #0e1b31;
 }
 html[data-theme="sombre"] .friend-locked {
-  background: radial-gradient(circle at 50% 0%, #27dcb51a, transparent 60%),
+  background: radial-gradient(circle at 50% 0%, #ffffff1a, transparent 60%),
     linear-gradient(160deg, #132545, #0c1a31);
 }
 html[data-theme="sombre"] .friend-lock-art i {
@@ -391,7 +391,7 @@ html[data-theme="sombre"] .badge-nudge {
 }
 /* valeur.css */
 html[data-theme="sombre"] .value-hero {
-  background: radial-gradient(circle at 100% 0%, #39ed9826, transparent 55%),
+  background: radial-gradient(circle at 100% 0%, #ffffff26, transparent 55%),
     linear-gradient(135deg, #152d56, #0c1a31);
 }
 html[data-theme="sombre"] .value-pair > div {
@@ -419,7 +419,7 @@ html[data-theme="sombre"] .stats-set:focus-visible {
 }
 /* doubles.css */
 html[data-theme="sombre"] .doubles-hero {
-  background: radial-gradient(circle at 100% 0%, #39ed9826, transparent 55%),
+  background: radial-gradient(circle at 100% 0%, #ffffff26, transparent 55%),
     linear-gradient(135deg, #152d56, #0c1a31);
 }
 html[data-theme="sombre"] .double-row {
@@ -516,7 +516,7 @@ html[data-theme="sombre"] .scan-quantity {
   background: #132037ef;
 }
 html[data-theme="sombre"] .detail-price {
-  background: radial-gradient(circle at 100% 0%, #39ed981f, transparent 60%),
+  background: radial-gradient(circle at 100% 0%, #ffffff1f, transparent 60%),
     linear-gradient(135deg, #152d56, #0d1b33);
 }
 html[data-theme="sombre"] .copy-card {
