@@ -19,7 +19,7 @@ Aucune donnée du vrai site n'est copiée dans l'essai. `deployment/beta.py` vé
 
 Dans GitHub : **Actions → « Site d'essai beta.dexvault.fr (manuel) » → Run workflow**, en laissant « Use workflow from » sur `main`, puis choisir :
 
-- **installer** : première mise en route. Passe le site alwaysdata de l'essai en Node.js 22, crée les comptes PostgreSQL `myvault_beta` (propriétaire) et `myvault_betaapp` (site) et la base `myvault_beta`, écrit `myvault.env`, installe le schéma et le catalogue, ajoute les faux joueurs, envoie le code puis vérifie que https://beta.dexvault.fr répond. Rejouable : ce qui existe déjà est gardé, la base n'est installée qu'une fois.
+- **installer** : première mise en route. Passe le site alwaysdata de l'essai en Node.js 22, crée les comptes PostgreSQL `myvault_beta` (propriétaire) et `myvault_betaapp` (site) et la base `myvault_beta`, donne au site le droit de s'y connecter, écrit `myvault.env`, installe le schéma et le catalogue, rétablit les droits précis du site (alwaysdata les remplace par une lecture de tout quand il ouvre la connexion), ajoute les faux joueurs, envoie le code puis vérifie que https://beta.dexvault.fr répond. Rejouable : ce qui existe déjà est gardé, la base n'est installée qu'une fois.
 - **publier** : envoie le code de la branche choisie et redémarre l'essai. C'est l'action de tous les jours pendant le chantier.
 - **faux-joueurs** : remet les comptes fictifs (sans doublon).
 - **diagnostic** : si l'essai ne répond pas, affiche sans rien modifier la configuration du site alwaysdata, la version de Node, les fichiers présents, un essai de démarrage sur un port local et la fin du journal du site. Le contenu de `myvault.env` n'est jamais affiché, seulement le nom de ses réglages.

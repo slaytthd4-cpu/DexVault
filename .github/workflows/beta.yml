@@ -79,6 +79,12 @@ jobs:
           node scripts/beta-database.cjs installation > "$RUNNER_TEMP/beta-installation.sql"
           /usr/bin/python3 deployment/beta.py base "$RUNNER_TEMP/beta-installation.sql"
 
+      - name: Rétablir les droits précis du site sur la base
+        if: inputs.action == 'installer'
+        run: |
+          node scripts/beta-database.cjs droits > "$RUNNER_TEMP/beta-droits.sql"
+          /usr/bin/python3 deployment/beta.py droits "$RUNNER_TEMP/beta-droits.sql"
+
       - name: Ajouter les faux joueurs
         if: inputs.action == 'installer' || inputs.action == 'faux-joueurs'
         run: |
