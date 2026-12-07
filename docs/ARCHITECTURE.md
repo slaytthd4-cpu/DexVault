@@ -314,6 +314,10 @@ Les sauvegardes normales restent silencieuses. Un échec persistant propose de r
 
 `dist/css/verre.css`, chargé en dernier, pose le style de la maquette validée : un décor réaliste fixe en plein écran (`body::before`, choisi d'après `body[data-art]` : hall pour l'accueil et le catalogue, salle des classeurs, salle des souhaits, salon pour le compte et l'Espace Commu, jardin par défaut) et des tuiles en verre dépoli teinté bleu nuit (`--ds-glass-…`), texte blanc. Le réglage ⚙ Réglages › Apparence propose **Automatique** (nuit de 20 h à 7 h), **Toujours jour** et **Toujours nuit** ; `Theme` (`core/preferences.js`) pose `<html data-theme="sombre" data-moment="jour|nuit">` et change le décor pour sa version de nuit. Les anciens choix enregistrés « clair » et « sombre » deviennent « jour » et « nuit ». La section ci-dessous décrit les couleurs de base, toujours générées, sur lesquelles le verre s'appuie.
 
+## Deux portes et deux espaces
+
+À l'ouverture, un compte qui a l'Espace Commu (`newNavigation()`, comptes de test pour l'instant) voit l'écran à deux portes (`core/portes.js`, `css/portes.css`) : « Ma collection » et « Espace Commu », en carrousel sur téléphone, côte à côte sur ordinateur. La porte choisie fixe `Espace.current` ; `applyNavigationLayout()` pose `body[data-espace]` et n'affiche que les boutons dont `data-espace` contient cet espace (collection : Accueil, Classeurs, Scanner, Souhaits, Compte ; Espace Commu : Fil, Marché, Messages, Profil). Le logo DexVault en haut des pages ramène aux portes. Un lien de notification (publication, message) ouvre directement l'Espace Commu.
+
 ## Thèmes clair et sombre
 
 Le site est blanc, bleu et rouge par défaut (thème clair), avec un thème sombre bleu nuit, d'après les maquettes du propriétaire (style Pokémon Center). Le choix **Clair / Sombre / Automatique** est dans ⚙ Réglages › Apparence ; il est gardé sur l'appareil (`Theme` dans `core/preferences.js`, chargé dans `<head>` pour éviter un flash) et pose `<html data-theme="clair|sombre">`. « Automatique » suit le réglage du téléphone.
