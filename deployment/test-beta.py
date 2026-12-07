@@ -17,6 +17,7 @@ beta = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(beta)
 
 beta.garde_fous()
+assert beta.DOSSIER_TRAVAIL == "beta-dexvault/myvault-app", "dossier relatif au compte"
 assert beta.BASE != "myvault_v2" and beta.ROLE_SITE != "myvault_authapp"
 assert not beta.APP.startswith("/home/myvault/MyVault-comptes")
 

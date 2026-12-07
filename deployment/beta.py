@@ -53,6 +53,8 @@ BASE = "myvault_beta"
 PROPRIETAIRE = "myvault_beta"
 ROLE_SITE = "myvault_betaapp"
 COMMANDE = f"node --env-file={APP}/myvault.env {APP}/server/start.cjs"
+# alwaysdata note le dossier de travail par rapport à la racine du compte.
+DOSSIER_TRAVAIL = APP.removeprefix("/home/myvault/")
 
 # Ce que la production utilise : interdit ici.
 PROD_SITE = 1106271
@@ -157,14 +159,12 @@ def trouver_site():
 
 def commande_site():
     site = trouver_site()
-    if str(site.get("type", "")).lower() == "nodejs" and site.get("command") == COMMANDE:
+    site = api("GET", f"site/{site['id']}/")
+    voulu = {"type": "nodejs", "command": COMMANDE, "working_directory": DOSSIER_TRAVAIL, "nodejs_version": "22"}
+    if all(str(site.get(k, "")).lower() == v.lower() for k, v in voulu.items()):
         print(f"Le site d'essai ({site['id']}) est déjà en Node.js.")
         return
-    api(
-        "PATCH",
-        f"site/{site['id']}/",
-        {"type": "nodejs", "command": COMMANDE, "working_directory": APP, "nodejs_version": "22"},
-    )
+    api("PATCH", f"site/{site['id']}/", voulu)
     site = api("GET", f"site/{site['id']}/")
     if str(site.get("type", "")).lower() != "nodejs":
         raise SystemExit("alwaysdata n'a pas pris le changement : passer le site en Node.js à la main (docs/BETA.md).")
@@ -222,6 +222,21 @@ def diagnostic():
         canal.exec_command("bash -c " + shlex.quote(script_diagnostic()))
         print(canal.makefile("r").read().decode(errors="replace"))
         print(canal.makefile_stderr("r").read().decode(errors="replace")[-2000:])
+    print("Base, vue par son propriétaire :")
+    lancer_sql_texte(SQL_DIAGNOSTIC, afficher=True)
+
+
+SQL_DIAGNOSTIC = f"""\\pset footer off
+SELECT pg_get_userbyid(datdba) AS proprietaire_base, datacl::text AS droits_base
+  FROM pg_database WHERE datname = current_database();
+SELECT current_user AS connecte_en,
+  has_database_privilege('{ROLE_SITE}', current_database(), 'CONNECT') AS site_peut_se_connecter,
+  (SELECT max(version) FROM myvault.schema_migrations) AS version_schema,
+  (SELECT count(*) FROM myvault.catalog_cards) AS cartes,
+  (SELECT count(*) FROM myvault.users) AS joueurs;
+SELECT rolname, rolsuper, rolcreaterole, rolbypassrls FROM pg_roles
+  WHERE rolname IN ('{PROPRIETAIRE}', '{ROLE_SITE}');
+"""
 
 
 # --- Serveur (SSH) -----------------------------------------------------------
@@ -338,10 +353,16 @@ def comptes():
 
 
 def lancer_sql(fichier_sql, verifier_installee=False):
+    lancer_sql_texte(pathlib.Path(fichier_sql).read_bytes(), verifier_installee)
+
+
+def lancer_sql_texte(sql, verifier_installee=False, afficher=False):
     """Envoie le SQL à psql sur le serveur, avec le compte propriétaire de
     la base d'essai lu dans ~/admin-beta (mot de passe sur l'entrée standard,
-    jamais dans la commande ni les journaux)."""
-    sql = pathlib.Path(fichier_sql).read_bytes()
+    jamais dans la commande ni les journaux). Les avertissements de
+    PostgreSQL (droit non accordé…) sont toujours affichés."""
+    if isinstance(sql, str):
+        sql = sql.encode()
     deja = ""
     if verifier_installee:
         deja = (
@@ -351,7 +372,7 @@ def lancer_sql(fichier_sql, verifier_installee=False):
     script = f"""set -euo pipefail
 IFS= read -r PGPASSWORD
 export PGPASSWORD PGHOST={shlex.quote(PGHOST)} PGPORT=5432 PGDATABASE={BASE} PGUSER={PROPRIETAIRE}
-{deja}psql -X -q -v ON_ERROR_STOP=1
+{deja}psql -X {"" if afficher else "-q "}-v ON_ERROR_STOP=1
 echo OK
 """
     with ouvrir_serveur() as transport:
@@ -373,6 +394,11 @@ echo OK
     if "DEJA" in sortie.split():
         print("La base d'essai est déjà installée : rien à faire.")
         return
+    if afficher:
+        print(sortie.replace("\nOK\n", "\n").rstrip())
+    avertissements = [l for l in erreurs.splitlines() if "WARNING" in l or "ATTENTION" in l]
+    for ligne in avertissements[:20]:
+        print("Avertissement PostgreSQL : " + ligne)
     if code != 0 or "OK" not in sortie.split():
         print(erreurs.strip()[-2000:])
         raise SystemExit("Le SQL a échoué ; la transaction est annulée, rien n'a été gardé.")
