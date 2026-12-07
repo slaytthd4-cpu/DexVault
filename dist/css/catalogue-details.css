@@ -389,17 +389,17 @@ dialog.card-view #modalbody > .primary {
 }
 .illustrator-tile:hover,
 .illustrator-tile:focus-visible {
-  border-color: #6af1d0;
+  border-color: #ffffff;
 }
 .illustrator-tile:focus-visible {
-  outline: 2px solid #6af1d0;
+  outline: 2px solid #ffffff;
   outline-offset: 3px;
 }
 .illustrator-tile:active {
   transform: scale(0.98);
 }
 .illustrator-tile.owned {
-  border-color: #29d9bd66;
+  border-color: #ffffff66;
 }
 /* Éventail de trois cartes, comme posées sur la table. */
 .illustrator-fan {
@@ -411,7 +411,7 @@ dialog.card-view #modalbody > .primary {
   background: radial-gradient(
     circle at 50% 75%,
     #168dff33,
-    #39ed9814 45%,
+    #ffffff14 45%,
     transparent 72%
   );
 }
@@ -454,10 +454,10 @@ dialog.card-view #modalbody > .primary {
   margin: auto;
   width: 56px;
   height: 56px;
-  border: 1px solid #29d9bd40;
+  border: 1px solid #ffffff40;
   border-radius: 16px;
-  background: linear-gradient(135deg, #168dff22, #39ed9822);
-  color: #6af1d0;
+  background: linear-gradient(135deg, #168dff22, #ffffff22);
+  color: #ffffff;
   font-size: 26px;
   font-weight: 700;
 }
@@ -506,7 +506,7 @@ dialog.card-view #modalbody > .primary {
   display: block;
   height: 100%;
   border-radius: 4px;
-  background: linear-gradient(90deg, #148bff, #36ed99);
+  background: linear-gradient(90deg, #148bff, #ffffff);
 }
 @media (max-width: 650px) {
   .illustrator-grid {
@@ -585,9 +585,9 @@ dialog.card-view #modalbody > .primary {
   gap: 5px;
   min-height: 40px;
   padding: 0 16px;
-  border: 1px solid #29d9bd80;
+  border: 1px solid #ffffff80;
   border-radius: 999px;
-  background: #27dcb51f;
+  background: #ffffff1f;
   color: #a6f5e2;
   font-size: 14px;
   font-weight: 700;
@@ -612,7 +612,7 @@ dialog.card-view #modalbody > .primary {
 }
 .wish-list-card:hover,
 .wish-list-card:focus-visible {
-  border-color: #6af1d0;
+  border-color: #ffffff;
 }
 .wish-fan {
   position: relative;
@@ -656,8 +656,8 @@ dialog.card-view #modalbody > .primary {
   width: 100%;
   height: 100%;
   border-radius: 14px;
-  background: linear-gradient(135deg, #168dff22, #39ed9822);
-  color: #6af1d0;
+  background: linear-gradient(135deg, #168dff22, #ffffff22);
+  color: #ffffff;
   font-size: 34px;
 }
 .wish-info {
@@ -699,7 +699,7 @@ dialog.card-view #modalbody > .primary {
 .wish-progress i {
   display: block;
   height: 100%;
-  background: linear-gradient(90deg, #148bff, #36ed99);
+  background: linear-gradient(90deg, #148bff, #ffffff);
 }
 .wish-list-card .arrow {
   color: var(--muted);
@@ -719,8 +719,8 @@ dialog.card-view #modalbody > .primary {
   width: 72px;
   height: 72px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #168dff33, #39ed9833);
-  color: #6af1d0;
+  background: linear-gradient(135deg, #168dff33, #ffffff33);
+  color: #ffffff;
   font-size: 36px;
 }
 .wish-empty strong {
@@ -805,10 +805,10 @@ dialog.card-view #modalbody > .primary {
   gap: 4px;
   padding: 18px 20px;
   overflow: hidden;
-  border: 1px solid #29d9bd40;
+  border: 1px solid #ffffff40;
   border-radius: 20px;
   background:
-    radial-gradient(circle at 100% 0%, #39ed9826, transparent 55%),
+    radial-gradient(circle at 100% 0%, #ffffff26, transparent 55%),
     radial-gradient(circle at 0% 100%, #168dff22, transparent 50%),
     linear-gradient(135deg, #12304a, #0a1028);
   color: inherit;
@@ -922,7 +922,7 @@ dialog.card-view #modalbody > .primary {
   justify-items: start;
   gap: 8px;
   padding: 20px;
-  border: 1px solid #29d9bd40;
+  border: 1px solid #ffffff40;
   border-radius: 20px;
   background: linear-gradient(135deg, #12304a, #0a1028);
 }

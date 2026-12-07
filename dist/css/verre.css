@@ -307,3 +307,135 @@ html[data-moment]
     --ds-glass-tint: rgb(6 12 32 / 90%);
   }
 }
+
+/* ---------- Étape 4 : finitions de la collection (maquette) ---------- */
+/* Les interrupteurs (Liste / Grille…) : la partie choisie en blanc. */
+html[data-moment][data-theme] {
+  --switch-on: #fff;
+  --switch-on-ink: #13204a;
+  /* Plus de vert d'eau de l'ancien thème : blanc sur le verre, doré pour
+     ce qui est nouveau (comme les petits titres de la maquette). */
+  --ds-color-accent: #fff;
+  --ticket-value: #fff;
+  --price-ink: #fff;
+  --wish-new-ink: #ffe08a;
+}
+html[data-moment][data-theme] .view-switch [aria-pressed="true"] {
+  box-shadow: none;
+}
+/* Barres de progression : blanches sur le verre. */
+html[data-moment][data-theme] :is(.bar, .wish-progress) {
+  background: rgb(255 255 255 / 25%);
+}
+html[data-moment][data-theme] :is(.bar, .wish-progress) i {
+  background: #fff;
+}
+/* Avatar sans photo : rond en verre bordé de blanc. */
+html[data-moment] .account-avatar:not(.card-avatar) {
+  border: 2px solid #fff;
+  background: rgb(255 255 255 / 18%);
+  box-shadow: none;
+  color: #fff;
+}
+/* « + Créer un classeur » : bouton rouge DexVault. */
+html[data-moment][data-theme]
+  body[data-art="classeurs"]
+  #main
+  > .sectionhead
+  > #new {
+  border: 0;
+  background: #d51821;
+  color: #fff;
+  box-shadow: none;
+}
+/* Le titre reçoit le focus à chaque changement de page : pas de cadre. */
+#title:focus {
+  outline: none;
+}
+
+/* Barre du haut en verre sur téléphone : logo DexVault (deux portes), titre,
+   💬. Le décor reste plein écran derrière ; Mon compte est dans la barre du
+   bas, donc plus d'avatar en haut. */
+@media (max-width: 650px) {
+  html[data-moment] body.new-nav .app > .page-header.page-header.page-header {
+    position: sticky;
+    top: calc(env(safe-area-inset-top, 0px) + var(--ds-space-3));
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 6px;
+    min-height: 0;
+    margin: var(--ds-space-3) 0 var(--ds-space-4);
+    padding: 6px;
+    border: 1px solid var(--ds-glass-border);
+    border-radius: 999px;
+    background: var(--ds-glass-sheen), var(--ds-glass-tint);
+    box-shadow: var(--ds-glass-shadow);
+    -webkit-backdrop-filter: var(--ds-glass-blur);
+    backdrop-filter: var(--ds-glass-blur);
+  }
+  html[data-moment] body.new-nav .app > .page-header h1.page-title,
+  html[data-moment] body.new-nav .app > .page-header.page-header h1 {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    padding: 0 0 0 4px;
+    overflow: hidden;
+    font-size: 20px;
+    line-height: 1.2;
+    text-align: left;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    overflow-wrap: normal;
+  }
+  html[data-moment] body.new-nav .page-header .portes-button,
+  html[data-moment] body.new-nav .page-header .header-messages {
+    position: static;
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin: 0;
+    border: 0;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 22%);
+    box-shadow: none;
+    color: #fff;
+  }
+  html[data-moment] body.new-nav .page-header .portes-button img {
+    width: 32px;
+    height: 32px;
+  }
+  html[data-moment] body.new-nav .page-header .header-messages[hidden],
+  html[data-moment] body.new-nav .page-header .portes-button[hidden] {
+    display: none;
+  }
+  html[data-moment]
+    body.new-nav
+    .page-header
+    .header-messages[aria-current="page"] {
+    background: #fff;
+    color: #13204a;
+  }
+  html[data-moment] body.new-nav #account {
+    display: none;
+  }
+  /* Classeurs, Souhaits : le titre est dans la barre ; le nombre et le
+     bouton de création restent sur une ligne juste en dessous. */
+  html[data-moment]
+    body.new-nav:is([data-art="classeurs"], [data-art="souhaits"])
+    #main
+    > :is(.sectionhead, .wish-head) {
+    margin-top: 0;
+  }
+  html[data-moment]
+    body.new-nav:is([data-art="classeurs"], [data-art="souhaits"])
+    #main
+    > :is(.sectionhead, .wish-head)
+    > .note {
+    grid-row: 1;
+    margin: 0;
+  }
+}

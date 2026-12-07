@@ -19,7 +19,7 @@
   --ds-color-error: #d51821; /* 4,6:1 au moins sur les fonds clairs (WCAG AA) */
   --ds-brand-blue: #168dff;
   --ds-brand-cyan: #18cbd5;
-  --ds-brand-green: #39ed98;
+  --ds-brand-green: #ffffff;
 
   /* Typographie */
   --ds-font-size-xs: 12px;
@@ -100,7 +100,7 @@ html[data-theme="sombre"] {
   --ds-color-border: #273859;
   --ds-color-text: #f3f6ff;
   --ds-color-text-muted: #9fb0cf;
-  --ds-color-accent: #85f7c4;
+  --ds-color-accent: #ffffff;
   --ds-color-success: #85f7c4;
   --ds-color-warning: #ffd45c;
   --ds-color-error: #ff4652;
@@ -127,16 +127,16 @@ html[data-theme="sombre"] {
   --nav-ink: #e6ecfa;
   --nav-shadow: var(--ds-shadow-nav);
   --ticket-border: 1.5px solid #2f74e6;
-  --ticket-value: #8af7c8;
+  --ticket-value: #ffffff;
   --ticket-shadow: var(--ds-shadow-ticket);
   --bar-bg: #ffffff1f;
   --icon-bg: #1a2c4f;
-  --icon-ink: #85f7c4;
+  --icon-ink: #ffffff;
   --switch-bg: #13213a;
-  --switch-on: #85f7c4;
+  --switch-on: #ffffff;
   --switch-on-ink: #0a1629;
-  --price-ink: #8af7c8;
-  --wish-new-ink: #85f7c4;
+  --price-ink: #ffffff;
+  --wish-new-ink: #ffffff;
   --backdrop: #000a;
 }
 html[data-theme] body {
@@ -369,7 +369,7 @@ html[data-theme] .wish-progress {
   background: #ffffff33;
 }
 html[data-theme] .wish-progress i {
-  background: linear-gradient(90deg, #4fe3c1, #36ed99);
+  background: linear-gradient(90deg, #ffffff, #ffffff);
 }
 html[data-theme] .hero-summary {
   padding: var(--ds-space-5) var(--ds-space-6);
@@ -397,7 +397,7 @@ html[data-theme] .hero-more {
   color: #fff;
 }
 html[data-theme] .hero-spark path {
-  stroke: #4fe3c1;
+  stroke: #ffffff;
   stroke-width: 2.5;
 }
 html[data-theme] .hero-trend .up {
@@ -431,7 +431,7 @@ html[data-theme] .bar {
   background: var(--bar-bg);
 }
 html[data-theme] .bar i {
-  background: linear-gradient(90deg, #1677f0, #36e0b0);
+  background: linear-gradient(90deg, #1677f0, #ffffff);
 }
 
 /* Cartes blanches bordées : doubles, extensions, réglages. */
@@ -1723,7 +1723,7 @@ html[data-theme="sombre"]
   > .sectionhead
   > #new {
   border: 0;
-  background: linear-gradient(100deg, #22c4f2, #3cec9c);
+  background: linear-gradient(100deg, #22c4f2, #ffffff);
   color: #06213a;
   box-shadow: 0 8px 22px -12px #22c4f2;
 }

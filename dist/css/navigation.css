@@ -84,7 +84,7 @@
 }
 
 .dock-button[aria-current="page"] {
-  color: #48e5d1;
+  color: #ffffff;
 }
 
 .dock-button[aria-current="page"] .dock-icon {
@@ -128,7 +128,7 @@
   }
 
   .dock-button[aria-current="page"]:hover {
-    color: #48e5d1;
+    color: #ffffff;
   }
 
   .dock-scanner:hover .dock-icon {

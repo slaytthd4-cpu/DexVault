@@ -177,7 +177,7 @@
   gap: 14px;
   padding: clamp(18px, 4vw, 28px);
   background:
-    radial-gradient(circle at 100% 0%, #39ed981a, transparent 50%),
+    radial-gradient(circle at 100% 0%, #ffffff1a, transparent 50%),
     linear-gradient(160deg, #102c38, #091922);
 }
 .account-hero {
@@ -192,8 +192,8 @@
   width: 64px;
   height: 64px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #148bff, #36ed99);
-  box-shadow: 0 6px 18px #27dcb540;
+  background: linear-gradient(135deg, #148bff, #ffffff);
+  box-shadow: 0 6px 18px #ffffff40;
   color: #06141c;
   font-size: 28px;
   font-weight: 800;
@@ -223,7 +223,7 @@
   font-weight: 700;
 }
 .account-badge.ok {
-  background: #27dcb526;
+  background: #ffffff26;
   color: #8be8c5;
 }
 .account-badge.todo {
@@ -358,8 +358,8 @@
   overflow: hidden;
   background: #0b1d27;
   box-shadow:
-    0 0 0 2px #27dcb5,
-    0 6px 18px #27dcb540;
+    0 0 0 2px #ffffff,
+    0 6px 18px #ffffff40;
 }
 /* L'illustration de la carte, centrée dans le rond. */
 .card-avatar img {
@@ -381,7 +381,7 @@
 .account-handle-cta {
   justify-self: start;
   padding: 4px 10px;
-  border: 1px dashed #27dcb580;
+  border: 1px dashed #ffffff80;
   border-radius: 999px;
   background: none;
   color: #a6f5e2;
@@ -536,14 +536,14 @@
   width: 160%;
 }
 .avatar-choice.initial {
-  background: linear-gradient(135deg, #148bff, #36ed99);
+  background: linear-gradient(135deg, #148bff, #ffffff);
   color: #06141c;
   font-size: 22px;
   font-weight: 800;
 }
 .avatar-choice[aria-pressed="true"] {
-  border-color: #27dcb5;
-  box-shadow: 0 0 0 3px #27dcb540;
+  border-color: #ffffff;
+  box-shadow: 0 0 0 3px #ffffff40;
 }
 .profile-actions {
   display: grid;
@@ -578,8 +578,8 @@
   cursor: pointer;
 }
 .privacy-option:has(input:checked) {
-  border-color: #27dcb5;
-  background: #27dcb514;
+  border-color: #ffffff;
+  background: #ffffff14;
 }
 .privacy-form .privacy-option input,
 .privacy-form .privacy-value input {
@@ -589,7 +589,7 @@
   min-height: 0;
   margin: 1px 0 0;
   padding: 0;
-  accent-color: #27dcb5;
+  accent-color: #ffffff;
 }
 .privacy-option span,
 .privacy-value span {
@@ -610,7 +610,7 @@
   box-shadow: none;
 }
 .account-avatar.card-avatar.small {
-  box-shadow: 0 0 0 2px #27dcb5;
+  box-shadow: 0 0 0 2px #ffffff;
 }
 .friends-page {
   display: grid;
@@ -621,10 +621,10 @@
   display: grid;
   gap: 8px;
   padding: 16px;
-  border: 1px solid #29d9bd40;
+  border: 1px solid #ffffff40;
   border-radius: 18px;
   background:
-    radial-gradient(circle at 100% 0%, #39ed981a, transparent 55%),
+    radial-gradient(circle at 100% 0%, #ffffff1a, transparent 55%),
     linear-gradient(135deg, #12304a, #0a1028);
 }
 .friends-add label {
@@ -671,7 +671,7 @@
   gap: 4px 6px;
   min-height: 44px;
   margin-top: 4px;
-  border: 1px dashed #27dcb580;
+  border: 1px dashed #ffffff80;
   border-radius: 12px;
   background: none;
   color: #a6f5e2;
@@ -743,7 +743,7 @@
 .friend-accept {
   padding: 0 14px;
   border: 0;
-  background: linear-gradient(110deg, #168dff, #39ed98);
+  background: linear-gradient(110deg, #168dff, #ffffff);
   color: #031b25;
 }
 .friend-cancel {
@@ -819,10 +819,10 @@
   align-items: center;
   gap: 16px;
   padding: 16px;
-  border: 1px solid #29d9bd40;
+  border: 1px solid #ffffff40;
   border-radius: 18px;
   background:
-    radial-gradient(circle at 100% 0%, #39ed981a, transparent 55%),
+    radial-gradient(circle at 100% 0%, #ffffff1a, transparent 55%),
     linear-gradient(135deg, #12304a, #0a1028);
 }
 .friend-hero > div {
@@ -886,7 +886,7 @@
   font-weight: 800;
 }
 .friend-tabs button[aria-selected="true"] {
-  background: #27dcb526;
+  background: #ffffff26;
   color: #a6f5e2;
 }
 .friend-section {
@@ -985,10 +985,10 @@
   position: relative;
   align-items: flex-start;
   padding: 16px;
-  border: 1px solid #29d9bd40;
+  border: 1px solid #ffffff40;
   border-radius: 20px;
   background:
-    radial-gradient(circle at 100% 0%, #39ed981a, transparent 55%),
+    radial-gradient(circle at 100% 0%, #ffffff1a, transparent 55%),
     linear-gradient(135deg, #12304a, #0a1028);
 }
 .account-social .account-who {
@@ -1051,8 +1051,8 @@
   font-weight: 700;
 }
 .account-privacy-chip.open {
-  border-color: #27dcb566;
-  background: #27dcb51a;
+  border-color: #ffffff66;
+  background: #ffffff1a;
   color: #a6f5e2;
 }
 .account-social .friends-title:first-of-type {
@@ -1090,7 +1090,7 @@
   border: 1px solid var(--line);
   border-radius: 20px;
   background:
-    radial-gradient(circle at 50% 0%, #27dcb51a, transparent 60%),
+    radial-gradient(circle at 50% 0%, #ffffff1a, transparent 60%),
     linear-gradient(160deg, #10273a, #0a1028);
   text-align: center;
 }
@@ -1115,7 +1115,7 @@
   width: 66px;
   height: 92px;
   margin-left: -33px;
-  border: 2px solid #27dcb555;
+  border: 2px solid #ffffff55;
   border-radius: 8px;
   background:
     repeating-linear-gradient(45deg, #ffffff08 0 6px, transparent 6px 12px),
@@ -1140,8 +1140,8 @@
   border-radius: 50%;
   background: #0b1a28;
   box-shadow:
-    0 0 0 2px #27dcb5,
-    0 0 24px #27dcb566;
+    0 0 0 2px #ffffff,
+    0 0 24px #ffffff66;
   font-size: 22px;
 }
 .friend-lock-steps {
@@ -1248,7 +1248,7 @@
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  background: #27dcb5;
+  background: #ffffff;
   color: #04201a;
   font-size: 12px;
   font-style: normal;
@@ -1326,7 +1326,7 @@
   font-weight: 700;
 }
 .push-settings .push-state.on {
-  background: #27dcb51f;
+  background: #ffffff1f;
   color: #8be8c5;
 }
 .push-settings button {
