@@ -67,6 +67,42 @@ const local = (sql) =>
   await assert.rejects(() => db.exec(local(install)), /déjà installée/);
   await db.exec("ROLLBACK");
 
+  // Droits du site : alwaysdata les remplace par une lecture de tout quand
+  // il ouvre la connexion ; « droits » doit rendre exactement les mêmes.
+  const privileges = async () =>
+    JSON.stringify(
+      (
+        await db.query(`SELECT 't' k, table_schema||'.'||table_name o, privilege_type p
+          FROM information_schema.role_table_grants WHERE grantee='myvault_betaapp'
+        UNION SELECT 'c', table_name||'.'||column_name, privilege_type
+          FROM information_schema.column_privileges WHERE grantee='myvault_betaapp'
+        UNION SELECT 'f', routine_name, privilege_type
+          FROM information_schema.role_routine_grants WHERE grantee='myvault_betaapp'
+        UNION SELECT 's', nspname, 'USAGE' FROM pg_namespace
+          WHERE has_schema_privilege('myvault_betaapp', oid, 'USAGE') AND nspname LIKE 'myvault%'
+        ORDER BY 1, 2, 3`)
+      ).rows,
+    );
+  const avant = await privileges();
+  await db.exec(`REVOKE ALL ON ALL TABLES IN SCHEMA myvault, myvault_auth FROM myvault_betaapp;
+    GRANT SELECT ON ALL TABLES IN SCHEMA myvault, myvault_auth TO myvault_betaapp;`);
+  assert.notEqual(await privileges(), avant);
+  await db.exec(local(beta.droits()));
+  assert.equal(
+    await privileges(),
+    avant,
+    "droits du site rétablis à l'identique",
+  );
+  assert.equal(
+    (
+      await one(
+        "SELECT has_table_privilege('myvault_betaapp','myvault.owned_copies','SELECT') AS r",
+      )
+    ).r,
+    false,
+    "le site ne lit pas les collections directement",
+  );
+
   await db.exec(local(joueurs));
   await db.exec(local(joueurs)); // relancé : rien en double
   // Le propriétaire voit tout grâce à ses règles de sauvegarde.

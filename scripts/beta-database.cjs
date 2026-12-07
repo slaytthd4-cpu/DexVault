@@ -82,6 +82,58 @@ function installation() {
   ].join("\n");
 }
 
+// Droits précis du site, rétablis. Quand le panneau ou l'API d'alwaysdata
+// donne au site le droit de se connecter (« READONLY »), alwaysdata remplace
+// ses droits par une lecture de toutes les tables. On retire tout au rôle du
+// site, puis on rejoue chaque GRANT des fichiers de database/ (dans l'ordre),
+// sauf ceux des tables supprimées depuis.
+function grantsDuSite() {
+  const fichiers = [
+    ...migrations().map((f) => "migrations/" + f),
+    "auth-grants.sql",
+  ];
+  const supprimees = new Set();
+  const grants = [];
+  for (const fichier of fichiers) {
+    const sql = adapt(read(fichier), fichier).replace(/--[^\n]*/g, "");
+    for (const [, table] of sql.matchAll(/DROP TABLE (myvault\.[a-z_]+)/g))
+      supprimees.add(table);
+    for (const [grant] of sql.matchAll(
+      /GRANT\b[^;]*?\bTO\s+myvault_betaapp\s*;/g,
+    ))
+      if (!/ON DATABASE/.test(grant)) grants.push(grant.trim());
+  }
+  return grants.filter(
+    (g) =>
+      ![...supprimees].some((t) =>
+        new RegExp(t.replace(".", "\\.") + "\\b").test(g),
+      ),
+  );
+}
+
+function droits() {
+  return [
+    "\\set ON_ERROR_STOP on",
+    "BEGIN;",
+    `DO $garde$
+BEGIN
+  IF current_database() <> '${BASE}' THEN
+    RAISE EXCEPTION 'Refusé : réservé à la base ${BASE}.';
+  END IF;
+END
+$garde$;`,
+    `REVOKE ALL ON ALL TABLES IN SCHEMA myvault, myvault_auth FROM ${ROLE_SITE};`,
+    `REVOKE ALL ON ALL SEQUENCES IN SCHEMA myvault, myvault_auth FROM ${ROLE_SITE};`,
+    `REVOKE ALL ON ALL FUNCTIONS IN SCHEMA myvault, myvault_auth FROM ${ROLE_SITE};`,
+    `REVOKE ALL ON SCHEMA myvault, myvault_auth FROM ${ROLE_SITE};`,
+    `ALTER DEFAULT PRIVILEGES REVOKE ALL ON TABLES FROM ${ROLE_SITE};`,
+    `ALTER DEFAULT PRIVILEGES IN SCHEMA myvault, myvault_auth, public REVOKE ALL ON TABLES FROM ${ROLE_SITE};`,
+    ...grantsDuSite(),
+    "COMMIT;",
+    "",
+  ].join("\n");
+}
+
 // Faux joueurs : mêmes pseudos que la maquette. Aucune adresse réelle
 // (domaine .invalid, qui n'existe jamais) et aucun mot de passe : personne ne
 // peut se connecter avec ces comptes.
@@ -200,15 +252,23 @@ INSERT INTO faux SELECT ${q(handle)}, id FROM u;`,
   return lines.join("\n");
 }
 
-module.exports = { installation, fauxJoueurs, JOUEURS, BASE, ROLE_SITE };
+module.exports = {
+  installation,
+  fauxJoueurs,
+  droits,
+  JOUEURS,
+  BASE,
+  ROLE_SITE,
+};
 
 if (require.main === module) {
   const what = process.argv[2];
   if (what === "installation") process.stdout.write(installation());
   else if (what === "faux-joueurs") process.stdout.write(fauxJoueurs());
+  else if (what === "droits") process.stdout.write(droits());
   else {
     console.error(
-      "Usage : node scripts/beta-database.cjs installation|faux-joueurs",
+      "Usage : node scripts/beta-database.cjs installation|faux-joueurs|droits",
     );
     process.exit(2);
   }
