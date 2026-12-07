@@ -236,6 +236,18 @@ SELECT current_user AS connecte_en,
   (SELECT count(*) FROM myvault.users) AS joueurs;
 SELECT rolname, rolsuper, rolcreaterole, rolbypassrls FROM pg_roles
   WHERE rolname IN ('{PROPRIETAIRE}', '{ROLE_SITE}');
+-- Les contrôles que fait le site au démarrage (server/start.cjs).
+SELECT pg_has_role('{ROLE_SITE}', n.nspowner, 'MEMBER') AS possede_schema_auth,
+  has_table_privilege('{ROLE_SITE}', 'myvault.owned_copies', 'SELECT') AS lit_collections,
+  has_schema_privilege('{ROLE_SITE}', 'myvault', 'CREATE') AS cree_dans_myvault,
+  has_schema_privilege('{ROLE_SITE}', 'public', 'CREATE') AS cree_dans_public
+  FROM pg_namespace n WHERE n.nspname = 'myvault_auth';
+SELECT b.rolname AS membre_de FROM pg_auth_members m
+  JOIN pg_roles a ON a.oid = m.member JOIN pg_roles b ON b.oid = m.roleid
+  WHERE a.rolname = '{ROLE_SITE}';
+SELECT grantor, table_schema, count(*) AS tables, string_agg(DISTINCT privilege_type, ',') AS droits
+  FROM information_schema.role_table_grants WHERE grantee = '{ROLE_SITE}'
+  GROUP BY 1, 2 ORDER BY 1, 2;
 """
 
 
