@@ -537,3 +537,67 @@ html[data-moment][data-theme] body[data-art="souhaits"] #main #new {
   color: #fff;
   box-shadow: none;
 }
+
+/* ---------- Statistiques (maquette) ----------
+   Chiffres clés en haut, puis la valeur dans une tuile en verre (plus de
+   ticket bleu), puis les listes en verre. */
+html[data-moment][data-theme] .stats-key {
+  gap: 8px;
+  margin-bottom: var(--ds-space-4);
+}
+html[data-moment][data-theme] .stats-key .stat {
+  padding: 12px 4px;
+}
+html[data-moment][data-theme] .stats-key .stat b {
+  font-size: 24px;
+  font-weight: 900;
+}
+html[data-moment][data-theme] .stats-key .stat small {
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+html[data-moment][data-theme] .value-hero {
+  padding: 16px 18px;
+  border: 1.5px solid var(--ds-glass-border);
+  border-radius: var(--ds-radius-glass);
+  background: var(--ds-glass-sheen), var(--ds-glass-tint);
+  box-shadow: var(--ds-glass-shadow);
+  -webkit-backdrop-filter: var(--ds-glass-blur);
+  backdrop-filter: var(--ds-glass-blur);
+}
+html[data-moment][data-theme] .value-hero small {
+  font-size: 14px;
+  font-weight: 800;
+}
+html[data-moment][data-theme] .value-hero strong {
+  color: #fff;
+  -webkit-text-fill-color: #fff;
+  font-size: 34px;
+  font-weight: 900;
+}
+html[data-moment][data-theme] .value-hero span {
+  font-size: 13px;
+  font-weight: 800;
+}
+html[data-moment][data-theme]
+  :is(.value-row, .stats-set, .value-pair > div, .history-card) {
+  border: 1.5px solid var(--ds-glass-border);
+  border-radius: 20px;
+  background: var(--ds-glass-sheen), var(--ds-glass-tint);
+  box-shadow: none;
+}
+html[data-moment][data-theme] :is(#value-top, #stats-sets) h3 {
+  margin: var(--ds-space-4) 4px var(--ds-space-2);
+  color: #fff;
+  font-size: 17px;
+  font-weight: 900;
+  text-shadow: var(--ds-text-shadow);
+}
+html[data-moment][data-theme] .stats-source {
+  margin: var(--ds-space-4) 4px 0;
+  color: rgb(255 255 255 / 75%);
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+}

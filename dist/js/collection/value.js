@@ -186,7 +186,7 @@ function renderCollectionValue(section, hosts = {}) {
     const v = collectionValuation();
     const gain = v.spentValue - v.spent;
     section.innerHTML = `<div class="value-hero">
-      <small>Valeur estimée de ma collection</small>
+      <small>Valeur estimée</small>
       <strong>${euros.format(v.value)}</strong>
       <span>${v.valued} exemplaire${v.valued > 1 ? "s" : ""} évalué${v.valued > 1 ? "s" : ""}${v.unvalued ? ` · ${v.unvalued} sans cote` : ""}</span>
     </div>
@@ -201,15 +201,13 @@ function renderCollectionValue(section, hosts = {}) {
     if (hosts.top) drawValueTop(hosts.top, v);
     if (hosts.sets) drawStatsSets(hosts.sets, v.sets);
     if (hosts.notes)
-      hosts.notes.innerHTML = `${
-        v.withPurchase ? "" : ""
-      }<p class="note">Cote officielle Cardmarket (mise à jour chaque jour) selon la version de chaque exemplaire. Les valeurs que tu saisis toi-même sont prioritaires. Estimation indicative : l’état réel d’une carte change son prix.</p>`;
+      hosts.notes.innerHTML = `<p class="note stats-source">Cote Cardmarket du jour · estimation indicative</p>`;
   };
   if (ids.every((id) => marketPrices.has(id))) return draw();
   if (hosts.top)
     hosts.top.innerHTML =
       '<h3>Mes cartes les plus chères</h3><span class="skeleton skeleton-row"></span>';
-  section.innerHTML = `<div class="value-hero loading"><small>Valeur estimée de ma collection</small><strong><span class="skeleton skeleton-text"></span></strong><span id="value-progress">Récupération des cotes…</span><span class="value-progress"><i></i></span></div>`;
+  section.innerHTML = `<div class="value-hero loading"><small>Valeur estimée</small><strong><span class="skeleton skeleton-text"></span></strong><span id="value-progress">Récupération des cotes…</span><span class="value-progress"><i></i></span></div>`;
   loadMarketPrices(ids, (done, total) => {
     const label = section.querySelector("#value-progress");
     const bar = section.querySelector(".value-progress i");
@@ -220,7 +218,7 @@ function renderCollectionValue(section, hosts = {}) {
     if (ok) return draw();
     if (hosts.top) hosts.top.innerHTML = "";
     if (section.isConnected)
-      section.innerHTML = `<div class="value-hero"><small>Valeur estimée de ma collection</small><strong>—</strong><span>Les cotes Cardmarket sont momentanément indisponibles. Réessaie dans quelques minutes.</span></div>`;
+      section.innerHTML = `<div class="value-hero"><small>Valeur estimée</small><strong>—</strong><span>Les cotes Cardmarket sont momentanément indisponibles. Réessaie dans quelques minutes.</span></div>`;
   });
 }
 
