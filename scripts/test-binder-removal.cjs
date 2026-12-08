@@ -141,8 +141,8 @@ for (const size of [9, 12]) {
 // Le menu n'a plus de mode « Intervertir / Terminer le déplacement ».
 const view = fs.readFileSync("dist/js/binders/view.js", "utf8");
 assert.doesNotMatch(view, /Terminer le déplacement|binderReorder/);
-assert.match(view, /id="removebinder"/);
-assert.match(view, /id="removepage"/);
+assert.match(view, /row\(\s*"removebinder"/);
+assert.match(view, /row\(\s*"removepage"/);
 
 console.log(
   "PASS: suppression d'un classeur ou d'une page — cartes conservées et remises à ranger, réservations et pages retirées, autres classeurs et souhaits intacts ; plus de mode « Terminer le déplacement ».",

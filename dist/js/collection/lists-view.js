@@ -124,9 +124,10 @@ function collections() {
     modal(
       key === "binders"
         ? `<h2>Nouveau classeur</h2><form id="newform" class="binder-create">${binderCoverPreview()}<input id="listname" name="name" required maxlength="70" placeholder="Nom du classeur" aria-label="Nom du classeur" autocomplete="off">${binderPageFormat()}${binderAppearanceEditor(null, false)}<div class="cover-actions"><button class="primary">Créer</button></div></form>`
-        : `<h2>Nouvelle liste de souhaits</h2><form id="newform"><label for="listname">Nom</label><input id="listname" name="name" required maxlength="70" placeholder="À trouver"><button class="primary">Créer</button></form>`,
+        : `<div class="pop"><h2>Nouvelle liste</h2><form id="newform"><input id="listname" name="name" required maxlength="70" placeholder="Nom de la liste" aria-label="Nom de la liste" autocomplete="off"><div class="pop-actions"><button type="button" class="pop-btn" id="newcancel">Annuler</button><button class="pop-btn primary">Créer</button></div></form></div>`,
     );
     if (key === "binders") bindAppearanceEditor($("#newform"));
+    else $("#newcancel").onclick = closeModal;
     $("#newform").onsubmit = async (e) => {
       e.preventDefault();
       const form = new FormData(e.target);

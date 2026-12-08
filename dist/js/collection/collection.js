@@ -165,13 +165,11 @@ function stats() {
     <section class="value-history" id="value-history"></section>
     <button type="button" class="doubles-link" id="doubles-link" hidden></button>
     <section id="value-top"></section>
-    <section id="stats-sets"></section>
-    <div id="stats-notes"></div>`;
+    <section id="stats-sets"></section>`;
   drawStatsSets($("#stats-sets"), null);
   renderCollectionValue($("#collection-value"), {
     top: $("#value-top"),
     sets: $("#stats-sets"),
-    notes: $("#stats-notes"),
   });
   renderValueHistory($("#value-history"));
   showDoublesLink($("#doubles-link"));
@@ -231,6 +229,6 @@ function showDoublesLink(button) {
   const { extra } = doublesSummary();
   if (!button || !extra) return;
   button.hidden = false;
-  button.innerHTML = `<span class="doubles-link-icon" aria-hidden="true">⇄</span><span><b>Mes doubles</b><small>${extra} carte${extra > 1 ? "s" : ""} en trop à vendre ou échanger</small></span><i aria-hidden="true">›</i>`;
+  button.innerHTML = `<span class="doubles-link-icon" aria-hidden="true">⇄</span><span><b>Mes doubles</b></span><em>${extra} en trop</em><i aria-hidden="true">›</i>`;
   button.onclick = () => go("Doubles");
 }
