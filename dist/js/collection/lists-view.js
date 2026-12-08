@@ -198,7 +198,7 @@ function renderWishLists() {
             );
             const fan = pictured.slice(0, 3);
             return `<button class="wish-list-card" type="button" data-list="${esc(list.id)}">
-              <span class="wish-fan count-${fan.length}" aria-hidden="true">${fan.length ? fan.map((c) => `<img src="${esc(c.image)}/low.webp" alt="" loading="lazy" referrerpolicy="no-referrer" data-on-error="remove">`).join("") : '<span class="wish-heart">♡</span>'}</span>
+              <span class="wish-fan count-${fan.length || 3}" aria-hidden="true">${fan.length ? fan.map((c) => `<img src="${esc(c.image)}/low.webp" alt="" loading="lazy" referrerpolicy="no-referrer" data-on-error="remove">`).join("") : '<i class="wish-blank"></i><i class="wish-blank"></i><i class="wish-blank"><svg class="nav-icon" viewBox="0 0 24 24"><use href="#nav-icon-heart"></use></svg></i>'}</span>
               <span class="wish-info"><strong>${esc(list.name)}</strong>
               <small>${total} carte${total > 1 ? "s" : ""}${found ? ` · <em>${found} trouvée${found > 1 ? "s" : ""}</em>` : ""}</small>
               <span class="wish-value" data-wish-value="${esc(list.id)}"></span>
