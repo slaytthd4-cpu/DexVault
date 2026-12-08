@@ -99,12 +99,32 @@ function drawDetailCollection(c, effect = "") {
   if (!actions) return;
   const n = owned(c.id);
   const isWished = wished(c.id);
-  actions.innerHTML = `<button type="button" class="fc-btn fc-own" id="own" aria-haspopup="dialog" aria-label="Ajouter à ma collection${n ? ` (${n} possédée${n > 1 ? "s" : ""})` : ""}"><span aria-hidden="true">＋</span> Ajouter${n ? `<b class="fc-count" aria-hidden="true">${n}</b>` : ""}</button><button type="button" class="fc-btn fc-heart" id="wish" aria-pressed="${isWished}" aria-label="${isWished ? "Retirer de mes souhaits" : "Ajouter à mes souhaits"}"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#nav-icon-heart"></use></svg>${
+  actions.innerHTML = `${
+    n
+      ? '<button type="button" class="fc-btn fc-unown" id="unown" aria-label="Retirer un exemplaire de ma collection"><span aria-hidden="true">−</span> Retirer</button>'
+      : ""
+  }<button type="button" class="fc-btn fc-own" id="own" aria-haspopup="dialog" aria-label="Ajouter à ma collection${n ? ` (${n} possédée${n > 1 ? "s" : ""})` : ""}"><span aria-hidden="true">＋</span> Ajouter${n ? `<b class="fc-count" aria-hidden="true">${n}</b>` : ""}</button><button type="button" class="fc-btn fc-heart" id="wish" aria-pressed="${isWished}" aria-label="${isWished ? "Retirer de mes souhaits" : "Ajouter à mes souhaits"}"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#nav-icon-heart"></use></svg>${
     effect === "wish"
       ? `<span class="fc-burst" aria-hidden="true">${"<i></i>".repeat(8)}</span>`
       : ""
   }</button>`;
   if (effect === "own") $("#own").classList.add("added");
+  if (effect === "unown") $("#own").classList.add("removed");
+  // − Retirer (seulement si on a la carte) : retire un exemplaire, de
+  // préférence un pas encore rangé, comme le − des tuiles.
+  if ($("#unown"))
+    $("#unown").onclick = async () => {
+      const copies = state.cards.filter((x) => x.cardId === c.id);
+      const record =
+        copies.findLast((x) => !x.binder) || copies[copies.length - 1];
+      if (!record) return;
+      $("#unown").classList.add("press");
+      if (await removeCopyFromDetail(c, record.id)) {
+        toast("Un exemplaire a été retiré de ta collection.");
+        if (activeCard === c.id && owned(c.id))
+          drawDetailCollection(c, "unown");
+      } else $("#unown")?.classList.remove("press");
+    };
   if (effect === "wish" || effect === "unwish")
     $("#wish").classList.add(effect === "wish" ? "pop" : "unpop");
   $("#own").onclick = () => {
