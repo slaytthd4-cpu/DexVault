@@ -1,7 +1,7 @@
-// Fenêtre « Ajouter à ma collection » (css/ajout.css) : en verre sur le
-// décor du jardin, comme la fenêtre Publier. En haut ✕ et le titre ; une
-// tuile avec la carte et la quantité (− 1 +) ; la version en pastilles ; le
-// classeur ; « Plus de détails » repliable ; le bouton vert ＋ Ajouter en bas.
+// Fenêtre « Ajouter à ma collection » (css/ajout.css) : un pop-up en verre
+// au centre. En haut le titre et ✕ ; la carte et la quantité (− 1 +) ; la
+// version en pastilles (« Normale » cochée d'office) ; le classeur ; « Plus
+// de détails » repliable ; le bouton vert ＋ Ajouter en bas.
 function openCopyForm(card, onSaved) {
   const dialog = $("#copy-dialog");
   if (dialog.open) return;
@@ -26,7 +26,7 @@ function openCopyForm(card, onSaved) {
       </div>
       <div class="ca-tile" role="radiogroup" aria-labelledby="copy-variant-title">
         <span class="ca-title" id="copy-variant-title">Version</span>
-        <div class="ca-chips">${variantChip("non précisée", "Non précisée", true)}</div>
+        <div class="ca-chips">${variantChip("Normale", "Normale", true)}</div>
       </div>
       <label class="ca-tile">
         <span class="ca-title">Classeur</span>
@@ -59,12 +59,21 @@ function openCopyForm(card, onSaved) {
   fetchCardDetails(card, 10000)
     .then((details) => {
       if (!form.isConnected) return;
-      form.querySelector(".ca-chips").insertAdjacentHTML(
-        "beforeend",
-        cardVariantLabels(details)
-          .map((label) => variantChip(label))
-          .join(""),
-      );
+      // Les versions qui existent pour cette carte ; « Normale » cochée
+      // si elle existe, sinon la première (une carte seulement holo, par
+      // exemple). Sans réponse, « Normale » reste seule.
+      const labels = cardVariantLabels(details);
+      if (!labels.length) return;
+      const chips = form.querySelector(".ca-chips");
+      const picked = chips.querySelector("input:checked")?.value;
+      const keep = labels.includes(picked)
+        ? picked
+        : labels.includes("Normale")
+          ? "Normale"
+          : labels[0];
+      chips.innerHTML = labels
+        .map((label) => variantChip(label, label, label === keep))
+        .join("");
     })
     .catch(() => {});
   cancel.onclick = () => dialog.close();
