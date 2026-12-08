@@ -4,8 +4,9 @@ const MAX_PHOTOS = 2;
 const MAX_BYTES = 450_000;
 const MAX_DIMENSION = 1_200;
 const PREFIX = "data:image/jpeg;base64,";
-const FRAME = 0xc0;
+const FRAMES = new Set([0xc0, 0xc1]); // séquentiel de base ou étendu
 const SCAN = 0xda;
+const RESTART_INTERVAL = 0xdd;
 const EOI = 0xd9;
 const TABLES = new Set([0xc4, 0xdb]); // Huffman, quantification
 const SOI = Buffer.from([0xff, 0xd8]);
@@ -15,8 +16,10 @@ function invalid() {
 }
 
 // Le navigateur a déjà redessiné la photo dans un canvas. N'accepter que les
-// JPEG de base, de dimensions bornées, à un seul balayage. Jeter les segments
-// APP (EXIF, XMP, vignettes, profils de couleur) et les commentaires.
+// JPEG séquentiels, de dimensions bornées, à un seul balayage. Jeter les
+// segments APP (EXIF, XMP, vignettes, profils de couleur) et les commentaires.
+// Safari (iPhone) découpe l'image en blocs : intervalle de reprise (DRI) et
+// marqueurs de reprise RST0 à RST7 dans les données, à garder.
 function stripJpegMetadata(bytes) {
   if (!bytes.subarray(0, 2).equals(SOI)) throw invalid();
   const chunks = [SOI];
@@ -25,11 +28,16 @@ function stripJpegMetadata(bytes) {
   let componentIds;
   let i = 2;
   while (i + 4 <= bytes.length && bytes[i] === 0xff) {
+    // Octets de remplissage 0xFF permis avant un marqueur.
+    if (bytes[i + 1] === 0xff) {
+      i++;
+      continue;
+    }
     const marker = bytes[i + 1];
     const length = bytes.readUInt16BE(i + 2);
     const end = i + 2 + length;
     if (length < 2 || end > bytes.length) throw invalid();
-    if (marker === FRAME) {
+    if (FRAMES.has(marker)) {
       if (componentCount || length < 8 || bytes[i + 4] !== 8) throw invalid();
       const height = bytes.readUInt16BE(i + 5);
       const width = bytes.readUInt16BE(i + 7);
@@ -48,6 +56,9 @@ function stripJpegMetadata(bytes) {
         (_, pos) => bytes[i + 10 + 3 * pos],
       );
       if (new Set(componentIds).size !== componentCount) throw invalid();
+      chunks.push(bytes.subarray(i, end));
+    } else if (marker === RESTART_INTERVAL) {
+      if (length !== 4) throw invalid();
       chunks.push(bytes.subarray(i, end));
     } else if (TABLES.has(marker)) {
       if (length < 3) throw invalid();
@@ -78,7 +89,7 @@ function stripJpegMetadata(bytes) {
       let pos = end;
       while (pos < bytes.length - 1) {
         if (bytes[pos++] !== 0xff) continue;
-        if (bytes[pos] === 0) {
+        if (bytes[pos] === 0 || (bytes[pos] >= 0xd0 && bytes[pos] <= 0xd7)) {
           pos++;
           continue;
         }
