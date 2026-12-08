@@ -94,19 +94,31 @@ async function cardDetail(
 // Sous la carte : deux boutons seulement, ＋ (ajouter à ma collection, avec
 // le nombre possédé) et ❤️ (souhaits). Tout en bas de la fiche : la liste
 // « Mes exemplaires » (version, classeur, ×N, −), seulement si on en a.
-function drawDetailCollection(c) {
+// effect : "own" (exemplaire ajouté), "wish" (cœur allumé) ou "unwish".
+function drawDetailCollection(c, effect = "") {
   const actions = $("#fc-actions");
   if (!actions) return;
   const n = owned(c.id);
   const isWished = wished(c.id);
-  actions.innerHTML = `<button type="button" class="fc-btn fc-own" id="own" aria-haspopup="dialog" aria-label="Ajouter à ma collection${n ? ` (${n} possédée${n > 1 ? "s" : ""})` : ""}"><span aria-hidden="true">＋</span> Ajouter${n ? `<b class="fc-count" aria-hidden="true">${n}</b>` : ""}</button><button type="button" class="fc-btn fc-heart" id="wish" aria-pressed="${isWished}" aria-label="${isWished ? "Retirer de mes souhaits" : "Ajouter à mes souhaits"}"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#nav-icon-heart"></use></svg></button>`;
-  $("#own").onclick = () =>
+  actions.innerHTML = `<button type="button" class="fc-btn fc-own" id="own" aria-haspopup="dialog" aria-label="Ajouter à ma collection${n ? ` (${n} possédée${n > 1 ? "s" : ""})` : ""}"><span aria-hidden="true">＋</span> Ajouter${n ? `<b class="fc-count" aria-hidden="true">${n}</b>` : ""}</button><button type="button" class="fc-btn fc-heart" id="wish" aria-pressed="${isWished}" aria-label="${isWished ? "Retirer de mes souhaits" : "Ajouter à mes souhaits"}"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#nav-icon-heart"></use></svg>${
+    effect === "wish"
+      ? `<span class="fc-burst" aria-hidden="true">${"<i></i>".repeat(8)}</span>`
+      : ""
+  }</button>`;
+  if (effect === "own") $("#own").classList.add("added");
+  if (effect === "wish" || effect === "unwish")
+    $("#wish").classList.add(effect === "wish" ? "pop" : "unpop");
+  $("#own").onclick = () => {
+    const before = owned(c.id);
     openCopyForm(c, () => {
-      if ($("#modal").open && activeCard === c.id) drawDetailCollection(c);
+      if ($("#modal").open && activeCard === c.id)
+        drawDetailCollection(c, owned(c.id) > before ? "own" : "");
     });
+  };
   // ❤️ comme sur les tuiles : un appui ajoute (liste ouverte ou « À trouver »),
   // un nouvel appui retire la carte de toutes les listes de souhaits.
   $("#wish").onclick = async () => {
+    $("#wish").classList.add("press");
     const ok = wished(c.id)
       ? await CollectionSync.change(() => {
           for (const list of state.wishes)
@@ -115,9 +127,11 @@ function drawDetailCollection(c) {
             );
         })
       : await putWish(c, context?.key === "wishes" ? context.id : null);
+    $("#wish")?.classList.remove("press");
     if (!ok) return;
     if (!wished(c.id)) toast(`${c.name} retirée des souhaits`);
-    if ($("#modal").open && activeCard === c.id) drawDetailCollection(c);
+    if ($("#modal").open && activeCard === c.id)
+      drawDetailCollection(c, wished(c.id) ? "wish" : "unwish");
     if ($("#cardgrid")) drawCards();
   };
   const box = $("#fc-owned");
