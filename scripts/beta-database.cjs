@@ -6,6 +6,7 @@
 //
 //   node scripts/beta-database.cjs installation   (schéma + catalogue + droits)
 //   node scripts/beta-database.cjs faux-joueurs   (comptes fictifs)
+//   node scripts/beta-database.cjs compte-demo NOM (remplit un compte existant)
 //
 // - La base d'essai s'appelle myvault_beta et son site se connecte avec
 //   myvault_betaapp : les noms de la production (myvault_v2,
@@ -288,8 +289,363 @@ INSERT INTO faux SELECT ${q(handle)}, id FROM u;`,
   return lines.join("\n");
 }
 
+// Compte de démonstration : remplit UN compte existant de l'essai (choisi par
+// son nom affiché ou son pseudo) avec une collection fictive pour voir les
+// écrans « en vrai » : classeurs avec couvertures et cases réservées, cartes à
+// ranger avec doublons, souhaits, courbe de valeur sur 30 jours, publications,
+// abonnés parmi les faux joueurs, J'aime, réponses et votes. On AJOUTE à ce
+// qui existe (rien n'est effacé) ; relancé, rien n'est ajouté en double. Le
+// SQL refuse si aucun ou plusieurs comptes portent ce nom.
+const DEMO_CLASSEURS = [
+  {
+    nom: "Pokémon 151",
+    icon: "charmander",
+    cover: { color: "ember", pattern: "flames" },
+    pageSize: 9,
+    pageCount: 3,
+    // « ? » devant un numéro : case réservée (carte pas encore trouvée).
+    cartes: [
+      "001",
+      "002",
+      "?003",
+      "004",
+      "005",
+      "?006",
+      "007",
+      "008",
+      "?009",
+      "010",
+      "011",
+      "012",
+      "013",
+      "014",
+      "015",
+      "016",
+      "017",
+      "018",
+      "019",
+      "020",
+      "021",
+      "022",
+      "023",
+      "?024",
+      "025",
+      "026",
+      "?027",
+    ].map((n) => n.replace(/\d+/, (x) => "sv03.5-" + x)),
+  },
+  {
+    nom: "Évolitions",
+    icon: "eevee",
+    cover: { color: "violet", pattern: "shiny" },
+    pageSize: 9,
+    pageCount: 2,
+    cartes: [
+      "005",
+      "013",
+      "022",
+      "025",
+      "029",
+      "033",
+      "040",
+      "?161",
+      "167",
+      "144",
+      "146",
+      "149",
+    ].map((n) => n.replace(/\d+/, (x) => "sv08.5-" + x)),
+  },
+  {
+    nom: "Set de base",
+    icon: "mewtwo",
+    cover: { color: "honey", pattern: "pokeballs" },
+    pageSize: 9,
+    pageCount: 2,
+    cartes: [
+      "1",
+      "2",
+      "3",
+      "?4",
+      "5",
+      "7",
+      "8",
+      "10",
+      "13",
+      "14",
+      "15",
+      "16",
+    ].map((n) => n.replace(/\d+/, (x) => "base1-" + x)),
+  },
+  {
+    nom: "Mes pépites",
+    icon: "master-ball",
+    cover: { color: "indigo", pattern: "holo" },
+    pageSize: 12,
+    pageCount: 1,
+    cartes: [
+      "sv03.5-199",
+      "sv03.5-205",
+      "sv03.5-183",
+      "sv03.5-186",
+      "sv03.5-187",
+      "sv03.5-193",
+      "sv08.5-179",
+      "sv08.5-180",
+      "sv08.5-156",
+    ],
+  },
+];
+// Cartes à ranger : [carte, quantité].
+const DEMO_A_RANGER = [
+  ["me01-003", 1],
+  ["me01-010", 1],
+  ["me01-012", 1],
+  ["me01-020", 2],
+  ["me01-022", 1],
+  ["me01-025", 1],
+  ["sv10-003", 1],
+  ["sv10-008", 1],
+  ["sv10-010", 1],
+  ["sv03.5-025", 3],
+  ["sv03.5-004", 2],
+  ["sv08.5-028", 1],
+  ["sv08.5-163", 1],
+  ["base1-10", 1],
+];
+const DEMO_SOUHAITS = [
+  "sv03.5-006",
+  "sv03.5-198",
+  "sv03.5-200",
+  "sv03.5-202",
+  "base1-4",
+  "sv08.5-162",
+  "sv08.5-166",
+  "sv08.5-169",
+];
+const DEMO_POSTS = [
+  {
+    kind: "catch",
+    body: "Enfin le Dracaufeu-ex de 151 dans mes pépites 🔥 #pokemon151 #collection",
+    cards: ["sv03.5-199"],
+    tags: ["pokemon151", "collection"],
+    heures: 2,
+  },
+  {
+    kind: "poll",
+    body: "Quelle évolution d'Évoli est la plus belle ?",
+    options: ["Noctali", "Mentali", "Nymphali", "Givrali"],
+    tags: [],
+    heures: 20,
+  },
+  {
+    kind: "text",
+    body: "Quelqu'un a un Dracaufeu du Set de base à échanger ? 👀 #vintage #echange",
+    tags: ["vintage", "echange"],
+    heures: 50,
+  },
+];
+const DEMO_REPONSES = [
+  ["lea_dresseuse", 0, "Trop beau ! Il rend comment en vrai ?"],
+  ["jade_holo", 0, "Félicitations, il brille de ouf ✨"],
+  ["tom_echanges", 2, "J'en ai un un peu joué, on en parle en message ?"],
+];
+
+// Identifiant stable tiré d'un libellé (même résultat à chaque lancement).
+function demoId(label) {
+  const h = require("node:crypto")
+    .createHash("sha1")
+    .update("demo:" + label)
+    .digest("hex");
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-5${h.slice(13, 16)}-a${h.slice(17, 20)}-${h.slice(20, 32)}`;
+}
+
+function collectionDemo() {
+  const catalogue = require(path.join(root, "dist/data/catalog.json"));
+  const parId = new Map(catalogue.cards.map((c) => [c.id, c]));
+  const carte = (id) => {
+    const c = parId.get(id);
+    if (!c) throw Error("Carte absente du catalogue : " + id);
+    return c;
+  };
+  const cards = [];
+  const binders = DEMO_CLASSEURS.map((b) => {
+    const binderId = demoId("classeur:" + b.nom);
+    const slots = Array(b.pageSize * b.pageCount).fill(null);
+    b.cartes.forEach((ref, i) => {
+      const reservee = ref.startsWith("?");
+      const c = carte(reservee ? ref.slice(1) : ref);
+      if (reservee) {
+        slots[i] = {
+          cardId: c.id,
+          name: c.name,
+          variant: "non précisée",
+          reserved: true,
+        };
+        return;
+      }
+      const record = {
+        id: demoId(`copie:${b.nom}:${i}`),
+        cardId: c.id,
+        name: c.name,
+        set: c.setId,
+        variant: "non précisée",
+        binder: binderId,
+        qty: 1,
+      };
+      cards.push(record);
+      slots[i] = {
+        recordId: record.id,
+        cardId: c.id,
+        name: c.name,
+        variant: "non précisée",
+        reserved: false,
+      };
+    });
+    return {
+      id: binderId,
+      name: b.nom,
+      icon: b.icon,
+      cover: b.cover,
+      pageSize: b.pageSize,
+      pageCount: b.pageCount,
+      slots,
+    };
+  });
+  for (const [id, qty] of DEMO_A_RANGER) {
+    const c = carte(id);
+    cards.push({
+      id: demoId("a-ranger:" + id),
+      cardId: c.id,
+      name: c.name,
+      set: c.setId,
+      variant: "non précisée",
+      binder: "",
+      qty,
+    });
+  }
+  const wishes = [
+    {
+      id: demoId("souhaits"),
+      name: "Cartes de rêve",
+      entries: DEMO_SOUHAITS.map((id) => ({
+        cardId: id,
+        name: carte(id).name,
+      })),
+    },
+  ];
+  return { cards, binders, wishes };
+}
+
+function compteDemo(nom) {
+  if (typeof nom !== "string" || !/^[\p{L}\p{N} _.-]{1,70}$/u.test(nom.trim()))
+    throw Error("Nom de compte non valide.");
+  nom = nom.trim();
+  const demo = collectionDemo();
+  const copies = demo.cards.reduce((n, c) => n + c.qty, 0);
+  const json = (v) => q(JSON.stringify(v)) + "::jsonb";
+  const as = (sql) =>
+    `SELECT set_config('myvault.user_id', (${sql})::text, true);`;
+  const testId = "(SELECT id FROM demo)";
+  const fauxId = (handle) =>
+    `(SELECT id FROM myvault.users WHERE email = ${q(handle + "@faux-joueur.invalid")})`;
+  const postId = (i) =>
+    `(SELECT p.id FROM myvault.posts p WHERE p.author_id = ${testId} AND p.body = ${q(DEMO_POSTS[i].body)} ORDER BY p.created_at LIMIT 1)`;
+  const lines = [
+    "\\set ON_ERROR_STOP on",
+    "BEGIN;",
+    `DO $garde$
+BEGIN
+  IF current_database() <> '${BASE}' THEN
+    RAISE EXCEPTION 'Refusé : le compte de démonstration est réservé à la base ${BASE}.';
+  END IF;
+END
+$garde$;`,
+    "CREATE TEMP TABLE demo(id uuid) ON COMMIT DROP;",
+    `INSERT INTO demo SELECT u.id FROM myvault.users u
+  LEFT JOIN myvault.profiles p ON p.user_id = u.id
+  WHERE (lower(btrim(u.display_name)) = lower(${q(nom)}) OR p.handle = lower(${q(nom)}))
+    AND u.email NOT LIKE '%@faux-joueur.invalid';`,
+    `DO $compte$
+DECLARE n integer := (SELECT count(*) FROM demo);
+BEGIN
+  IF n <> 1 THEN
+    RAISE EXCEPTION 'Refusé : % compte(s) trouvé(s) à ce nom, il en faut exactement un.', n;
+  END IF;
+END
+$compte$;`,
+    as(testId),
+    // Collection : ajoutée à la suite de l'existante, une seule fois.
+    `INSERT INTO myvault.collection_snapshots(owner_id, revision, content)
+  SELECT id, 1, '{"cards":[],"binders":[],"wishes":[],"lists":[]}'::jsonb FROM demo
+  ON CONFLICT (owner_id) DO NOTHING;`,
+    `UPDATE myvault.collection_snapshots s SET revision = s.revision + 1,
+  content = s.content
+    || jsonb_build_object('cards', coalesce(s.content->'cards', '[]'::jsonb) || ${json(demo.cards)})
+    || jsonb_build_object('binders', coalesce(s.content->'binders', '[]'::jsonb) || ${json(demo.binders)})
+    || jsonb_build_object('wishes', coalesce(s.content->'wishes', '[]'::jsonb) || ${json(demo.wishes)})
+    || jsonb_build_object('lists', coalesce(s.content->'lists', '[]'::jsonb))
+  FROM demo
+  WHERE s.owner_id = demo.id
+    AND NOT coalesce(s.content->'binders', '[]'::jsonb) @> ${json([{ id: demo.binders[0].id }])};`,
+    // Courbe de valeur des 30 derniers jours (aujourd'hui reste calculé par le site).
+    `INSERT INTO myvault.value_history(owner_id, day, value_cents, copies, valued, unvalued)
+  SELECT demo.id, current_date - d, 26000 - d * 420 + (d % 4) * 300,
+    greatest(${copies} - d, 1), greatest(${copies} - d, 1), 0
+  FROM demo, generate_series(1, 30) d
+  ON CONFLICT (owner_id, day) DO NOTHING;`,
+  ];
+  DEMO_POSTS.forEach((p) => {
+    lines.push(`INSERT INTO myvault.posts(author_id, kind, body, cards, hashtags, options, created_at)
+  SELECT id, ${q(p.kind)}, ${q(p.body)}, ARRAY[${(p.cards || []).map(q).join(", ")}]::text[],
+    ARRAY[${p.tags.map(q).join(", ")}]::text[], ARRAY[${(p.options || []).map(q).join(", ")}]::text[],
+    now() - interval '${p.heures} hours'
+  FROM demo WHERE NOT EXISTS (SELECT 1 FROM myvault.posts x WHERE x.author_id = demo.id AND x.body = ${q(p.body)});`);
+  });
+  // Abonnements : le compte suit 4 faux joueurs.
+  for (const handle of [
+    "lea_dresseuse",
+    "jade_holo",
+    "max_pokedex",
+    "tom_echanges",
+  ])
+    lines.push(`INSERT INTO myvault.follows(follower_id, followed_id)
+  SELECT demo.id, u.id FROM demo, myvault.users u
+  WHERE u.email = ${q(handle + "@faux-joueur.invalid")} AND myvault.profile_visible(u.id)
+  ON CONFLICT DO NOTHING;`);
+  // Chaque faux joueur suit le compte, aime ses publications et vote.
+  JOUEURS.forEach(([handle], i) => {
+    lines.push(
+      as(fauxId(handle)),
+      `INSERT INTO myvault.follows(follower_id, followed_id)
+  SELECT u.id, demo.id FROM demo, myvault.users u
+  WHERE u.email = ${q(handle + "@faux-joueur.invalid")} AND myvault.profile_visible(demo.id)
+  ON CONFLICT DO NOTHING;`,
+    );
+    DEMO_POSTS.forEach((p, j) => {
+      if ((i + j) % 3 === 2) return; // pas tout le monde aime tout
+      lines.push(`INSERT INTO myvault.post_likes(post_id, user_id)
+  SELECT ${postId(j)}, ${fauxId(handle)} WHERE ${postId(j)} IS NOT NULL AND ${fauxId(handle)} IS NOT NULL
+  ON CONFLICT DO NOTHING;`);
+      if (p.kind === "poll")
+        lines.push(`INSERT INTO myvault.post_votes(post_id, user_id, choice)
+  SELECT ${postId(j)}, ${fauxId(handle)}, ${(i % p.options.length) + 1} WHERE ${postId(j)} IS NOT NULL AND ${fauxId(handle)} IS NOT NULL
+  ON CONFLICT DO NOTHING;`);
+    });
+  });
+  DEMO_REPONSES.forEach(([handle, j, body], i) => {
+    lines.push(`INSERT INTO myvault.post_replies(post_id, author_id, body, created_at)
+  SELECT ${postId(j)}, ${fauxId(handle)}, ${q(body)}, now() - interval '${DEMO_POSTS[j].heures - 1} hours' + interval '${i} minutes'
+  WHERE ${postId(j)} IS NOT NULL AND ${fauxId(handle)} IS NOT NULL
+    AND NOT EXISTS (SELECT 1 FROM myvault.post_replies r WHERE r.post_id = ${postId(j)} AND r.body = ${q(body)});`);
+  });
+  lines.push("SELECT set_config('myvault.user_id', '', true);", "COMMIT;", "");
+  return lines.join("\n");
+}
+
 module.exports = {
   installation,
+  compteDemo,
+  collectionDemo,
   nouvellesMigrations,
   fauxJoueurs,
   droits,
@@ -304,9 +660,11 @@ if (require.main === module) {
   else if (what === "faux-joueurs") process.stdout.write(fauxJoueurs());
   else if (what === "droits") process.stdout.write(droits());
   else if (what === "migrations") process.stdout.write(nouvellesMigrations());
+  else if (what === "compte-demo")
+    process.stdout.write(compteDemo(process.argv[3]));
   else {
     console.error(
-      "Usage : node scripts/beta-database.cjs installation|migrations|faux-joueurs|droits",
+      "Usage : node scripts/beta-database.cjs installation|migrations|faux-joueurs|droits|compte-demo NOM",
     );
     process.exit(2);
   }

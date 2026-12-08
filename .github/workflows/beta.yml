@@ -8,15 +8,20 @@ on:
   workflow_dispatch:
     inputs:
       action:
-        description: "publier = envoyer le code ; installer = première mise en route (site, base, faux joueurs, code) ; faux-joueurs = remettre les comptes fictifs ; diagnostic = contrôles en lecture seule si le site ne répond pas"
+        description: "publier = envoyer le code ; installer = première mise en route (site, base, faux joueurs, code) ; faux-joueurs = remettre les comptes fictifs ; diagnostic = contrôles en lecture seule si le site ne répond pas ; compte-demo = remplit le compte nommé ci-dessous avec une collection et des publications fictives"
         required: true
         default: publier
         type: choice
-        options: [publier, installer, faux-joueurs, diagnostic]
+        options: [publier, installer, faux-joueurs, diagnostic, compte-demo]
       branche:
         description: "Branche dont le code part sur l'essai"
         required: true
         default: main
+        type: string
+      compte:
+        description: "compte-demo : nom affiché ou pseudo du compte de l'essai à remplir"
+        required: false
+        default: Test
         type: string
 
 permissions:
@@ -96,6 +101,14 @@ jobs:
         run: |
           node scripts/beta-database.cjs faux-joueurs > "$RUNNER_TEMP/beta-faux-joueurs.sql"
           /usr/bin/python3 deployment/beta.py faux-joueurs "$RUNNER_TEMP/beta-faux-joueurs.sql"
+
+      - name: Remplir le compte de démonstration
+        if: inputs.action == 'compte-demo'
+        env:
+          COMPTE: ${{ inputs.compte }}
+        run: |
+          node scripts/beta-database.cjs compte-demo "$COMPTE" > "$RUNNER_TEMP/beta-compte-demo.sql"
+          /usr/bin/python3 deployment/beta.py compte-demo "$RUNNER_TEMP/beta-compte-demo.sql"
 
       - name: Diagnostic (lecture seule)
         if: inputs.action == 'diagnostic'
