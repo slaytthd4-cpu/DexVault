@@ -2241,3 +2241,108 @@ html[data-moment][data-theme] .unfiled-head .active-filter-chips:not(:empty) {
   flex: 1;
   padding: 18px 0;
 }
+
+/* ---------- Notifications (cloche à côté des messages) ----------
+   Groupes Nouveau / Cette semaine / Plus ancien, une ligne en verre par
+   notification : avatar avec un petit rond du type, texte, extrait, heure. */
+.notif-page {
+  display: grid;
+  gap: var(--ds-space-4);
+}
+.notif-group h2 {
+  margin: 0 4px 8px;
+  color: #fff;
+  font-size: 17px;
+  font-weight: 900;
+  text-shadow: var(--ds-text-shadow);
+}
+.notif-list {
+  display: grid;
+  gap: 8px;
+}
+.notif-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 14px;
+  border: 1.5px solid var(--ds-glass-border);
+  border-radius: 22px;
+  background: var(--ds-glass-sheen), var(--ds-glass-tint);
+  -webkit-backdrop-filter: var(--ds-glass-blur);
+  backdrop-filter: var(--ds-glass-blur);
+  color: #fff;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.notif-row.fresh {
+  border-color: rgb(255 255 255 / 75%);
+}
+.notif-avatar {
+  position: relative;
+  display: grid;
+}
+.notif-avatar .account-avatar {
+  width: 46px;
+  height: 46px;
+}
+.notif-kind {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 2px solid #1b2a4a;
+  border-radius: 50%;
+  background: #3a6df0;
+  color: #fff;
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 900;
+}
+.notif-kind.like {
+  background: var(--red);
+}
+.notif-kind.follow {
+  background: #16a34a;
+}
+.notif-kind.mention {
+  background: #8b5cf6;
+}
+.notif-text {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  font-size: 14.5px;
+  line-height: 1.3;
+}
+.notif-text b {
+  font-weight: 900;
+}
+.notif-text small {
+  overflow: hidden;
+  color: rgb(255 255 255 / 75%);
+  font-size: 13px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.notif-row time {
+  align-self: start;
+  color: rgb(255 255 255 / 70%);
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+html[data-moment]
+  body.new-nav
+  .page-header
+  :is(#notifications-button, #messages-button) {
+  position: relative;
+  top: auto;
+  right: auto;
+}
