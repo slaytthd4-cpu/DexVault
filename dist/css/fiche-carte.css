@@ -99,17 +99,55 @@ html[data-moment] #modal .fiche-carte .fc-btn {
   font: inherit;
   font-weight: 900;
 }
+/* ＋ Ajouter : rouge DexVault, un reflet qui passe de temps en temps ;
+   au toucher il s'enfonce et le ＋ tourne ; après un ajout, il rebondit
+   et la pastille du nombre saute. */
 html[data-moment] #modal .fiche-carte .fc-own {
   flex: 1;
+  overflow: hidden;
   padding: 0 20px;
   border: 0;
-  background: #fff;
-  box-shadow: 0 10px 22px -12px rgb(0 0 0 / 70%);
-  color: #10203a;
+  background: linear-gradient(135deg, #f0384f, #c8101f);
+  box-shadow:
+    0 12px 24px -12px rgb(213 24 33 / 90%),
+    inset 0 1px 0 rgb(255 255 255 / 35%);
+  color: #fff;
   font-size: 17px;
+  transition:
+    transform 0.18s cubic-bezier(0.3, 1.6, 0.5, 1),
+    box-shadow 0.18s;
+}
+html[data-moment] #modal .fiche-carte .fc-own::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 35%,
+    rgb(255 255 255 / 38%) 50%,
+    transparent 65%
+  );
+  transform: translateX(-120%);
+  animation: fc-shine 4.5s ease-in-out 1.2s infinite;
+  pointer-events: none;
 }
 html[data-moment] #modal .fiche-carte .fc-own > span {
-  font-size: 20px;
+  display: inline-block;
+  font-size: 22px;
+  transition: transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+html[data-moment] #modal .fiche-carte .fc-own:active {
+  transform: scale(0.94);
+  box-shadow: 0 6px 14px -10px rgb(213 24 33 / 90%);
+}
+html[data-moment] #modal .fiche-carte .fc-own:active > span {
+  transform: rotate(90deg) scale(1.15);
+}
+html[data-moment] #modal .fiche-carte .fc-own.added {
+  animation: fc-bounce 0.55s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+html[data-moment] #modal .fiche-carte .fc-own.added .fc-count {
+  animation: fc-count-pop 0.6s cubic-bezier(0.3, 1.8, 0.5, 1) 0.1s both;
 }
 html[data-moment] #modal .fiche-carte .fc-count {
   display: grid;
@@ -118,20 +156,28 @@ html[data-moment] #modal .fiche-carte .fc-count {
   height: 26px;
   padding: 0 7px;
   border-radius: 999px;
-  background: #22c55e;
-  color: #fff;
+  background: #fff;
+  color: #c8101f;
   font-size: 13.5px;
   font-variant-numeric: tabular-nums;
 }
+
+/* ❤️ : au toucher il se serre ; quand il s'allume, il gonfle, une onde
+   rouge part autour et huit petits cœurs s'envolent ; quand il s'éteint,
+   il se dégonfle en tremblant un peu. */
 html[data-moment] #modal .fiche-carte .fc-heart {
   flex: none;
   width: 56px;
   padding: 0;
+  overflow: visible;
   border: 1.5px solid var(--ds-glass-border);
   background: var(--ds-glass-sheen), var(--ds-glass-tint);
   -webkit-backdrop-filter: blur(18px) saturate(140%);
   backdrop-filter: blur(18px) saturate(140%);
   color: #fff;
+  transition:
+    background-color 0.25s,
+    transform 0.15s;
 }
 html[data-moment] #modal .fiche-carte .fc-heart .nav-icon {
   width: 25px;
@@ -144,8 +190,161 @@ html[data-moment] #modal .fiche-carte .fc-heart[aria-pressed="true"] {
 html[data-moment] #modal .fiche-carte .fc-heart[aria-pressed="true"] .nav-icon {
   fill: currentColor;
 }
-html[data-moment] #modal .fiche-carte .fc-btn:active {
-  transform: scale(0.97);
+html[data-moment] #modal .fiche-carte .fc-heart:active,
+html[data-moment] #modal .fiche-carte .fc-heart.press {
+  transform: scale(0.86);
+}
+html[data-moment] #modal .fiche-carte .fc-heart.pop .nav-icon {
+  animation: fc-heart-pop 0.65s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+html[data-moment] #modal .fiche-carte .fc-heart.pop::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border: 3px solid #ff5a72;
+  border-radius: 50%;
+  animation: fc-ring 0.6s ease-out forwards;
+  pointer-events: none;
+}
+html[data-moment] #modal .fiche-carte .fc-heart.unpop .nav-icon {
+  animation: fc-heart-out 0.45s ease-out;
+}
+html[data-moment] #modal .fiche-carte .fc-burst {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  pointer-events: none;
+}
+html[data-moment] #modal .fiche-carte .fc-burst i {
+  position: absolute;
+  top: -5px;
+  left: -5px;
+  width: 10px;
+  height: 10px;
+  background: #ff5a72;
+  clip-path: path("M5 9.5 1.2 5.7A2.3 2.3 0 0 1 5 2.6a2.3 2.3 0 0 1 3.8 3.1Z");
+  opacity: 0;
+  animation: fc-fly 0.75s cubic-bezier(0.2, 0.8, 0.3, 1) forwards;
+}
+html[data-moment] #modal .fiche-carte .fc-burst i:nth-child(1) {
+  --a: 0deg;
+}
+html[data-moment] #modal .fiche-carte .fc-burst i:nth-child(2) {
+  --a: 45deg;
+  background: #ffd84d;
+}
+html[data-moment] #modal .fiche-carte .fc-burst i:nth-child(3) {
+  --a: 90deg;
+}
+html[data-moment] #modal .fiche-carte .fc-burst i:nth-child(4) {
+  --a: 135deg;
+  background: #ffd84d;
+}
+html[data-moment] #modal .fiche-carte .fc-burst i:nth-child(5) {
+  --a: 180deg;
+}
+html[data-moment] #modal .fiche-carte .fc-burst i:nth-child(6) {
+  --a: 225deg;
+  background: #ffd84d;
+}
+html[data-moment] #modal .fiche-carte .fc-burst i:nth-child(7) {
+  --a: 270deg;
+}
+html[data-moment] #modal .fiche-carte .fc-burst i:nth-child(8) {
+  --a: 315deg;
+  background: #ffd84d;
+}
+@keyframes fc-shine {
+  0%,
+  70% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(120%);
+  }
+}
+@keyframes fc-bounce {
+  0% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(1.06);
+  }
+  65% {
+    transform: scale(0.98);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes fc-count-pop {
+  0% {
+    transform: scale(0.4);
+  }
+  60% {
+    transform: scale(1.35);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes fc-heart-pop {
+  0% {
+    transform: scale(0.3);
+  }
+  45% {
+    transform: scale(1.4);
+  }
+  70% {
+    transform: scale(0.9);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes fc-heart-out {
+  0% {
+    transform: scale(1);
+  }
+  30% {
+    transform: scale(0.7) rotate(-12deg);
+  }
+  60% {
+    transform: scale(0.9) rotate(8deg);
+  }
+  100% {
+    transform: scale(1) rotate(0);
+  }
+}
+@keyframes fc-ring {
+  0% {
+    transform: scale(0.6);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+@keyframes fc-fly {
+  0% {
+    transform: rotate(var(--a)) translateY(0) scale(0.4);
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(var(--a)) translateY(-42px) scale(1.1);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-moment]
+    #modal
+    .fiche-carte
+    :is(.fc-own, .fc-heart, .fc-heart *, .fc-count),
+  html[data-moment] #modal .fiche-carte .fc-own::after,
+  html[data-moment] #modal .fiche-carte .fc-heart::before {
+    animation: none !important;
+    transition: none !important;
+  }
 }
 
 /* Tout en bas : « Mes exemplaires ». */
