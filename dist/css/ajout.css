@@ -1,38 +1,37 @@
 /* ---------- Fenêtre « Ajouter à ma collection » ----------
-   Même famille que la fenêtre Publier (publier.css) :
-   - le décor du jardin derrière (jour ou nuit) ;
-   - en haut, une pilule de verre collée : ✕ et le titre ;
-   - des tuiles de verre : la carte avec la quantité (− 1 +), la version en
-     pastilles, le classeur, « Plus de détails » repliable ;
+   Une petite fenêtre (pop-up) au centre de l'écran, en verre, la fiche
+   de la carte visible derrière :
+   - en haut le titre et ✕ ;
+   - la carte avec la quantité (− 1 +), la version en pastilles, le
+     classeur, « Plus de détails » repliable, séparés par un fin trait ;
    - le bouton vert « ＋ Ajouter » (comme sur la fiche) toujours visible en bas.
    Chargée après verre.css, fiche-carte.css et publier.css. */
 
-#copy-dialog {
-  --ca-decor: url("../img/entetes/jardin.webp?v=1");
-}
-html[data-moment="nuit"] #copy-dialog {
-  --ca-decor: url("../img/entetes/jardin-nuit.webp?v=1");
-}
 html[data-moment][data-theme] #copy-dialog {
-  width: min(480px, calc(100vw - 16px));
+  width: min(440px, calc(100vw - 24px));
   max-width: none;
-  max-height: calc(100dvh - 24px);
+  max-height: calc(100dvh - 32px);
+  margin: auto;
   padding: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
   border: 1.5px solid var(--ds-glass-border);
   border-radius: 28px;
-  background:
-    linear-gradient(
-      180deg,
-      rgb(8 20 40 / 30%),
-      rgb(8 20 40 / 10%) 40%,
-      rgb(8 20 40 / 45%)
-    ),
-    #0e1c34 var(--ca-decor) center / cover no-repeat;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
+  background: var(--ds-glass-sheen), rgb(14 28 52 / 78%);
+  -webkit-backdrop-filter: var(--ds-glass-blur);
+  backdrop-filter: var(--ds-glass-blur);
+  box-shadow:
+    0 30px 60px -20px rgb(0 0 0 / 70%),
+    inset 0 1px 0 rgb(255 255 255 / 45%);
   color: #fff;
+}
+html[data-moment="nuit"][data-theme] #copy-dialog {
+  background: var(--ds-glass-sheen), rgb(6 12 32 / 84%);
+}
+html[data-moment] #copy-dialog::backdrop {
+  background: rgb(4 10 24 / 45%);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
 }
 
 #copy-dialog .ca {
@@ -50,27 +49,17 @@ html[data-moment][data-theme] #copy-dialog {
   stroke-linejoin: round;
 }
 
-/* En-tête : pilule de verre collée en haut. */
+/* En-tête : le titre et ✕ à droite. */
 #copy-dialog .ca-head {
-  position: sticky;
-  top: 0;
-  z-index: 3;
-  padding: max(12px, env(safe-area-inset-top)) 16px 10px;
+  padding: 18px 18px 4px;
 }
 #copy-dialog .ca-bar {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 7px 16px 7px 7px;
-  border: 1.5px solid var(--ds-glass-border);
-  border-radius: 999px;
-  background: var(--ds-glass-sheen), rgb(14 28 52 / 82%);
-  -webkit-backdrop-filter: var(--ds-glass-blur);
-  backdrop-filter: var(--ds-glass-blur);
-  box-shadow: var(--ds-glass-shadow);
 }
-html[data-moment="nuit"] #copy-dialog .ca-bar {
-  background: var(--ds-glass-sheen), rgb(6 12 32 / 85%);
+#copy-dialog .ca-close {
+  order: 2;
 }
 html[data-moment][data-theme] #copy-dialog h2 {
   flex: 1;
@@ -78,7 +67,7 @@ html[data-moment][data-theme] #copy-dialog h2 {
   margin: 0;
   overflow: hidden;
   color: #fff;
-  font-size: 19px;
+  font-size: 20px;
   font-weight: 900;
   line-height: 1.15;
   text-overflow: ellipsis;
@@ -120,24 +109,27 @@ html[data-moment][data-theme] #copy-dialog .ca-round:disabled {
   display: grid;
   flex: 1;
   align-content: start;
-  gap: 12px;
-  padding: 4px 16px 12px;
+  padding: 0 18px;
 }
 
-/* Tuiles de verre. */
+/* Parties de la fenêtre, séparées par un fin trait. */
 html[data-moment][data-theme] #copy-dialog .ca-tile {
   display: grid;
   gap: 10px;
   min-width: 0;
   margin: 0;
-  padding: 14px;
-  border: 1.5px solid var(--ds-glass-border);
-  border-radius: 24px;
-  background: var(--ds-glass-sheen), var(--ds-glass-tint);
-  -webkit-backdrop-filter: var(--ds-glass-blur);
-  backdrop-filter: var(--ds-glass-blur);
-  box-shadow: var(--ds-glass-shadow);
+  padding: 14px 0;
+  border: 0;
+  border-top: 1px solid rgb(255 255 255 / 18%);
+  border-radius: 0;
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
   color: #fff;
+}
+html[data-moment][data-theme] #copy-dialog .ca-tile:first-child {
+  border-top: 0;
 }
 html[data-moment][data-theme] #copy-dialog .ca-title {
   margin: 0;
@@ -148,12 +140,12 @@ html[data-moment][data-theme] #copy-dialog .ca-title {
 }
 /* La carte et la quantité. */
 html[data-moment][data-theme] #copy-dialog .ca-card {
-  grid-template-columns: 92px minmax(0, 1fr);
+  grid-template-columns: 76px minmax(0, 1fr);
   align-items: center;
   gap: 14px;
 }
 #copy-dialog .ca-card .cardart {
-  width: 92px;
+  width: 76px;
   margin: 0;
   box-shadow: 0 10px 20px -10px rgb(0 0 0 / 70%);
 }
@@ -322,9 +314,7 @@ html[data-moment][data-theme] #copy-dialog .ca-more {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px 10px;
-  margin-top: 12px;
-  padding-top: 12px;
-  border-top: 1px solid rgb(255 255 255 / 30%);
+  padding-top: 14px;
 }
 #copy-dialog .ca-grid label {
   display: grid;
@@ -341,7 +331,7 @@ html[data-moment][data-theme] #copy-dialog .ca-more {
 
 /* Erreur : en rouge dans la page. */
 #copy-dialog .ca-error {
-  margin: 0;
+  margin: 0 0 4px;
   padding: 12px 16px;
   border-radius: 16px;
   background: rgb(213 24 33 / 88%);
@@ -358,7 +348,9 @@ html[data-moment][data-theme] #copy-dialog .ca-more {
   position: sticky;
   bottom: 0;
   z-index: 3;
-  padding: 10px 16px calc(16px + env(safe-area-inset-bottom));
+  padding: 8px 18px 18px;
+  background: linear-gradient(transparent, rgb(10 20 40 / 70%) 40%);
+  border-radius: 0 0 26px 26px;
 }
 html[data-moment][data-theme] #copy-dialog .ca-add {
   position: relative;
@@ -397,17 +389,6 @@ html[data-moment][data-theme] #copy-dialog .ca-add:disabled {
   opacity: 0.7;
 }
 
-/* Téléphone : la fenêtre prend tout l'écran, comme Publier. */
-@media (max-width: 600px) {
-  html[data-moment][data-theme] #copy-dialog {
-    width: 100vw;
-    height: 100dvh;
-    max-height: 100dvh;
-    margin: 0;
-    border: 0;
-    border-radius: 0;
-  }
-}
 @media (max-width: 360px) {
   #copy-dialog .ca-grid {
     grid-template-columns: minmax(0, 1fr);
