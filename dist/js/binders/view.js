@@ -25,7 +25,7 @@ function renderBinder() {
   binderPage = Math.min(binderPage, b.pageCount - 1);
   $("#title").textContent = b.name;
   $("#main").innerHTML =
-    `<div class="binder-topbar"><button id="bindersback" class="binder-pill" aria-label="Retour aux classeurs"><span aria-hidden="true">‹</span><span class="pill-text"> Classeurs</span></button><div class="binder-banner collectionitem" data-color="${esc(b.cover?.color || "classic")}" data-pattern="${esc(b.cover?.pattern || "plain")}">${binderBannerContent(b)}<button type="button" id="bindercover" class="binder-cover-button" aria-label="Personnaliser la couverture"><span aria-hidden="true">🎨</span><span class="pill-text">Couverture</span></button></div><button id="bindermenu" class="binder-pill" aria-label="Options du classeur" aria-haspopup="dialog"><span aria-hidden="true">···</span><span class="pill-text"> Options</span></button></div>${binderMove !== null ? `<p class="selectionnotice reorder-notice" role="status">Carte ${binderMove + 1} sélectionnée : touche une autre carte pour les intervertir, ou une case vide pour la déplacer. Tu peux changer de page.<button id="cancelmove">Annuler la sélection</button></p>` : ""}<div class="binder-canvas" data-color="${esc(b.cover?.color || "classic")}"><div class="binder-sheet cols-${b.pageSize === 12 ? 4 : 3}">${'<button type="button" class="binder-slot"></button>'.repeat(b.pageSize)}</div></div><div class="binder-pagination" data-color="${esc(b.cover?.color || "classic")}"><button id="prevpage" ${binderPage === 0 ? "disabled" : ""} aria-label="Page précédente">←</button><select id="binderpage" aria-label="Page du classeur">${Array.from({ length: b.pageCount }, (_, i) => `<option value="${i}" ${i === binderPage ? "selected" : ""}>Page ${i + 1} sur ${b.pageCount}</option>`).join("")}</select><button id="nextpage" ${binderPage === b.pageCount - 1 ? "disabled" : ""} aria-label="Page suivante">→</button></div><section id="bindertray" aria-label="Cartes à ranger"></section>`;
+    `<div class="binder-topbar"><button id="bindersback" class="binder-pill" aria-label="Retour aux classeurs"><span aria-hidden="true">‹</span><span class="pill-text"> Classeurs</span></button><div class="binder-banner collectionitem" data-color="${esc(b.cover?.color || "classic")}" data-pattern="${esc(b.cover?.pattern || "plain")}">${binderBannerContent(b)}<button type="button" id="bindercover" class="binder-cover-button" aria-label="Modifier le classeur"><span aria-hidden="true">🎨</span><span class="pill-text">Couverture</span></button></div><button id="bindermenu" class="binder-pill" aria-label="Options du classeur" aria-haspopup="dialog"><span aria-hidden="true">···</span><span class="pill-text"> Options</span></button></div>${binderMove !== null ? `<p class="selectionnotice reorder-notice" role="status">Carte ${binderMove + 1} sélectionnée : touche une autre carte pour les intervertir, ou une case vide pour la déplacer. Tu peux changer de page.<button id="cancelmove">Annuler la sélection</button></p>` : ""}<div class="binder-canvas" data-color="${esc(b.cover?.color || "classic")}"><div class="binder-sheet cols-${b.pageSize === 12 ? 4 : 3}">${'<button type="button" class="binder-slot"></button>'.repeat(b.pageSize)}</div></div><div class="binder-pagination" data-color="${esc(b.cover?.color || "classic")}"><button id="prevpage" ${binderPage === 0 ? "disabled" : ""} aria-label="Page précédente">←</button><select id="binderpage" aria-label="Page du classeur">${Array.from({ length: b.pageCount }, (_, i) => `<option value="${i}" ${i === binderPage ? "selected" : ""}>Page ${i + 1} sur ${b.pageCount}</option>`).join("")}</select><button id="nextpage" ${binderPage === b.pageCount - 1 ? "disabled" : ""} aria-label="Page suivante">→</button></div><section id="bindertray" aria-label="Cartes à ranger"></section>`;
   $(".binder-sheet").addEventListener(
     "load",
     (event) => {
@@ -45,7 +45,7 @@ function renderBinder() {
   $("#nextpage").onclick = () => showBinderPage(b, binderPage + 1);
   $("#binderpage").onchange = (e) => showBinderPage(b, Number(e.target.value));
   $("#bindermenu").onclick = binderMenu;
-  $("#bindercover").onclick = customizeBinderCover;
+  $("#bindercover").onclick = editBinder;
   watchBinderFit();
   if ($("#cancelmove"))
     $("#cancelmove").onclick = () => {
@@ -204,26 +204,36 @@ async function moveBinderSlot(binder, from, to) {
     binderFeedback(swapping ? "Cartes interverties" : "Carte déplacée");
   }
 }
+// Modifier le classeur : la même fenêtre que « Nouveau classeur » (aperçu,
+// nom, format, logo, bannière, effet), préremplie.
 function editBinder() {
   const b = currentBinder();
   modal(
-    `<h2>Modifier le classeur</h2><form id="binderform"><label for="bindername">Nom</label><input id="bindername" required maxlength="70" value="${esc(b.name)}"><label for="bindersize">Format des pages</label><select id="bindersize"><option value="9" ${b.pageSize === 9 ? "selected" : ""}>9 cartes · 3 × 3</option><option value="12" ${b.pageSize === 12 ? "selected" : ""}>12 cartes · 4 × 3</option></select><p class="note">Les cartes gardent leur ordre lorsque tu changes de format.</p>${binderIconPicker(b.icon)}<button class="primary">Enregistrer</button></form>`,
+    `<h2>Modifier le classeur</h2><form id="binderform" class="binder-create">${binderCoverPreview()}<input id="bindername" name="name" required maxlength="70" placeholder="Nom du classeur" aria-label="Nom du classeur" autocomplete="off" value="${esc(b.name)}">${binderPageFormat(b.pageSize)}${binderAppearanceEditor(b, false)}<div class="cover-actions"><button class="primary">Enregistrer</button></div></form>`,
   );
-  $("#binderform").onsubmit = async (e) => {
+  const form = $("#binderform");
+  bindAppearanceEditor(form, b);
+  form.onsubmit = async (e) => {
     e.preventDefault();
-    const icon = new FormData(e.target).get("binderIcon");
-    const name = $("#bindername").value.trim(),
-      size = Number($("#bindersize").value);
+    const name = form.elements.name.value.trim();
     if (!name) return;
+    const icon = form.elements.binderIcon.value;
+    const size = Number(form.elements.pageSize.value);
+    const cover = selectedBinderCover(form);
     if (
       await CollectionSync.change(() => {
-        b.name = name;
-        b.icon = icon;
-        BinderModel.resize(b, size);
+        const current = state.binders.find((item) => item.id === b.id);
+        if (!current) throw Error("Classeur introuvable.");
+        current.name = name;
+        current.icon = icon;
+        if (cover) current.cover = cover;
+        else delete current.cover;
+        BinderModel.resize(current, size);
       })
     ) {
       closeModal();
       renderBinder();
+      toast("Classeur enregistré");
     }
   };
 }
@@ -343,7 +353,7 @@ function binderMenu() {
     <h3 class="menu-section">Affichage</h3>
     <div class="menu-list"><label class="menu-row switch-row" for="menubadges"><span class="menu-ico" aria-hidden="true">🏷️</span><span class="menu-text">Afficher les étiquettes<small>FR, version et extension sur les cartes</small></span><input type="checkbox" role="switch" id="menubadges" ${binderBadges ? "checked" : ""}><i aria-hidden="true"></i></label></div>
     <h3 class="menu-section">Classeur</h3>
-    <div class="menu-list"><button type="button" class="menu-row" id="menusettings"><span class="menu-ico" aria-hidden="true">✎</span><span class="menu-text">Modifier le classeur<small>Nom et format des pages</small></span><i aria-hidden="true">›</i></button><button type="button" class="menu-row" id="menucustomize"><span class="menu-ico" aria-hidden="true">🎨</span><span class="menu-text">Personnaliser la couverture<small>Icône, couleur et effet</small></span><i aria-hidden="true">›</i></button><button type="button" class="menu-row" id="menucatalog"><span class="menu-ico" aria-hidden="true">＋</span><span class="menu-text">Ajouter plusieurs cartes<small>Depuis le catalogue</small></span><i aria-hidden="true">›</i></button><button type="button" class="menu-row" id="addpage"><span class="menu-ico" aria-hidden="true">📄</span><span class="menu-text">Ajouter une page</span><i aria-hidden="true">›</i></button></div>
+    <div class="menu-list"><button type="button" class="menu-row" id="menusettings"><span class="menu-ico" aria-hidden="true">✎</span><span class="menu-text">Modifier le classeur<small>Nom, format, logo, bannière et effet</small></span><i aria-hidden="true">›</i></button><button type="button" class="menu-row" id="menucatalog"><span class="menu-ico" aria-hidden="true">＋</span><span class="menu-text">Ajouter plusieurs cartes<small>Depuis le catalogue</small></span><i aria-hidden="true">›</i></button><button type="button" class="menu-row" id="addpage"><span class="menu-ico" aria-hidden="true">📄</span><span class="menu-text">Ajouter une page</span><i aria-hidden="true">›</i></button></div>
     <h3 class="menu-section">Suppression</h3>
     <div class="menu-list danger">${b.pageCount > 1 ? `<button type="button" class="menu-row danger" id="removepage"><span class="menu-ico" aria-hidden="true">🗑</span><span class="menu-text">Supprimer la page ${binderPage + 1}<small>Ses cartes retournent à ranger</small></span><i aria-hidden="true">›</i></button>` : ""}<button type="button" class="menu-row danger" id="removebinder"><span class="menu-ico" aria-hidden="true">🗑</span><span class="menu-text">Supprimer le classeur<small>Une confirmation sera demandée</small></span><i aria-hidden="true">›</i></button></div>`,
   );
@@ -357,7 +367,6 @@ function binderMenu() {
   $("#removebinder").onclick = confirmRemoveBinder;
   $("#menucatalog").onclick = chooseBinderCards;
   $("#menusettings").onclick = editBinder;
-  $("#menucustomize").onclick = customizeBinderCover;
   $("#addpage").onclick = async () => {
     if (await CollectionSync.change(() => b.pageCount++)) {
       binderPage = b.pageCount - 1;

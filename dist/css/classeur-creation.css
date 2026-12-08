@@ -67,7 +67,7 @@ html[data-moment][data-theme] .cover-live #classic-cover:disabled {
 }
 
 /* Nom du classeur. */
-html[data-moment][data-theme] .binder-create #listname {
+html[data-moment][data-theme] .binder-create input[name="name"] {
   width: 100%;
   min-height: 50px;
   margin: 0;
@@ -391,7 +391,7 @@ html[data-moment]
 }
 
 /* Champ du nom : contour blanc au focus (plus de vert d'eau). */
-html[data-moment][data-theme] .binder-create #listname:focus {
+html[data-moment][data-theme] .binder-create input[name="name"]:focus {
   border-color: #fff;
   outline: 2px solid rgb(255 255 255 / 45%);
   outline-offset: 2px;

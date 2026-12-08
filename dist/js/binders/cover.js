@@ -86,11 +86,12 @@ function bindAppearanceEditor(form, binder) {
   const preview = form.querySelector(".cover-preview");
   const reset = form.querySelector("#classic-cover");
   function updatePreview() {
-    const draft = binder || {
-      name: form.elements.name.value.trim() || "Nouveau classeur",
-      slots: [],
+    // Le nom et le format en cours de saisie s'affichent tout de suite.
+    const draft = {
+      ...(binder || { slots: [], pageCount: 1 }),
+      name:
+        form.elements.name.value.trim() || binder?.name || "Nouveau classeur",
       pageSize: Number(form.elements.pageSize.value),
-      pageCount: 1,
     };
     preview.innerHTML = binderTileContent({
       ...draft,
@@ -117,33 +118,4 @@ function bindAppearanceEditor(form, binder) {
     updatePreview();
   };
   updatePreview();
-}
-
-function customizeBinderCover() {
-  const binder = currentBinder();
-  modal(`<h2>Personnaliser la couverture</h2><form id="cover-form">
-    ${binderAppearanceEditor(binder)}
-    <div class="cover-actions"><button type="button" id="cancel-cover">Annuler</button><button class="primary" type="submit">Enregistrer</button></div>
-  </form>`);
-  const form = $("#cover-form");
-  bindAppearanceEditor(form, binder);
-  $("#cancel-cover").onclick = closeModal;
-  form.onsubmit = async (event) => {
-    event.preventDefault();
-    const cover = selectedBinderCover(form);
-    const icon = form.elements.binderIcon.value;
-    if (
-      await CollectionSync.change(() => {
-        const current = state.binders.find((item) => item.id === binder.id);
-        if (!current) throw Error("Classeur introuvable.");
-        current.icon = icon;
-        if (cover) current.cover = cover;
-        else delete current.cover;
-      })
-    ) {
-      closeModal();
-      render();
-      toast("Couverture enregistrée");
-    }
-  };
 }
