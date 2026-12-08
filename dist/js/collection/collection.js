@@ -16,12 +16,6 @@ function countsBySet() {
   }
   return counts;
 }
-function collectionCountLabel(id) {
-  const quantity = owned(id);
-  return quantity
-    ? `Mes exemplaires · ${quantity}`
-    : "Pas encore dans ta collection";
-}
 function addInventoryCopy(c, variant, quantity = 1, details) {
   const record =
     !details &&
@@ -137,35 +131,12 @@ function copyFacts(details) {
     ? `<dl class="copy-facts">${rows.map(([label, value]) => `<div><dt>${label}</dt><dd>${esc(value)}</dd></div>`).join("")}</dl>`
     : "";
 }
-function drawCopies(c) {
-  const copies = state.cards.filter((x) => x.cardId === c.id);
-  $("#copies").innerHTML = copies.length
-    ? copies
-        .map((x) => {
-          const binder =
-            state.binders.find((b) => b.id === x.binder)?.name ||
-            "Cartes à ranger";
-          const facts = copyFacts(x.details);
-          return `<article class="copy-card"><div class="copy-head"><span class="copy-variant">${esc(x.variant && x.variant !== "non précisée" ? x.variant : "Version non précisée")}</span><span class="copy-qty">×${x.qty}</span><button class="copy-remove" type="button" data-minus="${esc(x.id)}" aria-label="Retirer un exemplaire">−</button></div><p class="copy-binder">${esc(binder)}</p>${facts}</article>`;
-        })
-        .join("")
-    : "";
-  document
-    .querySelectorAll("[data-minus]")
-    .forEach(
-      (b) => (b.onclick = () => removeCopyFromDetail(c, b.dataset.minus)),
-    );
-}
-// Retire un exemplaire depuis la fiche (bouton − d'un exemplaire ou
-// « Retirer » sous le nombre possédé), puis rafraîchit la fiche et la page.
+// Retire un exemplaire depuis la fiche (bouton − d'un exemplaire), puis
+// rafraîchit la fiche et la page.
 async function removeCopyFromDetail(c, recordId) {
   const ok = await removeOneCopy(recordId);
   if (!ok) return false;
-  if ($("#owncount") && activeCard === c.id) {
-    $("#owncount").textContent = collectionCountLabel(c.id);
-    drawOwnedMini(c.id);
-    drawCopies(c);
-  }
+  if ($("#fc-collection") && activeCard === c.id) drawDetailCollection(c);
   // Comme pour l'ajout : grille redessinée sur place, autres pages
   // (classeur ouvert, accueil…) rafraîchies tout de suite.
   if (["Extension", "Catalogue", "Mes cartes"].includes(page) && $("#cardgrid"))

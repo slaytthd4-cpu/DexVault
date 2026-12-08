@@ -30,15 +30,16 @@ Toutes les listes de cartes (catalogue, extension, mes cartes, illustrateur, lis
 
 ## Fiche d'une carte
 
-Sous l'image (`cards/detail.js`), de haut en bas :
+Sous l'image (`cards/detail.js`), des tuiles de verre séparées, de haut en bas (styles dans `css/fiche-carte.css`, chargé après `verre.css` pour ne pas se mélanger aux anciennes règles de `card-gallery.css`) :
 
-1. rareté et illustrateur (TCGdex, pour ces informations seulement) ;
+1. rareté et illustrateur en pastilles (TCGdex, pour ces informations seulement) ; l'illustrateur ouvre sa page ;
 1. bis. un encadré propre à l'endroit d'où l'on vient (paramètre `place` de `cardDetail`) : dans un classeur, la page et la case avec Déplacer / échanger, la version, Libérer l'emplacement ou, pour une réservation, « Je possède cette carte » (`slotActions`, `binders/view.js`) ; pour une carte à ranger, une ligne discrète « À ranger · glisse-la dans un classeur » (`openUnfiledCard`, `binders/inventory.js`) ;
-1. le grand bouton « ＋ Ajouter à ma collection » (`#own`), précédé du nombre d'exemplaires possédés (`#owned-mini`, caché à zéro) ;
-1. « Acheter ou vendre » (`marketLinks`, nouvel onglet) : Cardmarket ouvre directement la page de la version (`/fr/Pokemon/Products?idProduct=…`, recherche par nom si la carte n'a pas de produit ; Cardmarket exige d'être connecté à son compte, aucun lien public ne fonctionne) ; Vinted et eBay cherchent le nom (tirets spéciaux remplacés par des espaces), le numéro et « pokemon ». Boutons aux couleurs de chaque site ;
-1. l'encadré des prix Cardmarket (`priceBlock`) : tendance et variation sur 7 jours, puis la courbe des moyennes (`priceCurve` : il y a 30 jours, 7 jours, hier et aujourd'hui, avec la variation depuis le premier point ; Cardmarket ne donne pas d'historique jour par jour, et il faut au moins deux points), moyennes 7 et 30 jours, prix le plus bas, Reverse, date ;
-1. le bouton rouge « Partager dans l'Espace Commu » (`#share-commu`, caché en sélection multiple) : ouvre Publier (`openPostComposer(done, { body, cards })`) avec la carte jointe et un texte déjà écrit (« Nouvelle carte dans ma collection : … » si elle est possédée, sinon « Je cherche cette carte : … ») ;
-1. les onglets Collection et Souhaits, puis « Mes exemplaires » : une carte par exemplaire, avec version, classeur, quantité, bouton « − » et détails toujours visibles (`copyFacts`).
+1. « Ma collection » (`drawDetailCollection`) : rond vert ✓ et nombre d'exemplaires (« Pas encore possédée » à zéro), pilule blanche « ＋ Ajouter » (`#own`, fenêtre d'ajout `openCopyForm`), puis un exemplaire par ligne : version, classeur ou « Cartes à ranger », détails (`copyFacts`), ×N et bouton rond « − » (`removeCopyFromDetail`) ;
+1. « Mes souhaits » : cœur rouge et « Dans n listes », une pastille blanche par liste avec × pour l'en retirer, et « ♡ Souhaiter » qui l'ajoute à la liste ouverte ou à « À trouver ». Le ♡ en haut de la fiche ajoute directement (ou descend jusqu'à cette tuile si la carte est déjà souhaitée) ;
+1. la cote Cardmarket (`priceBlock`) : valeur, variation sur 7 jours, courbe des moyennes (`priceCurve` : il y a 30 jours, 7 jours, hier et aujourd'hui, avec la variation depuis le premier point ; Cardmarket ne donne pas d'historique jour par jour, et il faut au moins deux points), moyennes 7 et 30 jours, prix le plus bas, Reverse, date ; puis « Acheter ou vendre » (`marketLinks`, nouvel onglet) : Cardmarket ouvre directement la page de la version (`/fr/Pokemon/Products?idProduct=…`, recherche par nom si la carte n'a pas de produit ; Cardmarket exige d'être connecté à son compte, aucun lien public ne fonctionne) ; Vinted et eBay cherchent le nom (tirets spéciaux remplacés par des espaces), le numéro et « pokemon ». Pilules aux couleurs de chaque site ;
+1. le bouton rouge « Partager dans l'Espace Commu » (`#share-commu`, caché en sélection multiple) : ouvre Publier (`openPostComposer(done, { body, cards })`) avec la carte jointe et un texte déjà écrit (« Nouvelle carte dans ma collection : … » si elle est possédée, sinon « Je cherche cette carte : … »).
+
+Les anciens onglets Collection / Souhaits et le bouton « Retirer » à côté du nombre ont disparu : tout est visible d'un coup. `cardDetail(id, suite, "Souhaits")` descend simplement jusqu'à la tuile des souhaits.
 
 ## Valeur de la collection
 

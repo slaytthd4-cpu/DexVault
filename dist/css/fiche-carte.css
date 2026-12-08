@@ -1,0 +1,485 @@
+/* Fiche d'une carte (nouvelle version) : sous la carte, des tuiles de verre
+   séparées, comme le reste de l'appli.
+   1. infos (rareté, illustrateur) en pastilles ;
+   2. « Ma collection » : nombre, ＋ Ajouter, un exemplaire par ligne avec − ;
+   3. « Mes souhaits » : listes en pastilles (× pour retirer), ♡ pour ajouter ;
+   4. cote Cardmarket (valeur, courbe, 4 chiffres) + Cardmarket / Vinted / eBay ;
+   5. « Partager dans l'Espace Commu » en rouge.
+   Fichier à part (chargé après verre.css) pour ne pas se mélanger aux
+   anciennes règles de card-gallery.css et theme.css. */
+
+html[data-moment] #modal.gallery-dialog .card-detail-controls.fiche-carte {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 14px 12px 22px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+html[data-moment] #modal .fiche-carte > * {
+  margin: 0;
+}
+
+/* Une tuile de verre. */
+html[data-moment] #modal .fiche-carte :is(.fc-tile, .detail-place) {
+  margin: 0;
+  padding: 14px;
+  border: 1.5px solid var(--ds-glass-border);
+  border-radius: 24px;
+  background: var(--ds-glass-sheen), var(--ds-glass-tint);
+  -webkit-backdrop-filter: blur(24px) saturate(140%);
+  backdrop-filter: blur(24px) saturate(140%);
+  box-shadow: var(--ds-glass-shadow);
+  color: #fff;
+}
+
+/* 1. Pastilles d'infos. */
+html[data-moment] #modal .fiche-carte .fc-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+}
+html[data-moment] #modal .fiche-carte .fc-facts:empty {
+  display: none;
+}
+html[data-moment] #modal .fiche-carte .fc-facts > :is(span, button) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  margin: 0;
+  padding: 0 14px;
+  border: 1.5px solid var(--ds-glass-border);
+  border-radius: 999px;
+  background: var(--ds-glass-sheen), var(--ds-glass-tint);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
+  color: #fff;
+  -webkit-text-fill-color: #fff;
+  -webkit-text-stroke: 0;
+  text-shadow: none;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 800;
+}
+html[data-moment] #modal .fiche-carte .fc-facts .rarity-mark b {
+  color: #ffd84d;
+  -webkit-text-fill-color: #ffd84d;
+}
+html[data-moment] #modal .fiche-carte .fc-facts .illustrator-link::after {
+  content: "›";
+  margin-left: 2px;
+  opacity: 0.7;
+  font-size: 17px;
+}
+html[data-moment] #modal .fiche-carte .fc-facts i {
+  font-style: normal;
+}
+
+/* En-tête commun des tuiles Collection / Souhaits. */
+html[data-moment] #modal .fiche-carte .fc-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+html[data-moment] #modal .fiche-carte .fc-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 16%);
+  color: #fff;
+  font-size: 19px;
+  font-weight: 900;
+}
+html[data-moment] #modal .fiche-carte .fc-icon .nav-icon {
+  width: 21px;
+  height: 21px;
+}
+html[data-moment] #modal .fiche-carte .fc-icon.own.on {
+  background: #22c55e;
+}
+html[data-moment] #modal .fiche-carte .fc-icon.wish.on {
+  background: #e5304a;
+}
+html[data-moment] #modal .fiche-carte .fc-icon.wish.on .nav-icon {
+  fill: currentColor;
+}
+html[data-moment] #modal .fiche-carte .fc-title {
+  flex: 1;
+  min-width: 0;
+}
+html[data-moment] #modal .fiche-carte .fc-title h3 {
+  margin: 0;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 900;
+  line-height: 1.2;
+}
+html[data-moment] #modal .fiche-carte .fc-title p {
+  margin: 2px 0 0;
+  color: rgb(255 255 255 / 78%);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* Bouton ＋ Ajouter / ♡ Souhaiter : pilule blanche. */
+html[data-moment] #modal .fiche-carte .fc-add {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  width: auto;
+  max-width: 48%;
+  min-height: 42px;
+  margin: 0;
+  padding: 0 16px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 8px 18px -10px rgb(0 0 0 / 60%);
+  color: #10203a;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 900;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+html[data-moment] #modal .fiche-carte .fc-add > span {
+  font-size: 16px;
+}
+html[data-moment] #modal .fiche-carte .fc-add:active {
+  transform: scale(0.97);
+}
+
+/* 2. Exemplaires possédés. */
+html[data-moment] #modal .fiche-carte .fc-copies {
+  display: grid;
+  gap: 6px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+html[data-moment] #modal .fiche-carte .fc-copy {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 8px 9px 14px;
+  border-radius: 16px;
+  background: rgb(255 255 255 / 10%);
+}
+html[data-moment] #modal .fiche-carte .fc-copy-text {
+  display: grid;
+  min-width: 0;
+}
+html[data-moment] #modal .fiche-carte .fc-copy-text b {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+html[data-moment] #modal .fiche-carte .fc-copy-text small {
+  overflow: hidden;
+  color: rgb(255 255 255 / 72%);
+  font-size: 12.5px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+html[data-moment] #modal .fiche-carte .fc-copy .copy-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  margin: 4px 0 0;
+  color: rgb(255 255 255 / 72%);
+  font-size: 12px;
+}
+html[data-moment] #modal .fiche-carte .fc-copy .copy-facts div {
+  display: flex;
+  gap: 4px;
+}
+html[data-moment] #modal .fiche-carte .fc-copy .copy-facts :is(dt, dd) {
+  margin: 0;
+}
+html[data-moment] #modal .fiche-carte .fc-copy .copy-facts dd {
+  color: #fff;
+  font-weight: 800;
+}
+html[data-moment] #modal .fiche-carte .fc-qty {
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 18%);
+  font-size: 13px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+html[data-moment] #modal .fiche-carte .fc-minus {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 1.5px solid rgb(255 255 255 / 45%);
+  border-radius: 50%;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  font-size: 20px;
+  font-weight: 900;
+  line-height: 1;
+}
+html[data-moment] #modal .fiche-carte .fc-minus:active {
+  background: rgb(229 48 74 / 85%);
+  border-color: transparent;
+}
+
+/* 3. Souhaits : une pastille par liste, × pour retirer. */
+html[data-moment] #modal .fiche-carte .fc-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 12px 0 0;
+}
+html[data-moment] #modal .fiche-carte .fc-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 34px;
+  padding: 0 4px 0 14px;
+  border-radius: 999px;
+  background: #fff;
+  color: #10203a;
+  font-size: 13.5px;
+  font-weight: 800;
+}
+html[data-moment] #modal .fiche-carte .fc-chip button {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(16 32 58 / 10%);
+  color: #10203a;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 900;
+  line-height: 1;
+}
+
+/* 4. Cote Cardmarket, en verre (plus de bloc bleu). */
+html[data-moment] #modal .fiche-carte .fc-price #detail-price {
+  display: grid;
+  gap: 12px;
+}
+html[data-moment] #modal.gallery-dialog .fiche-carte .detail-price-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin: 0;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+}
+html[data-moment] #modal.gallery-dialog .fiche-carte .detail-price-main small {
+  flex-basis: 100%;
+  color: rgb(255 255 255 / 78%);
+  -webkit-text-fill-color: currentColor;
+  font-size: 13px;
+  font-weight: 800;
+}
+html[data-moment] #modal.gallery-dialog .fiche-carte .detail-price-main strong {
+  background: none;
+  color: #fff;
+  -webkit-text-fill-color: #fff;
+  font-size: 34px;
+  font-weight: 900;
+  line-height: 1.05;
+}
+html[data-moment] #modal .fiche-carte .price-change {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 900;
+}
+html[data-moment] #modal.gallery-dialog .fiche-carte .price-change.up {
+  background: rgb(34 197 94 / 22%);
+  color: #6ff3a8;
+  -webkit-text-fill-color: #6ff3a8;
+}
+html[data-moment] #modal.gallery-dialog .fiche-carte .price-change.down {
+  background: rgb(229 48 74 / 24%);
+  color: #ff9aa9;
+  -webkit-text-fill-color: #ff9aa9;
+}
+html[data-moment] #modal .fiche-carte .detail-price-wait {
+  margin: 0;
+  color: rgb(255 255 255 / 78%);
+  font-size: 13.5px;
+  font-weight: 700;
+}
+html[data-moment] #modal .fiche-carte .price-curve {
+  margin: 0;
+  padding: 10px 10px 4px;
+  border-radius: 16px;
+  background: rgb(255 255 255 / 8%);
+}
+html[data-moment] #modal .fiche-carte .price-curve-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 2px 2px;
+}
+html[data-moment] #modal .fiche-carte .price-curve-head b {
+  color: #fff;
+  font-size: 13px;
+}
+html[data-moment] #modal .fiche-carte .price-curve-head .price-change {
+  padding: 2px 8px;
+  font-size: 11.5px;
+}
+html[data-moment] #modal .fiche-carte .price-curve-value {
+  fill: #fff;
+}
+html[data-moment] #modal .fiche-carte .price-curve-label {
+  fill: rgb(255 255 255 / 70%);
+}
+html[data-moment] #modal .fiche-carte .detail-price-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0;
+}
+html[data-moment][data-theme] #modal .fiche-carte .detail-price-grid > div {
+  padding: 9px 12px;
+  border-radius: 14px;
+  background: rgb(255 255 255 / 10%);
+}
+html[data-moment] #modal .fiche-carte .detail-price-grid dt {
+  color: rgb(255 255 255 / 72%);
+  font-size: 12px;
+  font-weight: 700;
+}
+html[data-moment] #modal .fiche-carte .detail-price-grid dd {
+  margin: 1px 0 0;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 900;
+}
+html[data-moment] #modal .fiche-carte .detail-price-date {
+  margin: 0;
+  color: rgb(255 255 255 / 62%);
+  font-size: 11.5px;
+  text-align: right;
+}
+
+/* Liens de vente : les trois pilules aux couleurs des sites. */
+html[data-moment] #modal .fiche-carte .market-links {
+  margin: 14px 0 0;
+  padding: 12px 0 0;
+  border-top: 1px solid rgb(255 255 255 / 18%);
+}
+html[data-moment] #modal .fiche-carte .market-links-title {
+  margin: 0 0 8px;
+  color: rgb(255 255 255 / 78%);
+  font-size: 13px;
+  font-weight: 800;
+}
+html[data-moment] #modal .fiche-carte .market-links-row {
+  display: flex;
+  gap: 6px;
+}
+html[data-moment] #modal .fiche-carte .market-link {
+  display: inline-flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 0;
+  min-height: 42px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 999px;
+  box-shadow: none;
+  font-size: 13.5px;
+  font-weight: 900;
+  text-decoration: none;
+}
+html[data-moment] #modal .fiche-carte .market-link .market-arrow {
+  width: 13px;
+  height: 13px;
+}
+html[data-moment] #modal .fiche-carte .market-link.cardmarket {
+  background: linear-gradient(135deg, #0b3a8c, #072864);
+  color: #fff;
+}
+html[data-moment] #modal .fiche-carte .market-link.vinted {
+  background: #007782;
+  color: #fff;
+}
+html[data-moment] #modal .fiche-carte .market-link.ebay {
+  background: #fff;
+  color: #333;
+}
+
+/* 5. Partager en rouge, puis la petite mention. */
+html[data-moment][data-theme] #modal .fiche-carte .detail-share {
+  margin: 0;
+  border-radius: 999px;
+}
+html[data-moment] #modal .fiche-carte > .note {
+  color: rgb(255 255 255 / 62%);
+  font-size: 11.5px;
+  text-align: center;
+}
+
+/* Encadré « où se trouve la carte » (classeur, à ranger…) en verre aussi. */
+html[data-moment]
+  #modal
+  .fiche-carte
+  .detail-place
+  :is(.note, .detail-place-where) {
+  color: rgb(255 255 255 / 78%);
+}
+
+/* Ordinateur : la carte à gauche, les tuiles à droite. */
+@media (min-width: 820px) {
+  html[data-moment] #modal.gallery-dialog .card-detail-controls.fiche-carte {
+    align-content: start;
+    padding: 16px 16px 22px 6px;
+  }
+}
+html[data-moment][data-theme] #modal .fiche-carte .detail-place .menu-list {
+  display: grid;
+  gap: 6px;
+  margin: 4px 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+html[data-moment][data-theme] #modal .fiche-carte .detail-place .menu-row {
+  border: 0;
+  border-radius: 16px;
+  background: rgb(255 255 255 / 10%);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+}
