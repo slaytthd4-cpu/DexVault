@@ -12,7 +12,7 @@ html[data-moment] #modal.gallery-dialog .card-detail-controls.fiche-carte {
   display: grid;
   gap: 12px;
   margin: 0;
-  padding: 14px 12px 22px;
+  padding: 16px 16px 24px;
   border: 0;
   border-radius: 0;
   background: none;
@@ -37,46 +37,70 @@ html[data-moment] #modal .fiche-carte :is(.fc-tile, .detail-place) {
   color: #fff;
 }
 
-/* 1. En haut, à côté de la série et du numéro : rareté et illustrateur en
-   petites pastilles sur la même ligne (elles passent à la ligne si besoin). */
+/* 1. En-tête : plus de bande sombre, le décor continue derrière (un léger
+   voile en haut garde le texte lisible). Ligne 1 : série + numéro ; ligne 2 :
+   rareté et illustrateur. Toutes les pastilles ont le même style de verre. */
+html[data-moment][data-theme] #modal.gallery-dialog .card-detail-heading {
+  padding: max(16px, env(safe-area-inset-top)) 76px 2px 16px;
+  border: 0;
+  background: linear-gradient(to bottom, rgb(6 12 32 / 50%), transparent);
+}
+html[data-moment][data-theme] #modal.gallery-dialog .card-detail-heading h2 {
+  margin: 0;
+  color: #fff;
+  font-size: 28px;
+  font-weight: 900;
+  line-height: 1.15;
+  text-shadow: 0 2px 12px rgb(0 0 0 / 45%);
+}
 html[data-moment] #modal.gallery-dialog .card-detail-heading .fc-sub {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px 8px;
-  margin: 4px 0 0;
+  gap: 6px;
+  margin: 6px 0 0;
   color: #fff;
-  font-size: 14px;
-  font-weight: 700;
+  font-size: 15px;
+  font-weight: 800;
+  text-shadow: 0 1px 8px rgb(0 0 0 / 45%);
 }
 html[data-moment]
   #modal.gallery-dialog
   .card-detail-heading
   .fc-sub
-  .card-number {
-  margin: 0;
+  > span:first-child {
+  margin-right: 2px;
 }
 html[data-moment] #modal .card-detail-heading .fc-meta {
-  display: contents;
+  display: flex;
+  flex-basis: 100%;
+  flex-wrap: wrap;
+  gap: 6px;
 }
+html[data-moment] #modal .card-detail-heading .fc-meta:empty {
+  display: none;
+}
+html[data-moment][data-theme] #modal .card-detail-heading .fc-sub .card-number,
 html[data-moment] #modal .card-detail-heading .fc-meta > :is(span, button) {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  min-height: 0;
+  min-height: 28px;
   margin: 0;
-  padding: 3px 10px;
-  border: 1px solid rgb(255 255 255 / 28%);
+  padding: 0 11px;
+  border: 1px solid rgb(255 255 255 / 35%);
   border-radius: 999px;
-  background: rgb(255 255 255 / 14%);
+  background: rgb(255 255 255 / 16%);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
   color: #fff;
   -webkit-text-fill-color: #fff;
   -webkit-text-stroke: 0;
   text-shadow: none;
   font: inherit;
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 800;
-  line-height: 1.4;
+  line-height: 1;
   text-decoration: none;
 }
 html[data-moment] #modal .card-detail-heading .fc-meta .rarity-mark b {
@@ -85,7 +109,41 @@ html[data-moment] #modal .card-detail-heading .fc-meta .rarity-mark b {
 }
 html[data-moment] #modal .card-detail-heading .fc-meta i {
   font-style: normal;
-  font-size: 11px;
+  font-size: 12px;
+}
+
+/* Ronds de la fiche (✕, ‹ ›) et compteur « 2 / 12 » : même verre que le
+   reste, au lieu des ronds bleu marine. */
+html[data-moment][data-theme] #modal.gallery-dialog > .close,
+html[data-moment][data-theme] #modal.gallery-dialog .step-arrow,
+html[data-moment][data-theme] #modal.gallery-dialog .gallery-index {
+  border: 1.5px solid var(--ds-glass-border);
+  background: var(--ds-glass-sheen), var(--ds-glass-tint);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
+  box-shadow: var(--ds-glass-shadow);
+  color: #fff;
+}
+html[data-moment][data-theme] #modal.gallery-dialog > .close {
+  top: max(14px, env(safe-area-inset-top));
+  right: 14px;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+}
+html[data-moment][data-theme] #modal.gallery-dialog .step-arrow {
+  width: 40px;
+  height: 40px;
+  font-size: 24px;
+}
+html[data-moment][data-theme] #modal.gallery-dialog .gallery-index {
+  margin: 12px auto 0;
+  padding: 5px 14px;
+  font-size: 13px;
+  font-weight: 800;
+}
+html[data-moment][data-theme] #modal.gallery-dialog .gallery-index span {
+  color: rgb(255 255 255 / 70%);
 }
 
 /* 2. Deux boutons sous la carte : ＋ Ajouter (pilule blanche, nombre
@@ -679,4 +737,49 @@ html[data-moment][data-theme] #modal .fiche-carte .detail-place .menu-row {
 /* Plus de ♡ dans l'en-tête (il est sous la carte) : le titre garde la place. */
 html[data-moment] #modal.gallery-dialog .card-detail-heading {
   padding-right: 70px;
+}
+
+/* Courbe : valeur du premier point calée à gauche, du dernier à droite,
+   pour qu'elles ne sortent jamais du cadre. */
+html[data-moment] #modal .fiche-carte .price-curve-value.start {
+  text-anchor: start;
+  transform: translateX(-8px);
+}
+html[data-moment] #modal .fiche-carte .price-curve-value.end {
+  text-anchor: end;
+  transform: translateX(8px);
+}
+
+/* Ordinateur : série, numéro, rareté et illustrateur tiennent sur une ligne. */
+@media (min-width: 820px) {
+  html[data-moment] #modal .card-detail-heading .fc-meta {
+    display: contents;
+  }
+}
+
+/* Trois chiffres seulement (pas de Reverse) : le dernier prend toute la
+   largeur au lieu de laisser un trou. */
+html[data-moment]
+  #modal
+  .fiche-carte
+  .detail-price-grid
+  > div:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+/* « Partager dans l'Espace Commu » : le même rouge en verre que le ❤️. */
+html[data-moment][data-theme] #modal .fiche-carte .detail-share {
+  min-height: 52px;
+  border: 1.5px solid rgb(255 255 255 / 45%);
+  background: linear-gradient(
+    135deg,
+    rgb(244 63 94 / 72%),
+    rgb(213 24 33 / 62%)
+  );
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  backdrop-filter: blur(18px) saturate(150%);
+  box-shadow: 0 12px 24px -14px rgb(213 24 33 / 90%);
+}
+html[data-moment] #modal .fiche-carte > .note {
+  text-shadow: 0 1px 6px rgb(0 0 0 / 60%);
 }
