@@ -448,29 +448,6 @@ html[data-theme="clair"] #modal.card-view #modalbody > .cardart {
 html[data-theme="clair"] .card-detail-heading p {
   color: #2d4377;
 }
-html[data-theme="clair"] #copy-dialog {
-  background: #f1f3f8;
-}
-html[data-theme="clair"] #copy-error {
-  color: #a52f0d;
-}
-html[data-theme="clair"] .copy-fields label,
-html[data-theme="clair"] .copy-field {
-  color: #2c4174;
-}
-html[data-theme="clair"] .copy-fields :is(input, select, textarea) {
-  border: 1px solid #d5dceb;
-  background: #f2f4f9;
-  color: #17223b;
-}
-html[data-theme="clair"] .copy-stepper button {
-  border: 1px solid #d5dceb;
-  background: #e9edf4;
-  color: #17223b;
-}
-html[data-theme="clair"] .copy-more summary {
-  color: #17223b;
-}
 html[data-theme="clair"] .illustrator-tile {
   background: linear-gradient(160deg, #e6eaf3, #f2f4f8);
 }
