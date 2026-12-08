@@ -23,6 +23,28 @@ function chooseBinderCards() {
     "Cartes",
   );
 }
+// Ajout multiple : on passe tout de suite en sélection (plus de fenêtre au
+// départ). La destination se choisit dans la barre du bas ; la dernière
+// choisie est reprise la fois suivante, le temps de la visite.
+let lastBulkDestination = null;
+function bulkDestinations() {
+  const targets = [
+    { key: "inventory", name: "Inventaire" },
+    ...state.binders.map(({ id, name, icon }) => ({
+      key: "binder-slot",
+      id,
+      name,
+      icon,
+      slot: 0,
+    })),
+    ...state.wishes.map(({ id, name }) => ({ key: "wishes", id, name })),
+  ];
+  if (!state.wishes.length) targets.push({ key: "wishes", name: "À trouver" });
+  return targets;
+}
+function sameDestination(a, b) {
+  return !!a && !!b && a.key === b.key && (a.id || "") === (b.id || "");
+}
 function startBulkSelection() {
   function begin(target) {
     if (page === "Mes cartes") openCatalog("", null, "Cartes");
@@ -30,35 +52,68 @@ function startBulkSelection() {
     render();
   }
   if (context) return begin(context);
-  const targets = [
-    { key: "inventory", name: "Inventaire" },
-    ...state.wishes.map(({ id, name }) => ({ key: "wishes", id, name })),
-    ...state.binders.map(({ id, name }) => ({
-      key: "binder-slot",
-      id,
-      name,
-      slot: 0,
-    })),
-  ];
-  if (!state.wishes.length) targets.push({ key: "wishes", name: "À trouver" });
-  const group = (key, label) => {
-    const options = targets
-      .map((target, i) =>
-        target.key === key
-          ? `<option value="${i}">${esc(target.name)}</option>`
-          : "",
-      )
+  const targets = bulkDestinations();
+  begin(
+    targets.find((t) => sameDestination(t, lastBulkDestination)) || targets[0],
+  );
+}
+// Barre du bas de la sélection (catalog/view.js).
+function bulkBar() {
+  const locked = !!context?.multiple && bulkTarget === context;
+  const icon = (target) =>
+    target.key === "binder-slot"
+      ? `<img src="${binderIconSrc(binderIcons.has(target.icon) ? target.icon : "poke-ball")}" alt="" width="28" height="28">`
+      : `<span class="bulk-dest-icon" aria-hidden="true">${target.key === "wishes" ? "♡" : "▤"}</span>`;
+  const dest = `${icon(bulkTarget)}<span class="bulk-dest-name">${esc(bulkTarget.name)}</span>`;
+  return `<div class="bulk-bar"><div class="bulk-row"><strong id="bulkcount" role="status"></strong><button type="button" id="bulkclear">Tout retirer</button></div><div class="bulk-row">${
+    locked
+      ? `<span class="bulk-dest locked">${dest}</span>`
+      : `<button type="button" class="bulk-dest" id="bulkdest" aria-label="Changer la destination : ${esc(bulkTarget.name)}">${dest}<span class="bulk-dest-caret" aria-hidden="true">▾</span></button>`
+  }<button class="primary" type="button" id="bulkconfirm">Ajouter</button></div></div>`;
+}
+function bindBulkBar() {
+  if (!$(".bulk-bar")) return;
+  $("#bulkclear").onclick = () => {
+    selectedCards.clear();
+    updateBulkSelection();
+  };
+  $("#bulkconfirm").onclick = confirmBulkSelection;
+  if ($("#bulkdest")) $("#bulkdest").onclick = chooseBulkDestination;
+  updateBulkSelection();
+}
+function chooseBulkDestination() {
+  const targets = bulkDestinations();
+  const option = (target, i) =>
+    `<button type="button" class="dest-option" data-dest="${i}" aria-pressed="${sameDestination(target, bulkTarget)}">${
+      target.key === "binder-slot"
+        ? `<img src="${binderIconSrc(binderIcons.has(target.icon) ? target.icon : "poke-ball")}" alt="" width="32" height="32">`
+        : `<span class="bulk-dest-icon" aria-hidden="true">${target.key === "wishes" ? "♡" : "▤"}</span>`
+    }<span>${esc(target.name)}</span></button>`;
+  const group = (key, title) => {
+    const items = targets
+      .map((t, i) => (t.key === key ? option(t, i) : ""))
       .join("");
-    return options ? `<optgroup label="${label}">${options}</optgroup>` : "";
+    return items
+      ? `<section class="dest-group"><h3>${title}</h3><div class="dest-list">${items}</div></section>`
+      : "";
   };
-  modal(`<h2>Ajout multiple</h2><label for="bulk-destination">Où ajouter les cartes ?</label>
-    <select id="bulk-destination"><option value="0">Inventaire</option>${group("wishes", "Listes de souhaits")}${group("binder-slot", "Classeurs")}</select>
-    <button class="primary" type="button" id="bulk-start">Choisir les cartes</button>`);
-  $("#bulk-start").onclick = () => {
-    const target = targets[Number($("#bulk-destination").value)];
-    closeModal();
-    begin(target);
-  };
+  modal(
+    `<h2>Ajouter dans…</h2><div class="dest-picker">${group("inventory", "Ma collection")}${group("binder-slot", "Classeurs")}${group("wishes", "Souhaits")}</div>`,
+  );
+  document.querySelectorAll("[data-dest]").forEach(
+    (button) =>
+      (button.onclick = () => {
+        const target = targets[Number(button.dataset.dest)];
+        // Changer de destination garde les cartes déjà choisies.
+        bulkTarget = target;
+        lastBulkDestination = target;
+        closeModal();
+        $(".bulk-bar")?.replaceWith(
+          document.createRange().createContextualFragment(bulkBar()),
+        );
+        bindBulkBar();
+      }),
+  );
 }
 function bulkToggle(id) {
   if (selectedCards.has(id)) selectedCards.delete(id);
@@ -86,10 +141,14 @@ function updateBulkSelection(id) {
   const size = selectedCards.size;
   const count = $("#bulkcount");
   if (count)
-    count.textContent =
-      size + (size > 1 ? " cartes sélectionnées" : " carte sélectionnée");
-  if ($("#bulkconfirm")) $("#bulkconfirm").disabled = size === 0;
-  if ($("#bulkclear")) $("#bulkclear").disabled = size === 0;
+    count.textContent = size
+      ? size + (size > 1 ? " cartes choisies" : " carte choisie")
+      : "Aucune carte choisie";
+  if ($("#bulkconfirm")) {
+    $("#bulkconfirm").disabled = size === 0;
+    $("#bulkconfirm").textContent = size ? `Ajouter (${size})` : "Ajouter";
+  }
+  if ($("#bulkclear")) $("#bulkclear").hidden = size === 0;
 }
 function finishBulkSelection() {
   setBulkTarget(null);
@@ -108,6 +167,7 @@ function finishBulkSelection() {
 async function confirmBulkSelection() {
   if (!bulkTarget || CollectionSync.busy || !ready || !selectedCards.size)
     return;
+  if (bulkTarget !== context) lastBulkDestination = bulkTarget;
   const cards = [...selectedCards].map((id) => byCard.get(id));
   if (cards.some((c) => !c))
     return toast("Le catalogue a changé. Rouvre la sélection.");
@@ -157,17 +217,66 @@ function confirmBinderSelection(cards) {
       available.set(copy.cardId, copy);
   const allOwned = cards.every((card) => available.has(card.id));
   const quantity = cards.length + (cards.length === 1 ? " carte" : " cartes");
+  let kind = "new",
+    variant = "non précisée";
+  const chips = (name, options, current) =>
+    options
+      .map(
+        ([value, label, disabled]) =>
+          `<button type="button" class="bulk-choice" data-${name}="${esc(value)}" aria-pressed="${value === current}" ${disabled ? "disabled" : ""}>${label}</button>`,
+      )
+      .join("");
   modal(
-    `<h2>Ajouter ${quantity}</h2><p class="note">${esc(b.name)} · Dans l’ordre de sélection, à partir de la page ${Math.floor(target.slot / b.pageSize) + 1}.${plan.extraPages ? " Pages supplémentaires : " + plan.extraPages + "." : ""}</p><label for="bulkkind">Ajouter comme</label><select id="bulkkind"><option value="new">Exemplaires possédés (+1 par carte)</option><option value="existing" ${allOwned ? "" : "disabled"}>Ranger depuis mon inventaire${allOwned ? "" : " (cartes indisponibles)"}</option><option value="reserve">Cartes manquantes · réserver les places</option></select><label for="bulkvariant">Version pour cette sélection</label><select id="bulkvariant"><option value="non précisée">Non précisée</option><option>Normale</option><option>Holographique</option><option>Reverse</option></select><button class="primary" id="bulkplace">Placer ${quantity} dans le classeur</button><button class="secondary" id="bulkcancel">Revenir à la sélection</button>`,
+    `<h2>Ajouter ${quantity}</h2><div class="dest-picker"><p class="bulk-place-note">${esc(b.name)} · page ${Math.floor(target.slot / b.pageSize) + 1}${plan.extraPages ? ` · +${plan.extraPages} page${plan.extraPages > 1 ? "s" : ""}` : ""}</p>
+    <section class="dest-group"><h3>Ces cartes</h3><div class="bulk-choices stacked">${chips(
+      "kind",
+      [
+        [
+          "new",
+          "<strong>Je les ai</strong><small>+1 exemplaire par carte</small>",
+        ],
+        [
+          "existing",
+          `<strong>Ranger mes cartes à ranger</strong><small>${allOwned ? "Sans en ajouter" : "Pas toutes dans mes cartes à ranger"}</small>`,
+          !allOwned,
+        ],
+        [
+          "reserve",
+          "<strong>Je les cherche</strong><small>Réserver les places</small>",
+        ],
+      ],
+      kind,
+    )}</div></section>
+    <section class="dest-group" id="bulkversion"><h3>Version</h3><div class="bulk-choices">${chips(
+      "variant",
+      [
+        ["non précisée", "Non précisée"],
+        ["Normale", "Normale"],
+        ["Holographique", "Holo"],
+        ["Reverse", "Reverse"],
+      ],
+      variant,
+    )}</div></section>
+    <button class="primary" id="bulkplace">Placer ${quantity}</button></div>`,
   );
-  $("#bulkkind").onchange = () => {
-    $("#bulkvariant").disabled = $("#bulkkind").value === "existing";
+  $(".dest-picker").onclick = (e) => {
+    const chip = e.target.closest(".bulk-choice");
+    if (!chip || chip.disabled) return;
+    if (chip.dataset.kind) kind = chip.dataset.kind;
+    if (chip.dataset.variant) variant = chip.dataset.variant;
+    for (const b of document.querySelectorAll(".bulk-choice"))
+      b.setAttribute(
+        "aria-pressed",
+        String(
+          b.dataset.kind
+            ? b.dataset.kind === kind
+            : b.dataset.variant === variant,
+        ),
+      );
+    $("#bulkversion").hidden = kind === "existing";
   };
-  $("#bulkcancel").onclick = closeModal;
   $("#bulkplace").onclick = async () => {
     if (CollectionSync.busy) return;
-    const kind = $("#bulkkind").value,
-      variant = $("#bulkvariant").value;
     if (kind === "new" && state.cards.length + cards.length > 40000)
       return toast("Ta collection a atteint sa capacité maximale.");
     const before = celebrationSnapshot(cards);
