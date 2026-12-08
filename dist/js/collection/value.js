@@ -178,7 +178,7 @@ const euros = new Intl.NumberFormat("fr-FR", {
 
 const VALUE_TOP_SHOWN = 5;
 // Valeur de la collection (en-tête) ; avec `hosts`, remplit aussi le top des
-// cartes, la valeur des extensions et les notes de la page Statistiques.
+// cartes et la valeur des extensions de la page Statistiques.
 function renderCollectionValue(section, hosts = {}) {
   const ids = state.cards.filter((r) => r.cardId).map((r) => r.cardId);
   const draw = () => {
@@ -200,8 +200,6 @@ function renderCollectionValue(section, hosts = {}) {
     }`;
     if (hosts.top) drawValueTop(hosts.top, v);
     if (hosts.sets) drawStatsSets(hosts.sets, v.sets);
-    if (hosts.notes)
-      hosts.notes.innerHTML = `<p class="note stats-source">Cote Cardmarket du jour · estimation indicative</p>`;
   };
   if (ids.every((id) => marketPrices.has(id))) return draw();
   if (hosts.top)

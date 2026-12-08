@@ -1,72 +1,30 @@
-/* Page de présentation publique (dist/presentation.html), servie sur « / »
-   aux visiteurs sans compte. Indépendante des styles de l'appli : clair par
-   défaut (blanc, bleu, rouge), sombre en bleu nuit selon le réglage gardé par
-   core/preferences.js (html[data-theme]). Les couleurs suivent les variables
-   --ds-… de css/theme.css (bleu --ds-color-accent, rouge --ds-color-error),
-   reprises ici car la page ne charge pas les styles de l'appli. Textes et
-   boutons : contraste de 4,5:1 au moins (WCAG AA) dans les deux thèmes. */
-html[data-theme="clair"] {
-  --lp-bg: #ffffff;
-  --lp-soft: #f2f6ff;
-  --lp-panel: #ffffff;
-  --lp-line: #dbe4f3;
-  --lp-ink: #13204a;
-  --lp-muted: #415177;
-  --lp-accent: #1463e6;
-  --lp-accent-deep: #0f4fd0;
-  --lp-red: #d51821;
-  --lp-primary: linear-gradient(135deg, #1463e6, #0f4fd0);
-  --lp-primary-ink: #ffffff;
-  --lp-hero-art: url("../img/entetes/hall.webp");
-  --lp-hero-veil: linear-gradient(
-    180deg,
-    #ffffffb8 0%,
-    #ffffffe6 55%,
-    #ffffff 100%
-  );
-  --lp-shadow: 0 18px 40px #13204a24;
-  --lp-kicker-mix: 7%;
-  color-scheme: light;
-}
-html[data-theme="sombre"] {
-  --lp-bg: #0a1629;
-  --lp-soft: #0e1d36;
-  --lp-panel: #13223b;
-  --lp-line: #2a3b5a;
-  --lp-ink: #f5f8ff;
-  --lp-muted: #b7c5dd;
-  --lp-accent: #5ab0ff;
-  --lp-accent-deep: #2f7bff;
-  --lp-red: #ff5a63;
-  --lp-primary: linear-gradient(110deg, #168dff 0%, #18cbd5 48%, #39ed98 100%);
-  --lp-primary-ink: #031b25;
-  --lp-hero-art: url("../img/entetes/hall-nuit.webp");
-  --lp-hero-veil: linear-gradient(
-    180deg,
-    #0a1629a6 0%,
-    #0a1629e0 55%,
-    #0a1629 100%
-  );
-  --lp-shadow: 0 18px 40px #00000066;
-  --lp-kicker-mix: 16%;
-  color-scheme: dark;
-}
-
-* {
-  box-sizing: border-box;
-}
+/* Pages publiques sans compte : présentation (dist/presentation.html, servie
+   sur « / »), confidentialité et suppression du compte. Même style que la
+   connexion (maquette DexVault) : décor du hall en plein écran, jour ou nuit
+   (html[data-moment], js/core/preferences.js), tuiles en verre de
+   css/verre.css (variables --ds-glass-…), texte blanc, bouton principal rouge
+   DexVault et bouton secondaire blanc. */
 body.lp {
+  --lp-red: #d51821;
+  --lp-ink: #13204a;
+  --lp-muted: rgb(255 255 255 / 86%);
+  --decor: url("../img/entetes/hall.webp?v=1");
   margin: 0;
-  background: var(--lp-bg);
-  color: var(--lp-ink);
+  min-height: 100svh;
+  /* Sans le script des préférences : le décor directement sur la page. */
+  background: #0e1c34 var(--decor) center / cover no-repeat;
+  color: #fff;
   font:
-    500 17px/1.55 Nunito,
+    600 17px/1.55 Nunito,
     system-ui,
     sans-serif;
   -webkit-text-size-adjust: 100%;
 }
-.lp img {
-  max-width: 100%;
+html[data-moment="nuit"] body.lp {
+  --decor: url("../img/entetes/hall-nuit.webp?v=1");
+}
+* {
+  box-sizing: border-box;
 }
 .lp a {
   color: inherit;
@@ -78,261 +36,201 @@ body.lp {
   line-height: 1.15;
   font-weight: 900;
 }
-
-/* Images clair / sombre des captures de l'appli. */
-html[data-theme="clair"] .lp-night,
-html[data-theme="sombre"] .lp-day {
-  display: none;
+.lp :is(h1, h2, .lp-tagline, .lp-footer) {
+  text-shadow: var(--ds-text-shadow);
 }
 
-/* En-tête */
-.lp-top {
-  position: sticky;
-  top: 0;
-  z-index: 5;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 10px max(16px, calc((100% - 1120px) / 2));
-  padding-top: max(10px, env(safe-area-inset-top));
-  background: color-mix(in srgb, var(--lp-bg) 86%, transparent);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--lp-line);
-}
-.lp-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 22px;
-  font-weight: 900;
-  text-decoration: none;
+/* Tuile en verre (maquette). */
+.lp-glass {
+  border: 1.5px solid var(--ds-glass-border);
+  border-radius: var(--ds-radius-glass);
+  background: var(--ds-glass-sheen), var(--ds-glass-tint);
+  -webkit-backdrop-filter: var(--ds-glass-blur);
+  backdrop-filter: var(--ds-glass-blur);
+  box-shadow: var(--ds-glass-shadow);
+  color: #fff;
 }
 
-/* Boutons */
+/* Boutons : blanc (Se connecter) et rouge DexVault (Créer un compte). */
 .lp-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 48px;
-  padding: 12px 22px;
-  border-radius: 999px;
-  font-weight: 800;
+  min-height: 52px;
+  padding: 14px 24px;
+  border-radius: 18px;
+  font-size: 17px;
+  font-weight: 900;
   text-decoration: none;
   text-align: center;
+  box-shadow: 0 10px 20px -10px rgb(0 0 0 / 60%);
   transition:
     transform 0.15s,
     filter 0.15s;
 }
 .lp-button:hover {
-  filter: brightness(1.08);
+  filter: brightness(1.06);
   transform: translateY(-1px);
 }
 .lp-button:focus-visible {
-  outline: 3px solid var(--lp-accent);
+  outline: 3px solid #fff;
   outline-offset: 3px;
 }
-.lp a.lp-primary {
-  background: var(--lp-primary);
-  color: var(--lp-primary-ink);
-  box-shadow: 0 8px 22px color-mix(in srgb, var(--lp-accent) 25%, transparent);
+.lp a.lp-white {
+  background: #fff;
+  color: var(--lp-ink);
 }
-.lp a.lp-ghost {
-  border: 2px solid var(--lp-accent);
-  color: var(--lp-accent);
-  background: var(--lp-bg);
+.lp a.lp-red {
+  background: var(--lp-red);
+  color: #fff;
 }
 .lp-small {
-  min-height: 40px;
-  padding: 8px 16px;
+  min-height: 44px;
+  padding: 8px 18px;
   font-size: 15px;
+  border-radius: 14px;
 }
 
-/* Haut de page */
+/* ---------- Présentation : le premier écran reprend l'entrée de la
+   maquette (logo, nom, « Ta collection. Ta communauté. », deux boutons). */
 .lp-hero {
-  display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-  align-items: center;
-  gap: 32px;
-  padding: 56px max(16px, calc((100% - 1120px) / 2)) 48px;
-  background:
-    var(--lp-hero-veil),
-    var(--lp-hero-art) center top / cover no-repeat;
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 460px);
+  min-height: 100svh;
+  margin: 0 auto;
+  padding: max(54px, env(safe-area-inset-top)) 20px
+    max(34px, env(safe-area-inset-bottom));
+  gap: 16px;
 }
-.lp-kicker {
-  display: inline-block;
-  margin: 0 0 14px;
-  padding: 4px 12px;
-  border-radius: 999px;
-  background: color-mix(
-    in srgb,
-    var(--lp-red) var(--lp-kicker-mix),
-    var(--lp-bg)
-  );
-  color: var(--lp-red);
-  font-size: 14px;
-  font-weight: 800;
+.lp-hero-brand {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-align: center;
+}
+.lp-logo {
+  width: 104px;
+  height: 104px;
+  filter: drop-shadow(0 10px 18px rgb(5 20 60 / 50%));
 }
 .lp-hero h1 {
-  font-size: clamp(38px, 6vw, 62px);
-  letter-spacing: -0.02em;
+  font-size: 40px;
+  letter-spacing: -0.5px;
 }
-.lp-lead {
-  max-width: 34em;
-  margin: 18px 0 26px;
-  color: var(--lp-muted);
-  font-size: clamp(17px, 2.2vw, 20px);
+.lp-tagline {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
 }
-.lp-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
+.lp .lp-tagline {
+  text-shadow:
+    0 1px 3px rgb(0 0 0 / 70%),
+    var(--ds-text-shadow);
 }
-.lp-center {
-  justify-content: center;
+.lp-hero-actions {
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+  border-radius: 30px;
+}
+
+/* ---------- Sections sous le premier écran ---------- */
+.lp-section {
+  width: min(100%, 1040px);
+  margin: 0 auto;
+  padding: 40px 16px;
+}
+.lp-section h2 {
+  margin-bottom: 20px;
+  font-size: clamp(28px, 4vw, 38px);
+  text-align: center;
 }
 .lp-facts {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 22px;
-  margin: 26px 0 0;
+  justify-content: center;
+  gap: 10px;
+  margin: 0 0 20px;
   padding: 0;
   list-style: none;
-  color: var(--lp-muted);
   font-size: 15px;
 }
+.lp-facts li {
+  padding: 8px 16px;
+  border-radius: 999px;
+}
 .lp-facts b {
-  color: var(--lp-ink);
   font-weight: 900;
 }
-.lp-hero-phones {
-  position: relative;
-  min-height: 520px;
-}
-.lp-phone {
+.lp-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
   margin: 0;
-  overflow: hidden;
-  border: 8px solid #13204a;
-  border-radius: 34px;
-  background: #13204a;
-  box-shadow: var(--lp-shadow);
-  aspect-ratio: 540 / 919;
-}
-.lp-phone img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.lp-hero-phones .lp-phone {
-  position: absolute;
-  width: min(270px, 48%);
-}
-.lp-phone-front {
-  left: 8%;
-  top: 0;
-  z-index: 1;
-}
-.lp-phone-back {
-  right: 6%;
-  top: 46px;
-  transform: rotate(5deg);
-  opacity: 0.96;
-}
-
-/* Sections */
-.lp-section {
-  padding: 56px max(16px, calc((100% - 1120px) / 2));
-}
-.lp-section h2 {
-  margin-bottom: 28px;
-  font-size: clamp(28px, 4vw, 40px);
-  text-align: center;
-}
-/* Fonctions : une vraie capture de l'appli par ligne, côtés alternés. */
-.lp-row {
-  display: grid;
-  grid-template-columns: 270px minmax(0, 1fr);
-  align-items: center;
-  gap: 64px;
-  max-width: 880px;
-  margin: 0 auto;
-}
-.lp-row + .lp-row {
-  margin-top: 56px;
-}
-.lp-row:nth-of-type(even) {
-  grid-template-columns: minmax(0, 1fr) 270px;
-}
-.lp-row:nth-of-type(even) .lp-phone {
-  order: 2;
-}
-.lp-row-text h3 {
-  font-size: clamp(24px, 3vw, 32px);
-}
-.lp-row-text p {
-  max-width: 26em;
-  margin: 12px 0 0;
-  color: var(--lp-muted);
-  font-size: 18px;
-}
-.lp-extras {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px;
-  max-width: 880px;
-  margin: 72px auto 0;
   padding: 0;
   list-style: none;
 }
-.lp-extras li {
-  display: flex;
-  align-items: flex-start;
-  gap: 16px;
+.lp-tiles li {
   padding: 22px;
-  border: 1px solid var(--lp-line);
-  border-radius: 20px;
-  background: var(--lp-panel);
 }
-.lp-extras h3 {
-  margin-bottom: 6px;
-  font-size: 19px;
+.lp-tiles h3 {
+  margin: 14px 0 6px;
+  font-size: 20px;
 }
-.lp-extras p {
+.lp-tiles p {
   margin: 0;
   color: var(--lp-muted);
   font-size: 16px;
 }
 .lp-glyph {
-  flex: none;
-  width: 48px;
-  height: 48px;
-  padding: 10px;
-  border-radius: 14px;
-  background: var(--lp-soft);
-  color: var(--lp-accent);
+  display: block;
+  width: 52px;
+  height: 52px;
+  padding: 12px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 18%);
+  color: #fff;
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.6;
+  stroke-width: 1.7;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
 /* Fin de page */
-.lp-end {
+.lp-end-box {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 28px 22px;
+  border-radius: 30px;
   text-align: center;
-  background: var(--lp-soft);
 }
-.lp-end p {
-  max-width: 34em;
-  margin: -12px auto 24px;
-  color: var(--lp-muted);
+.lp-end-box h2 {
+  font-size: clamp(24px, 3.4vw, 30px);
 }
+.lp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+.lp-actions .lp-button {
+  flex: 1 1 200px;
+}
+
+/* Pied de page : liens et mentions, posés dans une bande de verre. */
 .lp-footer {
-  padding: 26px max(16px, calc((100% - 1120px) / 2));
-  padding-bottom: max(26px, env(safe-area-inset-bottom));
-  border-top: 1px solid var(--lp-line);
+  width: min(100% - 32px, 1040px);
+  margin: 16px auto max(20px, env(safe-area-inset-bottom));
+  padding: 18px 20px;
+  border-radius: 22px;
+  background: var(--ds-glass-tint);
+  -webkit-backdrop-filter: var(--ds-glass-blur);
+  backdrop-filter: var(--ds-glass-blur);
   color: var(--lp-muted);
   font-size: 13px;
   text-align: center;
@@ -341,12 +239,55 @@ html[data-theme="sombre"] .lp-day {
   max-width: 46em;
   margin: 0 auto;
 }
+.lp-footer p + p {
+  margin-top: 8px;
+}
+.lp-footer a {
+  color: #fff;
+  font-weight: 800;
+}
 
-/* Pages de texte : confidentialité, suppression du compte */
+/* ---------- Pages de texte : confidentialité, suppression du compte ---------- */
+.lp-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: min(100% - 32px, 1040px);
+  margin: max(14px, env(safe-area-inset-top)) auto 0;
+}
+.lp-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 22px;
+  font-weight: 900;
+  text-decoration: none;
+  text-shadow: var(--ds-text-shadow);
+}
+.lp-brand img {
+  width: 40px;
+  height: 40px;
+  filter: drop-shadow(0 6px 10px rgb(5 20 60 / 45%));
+}
 .lp-legal {
   max-width: 46em;
-  margin: 0 auto;
-  padding: 40px 16px 56px;
+  margin: 16px auto 0;
+  padding: clamp(22px, 5vw, 40px);
+  border: 1.5px solid var(--ds-glass-border);
+  border-radius: var(--ds-radius-glass);
+  /* Verre plus opaque pour lire un long texte. */
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 12%), rgb(255 255 255 / 4%)),
+    rgb(14 28 52 / 82%);
+  -webkit-backdrop-filter: var(--ds-glass-blur);
+  backdrop-filter: var(--ds-glass-blur);
+  box-shadow: var(--ds-glass-shadow);
+}
+html[data-moment="nuit"] .lp-legal {
+  background:
+    linear-gradient(180deg, rgb(150 170 255 / 10%), rgb(150 170 255 / 3%)),
+    rgb(6 12 32 / 88%);
 }
 .lp-legal h1 {
   font-size: clamp(30px, 5vw, 42px);
@@ -360,7 +301,7 @@ html[data-theme="sombre"] .lp-day {
   color: var(--lp-muted);
 }
 .lp-legal b {
-  color: var(--lp-ink);
+  color: #fff;
 }
 .lp-legal ul,
 .lp-legal ol {
@@ -369,106 +310,63 @@ html[data-theme="sombre"] .lp-day {
 .lp-legal li + li {
   margin-top: 8px;
 }
-.lp-legal a,
-.lp-footer a {
-  color: var(--lp-accent);
-  font-weight: 700;
+.lp-legal a {
+  color: #fff;
+  font-weight: 800;
 }
 .lp-legal-date {
   margin-top: 8px;
   font-size: 14px;
 }
-.lp-footer p + p {
-  margin-top: 8px;
-}
 
-/* Ordinateur : le haut de page occupe tout le premier écran, sous l'en-tête. */
-@media (min-width: 901px) and (min-height: 600px) {
-  .lp-hero {
-    min-height: min(calc(100svh - 65px), 860px);
-  }
-}
-
-/* Tablette */
+/* Ordinateur et tablette : deux colonnes de tuiles sur tablette. */
 @media (max-width: 900px) {
-  .lp-row,
-  .lp-row:nth-of-type(even) {
-    grid-template-columns: 220px minmax(0, 1fr);
-    gap: 40px;
-  }
-  .lp-row:nth-of-type(even) {
-    grid-template-columns: minmax(0, 1fr) 220px;
+  .lp-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 /* Téléphone */
-@media (max-width: 650px) {
+@media (max-width: 600px) {
   body.lp {
     font-size: 16px;
   }
-  .lp-hero {
+  .lp-tiles {
     grid-template-columns: 1fr;
-    gap: 8px;
-    padding-top: 36px;
-    padding-bottom: 24px;
-    text-align: center;
   }
-  .lp-lead {
-    margin-inline: auto;
+  .lp-tiles li {
+    display: grid;
+    grid-template-columns: 52px minmax(0, 1fr);
+    column-gap: 14px;
+    padding: 18px;
+  }
+  .lp-tiles .lp-glyph {
+    grid-row: span 2;
+  }
+  .lp-tiles h3 {
+    margin: 2px 0 4px;
+    font-size: 18px;
+  }
+  .lp-tiles p {
+    font-size: 15px;
+  }
+  .lp-section {
+    padding-block: 28px;
   }
   .lp-actions {
     flex-direction: column;
   }
   .lp-actions .lp-button {
-    width: 100%;
+    flex: none;
   }
-  .lp-facts {
-    justify-content: center;
-  }
-  /* Hauteur des deux téléphones (le second, décalé de 30 px et incliné), sans
-     vide en dessous. */
-  .lp-hero-phones {
-    --lp-hero-phone: min(210px, 52vw);
-    min-height: 0;
-    height: calc(var(--lp-hero-phone) * 919 / 540 + 48px);
-    margin-top: 18px;
-  }
-  .lp-hero-phones .lp-phone {
-    width: var(--lp-hero-phone);
-  }
-  .lp-phone-front {
-    left: 12%;
-  }
-  .lp-phone-back {
-    right: 8%;
-    top: 30px;
-  }
-  /* Une ligne par fonction : le texte d'abord, la capture dessous. */
-  .lp-row,
-  .lp-row:nth-of-type(even) {
-    grid-template-columns: 1fr;
-    gap: 22px;
-    text-align: center;
-  }
-  .lp-row .lp-phone,
-  .lp-row:nth-of-type(even) .lp-phone {
-    order: 2;
-    width: min(240px, 64vw);
-    margin: 0 auto;
-  }
-  .lp-row-text p {
-    margin-inline: auto;
-    font-size: 17px;
-  }
-  .lp-row + .lp-row {
-    margin-top: 48px;
-  }
-  .lp-extras {
-    grid-template-columns: 1fr;
-    margin-top: 48px;
-  }
-  .lp-section {
-    padding-block: 42px;
+}
+
+/* Navigateurs sans flou : verre plus opaque (comme css/verre.css). */
+@supports not (
+  (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
+) {
+  .lp-footer {
+    background: rgb(14 28 52 / 86%);
   }
 }
 

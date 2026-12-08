@@ -177,27 +177,19 @@ function drawDoubles(pricesLoading) {
       list
         .map((g) => {
           const card = g.card,
-            urls = marketUrls(card),
-            rarity = cardRarities().get(card.id),
             version = plainVersion(g.variant),
             placed = g.records.filter((r) => r.binder).length;
+          // Maquette : la carte, son nom, ce qu'on a en trop et sa cote ; un
+          // seul bouton. Cardmarket, Vinted et eBay sont dans la fiche (toucher
+          // la carte l'ouvre).
           return `<li class="dbl-row">
           <button type="button" class="dbl-art" data-double-card="${esc(card.id)}" aria-label="Voir ${esc(card.name)}">${art(card)}<span class="dbl-qty" aria-hidden="true">×${g.qty}</span></button>
           <div class="dbl-info">
             <b>${esc(card.name)}</b>
             <small>${esc(card.setName)} · ${cardNumber(card)}${version ? " · " + esc(version) : ""}</small>
-            ${rarity && rarity !== "Sans Rareté" ? `<small class="dbl-rarity">${raritySymbol(rarity, card.setId)} ${esc(rarityLabel(rarity))}</small>` : ""}
             <span class="dbl-tags"><span class="dbl-extra">${g.extra} en trop</span>${placed ? `<span class="dbl-placed">${placed} en classeur</span>` : ""}</span>
           </div>
-          <div class="dbl-value">${g.priced ? `<b>${money(g.value)}</b>` : '<span class="muted">Sans cote</span>'}${g.extra > 1 && g.priced && !pricesLoading ? `<small>${euros.format(g.value / g.priced)} l’unité</small>` : ""}</div>
-          <div class="dbl-actions">
-            <div class="dbl-markets" role="group" aria-label="Vendre sur">
-              <a class="cardmarket" href="${esc(urls.cardmarket)}" target="_blank" rel="noopener noreferrer" aria-label="Cardmarket (nouvel onglet)">Cardmarket</a>
-              <a class="vinted" href="${esc(urls.vinted)}" target="_blank" rel="noopener noreferrer" aria-label="Vinted (nouvel onglet)">Vinted</a>
-              <a class="ebay" href="${esc(urls.ebay)}" target="_blank" rel="noopener noreferrer" aria-label="eBay (nouvel onglet)">eBay</a>
-            </div>
-            <button type="button" class="dbl-sold" data-double-sold="${esc(g.key)}">Vendue / échangée</button>
-          </div>
+          <div class="dbl-side"><span class="dbl-value">${g.priced ? `<b>${money(g.value)}</b>` : '<span class="muted">Sans cote</span>'}</span><button type="button" class="dbl-sold" data-double-sold="${esc(g.key)}">Vendue</button></div>
         </li>`;
         })
         .join("") ||
@@ -247,10 +239,10 @@ async function markDoubleSold(button, groups, pricesLoading) {
     const where = binder
       ? `du classeur « ${esc(binder.name)} »${index >= 0 ? `, page ${Math.floor(index / binder.pageSize) + 1}` : ""}`
       : "de son classeur";
-    modal(`<div class="auth-panel"><h2>Retirer une carte d’un classeur ?</h2>
-      <p>Tous tes exemplaires de <strong>${esc(group.card.name)}</strong> sont rangés. Celui ${where} sera retiré de ta collection.</p>
-      <button class="secondary" id="sold-cancel" type="button">Annuler</button>
-      <button class="secondary reset-link" id="sold-confirm" type="button">Retirer du classeur</button></div>`);
+    modal(`<div class="pop"><h2>Retirer du classeur ?</h2>
+      <p class="pop-text">Ton exemplaire de <strong>${esc(group.card.name)}</strong> ${where} sera retiré de ta collection.</p>
+      <div class="pop-actions"><button class="pop-btn" id="sold-cancel" type="button">Annuler</button>
+      <button class="pop-btn danger" id="sold-confirm" type="button">Retirer</button></div></div>`);
     $("#sold-cancel").onclick = closeModal;
     $("#sold-confirm").onclick = async () => {
       closeModal();
@@ -265,7 +257,7 @@ async function markDoubleSold(button, groups, pricesLoading) {
     setTimeout(() => {
       if (!button.isConnected) return;
       button.dataset.confirm = "";
-      button.textContent = "Vendue / échangée";
+      button.textContent = "Vendue";
       button.classList.remove("confirm");
     }, 3000);
     return;

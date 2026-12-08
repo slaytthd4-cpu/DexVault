@@ -1,0 +1,531 @@
+/* ---------- Derniers écrans de la collection (maquette) ----------
+   Galerie, Séries, Mes doubles, Statistiques, page d'un classeur, scanner
+   et Ajout multiple : tuiles de verre sur le décor, rien de posé sur les
+   cartes, des boutons simples.
+   Chargée après fenetres.css, avant cartes.css (qui reste la dernière). */
+
+/* ---------- Galerie : une tuile de verre par carte ---------- */
+html[data-moment][data-theme] .art-tiles .cardtile:not(.selected-card) {
+  display: flex;
+  flex-direction: column;
+  padding: 6px 6px 8px;
+  border: 1px solid var(--ds-glass-line);
+  border-radius: 18px;
+  background: var(--ds-glass-sheen), var(--ds-glass-tint);
+  -webkit-backdrop-filter: var(--ds-glass-blur);
+  backdrop-filter: var(--ds-glass-blur);
+}
+html[data-moment][data-theme] .art-tiles .cardtile.selected-card {
+  padding: 6px 6px 8px;
+  border-radius: 18px;
+}
+html[data-moment] :is(#cardgrid, .cardgrid) .tile-visual .cardart {
+  box-shadow: 0 8px 16px -8px rgb(0 0 0 / 60%);
+}
+/* ×N en coin, comme la maquette. */
+html[data-moment] :is(#cardgrid, .cardgrid) .tile-visual > .tile-count {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  padding: 2px 8px;
+  border: 1.5px solid #fff;
+  border-radius: 999px;
+  background: #13204a;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 900;
+  pointer-events: none;
+}
+/* Sélection (Ajout multiple) : un rond ＋ / ✓ en coin de l'image. */
+html[data-moment][data-theme] :is(#cardgrid, .cardgrid) .tile-pick {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 30px;
+  height: 30px;
+  border: 2px solid #fff;
+  background: rgb(19 32 74 / 72%);
+}
+html[data-moment][data-theme]
+  :is(#cardgrid, .cardgrid)
+  .selected-card
+  .tile-pick {
+  background: #22a559;
+}
+/* Nom, numéro (Poké Ball si rangée) et cote sous l'image. */
+html[data-moment] :is(#cardgrid, .cardgrid) .tile-visual + .card-caption {
+  padding: 7px 2px 0;
+  text-shadow: var(--ds-text-shadow);
+}
+html[data-moment] .art-tiles .tile-visual + .card-caption .cardname {
+  overflow: hidden;
+  max-width: 100%;
+  font-size: 14px;
+  font-weight: 900;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+html[data-moment][data-theme] .art-tiles .card-number {
+  display: inline-flex;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fff;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 800;
+  opacity: 0.9;
+}
+.compact-tiles .card-number {
+  display: none;
+}
+html[data-moment] :is(#cardgrid, .cardgrid) .card-number .tile-ball {
+  position: static;
+  width: 15px;
+  height: 15px;
+  background: none;
+}
+html[data-moment] :is(#cardgrid, .cardgrid) .card-number .tile-ball svg {
+  width: 15px;
+  height: 15px;
+}
+html[data-moment] .art-tiles .cardtile .tile-price:not([hidden]) {
+  margin-top: 1px;
+  font-size: 12px;
+}
+/* Barre du bas de la tuile : ♡ à gauche, − ＋ à droite. */
+.tile-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 8px;
+}
+html[data-moment][data-theme]
+  :is(#cardgrid, .cardgrid)
+  .tile-controls
+  .tile-round,
+html[data-moment][data-theme]
+  :is(#cardgrid, .cardgrid)
+  .tile-controls
+  .tile-heart.tile-round {
+  position: static;
+  width: 36px;
+  height: 36px;
+  border: 1.5px solid var(--ds-glass-border);
+  background: rgb(255 255 255 / 14%);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+  font-size: 18px;
+}
+html[data-moment][data-theme]
+  :is(#cardgrid, .cardgrid)
+  .tile-controls
+  .tile-heart[aria-pressed="true"] {
+  border-color: transparent;
+  background: rgb(213 24 33 / 62%);
+  color: #fff;
+}
+html[data-moment] :is(#cardgrid, .cardgrid) .tile-controls .tile-qty-buttons {
+  position: static;
+  display: flex;
+  gap: 6px;
+}
+.compact-tiles :is(.tile-controls, .tile-visual > .tile-count, .tile-pick) {
+  display: none !important;
+}
+
+/* ---------- Catalogue : « ‹ Retour », Ajout multiple, Annuler ---------- */
+html[data-moment][data-theme] .catalog-selection-tools .bulk-cancel {
+  margin-left: auto;
+}
+/* Séries : une tuile de verre par ère, chaque extension avec sa progression. */
+html[data-moment] .series-directory {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  align-items: start;
+  gap: 12px;
+}
+.series-directory > .series-credits {
+  grid-column: 1 / -1;
+}
+html[data-moment][data-theme] .series-era {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  min-width: 0;
+  gap: 2px;
+  padding: 10px 8px 8px;
+  border: 1px solid var(--ds-glass-line);
+  border-radius: var(--ds-radius-glass);
+  background: var(--ds-glass-sheen), var(--ds-glass-tint);
+  -webkit-backdrop-filter: var(--ds-glass-blur);
+  backdrop-filter: var(--ds-glass-blur);
+  box-shadow: var(--ds-glass-shadow);
+}
+html[data-moment][data-theme] .series-era h2 {
+  margin: 0 0 4px;
+  padding: 0 8px;
+  color: #fff;
+  font-size: 17px;
+  font-weight: 900;
+  text-shadow: var(--ds-text-shadow);
+}
+html[data-moment][data-theme] .series-era .series-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 58px;
+  margin: 0;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+  color: #fff;
+}
+html[data-moment][data-theme] .series-era .series-row:active {
+  background: rgb(255 255 255 / 12%);
+}
+html[data-moment][data-theme] .series-era .set-logo {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 64px;
+  height: 36px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+html[data-moment] .series-era .set-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.series-era .series-identity {
+  display: grid;
+  flex: 1;
+  gap: 6px;
+  min-width: 0;
+}
+.series-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  text-shadow: var(--ds-text-shadow);
+}
+.series-line strong {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 900;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+html[data-moment] .series-line small {
+  flex: none;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 900;
+}
+.series-bar {
+  display: block;
+  height: 5px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: rgb(255 255 255 / 25%);
+}
+.series-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: #fff;
+}
+.series-era .series-row > [aria-hidden="true"]:last-child {
+  font-size: 18px;
+  font-weight: 900;
+}
+html[data-moment] .series-credits {
+  margin: 4px 0 0;
+  color: rgb(255 255 255 / 75%);
+  font-size: 11px;
+  font-weight: 700;
+  text-align: center;
+  text-shadow: var(--ds-text-shadow);
+}
+
+/* ---------- Mes doubles : la carte, le nom, la cote et un seul bouton ---------- */
+html[data-moment] .dbl-row {
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+  grid-template-areas: "art info side";
+  align-items: stretch;
+  border-radius: 22px;
+}
+html[data-moment] .dbl-side {
+  grid-area: side;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
+}
+html[data-moment] .dbl-side .dbl-value {
+  grid-area: auto;
+}
+html[data-moment][data-theme] .dbl-side .dbl-sold {
+  min-height: 38px;
+  padding: 0 14px;
+  border: 1.5px solid var(--ds-glass-border);
+  background: rgb(255 255 255 / 14%);
+  font-size: 13px;
+}
+html[data-moment][data-theme] .dbl-side .dbl-sold.confirm {
+  border-color: transparent;
+  background: #d51821;
+}
+
+/* ---------- Statistiques ---------- */
+/* « Mes extensions » : une seule tuile de verre, une ligne par extension. */
+html[data-moment][data-theme] #stats-sets .stats-sets {
+  gap: 0;
+  padding: 6px;
+  border: 1.5px solid var(--ds-glass-border);
+  border-radius: var(--ds-radius-glass);
+  background: var(--ds-glass-sheen), var(--ds-glass-tint);
+  -webkit-backdrop-filter: var(--ds-glass-blur);
+  backdrop-filter: var(--ds-glass-blur);
+  box-shadow: var(--ds-glass-shadow);
+}
+html[data-moment][data-theme] #stats-sets .stats-set {
+  border: 0;
+  border-radius: 16px;
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html[data-moment][data-theme] #stats-sets .stats-set:active {
+  background: rgb(255 255 255 / 12%);
+}
+/* Raccourci « Mes doubles » : le nombre en pastille, pas de sous-texte. */
+html[data-moment][data-theme] .doubles-link {
+  border: 1.5px solid var(--ds-glass-border);
+  border-radius: 20px;
+  background: var(--ds-glass-sheen), var(--ds-glass-tint);
+  -webkit-backdrop-filter: var(--ds-glass-blur);
+  backdrop-filter: var(--ds-glass-blur);
+  color: #fff;
+}
+.doubles-link b {
+  font-size: 16px;
+  font-weight: 900;
+}
+.doubles-link em {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #fff;
+  color: #13204a;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 900;
+}
+html[data-moment] .doubles-link i {
+  color: #fff;
+}
+
+/* ---------- Page d'un classeur : la grille dans une tuile de verre teintée
+   par la couleur du classeur, la pagination en pilule de verre dessous ---------- */
+html[data-moment][data-theme] .binder-view .binder-canvas {
+  padding: 10px;
+  border: 1.5px solid var(--ds-glass-border);
+  border-radius: 26px;
+  background:
+    var(--ds-glass-sheen),
+    color-mix(in srgb, var(--cover-tone, #2a3c5e) 55%, rgb(10 19 34 / 40%));
+  -webkit-backdrop-filter: var(--ds-glass-blur);
+  backdrop-filter: var(--ds-glass-blur);
+  box-shadow: var(--ds-glass-shadow);
+}
+html[data-moment][data-theme] .binder-view .binder-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 5px;
+  border: 1.5px solid var(--ds-glass-border);
+  border-radius: 999px;
+  background: var(--ds-glass-sheen), var(--ds-glass-tint);
+  -webkit-backdrop-filter: var(--ds-glass-blur);
+  backdrop-filter: var(--ds-glass-blur);
+  box-shadow: none;
+}
+html[data-moment][data-theme] .binder-view .binder-pagination button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 22%);
+  font-size: 22px;
+  font-weight: 900;
+  line-height: 1;
+}
+html[data-moment][data-theme] .binder-view .binder-pagination button:disabled {
+  background: rgb(255 255 255 / 22%);
+  opacity: 0.35;
+}
+html[data-moment][data-theme] .binder-view .binder-pagination select {
+  font-size: 16px;
+  font-weight: 900;
+  text-shadow: var(--ds-text-shadow);
+}
+@media (max-width: 650px) {
+  html[data-moment][data-theme] .binder-view .binder-canvas {
+    padding: 8px;
+  }
+  html[data-moment][data-theme] .binder-view .binder-pagination {
+    padding: 4px;
+  }
+}
+
+/* ---------- Scanner : le décor derrière (avant que la caméra s'allume ou
+   sans caméra), un cadre blanc, des boutons et la fiche en verre ---------- */
+html[data-moment] #scanner {
+  background: #0e1c34 var(--decor) center / cover no-repeat;
+}
+html[data-moment] #scanner::backdrop {
+  background: #0e1c34;
+}
+html[data-moment] #scanner .scanner-guide {
+  border-radius: 18px;
+  box-shadow: 0 0 0 100vmax rgb(4 10 24 / 55%);
+}
+html[data-moment] #scanner .scanner-guide i {
+  width: 40px;
+  height: 40px;
+  border-width: 5px;
+}
+html[data-moment] #scanner .scanner-guide i:nth-child(1) {
+  border-top-left-radius: 18px;
+}
+html[data-moment] #scanner .scanner-guide i:nth-child(2) {
+  border-top-right-radius: 18px;
+}
+html[data-moment] #scanner .scanner-guide i:nth-child(3) {
+  border-bottom-left-radius: 18px;
+}
+html[data-moment] #scanner .scanner-guide i:nth-child(4) {
+  border-bottom-right-radius: 18px;
+}
+html[data-moment] #scanner .scanner-beam {
+  height: 3px;
+  background: #ff5a5f;
+  box-shadow: 0 0 14px #ff5a5f;
+}
+html[data-moment] #scanner .scanner-round {
+  border: 1.5px solid var(--ds-glass-border);
+  background: var(--ds-glass-sheen), var(--ds-glass-tint);
+  -webkit-backdrop-filter: var(--ds-glass-blur);
+  backdrop-filter: var(--ds-glass-blur);
+  color: #fff;
+}
+html[data-moment] #scanner .scanner-round[aria-pressed="true"] {
+  background: #fff;
+  color: #13204a;
+}
+html[data-moment] #scanner .scanner-count {
+  color: #13204a;
+  font-weight: 900;
+}
+html[data-moment] #scanner :is(.scanner-hint, .scanner-manual) {
+  border: 1.5px solid var(--ds-glass-border);
+  border-radius: 999px;
+  background: var(--ds-glass-sheen), var(--ds-glass-tint);
+  -webkit-backdrop-filter: var(--ds-glass-blur);
+  backdrop-filter: var(--ds-glass-blur);
+  color: #fff;
+  font-weight: 800;
+}
+html[data-moment] #scanner .scanner-hint {
+  border-radius: 18px;
+}
+html[data-moment] #scanner .scanner-hint.error {
+  border-color: rgb(255 179 179 / 60%);
+  background: rgb(120 18 28 / 72%);
+  color: #fff;
+}
+html[data-moment] #scanner .scanner-hint.success {
+  background: #fff;
+  color: #13204a;
+}
+html[data-moment] #scanner .scanner-manual {
+  min-height: 46px;
+  padding: 0 20px;
+  font-size: 15px;
+}
+/* Fiche de la carte reconnue : une tuile de verre posée en bas. */
+html[data-moment][data-theme] #scanner .scanner-sheet {
+  left: 10px;
+  right: 10px;
+  bottom: calc(env(safe-area-inset-bottom) + 12px);
+  max-height: 84dvh;
+  border: 1.5px solid var(--ds-glass-border);
+  border-radius: 28px;
+  background: var(--ds-glass-sheen), rgb(14 28 52 / 80%);
+  -webkit-backdrop-filter: var(--ds-glass-blur);
+  backdrop-filter: var(--ds-glass-blur);
+  box-shadow: 0 30px 60px -20px rgb(0 0 0 / 70%);
+}
+html[data-moment="nuit"][data-theme] #scanner .scanner-sheet {
+  background: var(--ds-glass-sheen), rgb(6 12 32 / 84%);
+}
+html[data-moment] #scanner .scanner-handle {
+  background: rgb(255 255 255 / 70%);
+}
+html[data-moment][data-theme] #scanner :is(.scanner-price, .scanner-choice) {
+  border: 0;
+  background: rgb(255 255 255 / 10%);
+}
+html[data-moment][data-theme] #scanner .scanner-sheet .secondary {
+  border: 1.5px solid var(--ds-glass-border);
+  background: rgb(255 255 255 / 14%);
+  color: #fff;
+}
+html[data-moment][data-theme] #scanner .scanner-add {
+  background: #d51821;
+}
+html[data-moment][data-theme] #scanner .scanner-sheet select,
+html[data-moment][data-theme] #scanner .scanner-qty button {
+  border: 1.5px solid rgb(255 255 255 / 35%);
+  background: rgb(255 255 255 / 12%);
+  color: #fff;
+}
+html[data-moment] #scanner :focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+html[data-moment] #scanner :focus:not(:focus-visible) {
+  outline: none;
+}
+html[data-moment] #scanner .scanner-owned {
+  color: #fff;
+  font-weight: 800;
+}
+html[data-moment][data-theme] #scanner :is(.scanner-version, .scanner-qty) {
+  background: none;
+}
+html[data-moment] #scanner:focus {
+  outline: none;
+}
+html[data-moment] .result-total:empty {
+  display: none;
+}
