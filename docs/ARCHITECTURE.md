@@ -171,7 +171,7 @@ Test : `scripts/test-search.cjs` (vrai catalogue, environ 20 ms).
 
 Les listes de cartes (catalogue, extension, « Mes cartes », illustrateur) proposent deux présentations :
 
-- **Galerie** (`art-tiles`) : grandes cartes, 2 colonnes sur téléphone, avec le nom, le numéro, l'extension (masquée dans une extension), le prix sous l'image et les boutons ♡ et +.
+- **Galerie** (`art-tiles`) : grandes cartes, 2 colonnes sur téléphone. Sur l'image : ♡ en haut à gauche, − (si la carte est possédée, retire un exemplaire, de préférence pas rangé) et ＋ en haut à droite, le numéro avec un point vert si possédée et « ×N » en bas à gauche, une Poké Ball en bas à droite si un exemplaire est rangé dans un classeur. Dessous : le nom centré puis le drapeau 🇫🇷 et la cote Cardmarket.
 - **Mosaïque** (`compact-tiles`) : petites images seules, 4 colonnes sur téléphone. Toucher une carte ouvre sa fiche ; en ajout multiple, la toucher la sélectionne.
 
 Dans les deux cas, les cartes non possédées sont en grisé. Le choix est retenu sur l'appareil par `core/preferences.js`, le seul script autorisé à utiliser `localStorage`, et seulement pour l'affichage. Les listes de souhaits gardent leur grille de scans (`scanTile`).
