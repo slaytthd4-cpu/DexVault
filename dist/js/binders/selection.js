@@ -316,3 +316,117 @@ function confirmBinderSelection(cards) {
       );
   };
 }
+
+// Glisser le doigt pour cocher plusieurs cartes, comme dans Photos sur
+// iPhone : un geste qui part sur le côté depuis une carte coche (ou décoche,
+// si elle l'était) toutes les cartes entre elle et le doigt, dans l'ordre de
+// la grille ; revenir en arrière rend aux autres leur état d'avant. Un geste
+// vers le haut ou le bas reste un défilement (touch-action: pan-y). Près du
+// haut ou du bas de l'écran, la page défile toute seule.
+const dragSelect = {
+  pointer: null,
+  start: null,
+  tiles: [],
+  startIndex: -1,
+  adding: true,
+  before: null,
+  active: false,
+  last: null,
+  frame: 0,
+  justDragged: false,
+};
+function dragTileCard(tile) {
+  return tile?.querySelector("[data-quick]")?.dataset.quick || null;
+}
+function dragApply(x, y) {
+  const tile = document.elementFromPoint(x, y)?.closest("#cardgrid .cardtile");
+  const index = tile ? dragSelect.tiles.indexOf(tile) : -1;
+  if (index < 0) return;
+  const low = Math.min(index, dragSelect.startIndex),
+    high = Math.max(index, dragSelect.startIndex);
+  dragSelect.tiles.forEach((t, i) => {
+    const id = dragTileCard(t);
+    if (!id) return;
+    const want =
+      i >= low && i <= high ? dragSelect.adding : dragSelect.before.has(id);
+    if (want) selectedCards.add(id);
+    else selectedCards.delete(id);
+  });
+  updateBulkSelection();
+}
+function dragLoop() {
+  dragSelect.frame = 0;
+  if (!dragSelect.active || !dragSelect.last) return;
+  const { x, y } = dragSelect.last;
+  const bar = $(".bulk-bar")?.getBoundingClientRect().top ?? innerHeight;
+  const edge = 70;
+  const speed =
+    y < edge
+      ? -Math.ceil((edge - y) / 4)
+      : y > bar - edge
+        ? Math.ceil((y - (bar - edge)) / 4)
+        : 0;
+  if (speed) window.scrollBy(0, speed);
+  dragApply(x, y);
+  if (speed) dragSelect.frame = requestAnimationFrame(dragLoop);
+}
+document.addEventListener("pointerdown", (event) => {
+  if (!isBulkSelection() || event.button > 0 || dragSelect.pointer !== null)
+    return;
+  const tile = event.target.closest("#cardgrid .cardtile");
+  const id = dragTileCard(tile);
+  if (!id) return;
+  dragSelect.pointer = event.pointerId;
+  dragSelect.start = { x: event.clientX, y: event.clientY };
+  dragSelect.tiles = [...document.querySelectorAll("#cardgrid .cardtile")];
+  dragSelect.startIndex = dragSelect.tiles.indexOf(tile);
+  dragSelect.adding = !selectedCards.has(id);
+  dragSelect.before = new Set(selectedCards);
+  dragSelect.active = false;
+});
+document.addEventListener(
+  "pointermove",
+  (event) => {
+    if (event.pointerId !== dragSelect.pointer) return;
+    const dx = event.clientX - dragSelect.start.x,
+      dy = event.clientY - dragSelect.start.y;
+    if (!dragSelect.active) {
+      if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) {
+        dragSelect.pointer = null; // c'est un défilement
+        return;
+      }
+      if (Math.abs(dx) < 12) return;
+      dragSelect.active = true;
+      document.body.classList.add("drag-selecting");
+    }
+    event.preventDefault();
+    dragSelect.last = { x: event.clientX, y: event.clientY };
+    if (!dragSelect.frame) dragSelect.frame = requestAnimationFrame(dragLoop);
+  },
+  { passive: false },
+);
+function dragEnd(event) {
+  if (event.pointerId !== dragSelect.pointer) return;
+  if (dragSelect.active) dragSelect.justDragged = true;
+  dragSelect.pointer = null;
+  dragSelect.active = false;
+  dragSelect.last = null;
+  cancelAnimationFrame(dragSelect.frame);
+  dragSelect.frame = 0;
+  document.body.classList.remove("drag-selecting");
+  setTimeout(() => (dragSelect.justDragged = false), 400);
+}
+document.addEventListener("pointerup", dragEnd);
+document.addEventListener("pointercancel", dragEnd);
+// Le toucher qui termine un glissé ne doit pas recocher la dernière carte.
+document.addEventListener(
+  "click",
+  (event) => {
+    if (dragSelect.justDragged && event.target.closest("#cardgrid")) {
+      event.stopPropagation();
+      event.preventDefault();
+      dragSelect.justDragged = false;
+    }
+  },
+  true,
+);

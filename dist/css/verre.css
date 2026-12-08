@@ -1879,3 +1879,20 @@ html[data-moment][data-theme] .dest-picker .bulk-choice[aria-pressed="true"] {
   background: #fff;
   color: #13204a;
 }
+
+/* Sélection en glissant le doigt : on garde le défilement vertical, le geste
+   horizontal coche les cartes (binders/selection.js). */
+body.bulk-select #cardgrid .cardtile {
+  -webkit-touch-callout: none;
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+}
+body.bulk-select #cardgrid .cardtile img {
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+body.drag-selecting {
+  -webkit-user-select: none;
+  user-select: none;
+}
