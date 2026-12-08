@@ -1,7 +1,7 @@
 // Visite guidée : à la première arrivée après l'inscription (« ?bienvenue=1 »),
 // une bulle présente chaque rubrique du menu en éclairant son bouton et en
 // ouvrant l'écran correspondant. On peut la passer à tout moment et la revoir
-// depuis ⚙ Réglages → « Revoir la visite guidée ». Rien n'est enregistré.
+// depuis ☰ Paramètres (Mon compte) → « Revoir la visite guidée ». Rien n'est enregistré.
 const TUTORIAL_STEPS = [
   {
     icon: "👋",
@@ -29,7 +29,7 @@ const TUTORIAL_STEPS = [
   {
     icon: "🎉",
     title: "À toi de jouer !",
-    text: "Commence par ajouter tes premières cartes. Tu pourras revoir cette visite quand tu veux dans <b>⚙ Réglages</b>.",
+    text: "Commence par ajouter tes premières cartes. Tu pourras revoir cette visite quand tu veux dans <b>☰ Paramètres</b>.",
     last: true,
   },
 ];
@@ -47,7 +47,7 @@ const TUTORIAL_CLASSIC_NAV = [
     nav: "Compte",
     icon: "🪪",
     title: "Ta carte de dresseur",
-    text: "Ton profil, tes <b>badges</b> et tes <b>amis</b>. L’engrenage <b>⚙</b> ouvre les réglages : profil, thème, confidentialité.",
+    text: "Ton profil et tes <b>badges</b>. Le bouton <b>☰</b> ouvre les paramètres : profil, mode nuit, confidentialité.",
   },
 ];
 const TUTORIAL_NEW_NAV = [
@@ -61,7 +61,7 @@ const TUTORIAL_NEW_NAV = [
     nav: "Compte",
     icon: "🪪",
     title: "Ta carte de dresseur",
-    text: "<b>Mon compte</b> (ton avatar en haut à droite sur téléphone) : ton profil, tes <b>souhaits</b>, tes <b>badges</b> et tes <b>amis</b>. L’engrenage <b>⚙</b> ouvre les réglages : profil, thème, confidentialité.",
+    text: "<b>Mon compte</b> : ton profil, tes <b>abonnés</b> et tes <b>badges</b>. Le bouton <b>☰</b> ouvre les paramètres : profil, mode nuit, confidentialité.",
   },
 ];
 TUTORIAL_STEPS.splice(4, 0, ...TUTORIAL_CLASSIC_NAV);
