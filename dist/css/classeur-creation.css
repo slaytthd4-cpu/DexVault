@@ -427,3 +427,16 @@ html[data-moment][data-theme]
     flex-basis: 230px;
   }
 }
+/* Sur téléphone, la rangée va jusqu'aux bords de l'écran. */
+@media (max-width: 650px) {
+  html[data-moment] .binder-shelf:not(.cover-live, .single) {
+    margin-inline: calc((100% - 100vw) / 2);
+    padding-inline: calc((100vw - 100%) / 2);
+    scroll-padding-inline: calc((100vw - 100%) / 2);
+  }
+  html[data-moment][data-theme]
+    .binder-shelf:not(.cover-live, .single)
+    > .binder-tile {
+    flex-basis: calc((100vw - 34px - 24px) / 2.2);
+  }
+}
