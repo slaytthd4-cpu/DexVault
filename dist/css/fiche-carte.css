@@ -233,6 +233,48 @@ html[data-moment] #modal .fiche-carte .fc-count {
   font-variant-numeric: tabular-nums;
 }
 
+/* − Retirer : apparaît à gauche de ＋ Ajouter quand on a la carte ; même
+   taille, en verre neutre. Les deux se partagent la place. */
+html[data-moment] #modal .fiche-carte .fc-unown {
+  flex: 1;
+  min-width: 0;
+  padding: 0 14px;
+  border: 1.5px solid var(--ds-glass-border);
+  background: var(--ds-glass-sheen), var(--ds-glass-tint);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
+  color: #fff;
+  font-size: 16px;
+  transition: transform 0.18s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+html[data-moment] #modal .fiche-carte .fc-unown > span {
+  font-size: 22px;
+  line-height: 1;
+}
+html[data-moment] #modal .fiche-carte .fc-unown:active,
+html[data-moment] #modal .fiche-carte .fc-unown.press {
+  transform: scale(0.94);
+}
+html[data-moment] #modal .fiche-carte .fc-unown + .fc-own {
+  min-width: 0;
+  padding: 0 14px;
+  font-size: 16px;
+}
+html[data-moment] #modal .fiche-carte .fc-own.removed .fc-count {
+  animation: fc-count-drop 0.5s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+@keyframes fc-count-drop {
+  0% {
+    transform: scale(1.4);
+  }
+  40% {
+    transform: scale(0.7);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
 /* ❤️ : au toucher il se serre ; quand il s'allume, il gonfle, une onde
    rouge part autour et huit petits cœurs s'envolent ; quand il s'éteint,
    il se dégonfle en tremblant un peu. */
@@ -415,7 +457,7 @@ html[data-moment] #modal .fiche-carte .fc-burst i:nth-child(8) {
   html[data-moment]
     #modal
     .fiche-carte
-    :is(.fc-own, .fc-heart, .fc-heart *, .fc-count),
+    :is(.fc-own, .fc-unown, .fc-heart, .fc-heart *, .fc-count),
   html[data-moment] #modal .fiche-carte .fc-own::after,
   html[data-moment] #modal .fiche-carte .fc-heart::before {
     animation: none !important;
