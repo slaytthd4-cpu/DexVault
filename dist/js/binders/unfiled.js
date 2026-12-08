@@ -1,3 +1,4 @@
+let unfiledFilters;
 function renderUnfiledCards() {
   const groups = new Map();
   for (const record of unfiledRecords()) {
@@ -49,8 +50,11 @@ function renderUnfiledCards() {
   const section = document.createElement("section");
   section.className = "unfiled-section";
   section.setAttribute("aria-labelledby", "unfiled-title");
+  // Le même volet « Filtres » que partout (tri, Ma collection, rareté,
+  // type, partie de la série, série), à la place du nombre d'exemplaires.
+  unfiledFilters = readCardFilters("a-ranger");
   section.innerHTML = `<div class="unfiled-head"><h2 id="unfiled-title">Cartes à ranger</h2>
-    <span>${total} exemplaire${total > 1 ? "s" : ""}</span></div>
+    ${groups.size ? cardFilterPanel(unfiledFilters, { personal: true }) : ""}</div>
     ${groups.size ? '<div id="unfiled-series" class="unfiled-rail"></div>' : '<p class="unfiled-empty">Aucune carte à ranger.</p>'}`;
   $("#main").append(section);
   if (!groups.size) return;
@@ -67,15 +71,46 @@ function renderUnfiledCards() {
   // Toutes les cartes sur une seule rangée qu'on fait défiler sur le côté,
   // comme « Cartes à ranger » dans un classeur ouvert (extension puis numéro).
   function draw() {
-    seriesList.innerHTML = series
-      .flatMap((set) => set.cards)
-      .map(cardTile)
-      .join("");
+    if (!seriesList.isConnected) return;
+    const holdings = playerHoldings();
+    const filters = { ...unfiledFilters, rarity: "" };
+    const items = series.flatMap((set) => set.cards);
+    const byCardId = new Map(
+      items.filter((item) => item.card).map((item) => [item.card.id, item]),
+    );
+    const candidates = items
+      .filter(
+        (item) =>
+          item.card &&
+          passesCardFilters(
+            item.card,
+            filters,
+            holdings.own.get(item.card.id) || 0,
+            holdings.wishes.has(item.card.id),
+            holdings,
+          ),
+      )
+      .map((item) => item.card);
+    const cards = filterByAvailableRarity(
+      section,
+      candidates,
+      unfiledFilters,
+      draw,
+    );
+    const list = cards.map((card) => byCardId.get(card.id));
+    // Les cartes saisies à la main (hors catalogue) restent visibles sans filtre.
+    if (!filterCount(unfiledFilters) && !unfiledFilters.sort)
+      list.push(...items.filter((item) => !item.card));
+    updateFilterResults(section, list.length);
+    seriesList.innerHTML =
+      list.map(cardTile).join("") ||
+      '<p class="unfiled-empty">Aucune carte ne correspond aux filtres.</p>';
   }
   seriesList.onclick = (event) => {
     const button = event.target.closest("[data-unfiled]");
     const group = button && groups.get(button.dataset.unfiled);
     if (group) openUnfiledCard(group.records[0]);
   };
+  bindCardFilters(section, unfiledFilters, draw, "a-ranger");
   draw();
 }

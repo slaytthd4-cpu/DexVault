@@ -2217,3 +2217,27 @@ html[data-theme] .home-hero:has(.home-duo) + .home-image-tiles {
     padding: 0 22px;
   }
 }
+
+/* ---------- Page Classeurs : filtres de « Cartes à ranger » ----------
+   Le bouton Filtres commun à droite du titre (à la place du nombre
+   d'exemplaires), les filtres actifs en pastilles en dessous. */
+html[data-moment][data-theme] .unfiled-head {
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+.unfiled-head .filter-ui {
+  display: contents;
+}
+html[data-moment][data-theme] .unfiled-head .filter-tools {
+  margin: 0 0 0 auto;
+}
+.unfiled-head .active-filter-chips {
+  flex-basis: 100%;
+}
+html[data-moment][data-theme] .unfiled-head .active-filter-chips:not(:empty) {
+  margin: 10px 0 0;
+}
+.unfiled-rail > .unfiled-empty {
+  flex: 1;
+  padding: 18px 0;
+}
