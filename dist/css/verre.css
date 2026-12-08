@@ -754,3 +754,88 @@ html[data-moment][data-theme] #modal .card-detail-controls .detail-share {
   font-size: 15px;
   font-weight: 900;
 }
+
+/* Classeur ouvert sur téléphone : barre du haut, bannière, pages et cartes à
+   ranger tiennent sur un seul écran, sans défiler ; la page du classeur
+   prend la place qui reste. */
+@media (max-width: 650px) {
+  html[data-moment] .app-shell.binder-view .app {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    height: 100vh;
+    height: 100dvh;
+    padding-bottom: calc(var(--reader-bottom) + 10px);
+  }
+  html[data-moment] .app-shell.binder-view .app > * {
+    flex: none;
+  }
+  html[data-moment] .app-shell.binder-view .app > #main {
+    flex: 1 1 auto;
+    min-height: 0;
+    grid-template:
+      "toolbar" auto "banner" auto "notice" auto "sheet" minmax(150px, 1fr)
+      "pages" auto "inventory" auto / minmax(0, 1fr);
+    align-content: stretch;
+  }
+  html[data-moment] .binder-topbar {
+    min-height: 40px;
+    margin-bottom: 6px;
+  }
+  /* La vitrine prend toute la largeur et la page du classeur se règle sur la
+     hauteur qui reste, pour que ses rangées ne passent pas sous la pagination. */
+  html[data-moment][data-theme] .binder-view #main {
+    --binder-width: 100%;
+  }
+  html[data-moment][data-theme] .binder-view .binder-canvas {
+    container-type: size;
+    min-height: 0;
+  }
+  html[data-moment][data-theme] .binder-view .binder-sheet.cols-3 {
+    width: min(100%, calc((100cqh - 10px) * 0.716 + 10px));
+  }
+  html[data-moment][data-theme] .binder-view .binder-sheet.cols-4 {
+    width: min(100%, calc((100cqh - 10px) * 0.955 + 15px));
+  }
+  html[data-moment][data-theme] .binder-banner.collectionitem {
+    gap: 10px;
+    margin-bottom: 8px;
+    padding: 7px 8px 7px 10px;
+    border-radius: 20px;
+  }
+  html[data-moment] .binder-banner .binder-avatar {
+    width: 36px;
+    height: 36px;
+  }
+  html[data-moment] .binder-banner h1 {
+    font-size: 15px;
+    -webkit-line-clamp: 1;
+  }
+  html[data-moment][data-theme] .binder-banner small {
+    font-size: 12px;
+  }
+  html[data-moment] .binder-cover-button {
+    min-height: 36px;
+    padding: 0 12px;
+  }
+}
+/* Écran très court (petit téléphone) : le classeur garde une taille lisible
+   et la page défile, comme avant. */
+@media (max-width: 650px) and (max-height: 720px) {
+  html[data-moment] .app-shell.binder-view .app {
+    height: auto;
+  }
+  html[data-moment] .app-shell.binder-view .app > #main {
+    grid-template:
+      "toolbar" auto "banner" auto "notice" auto "sheet" auto
+      "pages" auto "inventory" auto / minmax(0, 1fr);
+  }
+  html[data-moment][data-theme] .binder-view .binder-canvas {
+    container-type: normal;
+  }
+  html[data-moment][data-theme]
+    .binder-view
+    .binder-sheet:is(.cols-3, .cols-4) {
+    width: 100%;
+  }
+}

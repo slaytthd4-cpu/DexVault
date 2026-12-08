@@ -46,7 +46,7 @@ function renderInventoryTray(binder) {
   tray.innerHTML = `<div class="tray-head"><h2 class="tray-label">Cartes à ranger${copies ? `<span class="tray-count">${copies}</span>` : ""}</h2>
     <button type="button" class="tray-add" aria-label="Ajouter des cartes à ma collection"><span aria-hidden="true">＋</span>Ajouter</button></div>
     <div class="tray-rail">${records.length ? "" : '<span class="tray-empty"><span aria-hidden="true">✓</span> Tout est rangé</span>'}</div>
-    ${records.length ? '<p class="tray-hint">Glisse une carte sur une case pour la ranger.</p>' : ""}`;
+    `;
 
   const rail = tray.querySelector(".tray-rail");
   let rendered = 0;
