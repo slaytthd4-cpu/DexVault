@@ -397,3 +397,33 @@ html[data-moment][data-theme] .binder-create #listname:focus {
   outline-offset: 2px;
   box-shadow: none;
 }
+
+/* ---------- Page Classeurs : une seule rangée qu'on fait glisser ----------
+   Les classeurs sont côte à côte ; un bout du suivant dépasse à droite pour
+   montrer qu'il y en a d'autres. Un seul classeur garde toute la largeur. */
+html[data-moment] .binder-shelf:not(.cover-live, .single) {
+  display: flex;
+  gap: 12px;
+  margin-inline: -4px;
+  padding: 2px 4px 10px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / 35%) transparent;
+  -webkit-overflow-scrolling: touch;
+}
+html[data-moment][data-theme]
+  .binder-shelf:not(.cover-live, .single)
+  > .binder-tile {
+  flex: 0 0 calc((100% - 24px) / 2.2);
+  scroll-snap-align: start;
+}
+@media (min-width: 651px) {
+  html[data-moment][data-theme]
+    .binder-shelf:not(.cover-live, .single)
+    > .binder-tile {
+    flex-basis: 230px;
+  }
+}
