@@ -1,10 +1,10 @@
 /* Fiche d'une carte (nouvelle version) : sous la carte, des tuiles de verre
    séparées, comme le reste de l'appli.
    1. infos (rareté, illustrateur) en pastilles ;
-   2. « Ma collection » : nombre, ＋ Ajouter, un exemplaire par ligne avec − ;
-   3. « Mes souhaits » : listes en pastilles (× pour retirer), ♡ pour ajouter ;
-   4. cote Cardmarket (valeur, courbe, 4 chiffres) + Cardmarket / Vinted / eBay ;
-   5. « Partager dans l'Espace Commu » en rouge.
+   2. deux boutons : ＋ Ajouter (nombre possédé) et ❤️ souhaits ;
+   3. cote Cardmarket (valeur, courbe, 4 chiffres) + Cardmarket / Vinted / eBay ;
+   4. « Partager dans l'Espace Commu » en rouge ;
+   5. tout en bas, « Mes exemplaires » (un par ligne, ×N, −).
    Fichier à part (chargé après verre.css) pour ne pas se mélanger aux
    anciennes règles de card-gallery.css et theme.css. */
 
@@ -81,86 +81,98 @@ html[data-moment] #modal .fiche-carte .fc-facts i {
   font-style: normal;
 }
 
-/* En-tête commun des tuiles Collection / Souhaits. */
-html[data-moment] #modal .fiche-carte .fc-head {
+/* 2. Deux boutons sous la carte : ＋ Ajouter (pilule blanche, nombre
+   possédé en pastille verte) et ❤️ (rond, rouge quand souhaitée). */
+html[data-moment] #modal .fiche-carte .fc-actions {
   display: flex;
-  align-items: center;
-  gap: 12px;
+  gap: 10px;
 }
-html[data-moment] #modal .fiche-carte .fc-icon {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  background: rgb(255 255 255 / 16%);
-  color: #fff;
-  font-size: 19px;
+html[data-moment] #modal .fiche-carte .fc-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 56px;
+  margin: 0;
+  border-radius: 999px;
+  font: inherit;
   font-weight: 900;
 }
-html[data-moment] #modal .fiche-carte .fc-icon .nav-icon {
-  width: 21px;
-  height: 21px;
+html[data-moment] #modal .fiche-carte .fc-own {
+  flex: 1;
+  padding: 0 20px;
+  border: 0;
+  background: #fff;
+  box-shadow: 0 10px 22px -12px rgb(0 0 0 / 70%);
+  color: #10203a;
+  font-size: 17px;
 }
-html[data-moment] #modal .fiche-carte .fc-icon.own.on {
+html[data-moment] #modal .fiche-carte .fc-own > span {
+  font-size: 20px;
+}
+html[data-moment] #modal .fiche-carte .fc-count {
+  display: grid;
+  place-items: center;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 7px;
+  border-radius: 999px;
   background: #22c55e;
+  color: #fff;
+  font-size: 13.5px;
+  font-variant-numeric: tabular-nums;
 }
-html[data-moment] #modal .fiche-carte .fc-icon.wish.on {
+html[data-moment] #modal .fiche-carte .fc-heart {
+  flex: none;
+  width: 56px;
+  padding: 0;
+  border: 1.5px solid var(--ds-glass-border);
+  background: var(--ds-glass-sheen), var(--ds-glass-tint);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
+  color: #fff;
+}
+html[data-moment] #modal .fiche-carte .fc-heart .nav-icon {
+  width: 25px;
+  height: 25px;
+}
+html[data-moment] #modal .fiche-carte .fc-heart[aria-pressed="true"] {
+  border-color: transparent;
   background: #e5304a;
 }
-html[data-moment] #modal .fiche-carte .fc-icon.wish.on .nav-icon {
+html[data-moment] #modal .fiche-carte .fc-heart[aria-pressed="true"] .nav-icon {
   fill: currentColor;
 }
-html[data-moment] #modal .fiche-carte .fc-title {
-  flex: 1;
-  min-width: 0;
-}
-html[data-moment] #modal .fiche-carte .fc-title h3 {
-  margin: 0;
-  color: #fff;
-  font-size: 16px;
-  font-weight: 900;
-  line-height: 1.2;
-}
-html[data-moment] #modal .fiche-carte .fc-title p {
-  margin: 2px 0 0;
-  color: rgb(255 255 255 / 78%);
-  font-size: 13px;
-  font-weight: 700;
-}
-
-/* Bouton ＋ Ajouter / ♡ Souhaiter : pilule blanche. */
-html[data-moment] #modal .fiche-carte .fc-add {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  gap: 6px;
-  width: auto;
-  max-width: 48%;
-  min-height: 42px;
-  margin: 0;
-  padding: 0 16px;
-  overflow: hidden;
-  border: 0;
-  border-radius: 999px;
-  background: #fff;
-  box-shadow: 0 8px 18px -10px rgb(0 0 0 / 60%);
-  color: #10203a;
-  font: inherit;
-  font-size: 14px;
-  font-weight: 900;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-html[data-moment] #modal .fiche-carte .fc-add > span {
-  font-size: 16px;
-}
-html[data-moment] #modal .fiche-carte .fc-add:active {
+html[data-moment] #modal .fiche-carte .fc-btn:active {
   transform: scale(0.97);
 }
 
-/* 2. Exemplaires possédés. */
+/* Tout en bas : « Mes exemplaires ». */
+html[data-moment] #modal .fiche-carte .fc-owned[hidden] {
+  display: none;
+}
+html[data-moment] #modal .fiche-carte .fc-owned-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 900;
+}
+html[data-moment] #modal .fiche-carte .fc-owned-title span {
+  display: grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: #22c55e;
+  font-size: 13px;
+}
+
+/* Lignes d’exemplaires. */
 html[data-moment] #modal .fiche-carte .fc-copies {
   display: grid;
   gap: 6px;
@@ -245,44 +257,7 @@ html[data-moment] #modal .fiche-carte .fc-minus:active {
   border-color: transparent;
 }
 
-/* 3. Souhaits : une pastille par liste, × pour retirer. */
-html[data-moment] #modal .fiche-carte .fc-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 12px 0 0;
-}
-html[data-moment] #modal .fiche-carte .fc-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  min-height: 34px;
-  padding: 0 4px 0 14px;
-  border-radius: 999px;
-  background: #fff;
-  color: #10203a;
-  font-size: 13.5px;
-  font-weight: 800;
-}
-html[data-moment] #modal .fiche-carte .fc-chip button {
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  min-height: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: rgb(16 32 58 / 10%);
-  color: #10203a;
-  font: inherit;
-  font-size: 16px;
-  font-weight: 900;
-  line-height: 1;
-}
-
-/* 4. Cote Cardmarket, en verre (plus de bloc bleu). */
+/* 3. Cote Cardmarket, en verre (plus de bloc bleu). */
 html[data-moment] #modal .fiche-carte .fc-price #detail-price {
   display: grid;
   gap: 12px;
@@ -439,7 +414,7 @@ html[data-moment] #modal .fiche-carte .market-link.ebay {
   color: #333;
 }
 
-/* 5. Partager en rouge, puis la petite mention. */
+/* 4. Partager en rouge, puis la petite mention. */
 html[data-moment][data-theme] #modal .fiche-carte .detail-share {
   margin: 0;
   border-radius: 999px;
@@ -482,4 +457,9 @@ html[data-moment][data-theme] #modal .fiche-carte .detail-place .menu-row {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
   box-shadow: none;
+}
+
+/* Plus de ♡ dans l'en-tête (il est sous la carte) : le titre garde la place. */
+html[data-moment] #modal.gallery-dialog .card-detail-heading {
+  padding-right: 70px;
 }

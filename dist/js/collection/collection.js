@@ -136,7 +136,7 @@ function copyFacts(details) {
 async function removeCopyFromDetail(c, recordId) {
   const ok = await removeOneCopy(recordId);
   if (!ok) return false;
-  if ($("#fc-collection") && activeCard === c.id) drawDetailCollection(c);
+  if ($("#fc-actions") && activeCard === c.id) drawDetailCollection(c);
   // Comme pour l'ajout : grille redessinée sur place, autres pages
   // (classeur ouvert, accueil…) rafraîchies tout de suite.
   if (["Extension", "Catalogue", "Mes cartes"].includes(page) && $("#cardgrid"))
