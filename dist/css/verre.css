@@ -2150,16 +2150,14 @@ html[data-theme] .home-hero:has(.home-duo) + .home-image-tiles {
 .dbl-markets {
   display: flex;
   flex: 1;
+  gap: 5px;
   min-width: 0;
-  padding: 3px;
-  border-radius: 999px;
-  background: rgb(255 255 255 / 12%);
 }
 .dbl-markets a {
   display: grid;
   flex: 1 1 auto;
   place-items: center;
-  min-height: 36px;
+  min-height: 42px;
   padding: 0 6px;
   border-radius: 999px;
   color: #fff;
@@ -2168,9 +2166,18 @@ html[data-theme] .home-hero:has(.home-duo) + .home-image-tiles {
   text-decoration: none;
   white-space: nowrap;
 }
-.dbl-markets a:active,
-.dbl-markets a:hover {
-  background: rgb(255 255 255 / 18%);
+.dbl-markets a.cardmarket {
+  background: linear-gradient(135deg, #0b3a8c, #072864);
+}
+.dbl-markets a.vinted {
+  background: #007782;
+}
+.dbl-markets a.ebay {
+  background: #fff;
+  color: #333;
+}
+.dbl-markets a:active {
+  filter: brightness(1.15);
 }
 .dbl-sold {
   min-height: 42px;
