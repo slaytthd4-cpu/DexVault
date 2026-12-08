@@ -1688,15 +1688,16 @@
   box-shadow: 0 0 0 1px #00000026;
 }
 /* Mosaïque : beaucoup de cartes d'un coup d'œil. Chaque carte dans une petite
-   tuile de verre : l'image, le nombre d'exemplaires et la Poké Ball posés en
-   bas, la cote dessous. Les boutons ♡ − ＋ restent dans la Galerie et dans la
-   fiche de la carte (toucher la carte l'ouvre). */
+   tuile de verre : l'image seule, rien posé dessus (demande d'Evan : sinon
+   c'est illisible), la cote dessous. Possédée = en couleur, manquante = grisée.
+   Les boutons ♡ − ＋, le numéro et ×N restent dans la Galerie et dans la fiche
+   de la carte (toucher la carte l'ouvre). */
 :is(#cardgrid, .cardgrid).compact-tiles {
   grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
   gap: var(--ds-space-2);
 }
 :is(#cardgrid, .cardgrid).compact-tiles
-  :is(.tile-heart, .tile-qty-buttons, .tile-number, .card-caption) {
+  :is(.tile-heart, .tile-qty-buttons, .tile-meta, .tile-ball, .card-caption) {
   display: none;
 }
 :is(#cardgrid, .cardgrid).compact-tiles .cardtile:not(.selected-card) {
@@ -1711,27 +1712,6 @@
 }
 :is(#cardgrid, .cardgrid).compact-tiles .cardart {
   border-radius: 6px;
-}
-:is(#cardgrid, .cardgrid).compact-tiles .tile-meta {
-  right: 4px;
-  bottom: 4px;
-  left: auto;
-}
-:is(#cardgrid, .cardgrid).compact-tiles .tile-meta > span {
-  height: 18px;
-  padding: 0 6px;
-  font-size: 10px;
-}
-:is(#cardgrid, .cardgrid).compact-tiles .tile-ball {
-  right: auto;
-  bottom: 4px;
-  left: 4px;
-  width: 18px;
-  height: 18px;
-}
-:is(#cardgrid, .cardgrid).compact-tiles .tile-ball svg {
-  width: 14px;
-  height: 14px;
 }
 :is(#cardgrid, .cardgrid).compact-tiles .cardtile .tile-price:not([hidden]) {
   gap: 4px;
