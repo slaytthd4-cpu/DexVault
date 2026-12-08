@@ -564,10 +564,10 @@ function openPostComposer(done, preset = {}) {
     `<div class="pc-tile-head"><b>${title}</b><button type="button" class="pc-round pc-small" data-post-clear="${clear}" aria-label="Retirer">${POST_ICONS.close}</button></div>`;
   modal(
     `<form class="post-composer" data-post-compose-form novalidate>
-    <div class="pc-head">
+    <div class="pc-head"><div class="pc-bar">
       <button type="button" class="pc-round" data-post-cancel aria-label="${back ? "Retour à la carte" : "Fermer"}">${back ? POST_ICONS.back : POST_ICONS.close}</button>
       <h2 id="post-compose-title">Publier</h2>
-    </div>
+    </div></div>
     <div class="pc-body">
       <section class="pc-tile pc-write">
         <div class="pc-author">${profileAvatar(name, avatarCard, "small")}<b>${esc(name)}</b></div>
