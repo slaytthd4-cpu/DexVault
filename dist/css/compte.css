@@ -1,0 +1,944 @@
+/* ---------- Mon compte et Paramètres (maquette DexVault) ----------
+   - Mon compte : le décor choisi pour son profil en fond, une tuile de
+     verre (avatar cerclé, chiffres, nom, pseudo, bio, ligne de la
+     collection en jaune, « Modifier le profil », « Partager le profil »,
+     bouton ☰), puis « Mes badges » et la porte vers l'Espace Commu.
+   - Paramètres : un volet de verre qui glisse depuis la droite sur
+     téléphone (au centre sur ordinateur), une ligne par réglage, la valeur
+     à droite, sans sous-texte.
+   - Petites fenêtres (Qui peut voir ma collection, e-mail, export,
+     Réinitialiser, Supprimer, Modifier mon profil) : verre, titre centré,
+     boutons blanc / rouge / verre empilés.
+   Classes en « cv- » (js/core/account.js et profile.js).
+   Chargée après verre.css. */
+
+/* ---------- Décor du profil derrière Mon compte ---------- */
+html[data-moment="jour"] body[data-art="salon"][data-decor-profil="jardin"] {
+  --decor: url("../img/entetes/jardin.webp?v=1");
+}
+html[data-moment="nuit"] body[data-art="salon"][data-decor-profil="jardin"] {
+  --decor: url("../img/entetes/jardin-nuit.webp?v=1");
+}
+html[data-moment="jour"] body[data-art="salon"][data-decor-profil="hall"] {
+  --decor: url("../img/entetes/hall.webp?v=1");
+}
+html[data-moment="nuit"] body[data-art="salon"][data-decor-profil="hall"] {
+  --decor: url("../img/entetes/hall-nuit.webp?v=1");
+}
+html[data-moment="jour"] body[data-art="salon"][data-decor-profil="catalogue"] {
+  --decor: url("../img/entetes/catalogue.webp?v=1");
+}
+html[data-moment="nuit"] body[data-art="salon"][data-decor-profil="catalogue"] {
+  --decor: url("../img/entetes/catalogue-nuit.webp?v=1");
+}
+html[data-moment="jour"] body[data-art="salon"][data-decor-profil="badges"] {
+  --decor: url("../img/entetes/badges.webp?v=1");
+}
+html[data-moment="nuit"] body[data-art="salon"][data-decor-profil="badges"] {
+  --decor: url("../img/entetes/badges-nuit.webp?v=1");
+}
+html[data-moment="jour"] body[data-art="salon"][data-decor-profil="classeurs"] {
+  --decor: url("../img/entetes/classeurs-salle.webp?v=1");
+}
+html[data-moment="nuit"] body[data-art="salon"][data-decor-profil="classeurs"] {
+  --decor: url("../img/entetes/classeurs-salle-nuit.webp?v=1");
+}
+html[data-moment="jour"] body[data-art="salon"][data-decor-profil="souhaits"] {
+  --decor: url("../img/entetes/souhaits-salle.webp?v=1");
+}
+html[data-moment="nuit"] body[data-art="salon"][data-decor-profil="souhaits"] {
+  --decor: url("../img/entetes/souhaits-salle-nuit.webp?v=1");
+}
+html[data-moment="jour"]
+  body[data-art="salon"][data-decor-profil="statistiques"] {
+  --decor: url("../img/entetes/statistiques.webp?v=1");
+}
+html[data-moment="nuit"]
+  body[data-art="salon"][data-decor-profil="statistiques"] {
+  --decor: url("../img/entetes/statistiques-nuit.webp?v=1");
+}
+html[data-moment="jour"]
+  body[data-art="salon"][data-decor-profil="illustrateurs"] {
+  --decor: url("../img/entetes/illustrateurs.webp?v=1");
+}
+html[data-moment="nuit"]
+  body[data-art="salon"][data-decor-profil="illustrateurs"] {
+  --decor: url("../img/entetes/illustrateurs-nuit.webp?v=1");
+}
+html[data-moment="jour"] body[data-art="salon"][data-decor-profil="doubles"] {
+  --decor: url("../img/entetes/doubles.webp?v=1");
+}
+html[data-moment="nuit"] body[data-art="salon"][data-decor-profil="doubles"] {
+  --decor: url("../img/entetes/doubles-nuit.webp?v=1");
+}
+
+/* Repère du clavier : blanc, plus de contour turquoise. */
+html[data-moment][data-theme]
+  :is(.cv-compte, .cv-fenetre)
+  :is(button, a, input, textarea):focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+/* ---------- Mon compte ---------- */
+html[data-moment][data-theme] .account-page.cv-compte {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 600px;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: #fff;
+}
+.cv-compte svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+html[data-moment][data-theme] :is(.cv-carte, .cv-verre) {
+  border: 1.5px solid var(--ds-glass-border);
+  background: var(--ds-glass-sheen), var(--ds-glass-tint);
+  -webkit-backdrop-filter: var(--ds-glass-blur);
+  backdrop-filter: var(--ds-glass-blur);
+  box-shadow: var(--ds-glass-shadow);
+  color: #fff;
+  text-shadow: var(--ds-text-shadow);
+}
+.cv-carte {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 28px;
+}
+.cv-haut {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+html[data-moment][data-theme] .cv-avatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 86px;
+  height: 86px;
+  min-height: 0;
+  margin: 0;
+  padding: 3px;
+  border: 0;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ffe08a, #d51821 55%, #7d5bb0);
+  box-shadow: none;
+  cursor: pointer;
+}
+html[data-moment][data-theme] .cv-avatar .account-avatar {
+  width: 100%;
+  height: 100%;
+  border: 3px solid #fff;
+  font-size: 34px;
+  font-weight: 900;
+}
+html[data-moment][data-theme] .cv-avatar .account-avatar:not(.card-avatar) {
+  background: rgb(14 28 52 / 70%);
+}
+.cv-chiffres {
+  flex: 1;
+  display: flex;
+  justify-content: space-around;
+  min-width: 0;
+  text-align: center;
+}
+.cv-chiffres span {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  padding: 2px 4px;
+  font-size: 12px;
+  font-weight: 800;
+}
+.cv-chiffres b {
+  font-size: 19px;
+  font-weight: 900;
+  line-height: 1.2;
+}
+.cv-qui {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  min-width: 0;
+}
+html[data-moment][data-theme] .cv-qui h2 {
+  max-width: 100%;
+  margin: 0;
+  overflow: hidden;
+  color: #fff;
+  font-size: 18px;
+  font-weight: 900;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+html[data-moment][data-theme] .cv-pseudo {
+  margin: 0;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 800;
+  opacity: 0.9;
+}
+html[data-moment][data-theme] button.cv-lien {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.cv-bio {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.cv-coll {
+  margin: 0;
+  color: #ffe08a;
+  font-size: 13px;
+  font-weight: 800;
+}
+.cv-qui .badge-showcase {
+  margin-top: 4px;
+}
+.cv-actions {
+  display: flex;
+  gap: 8px;
+}
+html[data-moment][data-theme] .cv-bouton {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  margin: 0;
+  padding: 10px 6px;
+  border: 1.5px solid rgb(255 255 255 / 60%);
+  border-radius: 14px;
+  background: rgb(255 255 255 / 22%);
+  box-shadow: none;
+  color: #fff;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 900;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: var(--ds-text-shadow);
+  cursor: pointer;
+}
+html[data-moment][data-theme] .cv-bouton.cv-rond {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  padding: 0;
+}
+.cv-rond svg {
+  width: 22px;
+  height: 22px;
+}
+.cv-rond .account-gear-dot {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 10px;
+  height: 10px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #d51821;
+}
+
+/* Lignes « Mes badges » (page) et lignes des Paramètres (volet). */
+html[data-moment][data-theme] .cv-ligne {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  margin: 0;
+  padding: 13px 14px;
+  border: 0;
+  border-radius: 16px;
+  background: rgb(255 255 255 / 10%);
+  box-shadow: none;
+  color: #fff;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 900;
+  text-align: left;
+  text-decoration: none;
+  text-shadow: var(--ds-text-shadow);
+  cursor: pointer;
+}
+html[data-moment][data-theme] .cv-ligne.cv-verre {
+  min-height: 58px;
+  padding: 16px;
+  border: 1.5px solid var(--ds-glass-border);
+  border-radius: 22px;
+  background: var(--ds-glass-sheen), var(--ds-glass-tint);
+  font-size: 16px;
+}
+html[data-moment][data-theme] .cv-ligne:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+html[data-moment][data-theme] .cv-ligne[data-danger] {
+  background: rgb(213 24 33 / 85%);
+}
+.cv-ico {
+  flex: none;
+  width: 24px;
+  font-size: 17px;
+  text-align: center;
+}
+.cv-txt {
+  flex: 1;
+  min-width: 0;
+}
+.cv-val {
+  flex: none;
+  max-width: 40%;
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 800;
+  opacity: 0.9;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cv-val:empty {
+  display: none;
+}
+.cv-ligne > i {
+  flex: none;
+  font-style: normal;
+  opacity: 0.8;
+}
+
+/* Porte vers l'Espace Commu. */
+html[data-moment][data-theme] .cv-commu {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  margin: 0;
+  padding: 16px;
+  border-radius: 26px;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.cv-commu svg {
+  flex: none;
+  width: 54px;
+  height: 54px;
+}
+.cv-commu .cv-txt {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.cv-commu b {
+  font-size: 18px;
+  font-weight: 900;
+}
+.cv-commu small {
+  font-size: 13px;
+  font-weight: 800;
+}
+.cv-commu > i {
+  font-size: 24px;
+  font-style: normal;
+  font-weight: 900;
+}
+
+/* ---------- Fenêtres de verre (#modal) ---------- */
+html[data-moment][data-theme] #modal:has(.cv-fenetre) {
+  width: min(440px, calc(100vw - 20px));
+  max-width: none;
+  max-height: calc(100dvh - 24px);
+  margin: auto auto 16px;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  border: 1.5px solid var(--ds-glass-border);
+  border-radius: 30px;
+  background: var(--ds-glass-sheen), rgb(14 28 52 / 80%);
+  -webkit-backdrop-filter: var(--ds-glass-blur);
+  backdrop-filter: var(--ds-glass-blur);
+  box-shadow:
+    0 30px 60px -20px rgb(0 0 0 / 70%),
+    inset 0 1px 0 rgb(255 255 255 / 45%);
+  color: #fff;
+}
+html[data-moment="nuit"][data-theme] #modal:has(.cv-fenetre) {
+  background: var(--ds-glass-sheen), rgb(6 12 32 / 86%);
+}
+html[data-moment] #modal:has(.cv-fenetre)::backdrop {
+  background: rgb(5 12 28 / 50%);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+html[data-moment][data-theme] #modal:has(.cv-fenetre) > .close {
+  display: none;
+}
+@media (min-width: 651px) {
+  html[data-moment][data-theme] #modal:has(.cv-fenetre) {
+    margin: auto;
+  }
+}
+
+html[data-moment][data-theme] .cv-fenetre {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: auto;
+  max-width: none;
+  margin: 0;
+  padding: 10px 14px 16px;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: #fff;
+  text-align: left;
+  text-shadow: var(--ds-text-shadow);
+}
+.cv-poignee {
+  flex: none;
+  align-self: center;
+  width: 44px;
+  height: 5px;
+  border-radius: 3px;
+  background: rgb(255 255 255 / 70%);
+}
+html[data-moment][data-theme] .cv-feuille h2,
+html[data-moment][data-theme] .cv-profil > h2 {
+  margin: 0;
+  padding: 2px 6px;
+  color: #fff;
+  font-size: 19px;
+  font-weight: 900;
+  line-height: 1.25;
+  text-align: center;
+}
+html[data-moment][data-theme] .cv-fenetre .cv-texte {
+  margin: 0;
+  padding: 0 6px;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.45;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.cv-pastille {
+  align-self: center;
+  margin: 0;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 20%);
+  font-size: 13px;
+  font-weight: 900;
+  text-align: center;
+}
+html[data-moment][data-theme] .cv-fenetre .cv-credits {
+  margin: 0;
+  padding: 0 6px;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: center;
+  opacity: 0.8;
+}
+.cv-fenetre .settings-content {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+html[data-moment][data-theme] .cv-fenetre label {
+  margin: 0;
+  padding: 0 6px;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 900;
+}
+html[data-moment][data-theme]
+  .cv-fenetre
+  input:not([type="checkbox"], [type="radio"]) {
+  width: 100%;
+  min-height: 46px;
+  margin: 0;
+  padding: 11px 14px;
+  border: 1.5px solid rgb(255 255 255 / 45%);
+  border-radius: 14px;
+  background: rgb(255 255 255 / 12%);
+  color: #fff;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 800;
+  box-sizing: border-box;
+}
+.cv-fenetre input::placeholder {
+  color: rgb(255 255 255 / 70%);
+}
+html[data-moment][data-theme] .cv-fenetre .auth-error {
+  margin: 0;
+  color: #ffb3b3;
+  font-size: 14px;
+  font-weight: 900;
+  text-align: center;
+}
+html[data-moment][data-theme] .cv-fenetre .auth-error:empty {
+  display: none;
+}
+html[data-moment][data-theme] .cv-fenetre label.cv-case {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 6px;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+html[data-moment][data-theme] .cv-fenetre .cv-case input {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  padding: 0;
+  accent-color: #fff;
+}
+
+/* Boutons empilés : blanc (choix sûr), rouge (définitif), verre. */
+.cv-boutons {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: none;
+}
+html[data-moment][data-theme]
+  .cv-fenetre
+  :is(.cv-blanc, .cv-rouge, .cv-verre-bouton) {
+  width: 100%;
+  min-height: 50px;
+  margin: 0;
+  padding: 14px;
+  border: 0;
+  border-radius: 18px;
+  box-shadow: none;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 900;
+  text-align: center;
+  text-shadow: none;
+  cursor: pointer;
+}
+html[data-moment][data-theme] .cv-fenetre .cv-blanc {
+  background: #fff;
+  color: #13204a;
+}
+html[data-moment][data-theme] .cv-fenetre .cv-rouge {
+  background: #d51821;
+  color: #fff;
+}
+html[data-moment][data-theme] .cv-fenetre .cv-verre-bouton {
+  background: rgb(255 255 255 / 22%);
+  color: #fff;
+}
+html[data-moment][data-theme] .cv-fenetre :is(.cv-rouge, .cv-blanc):disabled {
+  background: rgb(255 255 255 / 25%);
+  color: rgb(255 255 255 / 75%);
+  cursor: default;
+}
+
+/* Qui peut voir ma collection : deux pastilles et un interrupteur. */
+.cv-choix {
+  display: flex;
+  gap: 8px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 16%);
+}
+html[data-moment][data-theme] .cv-choix .privacy-option {
+  position: relative;
+  flex: 1;
+  display: block;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.cv-choix .privacy-option input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.cv-choix .privacy-option span {
+  display: block;
+  padding: 11px 6px;
+  border-radius: 999px;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 900;
+  text-align: center;
+  cursor: pointer;
+}
+.cv-choix .privacy-option input:checked + span {
+  background: #fff;
+  color: #13204a;
+  text-shadow: none;
+}
+.cv-choix .privacy-option input:focus-visible + span {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+html[data-moment][data-theme] .cv-fenetre label.cv-interrupteur {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  padding: 13px 14px;
+  border: 0;
+  border-radius: 16px;
+  background: rgb(255 255 255 / 10%);
+  font-size: 15px;
+  font-weight: 900;
+  cursor: pointer;
+}
+html[data-moment][data-theme] .cv-fenetre .cv-interrupteur input {
+  flex: none;
+  position: relative;
+  width: 50px;
+  min-width: 50px;
+  height: 30px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 30%);
+  -webkit-appearance: none;
+  appearance: none;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.cv-interrupteur input::after {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 35%);
+  content: "";
+  transition: transform 0.2s;
+}
+html[data-moment][data-theme] .cv-fenetre .cv-interrupteur input:checked {
+  background: #1f9d55;
+}
+.cv-interrupteur input:checked::after {
+  transform: translateX(20px);
+}
+
+/* ---------- Volet Paramètres ---------- */
+html[data-moment][data-theme] #modal:has(.cv-reglages) {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(86vw, 420px);
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  border-right: 0;
+  border-radius: 30px 0 0 30px;
+  animation: cv-volet 0.35s ease;
+}
+@keyframes cv-volet {
+  from {
+    transform: translateX(105%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-moment][data-theme] #modal:has(.cv-reglages) {
+    animation: none;
+  }
+}
+@media (min-width: 651px) {
+  html[data-moment][data-theme] #modal:has(.cv-reglages) {
+    inset: 0;
+    width: min(560px, calc(100vw - 100px));
+    height: auto;
+    max-height: calc(100dvh - 80px);
+    margin: auto;
+    border-right: 1.5px solid var(--ds-glass-border);
+    border-radius: 30px;
+    animation: none;
+  }
+}
+html[data-moment][data-theme] .cv-reglages {
+  gap: 8px;
+  padding: max(20px, env(safe-area-inset-top)) 14px
+    max(20px, env(safe-area-inset-bottom));
+}
+.cv-tete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 4px 4px;
+}
+html[data-moment][data-theme] .cv-tete h2 {
+  margin: 0;
+  padding: 0;
+  color: #fff;
+  font-size: 22px;
+  font-weight: 900;
+  text-align: left;
+}
+html[data-moment][data-theme] .cv-fermer {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 22%);
+  box-shadow: none;
+  color: #fff;
+  font-size: 18px;
+  font-weight: 900;
+  cursor: pointer;
+}
+html[data-moment][data-theme] .cv-reglages .cv-section {
+  margin: 8px 0 0;
+  padding: 0 6px;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  text-shadow: var(--ds-text-shadow);
+  opacity: 0.9;
+}
+.cv-groupe {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.cv-installer {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.cv-installer[hidden] {
+  display: none;
+}
+html[data-moment][data-theme] .cv-aide {
+  margin: 0;
+  padding: 0 8px;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+/* ---------- Modifier mon profil ---------- */
+html[data-moment][data-theme] #modal:has(#profile-form.cv-profil) {
+  --profile-dialog-padding: 0px;
+  overflow: hidden;
+}
+html[data-moment][data-theme] #profile-form.cv-profil {
+  padding: 10px 14px 14px;
+}
+html[data-moment][data-theme] .cv-profil .profile-tablist {
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  padding: 4px;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 16%);
+}
+html[data-moment][data-theme] .cv-profil .profile-tablist [role="tab"] {
+  flex: 1;
+  min-height: 38px;
+  margin: 0;
+  padding: 8px 4px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  box-shadow: none;
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 900;
+  text-shadow: var(--ds-text-shadow);
+}
+html[data-moment][data-theme]
+  .cv-profil
+  .profile-tablist
+  [role="tab"][aria-selected="true"] {
+  background: rgb(255 255 255 / 95%);
+  color: #13204a;
+  text-shadow: none;
+}
+html[data-moment][data-theme] .cv-profil .profile-editor-content {
+  scrollbar-width: none;
+}
+html[data-moment][data-theme] .cv-profil .profile-editor-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 4px 2px;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+html[data-moment][data-theme] .cv-profil .profile-editor-group[hidden] {
+  display: none;
+}
+html[data-moment][data-theme] .cv-profil .profile-preview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 4px 0 6px;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  text-align: center;
+}
+html[data-moment][data-theme] .cv-profil .profile-preview .account-avatar {
+  width: 92px;
+  height: 92px;
+  border: 3px solid #fff;
+  font-size: 36px;
+}
+.cv-profil .profile-preview span:last-child {
+  display: flex;
+  flex-direction: column;
+  font-size: 16px;
+}
+html[data-moment][data-theme] .cv-profil .profile-preview small {
+  color: #fff;
+  font-size: 13px;
+  font-weight: 800;
+  opacity: 0.9;
+}
+html[data-moment][data-theme] .cv-profil :is(label, legend) {
+  margin: 4px 0 0;
+  padding: 0 6px;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 900;
+}
+html[data-moment][data-theme] .cv-profil fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+html[data-moment][data-theme] .cv-profil .handle-field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 0 0 14px;
+  border: 1.5px solid rgb(255 255 255 / 45%);
+  border-radius: 14px;
+  background: rgb(255 255 255 / 12%);
+  color: #fff;
+  font-weight: 900;
+}
+html[data-moment][data-theme] .cv-profil .handle-field input {
+  border: 0;
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html[data-moment][data-theme] .cv-profil textarea {
+  width: 100%;
+  min-height: 70px;
+  padding: 12px 14px;
+  border: 1.5px solid rgb(255 255 255 / 45%);
+  border-radius: 18px;
+  background: rgb(255 255 255 / 12%);
+  color: #fff;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  box-sizing: border-box;
+}
+html[data-moment][data-theme] .cv-profil .avatar-choice[aria-pressed="true"],
+html[data-moment][data-theme] .cv-profil [data-banner][aria-pressed="true"] {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+html[data-moment][data-theme] .cv-profil .privacy-option {
+  margin: 0;
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 16px;
+  background: rgb(255 255 255 / 10%);
+  box-shadow: none;
+  color: #fff;
+}
+.cv-vide {
+  margin: 0;
+  padding: 6px;
+  font-size: 14px;
+  font-weight: 800;
+  text-align: center;
+}
+html[data-moment][data-theme] .cv-profil .profile-editor-footer {
+  padding-top: 8px;
+  border: 0;
+  background: none;
+}
+html[data-moment][data-theme] .cv-profil .profile-actions {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+}
+html[data-moment][data-theme] .cv-profil .profile-actions button {
+  flex: 1;
+  width: auto;
+  min-height: 50px;
+  margin: 0;
+  padding: 14px;
+  border: 0;
+  border-radius: 18px;
+  box-shadow: none;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 900;
+  text-shadow: none;
+}
+html[data-moment][data-theme] .cv-profil .profile-actions .cv-blanc {
+  background: #fff;
+  color: #13204a;
+}
+html[data-moment][data-theme] .cv-profil .profile-actions .cv-verre-bouton {
+  background: rgb(255 255 255 / 22%);
+  color: #fff;
+}
