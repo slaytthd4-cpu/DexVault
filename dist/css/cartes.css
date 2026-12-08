@@ -17,6 +17,10 @@
   /* Arrondi d'une vraie carte : 3 mm sur 63 × 88 mm. Un poil plus grand que
      les coins transparents des images TCGdex, pour ne jamais les laisser voir. */
   --carte-arrondi: 5.2% / 3.75%;
+  /* Carte qu'on n'a pas encore (page d'une série, recherche, case réservée
+     d'un classeur, vitrine) : un peu ternie, mais toujours opaque. Jamais
+     d'opacity sur une image de carte : on verrait le décor au travers. */
+  --carte-manquante: saturate(0.35) brightness(0.88);
 }
 
 /* 1. Toute image de carte, où qu'elle soit (sauf avatars ronds, photo du
