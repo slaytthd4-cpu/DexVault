@@ -535,106 +535,137 @@ function openPostReport({ kind, id, name }, refresh) {
   };
 }
 
+// Petites icônes de la fenêtre Publier (traits blancs, comme la maquette).
+const POST_ICONS = {
+  photos:
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="11" r="2"/><path d="M21 16l-5-5-8 8"/></svg>',
+  cards:
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="11" height="16" rx="2"/><path d="M18 6.5l2.2.7-3.8 13-6.2-1.8"/></svg>',
+  poll: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>',
+  close:
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  back: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
+  plus: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+};
+
+/**
+ * Fenêtre Publier de l'Espace Commu (maquette validée) : une tuile de verre
+ * avec l'auteur, le texte et trois boutons (Photos, Cartes, Sondage) ; chaque
+ * pièce jointe s'ouvre dans sa propre tuile ; le bouton rouge Publier reste
+ * toujours visible en bas. preset = { body, cards, back } : depuis la fiche
+ * d'une carte, texte et carte déjà ajoutés, et « ‹ » ramène à la carte.
+ */
 function openPostComposer(done, preset = {}) {
-  modal(`<form class="auth-panel posts-compose" data-post-compose-form>
-    <h2>Publier</h2>
-    <p class="note">Tes publications suivent la visibilité de ton profil.</p>
-    <div class="posts-field">
-      <label for="post-kind">Type de publication</label>
-      <select id="post-kind" name="kind">${POST_KINDS.map(([key, label]) => `<option value="${key}">${label}</option>`).join("")}</select>
+  const back = typeof preset.back === "function" ? preset.back : null;
+  const name = Account.user?.displayName || "";
+  const avatarCard =
+    typeof PlayerProfile === "object" ? PlayerProfile.data?.avatarCardId : "";
+  const tileHead = (title, clear) =>
+    `<div class="pc-tile-head"><b>${title}</b><button type="button" class="pc-round pc-small" data-post-clear="${clear}" aria-label="Retirer">${POST_ICONS.close}</button></div>`;
+  modal(
+    `<form class="post-composer" data-post-compose-form novalidate>
+    <div class="pc-head">
+      <button type="button" class="pc-round" data-post-cancel aria-label="${back ? "Retour à la carte" : "Fermer"}">${back ? POST_ICONS.back : POST_ICONS.close}</button>
+      <h2 id="post-compose-title">Publier</h2>
     </div>
-    <div class="posts-field">
-      <label for="post-text" data-post-body-label>Ton texte</label>
-      <textarea id="post-text" name="body" maxlength="1000" rows="4" placeholder="Tu peux ajouter des #hashtags"></textarea>
+    <div class="pc-body">
+      <section class="pc-tile pc-write">
+        <div class="pc-author">${profileAvatar(name, avatarCard, "small")}<b>${esc(name)}</b></div>
+        <textarea id="post-text" name="body" maxlength="1000" rows="4" aria-label="Texte de la publication" placeholder="Quoi de neuf ?"></textarea>
+        <div class="pc-tools" role="group" aria-label="Ajouter">
+          <button type="button" data-post-tool="photos" aria-pressed="false">${POST_ICONS.photos}<span>Photos</span></button>
+          <button type="button" data-post-tool="cards" aria-pressed="false">${POST_ICONS.cards}<span>Cartes</span></button>
+          <button type="button" data-post-tool="poll" aria-pressed="false">${POST_ICONS.poll}<span>Sondage</span></button>
+        </div>
+        <input id="post-photos" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden>
+      </section>
+      <section class="pc-tile" data-post-tile="cards" aria-label="Cartes jointes" hidden>
+        ${tileHead('Cartes <span data-post-count="cards"></span>', "cards")}
+        <div class="pc-thumbs" data-post-selected></div>
+        <input id="post-find-card" type="search" maxlength="100" placeholder="Chercher une carte" aria-label="Chercher une carte du catalogue" autocomplete="off" enterkeyhint="search">
+        <div class="pc-results" data-post-picker></div>
+      </section>
+      <section class="pc-tile" data-post-tile="photos" aria-label="Photos" hidden>
+        ${tileHead('Photos <span data-post-count="photos"></span>', "photos")}
+        <div class="pc-thumbs" data-post-attachments></div>
+      </section>
+      <section class="pc-tile" data-post-tile="poll" aria-label="Sondage" hidden>
+        ${tileHead("Choix du sondage", "poll")}
+        ${Array.from(
+          { length: 4 },
+          (_, i) =>
+            `<input class="pc-choice" type="text" name="poll-option" aria-label="Choix ${i + 1}" placeholder="Choix ${i + 1}" maxlength="80"${i >= 2 ? " hidden" : ""}>`,
+        ).join("")}
+        <button type="button" class="pc-add-choice" data-post-add-choice>＋ Ajouter un choix</button>
+      </section>
+      <p class="auth-error pc-error" role="alert"></p>
     </div>
-    <div class="posts-field" data-post-poll-options hidden>
-      <label for="post-option-1">Choix du sondage</label>
-      ${Array.from(
-        { length: 4 },
-        (_, i) =>
-          `<input id="post-option-${i + 1}" type="text" name="poll-option" aria-label="Choix ${i + 1}${i >= 2 ? " (facultatif)" : ""}" placeholder="Choix ${i + 1}${i >= 2 ? " (facultatif)" : ""}" maxlength="80">`,
-      ).join("")}
-      <p class="note">Un vote par joueur. Le sondage se termine après 7 jours.</p>
-    </div>
-    <div class="posts-field">
-      <label for="post-find-card">Cartes du catalogue</label>
-      <input id="post-find-card" type="search" maxlength="100" placeholder="Nom, numéro ou extension" autocomplete="off">
-      <div class="posts-picker" data-post-picker></div>
-      <div class="posts-picked" data-post-selected></div>
-      <div class="posts-field" data-post-featured-field hidden>
-        <label for="post-featured">Meilleure prise</label>
-        <select id="post-featured" name="featuredCardId"></select>
-      </div>
-    </div>
-    <div class="posts-field">
-      <label for="post-photos">Photos de tes cartes (2 maximum)</label>
-      <input id="post-photos" type="file" accept="image/jpeg,image/png,image/webp" multiple aria-describedby="post-photos-note">
-      <p class="note" id="post-photos-note">Cadre tes cartes et vérifie qu’aucune coordonnée n’est visible sur la photo.</p>
-      <div class="posts-attachments" data-post-attachments></div>
-    </div>
-    <p class="auth-error" role="alert"></p>
-    <div class="profile-actions">
-      <button type="button" class="secondary" data-post-cancel>Annuler</button>
-      <button class="primary" type="submit">Publier</button>
-    </div>
-  </form>`);
+    <div class="pc-foot"><button class="pc-publish" type="submit">Publier</button></div>
+  </form>`,
+    back,
+  );
   const form = $("[data-post-compose-form]");
   const select = (s) => form.querySelector(s);
-  const poll = select("[data-post-poll-options]");
-  const pollInputs = [...poll.querySelectorAll("input")];
-  const featured = form.elements.featuredCardId;
+  const tile = (key) => select(`[data-post-tile="${key}"]`);
+  const pollInputs = [...form.querySelectorAll(".pc-choice")];
+  const addChoice = select("[data-post-add-choice]");
   const picker = select("[data-post-picker]");
   const cardSearchField = select("#post-find-card");
   const photosInput = select("#post-photos");
-  const error = select(".auth-error");
-  const submit = select('button[type="submit"]');
+  const textField = form.elements.body;
+  const error = select(".pc-error");
+  const submit = select(".pc-publish");
   const cards = [];
   const photos = [];
   let loadingPhoto = false;
   let sending = false;
-  const drawOptions = () => {
-    const isPoll = form.elements.kind.value === "poll";
-    poll.hidden = !isPoll;
-    form.elements.body.required = isPoll;
-    select("[data-post-body-label]").textContent = isPoll
-      ? "Ta question"
-      : "Ton texte";
-    pollInputs.forEach((input, i) => {
-      input.disabled = !isPoll;
-      input.required = isPoll && i < 2;
-    });
-    const isBooster = form.elements.kind.value === "booster";
-    select("[data-post-featured-field]").hidden = !isBooster;
-    featured.disabled = !isBooster;
-    featured.required = isBooster;
+  const isPoll = () => !tile("poll").hidden;
+  const drawTools = () => {
+    for (const button of form.querySelectorAll("[data-post-tool]"))
+      button.setAttribute(
+        "aria-pressed",
+        String(!tile(button.dataset.postTool).hidden),
+      );
+    textField.placeholder = isPoll() ? "Ta question" : "Quoi de neuf ?";
+    const shown = pollInputs.filter((input) => !input.hidden).length;
+    addChoice.hidden = shown >= 4;
+  };
+  const showTile = (key, on) => {
+    tile(key).hidden = !on;
+    drawTools();
+  };
+  const thumb = (card, attrs) => {
+    const src = avatarSource(card);
+    return `<button type="button" class="pc-thumb" ${attrs} aria-label="Retirer ${esc(card.name)}">
+      <span class="pc-art">${src ? `<img src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-on-error="remove">` : ""}</span>
+      <small>${esc(card.name)}</small><i aria-hidden="true">×</i></button>`;
   };
   const drawCards = () => {
     const container = select("[data-post-selected]");
-    container.innerHTML = cards
-      .map((id) => {
-        const card = byCard.get(id);
-        return `<button class="secondary posts-chip" type="button" data-post-remove-card="${esc(id)}" aria-label="Retirer ${esc(card.name)}">${esc(card.name)} <span aria-hidden="true">×</span></button>`;
-      })
-      .join("");
+    container.innerHTML =
+      cards
+        .map((id) =>
+          thumb(byCard.get(id), `data-post-remove-card="${esc(id)}"`),
+        )
+        .join("") +
+      (cards.length < 4
+        ? `<button type="button" class="pc-thumb pc-add" data-post-more-cards aria-label="Ajouter une carte"><span class="pc-art">${POST_ICONS.plus}</span></button>`
+        : "");
+    select('[data-post-count="cards"]').textContent = `(${cards.length}/4)`;
+    cardSearchField.hidden = cards.length >= 4;
     for (const button of container.querySelectorAll("[data-post-remove-card]"))
       button.onclick = () => {
         cards.splice(cards.indexOf(button.dataset.postRemoveCard), 1);
         drawCards();
         drawMatches();
       };
-    const previous = featured.value;
-    featured.innerHTML = `<option value="">Choisir parmi les cartes ajoutées</option>${cards.map((id) => `<option value="${esc(id)}">${esc(byCard.get(id).name)}</option>`).join("")}`;
-    if (cards.includes(previous)) featured.value = previous;
+    const more = container.querySelector("[data-post-more-cards]");
+    if (more) more.onclick = () => cardSearchField.focus();
   };
   const drawMatches = () => {
     const query = cardSearchField.value.trim();
-    if (!query) {
+    if (!query || cards.length >= 4) {
       picker.replaceChildren();
-      return;
-    }
-    if (cards.length >= 4) {
-      picker.innerHTML =
-        '<p class="note">Tu peux joindre 4 cartes du catalogue.</p>';
       return;
     }
     const search = cardSearch(query);
@@ -651,43 +682,93 @@ function openPostComposer(done, preset = {}) {
       matches
         .map((card) => {
           const src = avatarSource(card);
-          return `<button class="secondary posts-pick" type="button" data-post-pick="${esc(card.id)}">
-        ${src ? `<img src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ""}
-        <span><b>${esc(card.name)}</b><small>${esc(card.setName || "")} · ${cardNumber(card)}</small></span>
+          return `<button type="button" class="pc-pick" data-post-pick="${esc(card.id)}" aria-label="Joindre ${esc(card.name)} (${esc(card.setName || "")} · ${cardNumber(card)})">
+        <span class="pc-art">${src ? `<img src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-on-error="remove">` : ""}</span>
+        <small>${esc(card.name)}</small><small class="pc-num">${cardNumber(card)}</small>
       </button>`;
         })
-        .join("") || '<p class="note">Aucune carte trouvée.</p>';
+        .join("") || '<p class="pc-empty">Aucune carte trouvée.</p>';
     for (const button of picker.querySelectorAll("[data-post-pick]"))
       button.onclick = () => {
         cards.push(button.dataset.postPick);
         cardSearchField.value = "";
         drawCards();
         drawMatches();
-        cardSearchField.focus({ preventScroll: true });
+        if (cards.length < 4) cardSearchField.focus({ preventScroll: true });
       };
   };
   const drawPhotos = () => {
     const container = select("[data-post-attachments]");
-    container.innerHTML = photos
-      .map(
-        (photo, i) =>
-          `<div class="posts-attachment"><img src="${esc(photo)}" alt="Photo ${i + 1}"><button type="button" class="secondary posts-chip" data-post-delete-photo="${i}">Retirer la photo ${i + 1}</button></div>`,
-      )
-      .join("");
+    container.innerHTML =
+      photos
+        .map(
+          (photo, i) =>
+            `<button type="button" class="pc-thumb pc-photo" data-post-delete-photo="${i}" aria-label="Retirer la photo ${i + 1}"><span class="pc-art"><img src="${esc(photo)}" alt=""></span><i aria-hidden="true">×</i></button>`,
+        )
+        .join("") +
+      (photos.length < 2
+        ? `<button type="button" class="pc-thumb pc-photo pc-add" data-post-more-photos aria-label="Ajouter une photo"><span class="pc-art">${POST_ICONS.plus}</span></button>`
+        : "");
+    select('[data-post-count="photos"]').textContent = `(${photos.length}/2)`;
     for (const button of container.querySelectorAll("[data-post-delete-photo]"))
       button.onclick = () => {
         photos.splice(Number(button.dataset.postDeletePhoto), 1);
         drawPhotos();
       };
+    const more = container.querySelector("[data-post-more-photos]");
+    if (more) more.onclick = () => photosInput.click();
   };
   const syncSubmit = () => {
     submit.disabled = loadingPhoto || sending;
-    photosInput.disabled = submit.disabled;
     submit.textContent = sending
       ? "Publication…"
       : loadingPhoto
         ? "Préparation des photos…"
         : "Publier";
+  };
+  for (const button of form.querySelectorAll("[data-post-tool]"))
+    button.onclick = () => {
+      const key = button.dataset.postTool;
+      error.textContent = "";
+      if (key === "photos") {
+        if (!photos.length) return photosInput.click();
+        return tile("photos").scrollIntoView({ block: "nearest" });
+      }
+      const open = tile(key).hidden;
+      showTile(key, open);
+      if (!open) return;
+      tile(key).scrollIntoView({ block: "nearest" });
+      (key === "cards" ? cardSearchField : pollInputs[0]).focus({
+        preventScroll: true,
+      });
+    };
+  for (const button of form.querySelectorAll("[data-post-clear]"))
+    button.onclick = () => {
+      const key = button.dataset.postClear;
+      if (key === "cards") {
+        cards.length = 0;
+        cardSearchField.value = "";
+        drawCards();
+        drawMatches();
+      }
+      if (key === "photos") {
+        photos.length = 0;
+        drawPhotos();
+      }
+      if (key === "poll")
+        pollInputs.forEach((input, i) => {
+          input.value = "";
+          input.hidden = i >= 2;
+        });
+      showTile(key, false);
+    };
+  addChoice.onclick = () => {
+    const next = pollInputs.find((input) => input.hidden);
+    if (next) {
+      next.hidden = false;
+      next.focus();
+    }
+    drawTools();
   };
   photosInput.onchange = async () => {
     const files = Array.from(photosInput.files);
@@ -705,6 +786,7 @@ function openPostComposer(done, preset = {}) {
       for (const file of files) added.push(await preparePostPhoto(file));
       photos.push(...added);
       drawPhotos();
+      showTile("photos", true);
     } catch (e) {
       error.textContent = e.message;
     } finally {
@@ -720,24 +802,28 @@ function openPostComposer(done, preset = {}) {
   cardSearchField.onkeydown = (event) => {
     if (event.key === "Enter") event.preventDefault();
   };
-  form.elements.kind.onchange = drawOptions;
-  select("[data-post-cancel]").onclick = closeModal;
+  const leave = () => (back ? back() : closeModal());
+  select("[data-post-cancel]").onclick = leave;
   form.onsubmit = async (event) => {
     event.preventDefault();
     if (loadingPhoto || sending) return;
     error.textContent = "";
-    const kind = form.elements.kind.value;
-    const body = form.elements.body.value.trim();
-    const options =
-      kind === "poll"
-        ? pollInputs.map((input) => input.value.trim()).filter(Boolean)
-        : [];
-    if (!cards.length && !photos.length && (kind === "catch" || !body)) {
-      error.textContent =
-        kind === "catch"
-          ? "Ajoute une carte ou une photo pour montrer ta prise."
-          : "Écris un texte, ajoute une carte ou joins une photo.";
+    const kind = isPoll() ? "poll" : "text";
+    const body = textField.value.trim();
+    const options = isPoll()
+      ? pollInputs.map((input) => input.value.trim()).filter(Boolean)
+      : [];
+    if (kind === "poll" && !body) {
+      error.textContent = "Écris la question de ton sondage.";
+      return textField.focus();
+    }
+    if (kind === "poll" && options.length < 2) {
+      error.textContent = "Ajoute au moins deux choix au sondage.";
       return;
+    }
+    if (!cards.length && !photos.length && !body) {
+      error.textContent = "Écris un texte, ajoute une carte ou une photo.";
+      return textField.focus();
     }
     sending = true;
     syncSubmit();
@@ -748,10 +834,9 @@ function openPostComposer(done, preset = {}) {
         cardIds: cards,
         photos,
         options,
-        ...(kind === "booster" ? { featuredCardId: featured.value } : {}),
       });
       if (!result) return;
-      if (form.isConnected && form.closest("dialog").open) closeModal();
+      if (form.isConnected && form.closest("dialog").open) leave();
       toast("Ta publication a été ajoutée.");
       done();
     } catch (e) {
@@ -762,12 +847,14 @@ function openPostComposer(done, preset = {}) {
     }
   };
   // Partage depuis la fiche d'une carte : texte et carte déjà ajoutés.
-  if (preset.body) form.elements.body.value = preset.body;
+  if (preset.body) textField.value = preset.body;
   for (const id of preset.cards || [])
     if (byCard.has(id) && !cards.includes(id) && cards.length < 4)
       cards.push(id);
   drawCards();
-  drawOptions();
+  drawPhotos();
+  if (cards.length) tile("cards").hidden = false;
+  drawTools();
 }
 
 async function preparePostPhoto(file) {

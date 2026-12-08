@@ -44,6 +44,14 @@ async function cardDetail(
       openPostComposer(() => {}, {
         body: `${owned(id) ? "Nouvelle carte dans ma collection" : "Je cherche cette carte"} : ${c.name} (${c.setName} · ${cardNumber(c)}) !`,
         cards: [id],
+        back: () =>
+          cardDetail(
+            id,
+            sequence,
+            tab,
+            onBack,
+            typeof placeFor === "function" ? placeFor : null,
+          ),
       });
   activeCard = id;
   const meta = $("#cardmeta");
