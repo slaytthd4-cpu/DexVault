@@ -992,3 +992,363 @@ html[data-moment] .binder-shelf.single > .binder-tile {
 html[data-moment] .binder-shelf.single .binder-tile-top {
   margin-bottom: 6px;
 }
+
+/* ---------- Illustrateurs : liste épurée ----------
+   Retour + recherche sur une ligne, filtres en pastilles (avec leur nombre),
+   tri, puis une grille de tuiles en verre : éventail de cartes, anneau du
+   taux de complétion, nom, « x / y cartes » et barre. Doré quand c'est
+   complet. Même anneau en haut de la page d'un illustrateur. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+html[data-moment] .illu-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 var(--ds-space-3);
+}
+html[data-moment][data-theme] .illu-back {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 1px solid var(--ds-glass-border);
+  border-radius: 50%;
+  background: var(--ds-glass-sheen), var(--ds-glass-tint);
+  color: #fff;
+  -webkit-backdrop-filter: var(--ds-glass-blur);
+  backdrop-filter: var(--ds-glass-blur);
+}
+html[data-moment] .illu-back svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+html[data-moment][data-theme] .illu-search {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  height: 46px;
+  padding: 0 16px;
+  border: 1px solid var(--ds-glass-border);
+  border-radius: 999px;
+  background: var(--ds-glass-sheen), var(--ds-glass-tint);
+  -webkit-backdrop-filter: var(--ds-glass-blur);
+  backdrop-filter: var(--ds-glass-blur);
+}
+html[data-moment] .illu-search svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: rgb(255 255 255 / 80%);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+html[data-moment][data-theme] .illu-search input,
+html[data-moment][data-theme] #illustratorsearch {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  box-shadow: none;
+  color: #fff;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html[data-moment] .illu-search input::placeholder {
+  color: rgb(255 255 255 / 65%);
+}
+html[data-moment] .illu-search:focus-within {
+  border-color: #fff;
+}
+html[data-moment] .illu-filters {
+  display: flex;
+  gap: 8px;
+  margin: 0 calc(var(--ds-space-4) * -1) var(--ds-space-3);
+  padding: 2px var(--ds-space-4);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+html[data-moment] .illu-filters::-webkit-scrollbar {
+  display: none;
+}
+html[data-moment][data-theme] .illu-chip {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  margin: 0;
+  padding: 0 14px;
+  border: 1px solid var(--ds-glass-border);
+  border-radius: 999px;
+  background: var(--ds-glass-sheen), var(--ds-glass-tint);
+  box-shadow: none;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 800;
+  -webkit-backdrop-filter: var(--ds-glass-blur);
+  backdrop-filter: var(--ds-glass-blur);
+}
+html[data-moment] .illu-chip span {
+  min-width: 18px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 20%);
+  font-size: 12px;
+  text-align: center;
+}
+html[data-moment][data-theme] .illu-chip[aria-pressed="true"] {
+  border-color: #fff;
+  background: #fff;
+  color: #13204a;
+}
+html[data-moment] .illu-chip[aria-pressed="true"] span {
+  background: #13204a;
+  color: #fff;
+}
+html[data-moment] .illu-sortbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 0 var(--ds-space-3);
+}
+html[data-moment][data-theme] .illu-total {
+  margin: 0;
+  padding-left: 4px;
+  color: rgb(255 255 255 / 88%);
+  font-size: 14px;
+  font-weight: 800;
+  text-shadow: var(--ds-text-shadow);
+}
+html[data-moment][data-theme] .illu-sort select {
+  min-height: 38px;
+  margin: 0;
+  padding: 0 34px 0 14px;
+  border: 1px solid var(--ds-glass-border);
+  border-radius: 999px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E")
+      right 11px center / 16px no-repeat,
+    var(--ds-glass-tint);
+  box-shadow: none;
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  appearance: none;
+  -webkit-appearance: none;
+}
+html[data-moment] .illu-sort option {
+  color: #13204a;
+}
+html[data-moment] .illu-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: var(--ds-space-5);
+}
+@media (min-width: 651px) {
+  html[data-moment] .illu-grid {
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 16px;
+  }
+}
+html[data-moment][data-theme] .illu-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  margin: 0;
+  padding: 0 0 14px;
+  overflow: hidden;
+  border: 1.5px solid var(--ds-glass-border);
+  border-radius: 22px;
+  background: var(--ds-glass-sheen), var(--ds-glass-tint);
+  box-shadow: 0 14px 28px -18px rgb(0 0 0 / 70%);
+  color: #fff;
+  text-align: left;
+  -webkit-backdrop-filter: var(--ds-glass-blur);
+  backdrop-filter: var(--ds-glass-blur);
+  transition: transform 0.15s ease;
+}
+html[data-moment][data-theme] .illu-tile:active {
+  transform: scale(0.98);
+}
+html[data-moment][data-theme] .illu-tile.complete {
+  border-color: #ffd45c;
+  box-shadow:
+    0 0 0 1px rgb(255 212 92 / 35%),
+    0 14px 28px -16px rgb(255 190 40 / 55%);
+}
+html[data-moment] .illu-art {
+  position: relative;
+  display: block;
+  height: 136px;
+  margin-bottom: 8px;
+  background:
+    radial-gradient(
+      120% 90% at 50% 110%,
+      rgb(255 255 255 / 22%),
+      transparent 60%
+    ),
+    rgb(0 0 0 / 14%);
+}
+html[data-moment] .illu-tile.complete .illu-art {
+  background:
+    radial-gradient(
+      120% 90% at 50% 110%,
+      rgb(255 212 92 / 45%),
+      transparent 60%
+    ),
+    rgb(0 0 0 / 14%);
+}
+/* Éventail de trois cartes (le dessin de catalogue-details.css, recentré). */
+html[data-moment] .illu-art .illustrator-fan {
+  position: absolute;
+  inset: 14px 0 0;
+  height: auto;
+  margin: 0;
+  background: none;
+}
+html[data-moment] .illu-art .illustrator-fan img {
+  width: 64px;
+}
+html[data-moment][data-theme] .illu-art .illustrator-initial {
+  border-color: rgb(255 255 255 / 30%);
+  background: rgb(255 255 255 / 14%);
+  color: #fff;
+}
+/* Anneau du taux de complétion, en haut à droite de l'éventail. */
+html[data-moment] .illu-ring {
+  --size: 46px;
+  --ring: #fff;
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background:
+    radial-gradient(closest-side, rgb(10 20 44 / 82%) 76%, transparent 78%),
+    conic-gradient(var(--ring) calc(var(--p) * 1%), rgb(255 255 255 / 22%) 0);
+  box-shadow: 0 6px 14px -6px rgb(0 0 0 / 70%);
+}
+html[data-moment] .illu-ring.complete {
+  --ring: #ffd45c;
+}
+html[data-moment] .illu-ring b {
+  color: #fff;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+html[data-moment] .illu-ring.complete b {
+  color: #ffd45c;
+  font-size: 18px;
+}
+html[data-moment] .illu-name {
+  display: -webkit-box;
+  min-height: 2.4em;
+  padding: 0 14px;
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 900;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+html[data-moment] .illu-count {
+  padding: 0 14px;
+  color: rgb(255 255 255 / 78%);
+  font-size: 12px;
+  font-weight: 700;
+}
+html[data-moment] .illu-count b {
+  color: #fff;
+}
+html[data-moment] .illu-bar {
+  display: block;
+  height: 5px;
+  margin: 6px 14px 0;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 20%);
+}
+html[data-moment] .illu-bar i {
+  display: block;
+  height: 100%;
+  min-width: 0;
+  border-radius: inherit;
+  background: #fff;
+}
+html[data-moment] .complete .illu-bar i {
+  background: #ffd45c;
+}
+/* Page d'un illustrateur : bloc de progression en verre. */
+html[data-moment][data-theme] .illu-overview {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 0 0 var(--ds-space-4);
+  padding: 14px 18px;
+  border: 1px solid var(--ds-glass-border);
+  border-radius: 22px;
+  background: var(--ds-glass-sheen), var(--ds-glass-tint);
+  color: #fff;
+  -webkit-backdrop-filter: var(--ds-glass-blur);
+  backdrop-filter: var(--ds-glass-blur);
+}
+html[data-moment] .illu-overview .illu-ring {
+  position: static;
+  flex: none;
+  --size: 68px;
+}
+html[data-moment] .illu-overview .illu-ring b {
+  font-size: 15px;
+}
+html[data-moment] .illu-overview > div {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+html[data-moment] .illu-overview strong {
+  font-size: 17px;
+  font-weight: 900;
+}
+html[data-moment] .illu-overview small {
+  color: rgb(255 255 255 / 78%);
+  font-size: 13px;
+  font-weight: 700;
+}
+html[data-moment] .illu-overview .illu-bar {
+  margin: 6px 0 0;
+}

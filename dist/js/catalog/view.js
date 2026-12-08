@@ -64,6 +64,7 @@ function catalogView() {
     `<div class="catalog-selection-tools"><button class="back" id="back">← ${page === "Illustrateur" ? "Retour aux illustrateurs" : s && setReturn?.page === "Catalogue" ? "Retour au catalogue" : context?.key === "inventory" ? "Retour au classeur" : context ? "Retour" : catalogHome === "Scan" ? "Retour au scanner" : "Retour à l’accueil"}</button>
       <button type="button" class="bulk-mode-button" id="bulk-mode" ${isBulkSelection() ? 'aria-label="Annuler la sélection"' : ""}>${isBulkSelection() ? "Annuler" : "Ajout multiple"}</button></div>
     ${s ? `<div id="setprogress" data-revision="${CollectionSync.revision}">${seriesOverview(s)}</div>` : ""}
+    ${page === "Illustrateur" ? `<div id="illustratorprogress" data-revision="${CollectionSync.revision}">${illustratorOverview()}</div>` : ""}
     ${context && !isBulkSelection() ? `<p class="selectionnotice">Ajouter à <strong>${esc(context.name)}</strong></p>` : ""}
     ${page === "Catalogue" ? choiceButtons("Parcourir le catalogue français", ["Cartes", "Séries"], catalogTab, "data-catalog-tab") : ""}
     ${
@@ -173,6 +174,14 @@ function drawCards() {
   const search = cardSearch(query);
   const holdings = playerHoldings();
   const { own, wishes } = holdings;
+  const artistProgress = $("#illustratorprogress");
+  if (
+    artistProgress &&
+    Number(artistProgress.dataset.revision) !== CollectionSync.revision
+  ) {
+    artistProgress.innerHTML = illustratorOverview();
+    artistProgress.dataset.revision = String(CollectionSync.revision);
+  }
   const progress = $("#setprogress");
   if (
     progress &&

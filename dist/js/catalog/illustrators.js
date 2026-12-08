@@ -80,18 +80,73 @@ function illustratorCards() {
     ?.cards;
 }
 
+// Filtre et tri de la liste, gardés le temps de la visite.
+let illustratorFilter = "all",
+  illustratorSort = "progress";
+const illustratorFilters = [
+  ["all", "Tous"],
+  ["started", "Commencés"],
+  ["complete", "Complétés"],
+  ["new", "À découvrir"],
+];
+const illustratorSorts = [
+  ["progress", "Les plus complétés"],
+  ["owned", "Le plus de cartes à moi"],
+  ["size", "Le plus de cartes"],
+  ["az", "De A à Z"],
+];
+
+function illustratorStats(entry, own) {
+  const total = entry.cards.length,
+    have = entry.cards.filter((c) => own.has(c.id)).length;
+  return { total, have, ratio: total ? have / total : 0 };
+}
+
+// Pourcentage affiché : jamais 100 % tant qu'il manque une carte.
+function illustratorPercent({ have, total }) {
+  if (!have) return "0 %";
+  const percent = Math.floor((have * 100) / total);
+  return percent < 1 ? "<1 %" : percent + " %";
+}
+
+function illustratorRing(stats, size = "") {
+  const complete = stats.total && stats.have === stats.total;
+  return `<span class="illu-ring${complete ? " complete" : ""}${size ? " " + size : ""}" style="--p:${(stats.ratio * 100).toFixed(1)}" aria-hidden="true"><b>${complete ? "✓" : illustratorPercent(stats)}</b></span>`;
+}
+
+function illustratorMatches(stats) {
+  if (illustratorFilter === "started")
+    return stats.have > 0 && stats.have < stats.total;
+  if (illustratorFilter === "complete") return stats.have === stats.total;
+  if (illustratorFilter === "new") return stats.have === 0;
+  return true;
+}
+
 function illustratorsView() {
   $("#main").innerHTML =
-    `<div class="catalog-selection-tools"><button class="back" id="back">← Retour à l’accueil</button></div>
-    <p class="note">Les artistes qui dessinent les cartes Pokémon, par ordre alphabétique. Touche un nom pour voir toutes ses cartes.</p>
-    <div class="search"><input type="search" id="illustratorsearch" aria-label="Rechercher un illustrateur" placeholder="Nom de l’illustrateur…" value="${esc(query)}"></div>
-    <p class="note result-total" id="resultcount" aria-live="polite"></p>
+    `<div class="illu-top"><button type="button" class="illu-back" id="back" aria-label="Retour à l’accueil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><label class="illu-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="search" id="illustratorsearch" aria-label="Rechercher un illustrateur" placeholder="Rechercher un illustrateur" value="${esc(query)}"></label></div>
+    <div class="illu-filters" role="group" aria-label="Filtrer les illustrateurs">${illustratorFilters.map(([key, label]) => `<button type="button" class="illu-chip" data-illu-filter="${key}" aria-pressed="${key === illustratorFilter}">${label}<span data-illu-filter-count="${key}"></span></button>`).join("")}</div>
+    <div class="illu-sortbar"><p class="illu-total" id="resultcount" aria-live="polite"></p><label class="illu-sort"><span class="visually-hidden">Trier</span><select id="illustratorsort" aria-label="Trier les illustrateurs">${illustratorSorts.map(([key, label]) => `<option value="${key}" ${key === illustratorSort ? "selected" : ""}>${label}</option>`).join("")}</select></label></div>
     <div id="groups">${illustrators ? "" : loading()}</div>`;
   $("#back").onclick = () => go("Accueil");
   $("#illustratorsearch").oninput = (e) => {
     query = e.target.value;
     drawIllustrators();
   };
+  $("#illustratorsort").onchange = (e) => {
+    illustratorSort = e.target.value;
+    drawIllustrators();
+  };
+  document.querySelectorAll("[data-illu-filter]").forEach(
+    (button) =>
+      (button.onclick = () => {
+        illustratorFilter = button.dataset.illuFilter;
+        document
+          .querySelectorAll("[data-illu-filter]")
+          .forEach((b) => b.setAttribute("aria-pressed", String(b === button)));
+        drawIllustrators();
+      }),
+  );
   if (illustrators) drawIllustrators();
   else
     loadIllustrators()
@@ -107,22 +162,54 @@ function illustratorsView() {
 function drawIllustrators() {
   const term = norm(query).trim();
   const { own } = playerHoldings();
-  const found = illustrators.filter((entry) => norm(entry.name).includes(term));
+  const named = illustrators
+    .filter((entry) => norm(entry.name).includes(term))
+    .map((entry) => ({ entry, stats: illustratorStats(entry, own) }));
+  for (const [key] of illustratorFilters) {
+    const saved = illustratorFilter;
+    illustratorFilter = key;
+    const count = named.filter((x) => illustratorMatches(x.stats)).length;
+    illustratorFilter = saved;
+    const badge = document.querySelector(`[data-illu-filter-count="${key}"]`);
+    if (badge) badge.textContent = count;
+  }
+  const byName = (a, b) =>
+    sortableName(a.entry.name).localeCompare(sortableName(b.entry.name), "fr", {
+      sensitivity: "base",
+    });
+  const order = {
+    progress: (a, b) =>
+      b.stats.ratio - a.stats.ratio || b.stats.have - a.stats.have,
+    owned: (a, b) => b.stats.have - a.stats.have,
+    size: (a, b) => b.stats.total - a.stats.total,
+    az: () => 0,
+  }[illustratorSort];
+  const found = named
+    .filter((x) => illustratorMatches(x.stats))
+    .sort((a, b) => order(a, b) || byName(a, b));
   $("#resultcount").textContent =
     found.length + (found.length > 1 ? " illustrateurs" : " illustrateur");
   $("#groups").className = "";
   $("#groups").innerHTML = found.length
-    ? `<div class="illustrator-grid">${found
-        .map((entry) => {
-          const total = entry.cards.length,
-            have = entry.cards.filter((c) => own.has(c.id)).length;
-          return `<button type="button" class="illustrator-tile${have ? " owned" : ""}" data-illustrator="${esc(entry.name)}">${illustratorFan(entry)}${have ? `<span class="illustrator-owned" aria-label="${have} carte(s) possédée(s)">✓ ${have}</span>` : ""}<span class="illustrator-name">${esc(entry.name)}</span><span class="illustrator-count">${total} carte${total > 1 ? "s" : ""}</span><span class="illustrator-progress" aria-hidden="true"><i style="width:${Math.min(100, (have / total) * 100)}%"></i></span></button>`;
+    ? `<div class="illu-grid">${found
+        .map(({ entry, stats }) => {
+          const complete = stats.have === stats.total;
+          return `<button type="button" class="illu-tile${stats.have ? " owned" : ""}${complete ? " complete" : ""}" data-illustrator="${esc(entry.name)}"><span class="illu-art">${illustratorFan(entry)}${illustratorRing(stats)}</span><span class="illu-name">${esc(entry.name)}</span><span class="illu-count"><b>${stats.have}</b> / ${stats.total} carte${stats.total > 1 ? "s" : ""}</span><span class="illu-bar" aria-hidden="true"><i style="width:${(stats.ratio * 100).toFixed(1)}%"></i></span><span class="visually-hidden">${illustratorPercent(stats)} de ses cartes possédées</span></button>`;
         })
         .join("")}</div>`
-    : '<div class="empty">Aucun illustrateur trouvé.</div>';
+    : '<div class="empty"><strong>Aucun illustrateur trouvé.</strong></div>';
   document
     .querySelectorAll("[data-illustrator]")
     .forEach((b) => (b.onclick = () => openIllustrator(b.dataset.illustrator)));
+}
+
+// En haut de la page d'un illustrateur : son taux de complétion.
+function illustratorOverview() {
+  const entry = illustrators?.find((x) => x.name === currentIllustrator);
+  if (!entry) return "";
+  const stats = illustratorStats(entry, playerHoldings().own);
+  const sets = new Set(entry.cards.map((c) => c.setId)).size;
+  return `<section class="illu-overview" aria-label="Progression chez cet illustrateur">${illustratorRing(stats, "large")}<div><strong><b>${stats.have}</b> / ${stats.total} cartes</strong><small>${sets} extension${sets > 1 ? "s" : ""}</small><span class="illu-bar" aria-hidden="true"><i style="width:${(stats.ratio * 100).toFixed(1)}%"></i></span></div></section>`;
 }
 
 function openIllustrator(name) {
