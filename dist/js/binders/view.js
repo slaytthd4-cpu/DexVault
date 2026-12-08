@@ -25,7 +25,7 @@ function renderBinder() {
   binderPage = Math.min(binderPage, b.pageCount - 1);
   $("#title").textContent = b.name;
   $("#main").innerHTML =
-    `<div class="binder-topbar"><button id="bindersback" class="binder-pill" aria-label="Retour aux classeurs"><span aria-hidden="true">‹</span> Classeurs</button><button id="bindermenu" class="binder-pill" aria-label="Options du classeur" aria-haspopup="dialog"><span aria-hidden="true">···</span> Options</button></div><div class="binder-banner collectionitem" data-color="${esc(b.cover?.color || "classic")}" data-pattern="${esc(b.cover?.pattern || "plain")}">${binderBannerContent(b)}<button type="button" id="bindercover" class="binder-cover-button" aria-label="Personnaliser la couverture">🎨 Couverture</button></div>${binderMove !== null ? `<p class="selectionnotice reorder-notice" role="status">Carte ${binderMove + 1} sélectionnée : touche une autre carte pour les intervertir, ou une case vide pour la déplacer. Tu peux changer de page.<button id="cancelmove">Annuler la sélection</button></p>` : ""}<div class="binder-canvas" data-color="${esc(b.cover?.color || "classic")}"><div class="binder-sheet cols-${b.pageSize === 12 ? 4 : 3}">${'<button type="button" class="binder-slot"></button>'.repeat(b.pageSize)}</div></div><div class="binder-pagination" data-color="${esc(b.cover?.color || "classic")}"><button id="prevpage" ${binderPage === 0 ? "disabled" : ""} aria-label="Page précédente">←</button><select id="binderpage" aria-label="Page du classeur">${Array.from({ length: b.pageCount }, (_, i) => `<option value="${i}" ${i === binderPage ? "selected" : ""}>Page ${i + 1} sur ${b.pageCount}</option>`).join("")}</select><button id="nextpage" ${binderPage === b.pageCount - 1 ? "disabled" : ""} aria-label="Page suivante">→</button></div><section id="bindertray" aria-label="Cartes à ranger"></section>`;
+    `<div class="binder-topbar"><button id="bindersback" class="binder-pill" aria-label="Retour aux classeurs"><span aria-hidden="true">‹</span><span class="pill-text"> Classeurs</span></button><div class="binder-banner collectionitem" data-color="${esc(b.cover?.color || "classic")}" data-pattern="${esc(b.cover?.pattern || "plain")}">${binderBannerContent(b)}<button type="button" id="bindercover" class="binder-cover-button" aria-label="Personnaliser la couverture"><span aria-hidden="true">🎨</span><span class="pill-text">Couverture</span></button></div><button id="bindermenu" class="binder-pill" aria-label="Options du classeur" aria-haspopup="dialog"><span aria-hidden="true">···</span><span class="pill-text"> Options</span></button></div>${binderMove !== null ? `<p class="selectionnotice reorder-notice" role="status">Carte ${binderMove + 1} sélectionnée : touche une autre carte pour les intervertir, ou une case vide pour la déplacer. Tu peux changer de page.<button id="cancelmove">Annuler la sélection</button></p>` : ""}<div class="binder-canvas" data-color="${esc(b.cover?.color || "classic")}"><div class="binder-sheet cols-${b.pageSize === 12 ? 4 : 3}">${'<button type="button" class="binder-slot"></button>'.repeat(b.pageSize)}</div></div><div class="binder-pagination" data-color="${esc(b.cover?.color || "classic")}"><button id="prevpage" ${binderPage === 0 ? "disabled" : ""} aria-label="Page précédente">←</button><select id="binderpage" aria-label="Page du classeur">${Array.from({ length: b.pageCount }, (_, i) => `<option value="${i}" ${i === binderPage ? "selected" : ""}>Page ${i + 1} sur ${b.pageCount}</option>`).join("")}</select><button id="nextpage" ${binderPage === b.pageCount - 1 ? "disabled" : ""} aria-label="Page suivante">→</button></div><section id="bindertray" aria-label="Cartes à ranger"></section>`;
   $(".binder-sheet").addEventListener(
     "load",
     (event) => {
@@ -46,6 +46,7 @@ function renderBinder() {
   $("#binderpage").onchange = (e) => showBinderPage(b, Number(e.target.value));
   $("#bindermenu").onclick = binderMenu;
   $("#bindercover").onclick = customizeBinderCover;
+  watchBinderFit();
   if ($("#cancelmove"))
     $("#cancelmove").onclick = () => {
       binderMove = null;
@@ -117,6 +118,61 @@ function showBinderPage(b, requestedPage) {
   $("#prevpage").disabled = binderPage === 0;
   $("#nextpage").disabled = binderPage === b.pageCount - 1;
 }
+
+// Sur téléphone, le classeur, sa pagination et « Cartes à ranger » tiennent
+// au-dessus de la barre du bas : la largeur de la vitrine est calculée depuis
+// la hauteur qui reste (cartes au format 0,716). Écran trop court : taille
+// normale, la page défile.
+let binderFitObserver;
+function fitBinder() {
+  const main = $("#main");
+  const canvas = $(".binder-canvas");
+  const sheet = $(".binder-sheet");
+  if (!main || !canvas || !sheet) return;
+  main.style.removeProperty("--binder-width");
+  if (!window.matchMedia("(max-width: 650px)").matches) return;
+  const nav = $("#bottomnav");
+  const bottom =
+    nav && !nav.hidden ? nav.getBoundingClientRect().top : window.innerHeight;
+  const box = getComputedStyle(canvas);
+  const after = [".binder-pagination", "#bindertray"]
+    .map($)
+    .filter(Boolean)
+    .reduce(
+      (sum, el) =>
+        sum +
+        el.getBoundingClientRect().height +
+        parseFloat(getComputedStyle(el).marginTop || 0),
+      0,
+    );
+  const top = canvas.getBoundingClientRect().top + window.scrollY;
+  const height =
+    bottom -
+    10 -
+    top -
+    after -
+    parseFloat(box.paddingTop) -
+    parseFloat(box.paddingBottom);
+  const gap = parseFloat(getComputedStyle(sheet).rowGap) || 0;
+  const columns = sheet.classList.contains("cols-4") ? 4 : 3;
+  const cardWidth = ((height - 2 * gap) / 3) * 0.716;
+  if (cardWidth < 58) return;
+  const width =
+    columns * cardWidth +
+    (columns - 1) * gap +
+    parseFloat(box.paddingLeft) +
+    parseFloat(box.paddingRight);
+  main.style.setProperty("--binder-width", `${Math.floor(width)}px`);
+}
+function watchBinderFit() {
+  binderFitObserver?.disconnect();
+  binderFitObserver = new ResizeObserver(() => fitBinder());
+  if ($("#bindertray")) binderFitObserver.observe($("#bindertray"));
+  fitBinder();
+}
+window.addEventListener("resize", () => {
+  if (document.body.classList.contains("binder-view")) fitBinder();
+});
 
 // Confirmations du classeur : la petite fenêtre en haut, comme partout.
 function binderFeedback(message) {
