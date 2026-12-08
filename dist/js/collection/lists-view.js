@@ -64,8 +64,6 @@ function binderListContent(binder) {
 
 function collections() {
   const key = page === "Classeurs" ? "binders" : "wishes";
-  const expanded =
-    $("#unfiled-toggle")?.getAttribute("aria-expanded") === "true";
   const count = state[key].length;
   const label = key === "binders" ? "classeur" : "liste de souhaits";
   const plural = key === "binders" ? "classeurs" : "listes de souhaits";
@@ -120,7 +118,7 @@ function collections() {
   document
     .querySelectorAll("[data-list]")
     .forEach((b) => (b.onclick = () => openList(key, b.dataset.list)));
-  if (key === "binders") renderUnfiledCards(expanded, createList);
+  if (key === "binders") renderUnfiledCards();
 }
 
 // Valeur de chaque classeur (cotes Cardmarket ou valeurs saisies), affichée
