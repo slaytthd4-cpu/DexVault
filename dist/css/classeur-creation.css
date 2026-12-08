@@ -331,18 +331,17 @@ html[data-moment][data-theme] #modal:has(.appearance-editor) .cover-actions {
   gap: 10px;
   margin: 0 -18px;
   padding: 12px 18px calc(16px + env(safe-area-inset-bottom));
-  background: linear-gradient(
-    180deg,
-    transparent,
-    rgb(14 28 52 / 92%) 30%
-  );
+  background: linear-gradient(180deg, transparent, rgb(14 28 52 / 92%) 30%);
 }
 html[data-moment="nuit"][data-theme]
   #modal:has(.appearance-editor)
   .cover-actions {
   background: linear-gradient(180deg, transparent, rgb(6 12 32 / 94%) 30%);
 }
-html[data-moment][data-theme] #modal:has(.appearance-editor) .cover-actions button {
+html[data-moment][data-theme]
+  #modal:has(.appearance-editor)
+  .cover-actions
+  button {
   flex: 1;
   min-height: 52px;
   margin: 0;

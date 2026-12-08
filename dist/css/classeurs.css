@@ -1067,13 +1067,19 @@ button:disabled {
 }
 .cover-effect-sample[data-pattern="crystals"]::before,
 .cover-effect-sample[data-pattern="petals"]::before {
-  background-size: 26px 23px, auto;
+  background-size:
+    26px 23px,
+    auto;
 }
 .cover-effect-sample[data-pattern="snow"]::before {
-  background-size: 32px 32px, auto;
+  background-size:
+    32px 32px,
+    auto;
 }
 .cover-effect-sample[data-pattern="hearts"]::before {
-  background-size: 28px 30px, auto;
+  background-size:
+    28px 30px,
+    auto;
 }
 .binder-avatar.animated {
   object-fit: contain;
