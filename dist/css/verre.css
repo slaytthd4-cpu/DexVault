@@ -17,6 +17,8 @@
   --ds-glass-shadow:
     0 20px 40px -26px rgb(5 15 35 / 70%), inset 0 1px 0 rgb(255 255 255 / 70%);
   --ds-glass-field: rgb(14 28 52 / 52%);
+  /* Verre bleuté du bloc « Ma collection » de l'Accueil. */
+  --ds-glass-blue: rgb(20 80 215 / 58%);
   --ds-text-shadow: 0 2px 8px rgb(0 0 0 / 55%);
   --ds-radius-glass: 26px;
   --decor: url("../img/entetes/jardin.webp?v=1");
@@ -31,6 +33,7 @@ html[data-moment="nuit"] {
   --ds-glass-border: rgb(170 190 255 / 42%);
   --ds-glass-shadow:
     0 20px 40px -24px rgb(0 0 0 / 85%), inset 0 1px 0 rgb(200 215 255 / 35%);
+  --ds-glass-blue: rgb(18 60 170 / 56%);
   --decor: url("../img/entetes/jardin-nuit.webp?v=1");
 }
 
@@ -536,6 +539,24 @@ html[data-moment][data-theme] body[data-art="souhaits"] #main #new {
   background: #d51821;
   color: #fff;
   box-shadow: none;
+}
+
+/* ---------- Accueil : bloc « Ma collection » ----------
+   Verre bleuté comme les autres tuiles (plus de ticket bleu plein) : on voit
+   le décor au travers, le texte garde une ombre pour rester lisible. */
+html[data-moment][data-theme] .hero-summary {
+  border: 1.5px solid var(--ds-glass-border);
+  border-radius: var(--ds-radius-glass);
+  background:
+    var(--ball-mark) right -26px top -22px / 118px no-repeat,
+    var(--ds-glass-sheen),
+    var(--ds-glass-blue);
+  box-shadow: var(--ds-glass-shadow);
+  -webkit-backdrop-filter: var(--ds-glass-blur);
+  backdrop-filter: var(--ds-glass-blur);
+  -webkit-mask: none;
+  mask: none;
+  text-shadow: var(--ds-text-shadow);
 }
 
 /* ---------- Statistiques (maquette) ----------
