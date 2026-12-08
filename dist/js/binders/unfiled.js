@@ -1,4 +1,4 @@
-function renderUnfiledCards(expanded, createList) {
+function renderUnfiledCards() {
   const groups = new Map();
   for (const record of unfiledRecords()) {
     const key = record.cardId ? "card:" + record.cardId : "record:" + record.id;
@@ -51,13 +51,11 @@ function renderUnfiledCards(expanded, createList) {
   section.setAttribute("aria-labelledby", "unfiled-title");
   section.innerHTML = `<div class="unfiled-head"><h2 id="unfiled-title">Cartes à ranger</h2>
     <span>${total} exemplaire${total > 1 ? "s" : ""}</span></div>
-    ${groups.size ? '<div id="unfiled-series"></div>' : '<p class="unfiled-empty">Aucune carte à ranger.</p>'}
-    ${groups.size > 6 ? '<button id="unfiled-toggle" type="button" aria-controls="unfiled-series"></button>' : ""}`;
+    ${groups.size ? '<div id="unfiled-series" class="unfiled-rail"></div>' : '<p class="unfiled-empty">Aucune carte à ranger.</p>'}`;
   $("#main").append(section);
   if (!groups.size) return;
 
   const seriesList = section.querySelector("#unfiled-series");
-  const toggle = section.querySelector("#unfiled-toggle");
   function cardTile(item) {
     const number = item.card?.localId;
     const caption = number ? "#" + number : "";
@@ -66,29 +64,14 @@ function renderUnfiledCards(expanded, createList) {
       <div class="unfiled-image">${item.card ? art(item.card) : '<span class="unfiled-placeholder" aria-hidden="true">◇</span>'}<b>×${item.quantity}</b></div>
       <strong>${esc(item.name)}</strong>${caption ? `<small>${esc(caption)}</small>` : ""}</button>`;
   }
+  // Toutes les cartes sur une seule rangée qu'on fait défiler sur le côté,
+  // comme « Cartes à ranger » dans un classeur ouvert (extension puis numéro).
   function draw() {
-    let remaining = expanded ? groups.size : 6;
-    const sections = [];
-    for (const set of series) {
-      const visible = set.cards.slice(0, remaining);
-      sections.push(`<section class="unfiled-set"><h3>${esc(set.name)}</h3>
-        <div class="unfiled-grid">${visible.map(cardTile).join("")}</div></section>`);
-      remaining -= visible.length;
-      if (!remaining) break;
-    }
-    seriesList.innerHTML = sections.join("");
-    if (toggle) {
-      toggle.setAttribute("aria-expanded", String(expanded));
-      toggle.textContent = expanded ? "Voir moins" : "Tout voir";
-    }
+    seriesList.innerHTML = series
+      .flatMap((set) => set.cards)
+      .map(cardTile)
+      .join("");
   }
-  if (toggle)
-    toggle.onclick = () => {
-      expanded = !expanded;
-      draw();
-      if (expanded) seriesList.querySelectorAll("[data-unfiled]")[6]?.focus();
-      else toggle.focus();
-    };
   seriesList.onclick = (event) => {
     const button = event.target.closest("[data-unfiled]");
     const group = button && groups.get(button.dataset.unfiled);

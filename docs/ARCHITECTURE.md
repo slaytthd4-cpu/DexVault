@@ -10,7 +10,7 @@ Côté serveur, `server/app.cjs` assemble les routes et sert les pages. `server/
 
 ## Cartes à ranger
 
-`binders/unfiled.js` affiche sous les classeurs les exemplaires possédés sans classeur, regroupés par carte puis par extension. Toucher une de ces cartes ouvre sa fiche. On range une carte uniquement en la glissant depuis le bandeau « Cartes à ranger » d'un classeur ouvert (titre avec le nombre d'exemplaires et bouton « + Ajouter »). Toucher une case vide affiche seulement un rappel dans la petite fenêtre du haut ; les anciens choix de case et de carte ont été retirés.
+`binders/unfiled.js` affiche sous les classeurs les exemplaires possédés sans classeur, regroupés par carte, sur une seule rangée qu'on fait défiler sur le côté (`.unfiled-rail`, triée par extension puis numéro), comme dans un classeur ouvert. Toucher une de ces cartes ouvre sa fiche. On range une carte uniquement en la glissant depuis le bandeau « Cartes à ranger » d'un classeur ouvert (titre avec le nombre d'exemplaires et bouton « + Ajouter »). Toucher une case vide affiche seulement un rappel dans la petite fenêtre du haut ; les anciens choix de case et de carte ont été retirés.
 
 ## Classeurs, couvertures et cartes
 

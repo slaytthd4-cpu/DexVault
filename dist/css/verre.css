@@ -793,3 +793,40 @@ html[data-moment][data-theme] #modal .card-detail-controls .detail-share {
   font-size: 15px;
   font-weight: 900;
 }
+
+/* « Cartes à ranger » sous les classeurs : une seule rangée qu'on fait
+   défiler sur le côté, comme dans un classeur ouvert. */
+.unfiled-rail {
+  display: flex;
+  gap: 10px;
+  margin: 0 -4px;
+  padding: 2px 4px 8px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / 35%) transparent;
+}
+/* Un bout de la carte suivante dépasse : on voit qu'il y en a d'autres. */
+.unfiled-rail .unfiled-card {
+  flex: 0 0 94px;
+  width: 94px;
+  min-width: 0;
+  overflow: hidden;
+  scroll-snap-align: start;
+}
+.unfiled-rail .unfiled-image .cardart {
+  width: 100%;
+}
+@media (min-width: 651px) {
+  .unfiled-rail .unfiled-card {
+    flex-basis: 128px;
+    width: 128px;
+  }
+}
+html[data-moment][data-theme] .unfiled-rail .unfiled-card strong {
+  font-size: 14px;
+}
+html[data-moment][data-theme] .unfiled-rail .unfiled-card small {
+  font-size: 12px;
+}
