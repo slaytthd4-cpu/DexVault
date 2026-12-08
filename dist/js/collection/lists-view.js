@@ -62,6 +62,16 @@ function binderListContent(binder) {
   return `<img class="binder-avatar${animatedBinderIcons.has(icon) ? " animated" : ""}" src="${binderIconSrc(icon)}" width="50" height="50" alt="${binderIcons.get(icon)}"><div><h3>${esc(binder.name)}</h3><small>${filled} / ${capacity} cartes · ${binder.pageCount} ${binder.pageCount === 1 ? "page" : "pages"}</small>${binder.id ? `<span class="binder-value" data-binder-value="${esc(binder.id)}"></span>` : ""}</div>`;
 }
 
+// Page Classeurs : chaque classeur en tuile aux couleurs de sa couverture
+// (couleur, logo, effet), avec une barre de remplissage.
+function binderTile(binder) {
+  const icon = binderIcons.has(binder.icon) ? binder.icon : "poke-ball";
+  const filled = binder.slots.filter((slot) => slot?.recordId).length;
+  const capacity = binder.pageSize * binder.pageCount;
+  const percent = capacity ? Math.round((filled / capacity) * 100) : 0;
+  return `<button type="button" class="binder-tile" data-color="${esc(binder.cover?.color || "classic")}" data-pattern="${esc(binder.cover?.pattern || "plain")}" data-list="${esc(binder.id)}"><span class="binder-tile-top"><img class="binder-avatar${animatedBinderIcons.has(icon) ? " animated" : ""}" src="${binderIconSrc(icon)}" width="46" height="46" alt="${binderIcons.get(icon)}"><span class="binder-value" data-binder-value="${esc(binder.id)}"></span></span><strong class="binder-tile-name">${esc(binder.name)}</strong><span class="binder-tile-count">${filled} / ${capacity} cartes · ${binder.pageCount} ${binder.pageCount === 1 ? "page" : "pages"}</span><span class="binder-fill" role="img" aria-label="Rempli à ${percent} %"><i style="width:${percent}%"></i></span></button>`;
+}
+
 function collections() {
   const key = page === "Classeurs" ? "binders" : "wishes";
   const count = state[key].length;
@@ -75,8 +85,9 @@ function collections() {
       .forEach((b) => (b.onclick = () => openList(key, b.dataset.list)));
     return;
   }
+  $("#title").dataset.count = `${count} ${count > 1 ? plural : label}`;
   $("#main").innerHTML =
-    `<div class="sectionhead"><p class="note">${count} ${count > 1 ? plural : label}</p><button class="primary" id="new">＋ ${key === "binders" ? "Créer un classeur" : "Créer une liste"}</button></div>${state[key].length ? state[key].map((b) => `<button class="collectionitem" ${key === "binders" && b.cover ? `data-color="${esc(b.cover.color)}" data-pattern="${esc(b.cover.pattern)}"` : ""} data-list="${esc(b.id)}">${key === "binders" ? binderListContent(b) : `<span class="symbol" aria-hidden="true">♡</span><div><h3>${esc(b.name)}</h3><small>${(b.entries || []).length} ${b.entries?.length > 1 ? "cartes" : "carte"}</small></div>`}<span class="arrow">›</span></button>`).join("") : `<div class="empty"><strong>${key === "binders" ? "Aucun classeur pour le moment." : "Aucune liste de souhaits pour le moment."}</strong></div>`}`;
+    `<div class="sectionhead"><p class="note">${count} ${count > 1 ? plural : label}</p><button class="primary" id="new">＋ ${key === "binders" ? "Créer un classeur" : "Créer une liste"}</button></div>${state[key].length ? `<div class="binder-shelf${count === 1 ? " single" : ""}">${state[key].map(binderTile).join("")}</div>` : `<div class="empty"><strong>${key === "binders" ? "Aucun classeur pour le moment." : "Aucune liste de souhaits pour le moment."}</strong></div>`}`;
   $("#new").onclick = () => createList();
   if (key === "binders") showBinderValues();
   function createList(onBinderCreated = openBinder) {

@@ -207,6 +207,7 @@ function render() {
     Modération: "Modération",
     Profil: "Profil",
   };
+  delete $("#title").dataset.count;
   $("#title").textContent =
     page === "Extension"
       ? bySet.get(currentSet)?.name || "Extension"
