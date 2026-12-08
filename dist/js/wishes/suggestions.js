@@ -98,8 +98,7 @@ function drawWishSuggestions(host) {
             const value = cardTrend(c.id);
             return `<div class="suggest-card">
               <button type="button" class="suggest-art" data-suggest="${esc(c.id)}" data-rail="${i}" aria-label="${esc(c.name)}, ${esc(c.setName)}">${art(c)}</button>
-              <button type="button" class="suggest-wish" data-suggest-wish="${esc(c.id)}" aria-label="Ajouter ${esc(c.name)} aux souhaits">♡</button>
-              <b>${esc(c.name)}</b><small>${value ? euros.format(value) : esc(c.setName)}</small>
+              <div class="wl-foot"><span class="wl-price">${value ? euros.format(value) : ""}</span><button type="button" class="suggest-wish" data-suggest-wish="${esc(c.id)}" aria-label="Ajouter ${esc(c.name)} aux souhaits"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#nav-icon-heart"></use></svg></button></div>
             </div>`;
           })
           .join("")}</div></div>`,

@@ -34,26 +34,70 @@ async function putWish(c, listId) {
     });
   return saved;
 }
+// Page d'une liste de souhaits (maquette) : sur le décor, les listes en
+// pastilles de verre, la recherche et les filtres communs, puis la mosaïque
+// des cartes. Sous chaque carte, une petite tuile en verre : la cote et le ♥
+// rouge qui retire la carte de cette liste. Rien n'est posé sur les cartes.
+let wishListId = null,
+  wishQuery = "",
+  wishRedraw = null;
 function openList(key, id) {
   if (key === "binders") {
     openBinder(id);
     return;
   }
-  const list = state[key].find((b) => b.id === id);
-  if (!list) return;
+  if (!state.wishes.some((w) => w.id === id)) return;
+  if (wishListId !== id) wishQuery = "";
+  wishListId = id;
+  context = null;
+  page = "Souhait";
+  closeModal();
+  render();
+  window.scrollTo(0, 0);
+}
+function currentWishList() {
+  return state.wishes.find((w) => w.id === wishListId);
+}
+function renderWishList() {
+  const list = currentWishList();
+  wishRedraw = null;
+  if (!list) return go("Souhaits");
+  const id = list.id;
+  const entries = list.entries || [];
   const scope = filterPreferenceKey("Souhaits");
   const wishFilters = readCardFilters(scope);
-  let wishQuery = "";
-  const entries = list.entries || [];
-  modal(`<h2>${esc(list.name)}</h2>${cardFilterPanel(wishFilters, { wishlist: true, search: '<div class="search"><input type="search" data-wish-search aria-label="Rechercher dans la liste" placeholder="Nom ou numéro…"></div>' })}
-    <p class="note" data-wish-count aria-live="polite"></p><div class="bindergrid scan-grid" data-wish-list="${esc(id)}"></div>
-    <div data-wish-manual></div><button class="primary" id="addentry">＋ Ajouter plusieurs cartes</button>
-    <button class="secondary" id="renamelist" type="button">Renommer la liste</button>
-    <div class="danger-zone" role="group" aria-labelledby="wishdanger"><p class="note" id="wishdanger">Suppression · une confirmation sera demandée</p><button class="secondary danger" id="removelist" type="button">Supprimer la liste</button></div>`);
-  $("#renamelist").onclick = () => renameWishList(id);
-  $("#removelist").onclick = () => confirmRemoveWishList(id);
-  const root = $("#modalbody");
+  $("#title").textContent = list.name;
+  $("#main").innerHTML = `<div class="wl-top">
+      <button type="button" id="back" class="wl-round" aria-label="Retour aux listes de souhaits"><span aria-hidden="true">‹</span></button>
+      <div class="wl-tabs">${state.wishes
+        .map(
+          (w) =>
+            `<button type="button" class="wl-tab" data-wish-tab="${esc(w.id)}" aria-pressed="${w.id === id}">${esc(w.name)}<span>${(w.entries || []).length}</span></button>`,
+        )
+        .join("")}</div>
+      <button type="button" id="wishmenu" class="wl-round" aria-label="Options de la liste" aria-haspopup="dialog"><span aria-hidden="true">···</span></button>
+    </div>
+    ${cardFilterPanel(wishFilters, { wishlist: true, search: `<div class="search"><input type="search" data-wish-search aria-label="Rechercher dans la liste" placeholder="Nom ou numéro…" value="${esc(wishQuery)}"></div>` })}
+    <p class="wl-sum" aria-live="polite"><span data-wish-count></span><b data-wish-total></b></p>
+    <div class="wl-grid" data-wish-list="${esc(id)}"></div>
+    <div class="wl-manual" data-wish-manual></div>
+    <button class="primary wl-add" id="addentry" type="button">＋ Ajouter plusieurs cartes</button>`;
+  const root = $("#main");
+  $("#back").onclick = () => go("Souhaits");
+  $("#wishmenu").onclick = () => wishListMenu(id);
+  root.querySelectorAll("[data-wish-tab]").forEach(
+    (b) =>
+      (b.onclick = () => {
+        if (b.dataset.wishTab !== id) openList("wishes", b.dataset.wishTab);
+      }),
+  );
+  root.querySelector('.wl-tab[aria-pressed="true"]')?.scrollIntoView({
+    block: "nearest",
+    inline: "center",
+  });
+  let shown = [];
   const draw = () => {
+    if (!root.querySelector(`[data-wish-list="${CSS.escape(id)}"]`)) return;
     const holdings = playerHoldings();
     const { own } = holdings;
     const otherFilters = { ...wishFilters, rarity: "" };
@@ -72,35 +116,104 @@ function openList(key, id) {
             holdings,
           ),
       );
-    const cards = filterByAvailableRarity(root, candidates, wishFilters, draw);
+    shown = filterByAvailableRarity(root, candidates, wishFilters, draw);
     const manual = entries.filter(
       (e) =>
         !e.cardId &&
         norm(e.name || "").includes(norm(wishQuery)) &&
         passesCardFilters({ setId: e.set }, wishFilters, 0, true),
     );
-    const count = cards.length + manual.length;
+    const count = shown.length + manual.length;
     updateFilterResults(root, count);
     root.querySelector("[data-wish-count]").textContent =
       count + (count > 1 ? " cartes" : " carte");
-    root.querySelector("[data-wish-list]").innerHTML = cards
-      .map((c) => scanTile(c, own.get(c.id) || 0))
+    root.querySelector("[data-wish-list]").innerHTML = shown
+      .map((c) => wishTile(c, own.has(c.id)))
       .join("");
     root.querySelector("[data-wish-manual]").innerHTML = count
-      ? manual.map((e) => `<div class="cardrow">${esc(e.name)}</div>`).join("")
-      : `<div class="empty">${entries.length ? "Aucune carte ne correspond aux filtres." : "Aucune carte dans cette liste."}</div>`;
-    root.querySelector("[data-wish-list]").onclick = handleCardGridClick;
+      ? manual.map((e) => `<div class="wl-row">${esc(e.name)}</div>`).join("")
+      : `<div class="empty"><strong>${entries.length ? "Aucune carte ne correspond aux filtres." : "Cette liste est vide."}</strong></div>`;
+    showWishPrices(root, list);
   };
+  wishRedraw = draw;
   bindCardFilters(root, wishFilters, draw, scope);
   root.querySelector("[data-wish-search]").oninput = (event) => {
     wishQuery = event.target.value;
     draw();
   };
-  draw();
-  $("#addentry").onclick = () => {
-    closeModal();
-    openCatalog("", { key, id, name: list.name, multiple: true }, "Cartes");
+  root.querySelector("[data-wish-list]").onclick = async (event) => {
+    const button = event.target.closest("[data-card], [data-unwish]");
+    const card =
+      button && byCard.get(button.dataset.card || button.dataset.unwish);
+    if (!card) return;
+    if (button.dataset.card)
+      return cardDetail(card.id, shown, "Collection", null, (c) =>
+        wishPlace(id, c),
+      );
+    // ♥ rouge : la carte quitte cette liste (les autres listes ne bougent pas).
+    button.disabled = true;
+    const tile = button.closest(".wl-card");
+    tile?.classList.add("leaving");
+    if (
+      await CollectionSync.change(() =>
+        WishModel.removeCard(state, id, card.id),
+      )
+    ) {
+      toast(`${card.name} retirée de « ${list.name} »`);
+      render();
+    } else {
+      button.disabled = false;
+      tile?.classList.remove("leaving");
+    }
   };
+  draw();
+  $("#addentry").onclick = () =>
+    openCatalog(
+      "",
+      { key: "wishes", id, name: list.name, multiple: true },
+      "Cartes",
+    );
+}
+function wishTile(c, found) {
+  const price = cardMarketValue(c.id);
+  return `<div class="wl-card${found ? " found" : ""}">
+    <button type="button" class="wl-art" data-card="${esc(c.id)}" aria-label="Voir ${esc(c.name)}, ${cardNumber(c)}">${art(c)}</button>
+    <div class="wl-foot">${found ? '<span class="wl-found" role="img" aria-label="Déjà dans ta collection">✓</span>' : ""}<span class="wl-price" data-wl-price="${esc(c.id)}">${price ? euros.format(price) : ""}</span><button type="button" class="wl-heart" data-unwish="${esc(c.id)}" aria-label="Retirer ${esc(c.name)} de la liste"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#nav-icon-heart"></use></svg></button></div>
+  </div>`;
+}
+// Cotes Cardmarket sous chaque carte et valeur de la liste, dès qu'elles
+// sont connues.
+function showWishPrices(root, list) {
+  const ids = (list.entries || []).map((e) => e.cardId).filter(Boolean);
+  loadMarketPrices(ids).then(() => {
+    if (!root.isConnected) return;
+    for (const el of root.querySelectorAll("[data-wl-price]")) {
+      const value = cardMarketValue(el.dataset.wlPrice);
+      el.textContent = value ? euros.format(value) : "";
+    }
+    const total = ids.reduce(
+      (sum, cardId) => sum + (cardMarketValue(cardId) || 0),
+      0,
+    );
+    const el = root.querySelector("[data-wish-total]");
+    if (el) el.textContent = total ? euros.format(total) : "";
+  });
+}
+// Fiche fermée (carte ajoutée, cœur éteint…) : la mosaïque se met à jour.
+globalThis.document?.getElementById("modal")?.addEventListener("close", () => {
+  if (page === "Souhait" && wishRedraw && !$("#modal").open) wishRedraw();
+});
+
+function wishListMenu(id) {
+  const list = state.wishes.find((w) => w.id === id);
+  if (!list) return;
+  modal(
+    `<h2>${esc(list.name)}</h2>
+    <div class="menu-list"><button type="button" class="menu-row" id="renamelist"><span class="menu-ico" aria-hidden="true">✎</span><span class="menu-text">Renommer la liste</span><i aria-hidden="true">›</i></button></div>
+    <div class="menu-list danger"><button type="button" class="menu-row danger" id="removelist"><span class="menu-ico" aria-hidden="true">🗑</span><span class="menu-text">Supprimer la liste</span><i aria-hidden="true">›</i></button></div>`,
+  );
+  $("#renamelist").onclick = () => renameWishList(id);
+  $("#removelist").onclick = () => confirmRemoveWishList(id);
 }
 
 // Gestion des listes : ne touche jamais aux cartes possédées ni aux classeurs.
@@ -156,14 +269,15 @@ function renameWishList(id) {
   modal(
     `<h2>Renommer la liste</h2><form id="renameform"><label for="wishname">Nom</label><input id="wishname" required maxlength="70" value="${esc(list.name)}"><button class="primary">Enregistrer</button><button class="secondary" type="button" id="renamecancel">Annuler</button></form>`,
   );
-  $("#renamecancel").onclick = () => openList("wishes", id);
+  $("#renamecancel").onclick = closeModal;
   $("#renameform").onsubmit = async (event) => {
     event.preventDefault();
     const name = $("#wishname").value.trim();
     if (!name) return;
     if (await CollectionSync.change(() => WishModel.rename(state, id, name))) {
+      closeModal();
+      render();
       toast("Liste renommée");
-      openList("wishes", id);
     }
   };
 }
@@ -175,11 +289,11 @@ function confirmRemoveWishList(id) {
   modal(
     `<h2>Supprimer « ${esc(list.name)} » ?</h2><ul class="remove-summary"><li><b>${count}</b> souhait${count > 1 ? "s" : ""} retiré${count > 1 ? "s" : ""} avec la liste.</li><li>Tes cartes, tes classeurs et tes autres listes ne changent pas.</li></ul><p class="note">Cette suppression ne peut pas être annulée ensuite.</p><button class="primary" id="removecancel">Annuler</button><button class="secondary danger" id="removeconfirm">Supprimer la liste</button>`,
   );
-  $("#removecancel").onclick = () => openList("wishes", id);
+  $("#removecancel").onclick = closeModal;
   $("#removeconfirm").onclick = async () => {
     if (await CollectionSync.change(() => WishModel.removeList(state, id))) {
       closeModal();
-      render();
+      go("Souhaits");
       toast(`« ${list.name} » supprimée`);
     }
   };
