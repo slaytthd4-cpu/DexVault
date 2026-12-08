@@ -20,6 +20,7 @@ Account.init()
         if (newNavigation()) {
           Messages.watch();
           Messages.readLink();
+          Notifications.watch();
         }
         Friends.watch();
         const welcome = () => {

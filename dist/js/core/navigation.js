@@ -150,6 +150,7 @@ function render() {
     Communauté: "compte",
     Marché: "catalogue",
     Messages: "compte",
+    Notifications: "compte",
     Conversation: "compte",
     Modération: "compte",
     Profil: "compte",
@@ -170,6 +171,7 @@ function render() {
               "Communauté",
               "Marché",
               "Messages",
+              "Notifications",
             ].includes(page)
           ? page
           : page === "Conversation"
@@ -203,6 +205,7 @@ function render() {
     Communauté: "Espace Commu",
     Marché: "Marché",
     Messages: "Messages",
+    Notifications: "Notifications",
     Conversation: "Messages",
     Modération: "Modération",
     Profil: "Profil",
@@ -230,6 +233,7 @@ function render() {
   else if (page === "Communauté") communityView();
   else if (page === "Marché") marketView();
   else if (page === "Messages") messagesView();
+  else if (page === "Notifications") notificationsView();
   else if (page === "Conversation") conversationView();
   else if (page === "Modération") moderationView();
   else if (page === "Profil") playerView();
