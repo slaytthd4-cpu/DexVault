@@ -206,7 +206,8 @@ button:disabled {
   border-radius: inherit;
   background: none;
 }
-/* La case garde ses dimensions pour le dépôt. Le liseré suit le scan centré. */
+/* La case garde ses dimensions pour le dépôt. Le liseré suit la carte centrée
+   (format et arrondi d'une vraie carte, voir css/cartes.css). */
 .binder-view .binder-slot.filled:has(> .cardart > img:not([hidden])) {
   display: grid;
   grid-template: minmax(0, 1fr) / minmax(0, 1fr);
@@ -218,10 +219,10 @@ button:disabled {
   overflow: visible;
 }
 .binder-view .binder-slot.filled > .cardart:has(> img:not([hidden])) {
-  width: min(100%, calc(100cqh * var(--scan-ratio, 0.716)));
+  width: min(100%, calc(100cqh * 63 / 88));
   height: auto;
-  aspect-ratio: var(--scan-ratio, 0.716);
-  border-radius: 4.8% / 3.45%;
+  aspect-ratio: 63 / 88;
+  border-radius: 5.2% / 3.75%;
   background: #08090a;
   box-shadow:
     0 0 0 1.5px #08090a,
