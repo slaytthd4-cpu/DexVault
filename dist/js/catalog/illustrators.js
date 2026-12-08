@@ -93,7 +93,7 @@ const illustratorSorts = [
   ["progress", "Les plus complétés"],
   ["owned", "Le plus de cartes à moi"],
   ["size", "Le plus de cartes"],
-  ["az", "De A à Z"],
+  ["az", "A à Z"],
 ];
 
 function illustratorStats(entry, own) {
@@ -123,30 +123,58 @@ function illustratorMatches(stats) {
 }
 
 function illustratorsView() {
+  const chips = (key, options) =>
+    options
+      .map(
+        ([value, label]) =>
+          `<button type="button" data-illu="${key}" data-value="${value}" aria-pressed="false">${label}${key === "filter" ? ` <span data-illu-filter-count="${value}"></span>` : ""}</button>`,
+      )
+      .join("");
+  // Même barre et même volet que les filtres des cartes (catalog/filters.js).
   $("#main").innerHTML =
-    `<div class="illu-top"><button type="button" class="illu-back" id="back" aria-label="Retour à l’accueil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><label class="illu-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="search" id="illustratorsearch" aria-label="Rechercher un illustrateur" placeholder="Rechercher un illustrateur" value="${esc(query)}"></label></div>
-    <div class="illu-filters" role="group" aria-label="Filtrer les illustrateurs">${illustratorFilters.map(([key, label]) => `<button type="button" class="illu-chip" data-illu-filter="${key}" aria-pressed="${key === illustratorFilter}">${label}<span data-illu-filter-count="${key}"></span></button>`).join("")}</div>
-    <div class="illu-sortbar"><p class="illu-total" id="resultcount" aria-live="polite"></p><label class="illu-sort"><span class="visually-hidden">Trier</span><select id="illustratorsort" aria-label="Trier les illustrateurs">${illustratorSorts.map(([key, label]) => `<option value="${key}" ${key === illustratorSort ? "selected" : ""}>${label}</option>`).join("")}</select></label></div>
+    `<div class="filter-ui"><div class="filter-tools"><button type="button" class="illu-back" id="back" aria-label="Retour à l’accueil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><div class="search"><input type="search" id="illustratorsearch" aria-label="Rechercher un illustrateur" placeholder="Rechercher un illustrateur" value="${esc(query)}"></div><button type="button" class="filter-open" data-show="filters" aria-haspopup="dialog" aria-label="Filtres et tri"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h9m5 0h4M3 18h4m5 0h9"/><circle cx="14.5" cy="6" r="2.5"/><circle cx="9.5" cy="18" r="2.5"/></svg><span class="tool-label">Filtres</span><span data-filter-count></span></button></div>
+    <div class="active-filter-chips" data-active-filters></div>
+    <dialog class="filter-sheet" aria-label="Filtres et tri"><header><div><h2>Filtres</h2><p data-results></p></div><button type="button" data-dismiss aria-label="Fermer">×</button></header><div class="sheet-body">
+    <section class="filter-group"><div class="filter-group-head"><h3>Trier par</h3></div><div class="chip-grid">${chips("sort", illustratorSorts)}</div></section>
+    <section class="filter-group"><div class="filter-group-head"><h3>Afficher</h3></div><div class="chip-grid">${chips("filter", illustratorFilters)}</div></section>
+    </div><footer><button type="button" data-reset>Réinitialiser</button><button type="button" data-accept>Afficher</button></footer></dialog></div>
+    <p class="note result-total" id="resultcount" aria-live="polite"></p>
     <div id="groups">${illustrators ? "" : loading()}</div>`;
   $("#back").onclick = () => go("Accueil");
   $("#illustratorsearch").oninput = (e) => {
     query = e.target.value;
     drawIllustrators();
   };
-  $("#illustratorsort").onchange = (e) => {
-    illustratorSort = e.target.value;
+  const panel = $("#main .filter-ui");
+  const sheet = panel.querySelector("dialog");
+  let saved = null;
+  const cancel = () => {
+    if (saved) [illustratorFilter, illustratorSort] = saved;
+    sheet.close();
     drawIllustrators();
   };
-  document.querySelectorAll("[data-illu-filter]").forEach(
-    (button) =>
-      (button.onclick = () => {
-        illustratorFilter = button.dataset.illuFilter;
-        document
-          .querySelectorAll("[data-illu-filter]")
-          .forEach((b) => b.setAttribute("aria-pressed", String(b === button)));
-        drawIllustrators();
-      }),
-  );
+  sheet.oncancel = (e) => {
+    e.preventDefault();
+    cancel();
+  };
+  panel.onclick = (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    if (b.dataset.show) {
+      saved = [illustratorFilter, illustratorSort];
+      sheet.showModal();
+    } else if (b.hasAttribute("data-dismiss")) cancel();
+    else if (b.hasAttribute("data-accept")) sheet.close();
+    else if (b.hasAttribute("data-reset")) {
+      illustratorFilter = "all";
+      illustratorSort = "progress";
+    } else if (b.dataset.illu === "sort") illustratorSort = b.dataset.value;
+    else if (b.dataset.illu === "filter") illustratorFilter = b.dataset.value;
+    else if (b.dataset.removeFilter === "filter") illustratorFilter = "all";
+    else if (b.dataset.removeFilter === "sort") illustratorSort = "progress";
+    else return;
+    if (illustrators) drawIllustrators();
+  };
   if (illustrators) drawIllustrators();
   else
     loadIllustrators()
@@ -157,6 +185,37 @@ function illustratorsView() {
           '<p role="alert">Impossible de charger les illustrateurs.</p><button class="primary" id="illustratorsretry">Réessayer</button>';
         $("#illustratorsretry").onclick = illustratorsView;
       });
+}
+
+// Pastilles des filtres actifs, nombre sur le bouton, état du volet.
+function syncIllustratorFilters(count) {
+  for (const b of document.querySelectorAll("[data-illu]"))
+    b.setAttribute(
+      "aria-pressed",
+      String(
+        b.dataset.value ===
+          (b.dataset.illu === "sort" ? illustratorSort : illustratorFilter),
+      ),
+    );
+  const label = (list, key) => list.find(([k]) => k === key)?.[1] || "";
+  const active = [];
+  if (illustratorSort !== "progress")
+    active.push(
+      `<button type="button" class="sort-chip" data-remove-filter="sort" aria-label="Revenir au tri par défaut">${label(illustratorSorts, illustratorSort)} <span aria-hidden="true">×</span></button>`,
+    );
+  if (illustratorFilter !== "all")
+    active.push(
+      `<button type="button" data-remove-filter="filter" aria-label="Retirer le filtre ${label(illustratorFilters, illustratorFilter)}">${label(illustratorFilters, illustratorFilter)} <span aria-hidden="true">×</span></button>`,
+    );
+  $("[data-active-filters]").innerHTML = active.join("");
+  $("[data-filter-count]").textContent = illustratorFilter !== "all" ? "1" : "";
+  const word = count > 1 ? "illustrateurs" : "illustrateur";
+  $("[data-results]").textContent = `${count} ${word}`;
+  $(".filter-sheet [data-accept]").textContent = count
+    ? count > 1
+      ? `Afficher les ${count}`
+      : "Afficher"
+    : "Aucun illustrateur";
 }
 
 function drawIllustrators() {
@@ -189,6 +248,7 @@ function drawIllustrators() {
     .sort((a, b) => order(a, b) || byName(a, b));
   $("#resultcount").textContent =
     found.length + (found.length > 1 ? " illustrateurs" : " illustrateur");
+  syncIllustratorFilters(found.length);
   $("#groups").className = "";
   $("#groups").innerHTML = found.length
     ? `<div class="illu-grid">${found

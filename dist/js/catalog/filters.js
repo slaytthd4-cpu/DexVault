@@ -113,7 +113,7 @@ function readCardFilters(scope) {
     );
   const allowed = {
     ownership,
-    section: ["", "main", "extras", "secret", "subset"],
+    section: ["", "main", "secret", "subset"],
     type: [
       "",
       ...Object.keys(typeRanges).filter((key) => !variantLabels.has(key)),
@@ -372,19 +372,19 @@ function cardFilterPanel(
   { series, personal, wishlist, doubles, search = "" } = {},
 ) {
   function select(key, label, options) {
-    return `<label>${label}<select data-filter="${key}">${options
+    return `<label class="filter-select">${label ? `<span>${label}</span>` : ""}<select data-filter="${key}" aria-label="${label || "Série"}">${options
       .map(
         ([value, text]) =>
           `<option value="${esc(value)}" ${values[key] === value ? "selected" : ""}>${esc(text)}</option>`,
       )
       .join("")}</select></label>`;
   }
-  const ownership = [["", "Toutes les cartes"]];
+  const ownership = [["", "Toutes"]];
   if (!personal && !doubles)
     ownership.push(["owned", "Possédées"], ["missing", "Manquantes"]);
   ownership.push(["bound", "Dans mes classeurs"]);
   if (!wishlist) ownership.push(["wish", "Souhaitées"]);
-  if (!doubles) ownership.push(["doubles", "En double ou plus"]);
+  if (!doubles) ownership.push(["doubles", "En double"]);
   const setOptions = [
     ["", "Toutes les séries"],
     ...catalog.sets.map((s) => [s.id, s.name]),
@@ -396,50 +396,70 @@ function cardFilterPanel(
   const choices = (key, options) =>
     options
       .map(
-        ([value, label]) =>
-          `<button type="button" data-choice="${key}" data-value="${esc(value)}" aria-pressed="${(values[key] || "") === value}">${esc(label)}</button>`,
+        ([value, label, aria]) =>
+          `<button type="button" data-choice="${key}" data-value="${esc(value)}" ${aria ? `aria-label="${esc(aria)}"` : ""} aria-pressed="${(values[key] || "") === value}">${esc(label)}</button>`,
       )
       .join("");
-  const heading = (title) =>
-    `<header><h2>${title}</h2><button type="button" data-dismiss aria-label="Fermer">×</button></header>`;
+  const group = (title, body, extra = "") =>
+    `<section class="filter-group"><div class="filter-group-head"><h3>${title}</h3>${extra}</div>${body}</section>`;
+  // Un seul volet « Filtres » partout (catalogue, extension, mes cartes,
+  // illustrateur, souhaits, doubles) : le tri en haut, puis les filtres ; la
+  // liste derrière se met à jour en direct et le bouton du bas dit combien de
+  // cartes s'afficheront.
   return `<div class="filter-ui"><div class="filter-tools">${search}
-    <button type="button" data-show="filters" title="Filtres" aria-haspopup="dialog"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h9m5 0h4M3 18h4m5 0h9"/><circle cx="14.5" cy="6" r="2.5"/><circle cx="9.5" cy="18" r="2.5"/></svg><span class="tool-label">Filtres</span><span data-filter-count></span></button>
-    <button type="button" data-show="sort" title="Trier" aria-haspopup="dialog"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M7 20V4m-4 4 4-4 4 4m6-4v16m-4-4 4 4 4-4"/></svg><span class="tool-label">Trier</span></button></div>
-    <div class="active-filter-chips" data-active-filters></div><dialog class="filter-sheet" data-sheet="filters" aria-label="Filtres">${heading("Filtres")}<div class="sheet-body"><div class="filter-meta"><strong data-results></strong><button type="button" data-reset>Réinitialiser</button></div>
-    <h3>Collection</h3><div class="choice-list">${choices("ownership", ownership)}</div>
-    ${series ? "" : select("set", "Série", setOptions)}
-    ${select("section", "Partie de la série", [
-      ["", "Toute la série"],
-      ["main", "Série principale"],
-      ["extras", "Secrètes et sous-collections"],
-      ["secret", "Secrètes numérotées"],
-      ["subset", subset || "Sous-collection"],
-    ])}
-    <h3>Rareté</h3><div class="chip-grid" data-rarities></div>
-    <h3>Type de carte</h3><div class="chip-grid">${choices("type", [["", "Tous"]])}${Object.keys(
-      typeRanges,
-    )
-      .filter((t) => !variantLabels.has(t))
-      .map((t) => typeButton(t, values.type))
-      .join("")}</div>
-    </div><footer><button type="button" data-accept>Afficher les cartes</button></footer></dialog>
-    <dialog class="filter-sheet" data-sheet="sort" aria-label="Paramètres de tri">${heading("Paramètres de tri")}<div class="sheet-body">
-    <div class="chip-grid">${choices("sort", [
-      ["", "Ordre de la liste"],
-      ["number", "Numéro de carte"],
-      ["name", "Nom"],
-      ["set", "Extension"],
-      ["date", "Date de sortie"],
-      ["rarity", "Rareté"],
-      ["price", "Prix Cardmarket"],
-      ...(doubles ? [["doubleValue", "Valeur de mes doubles"]] : []),
-    ])}</div>
-    <h3>Ordre de tri</h3><div class="chip-grid">${choices("order", [
-      ["", "↑ Croissant"],
-      ["desc", "↓ Décroissant"],
-    ])}</div></div>
-    <footer><button type="button" data-reset>Réinitialiser</button><button type="button" data-accept>Valider</button></footer></dialog></div>`;
+    <button type="button" class="filter-open" data-show="filters" aria-haspopup="dialog" aria-label="Filtres et tri"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h9m5 0h4M3 18h4m5 0h9"/><circle cx="14.5" cy="6" r="2.5"/><circle cx="9.5" cy="18" r="2.5"/></svg><span class="tool-label">Filtres</span><span data-filter-count></span></button></div>
+    <div class="active-filter-chips" data-active-filters></div><dialog class="filter-sheet" data-sheet="filters" aria-label="Filtres et tri"><header><div><h2>Filtres</h2><p data-results></p></div><button type="button" data-dismiss aria-label="Fermer">×</button></header><div class="sheet-body">
+    ${group(
+      "Trier par",
+      `<div class="chip-grid">${choices("sort", [
+        ["", "Par défaut"],
+        ...(doubles ? [["doubleValue", cardSortLabels.doubleValue]] : []),
+        ...["number", "name", "price", "rarity", "date", "set"].map((key) => [
+          key,
+          cardSortLabels[key],
+        ]),
+      ])}</div>`,
+      `<div class="order-toggle" role="group" aria-label="Ordre de tri">${choices(
+        "order",
+        [
+          ["", "↑", "Croissant"],
+          ["desc", "↓", "Décroissant"],
+        ],
+      )}</div>`,
+    )}
+    ${group("Ma collection", `<div class="chip-grid">${choices("ownership", ownership)}</div>`)}
+    ${group("Rareté", '<div class="chip-grid" data-rarities></div>')}
+    ${group(
+      "Type",
+      `<div class="chip-grid energy-grid">${choices("type", [["", "Tous"]])}${Object.keys(
+        typeRanges,
+      )
+        .filter((t) => !variantLabels.has(t))
+        .map((t) => typeButton(t, values.type))
+        .join("")}</div>`,
+    )}
+    ${group(
+      "Partie de la série",
+      `<div class="chip-grid">${choices("section", [
+        ["", "Toute"],
+        ["main", "Principale"],
+        ["secret", "Secrètes"],
+        ["subset", subset || "Sous-collections"],
+      ])}</div>`,
+    )}
+    ${series ? "" : group("Série", select("set", "", setOptions))}
+    </div><footer><button type="button" data-reset>Réinitialiser</button><button type="button" data-accept>Afficher les cartes</button></footer></dialog></div>`;
 }
+// Noms courts des tris (volet Filtres et pastille du tri en cours).
+const cardSortLabels = {
+  number: "Numéro",
+  name: "Nom",
+  price: "Prix",
+  rarity: "Rareté",
+  date: "Date de sortie",
+  set: "Extension",
+  doubleValue: "Valeur des doubles",
+};
 const typesByCard = new Map();
 function indexTypes(cards) {
   typesByCard.clear();
@@ -489,9 +509,19 @@ function bindCardFilters(root, values, change, scope = null) {
     const b = e.target.closest("button");
     if (!b) return;
     const dialog = b.closest(".filter-sheet");
+    if (b.hasAttribute("data-clear-filters")) {
+      Object.assign(values, newCardFilters(), { type: "", version: "" });
+      sync();
+      saveCardFilters(scope, values);
+      panel.querySelector("[data-show]").focus();
+      return;
+    }
     if (b.dataset.removeFilter) {
       const key = b.dataset.removeFilter;
-      if (key === "rarity") {
+      if (key === "sort") {
+        values.sort = scope === "doubles" ? "doubleValue" : "";
+        values.order = scope === "doubles" ? "desc" : "";
+      } else if (key === "rarity") {
         const remaining = values.rarity.filter(
           (item) => item !== b.dataset.value,
         );
@@ -523,10 +553,9 @@ function bindCardFilters(root, values, change, scope = null) {
       return;
     }
     if (b.hasAttribute("data-reset")) {
-      if (dialog.dataset.sheet === "sort") {
-        values.sort = scope === "doubles" ? "doubleValue" : "";
-        values.order = scope === "doubles" ? "desc" : "";
-      } else Object.assign(values, newCardFilters(), { type: "", version: "" });
+      Object.assign(values, newCardFilters(), { type: "", version: "" });
+      values.sort = scope === "doubles" ? "doubleValue" : "";
+      values.order = scope === "doubles" ? "desc" : "";
     } else if (b.dataset.choice) {
       values[b.dataset.choice] = b.dataset.value;
       // Par prix, on veut d'abord les cartes qui valent le plus.
@@ -593,7 +622,7 @@ function filterByAvailableRarity(root, cards, values, redraw = drawCards) {
       );
   }
   for (const b of root.querySelectorAll(
-    '[data-choice="ownership"], [data-choice="type"]',
+    '[data-choice="ownership"], [data-choice="type"], [data-choice="section"]',
   )) {
     if (b.dataset.value && values[b.dataset.choice] === b.dataset.value)
       addChip(
@@ -604,6 +633,18 @@ function filterByAvailableRarity(root, cards, values, redraw = drawCards) {
   }
   for (const key of values.rarity || [])
     addChip("rarity", key, labels[key] || rarityLabel(key));
+  if (chips.length > 1)
+    chips.push(
+      '<button type="button" class="clear-filters" data-clear-filters>Tout effacer</button>',
+    );
+  if (
+    values.sort &&
+    values.sort !== "doubleValue" &&
+    cardSortLabels[values.sort]
+  )
+    chips.unshift(
+      `<button type="button" class="sort-chip" data-remove-filter="sort" data-value="" aria-label="Revenir au tri par défaut">${esc(cardSortLabels[values.sort])} ${values.order === "desc" ? "↓" : "↑"} <span aria-hidden="true">×</span></button>`,
+    );
   root.querySelector("[data-active-filters]").innerHTML = chips.join("");
   root.querySelector("[data-filter-count]").textContent =
     filterCount(values) || "";
@@ -656,7 +697,7 @@ function filterByAvailableRarity(root, cards, values, redraw = drawCards) {
 function updateFilterResults(root, count) {
   const tally = root.querySelector("[data-results]");
   if (!tally) return;
-  tally.textContent = count + (count > 1 ? " résultats" : " résultat");
+  tally.textContent = count + (count > 1 ? " cartes" : " carte");
   root.querySelector('[data-sheet="filters"] [data-accept]').textContent =
     count === 0
       ? "Afficher 0 carte"
