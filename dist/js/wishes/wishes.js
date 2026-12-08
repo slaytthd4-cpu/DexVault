@@ -208,9 +208,7 @@ function wishListMenu(id) {
   const list = state.wishes.find((w) => w.id === id);
   if (!list) return;
   modal(
-    `<h2>${esc(list.name)}</h2>
-    <div class="menu-list"><button type="button" class="menu-row" id="renamelist"><span class="menu-ico" aria-hidden="true">✎</span><span class="menu-text">Renommer la liste</span><i aria-hidden="true">›</i></button></div>
-    <div class="menu-list danger"><button type="button" class="menu-row danger" id="removelist"><span class="menu-ico" aria-hidden="true">🗑</span><span class="menu-text">Supprimer la liste</span><i aria-hidden="true">›</i></button></div>`,
+    `<div class="pop"><h2>${esc(list.name)}</h2><div class="pop-list"><button type="button" class="pop-row" id="renamelist"><span class="pop-ico" aria-hidden="true">✎</span><span class="pop-label">Renommer la liste</span><i aria-hidden="true">›</i></button></div><div class="pop-list"><button type="button" class="pop-row danger" id="removelist"><span class="pop-ico" aria-hidden="true">🗑</span><span class="pop-label">Supprimer la liste</span><i aria-hidden="true">›</i></button></div></div>`,
   );
   $("#renamelist").onclick = () => renameWishList(id);
   $("#removelist").onclick = () => confirmRemoveWishList(id);
@@ -241,11 +239,11 @@ function wishPlace(listId, card) {
   if (!list) return null;
   const inList = (list.entries || []).some((e) => e.cardId === card.id);
   return {
-    html: `<h3 class="detail-place-title">Dans « ${esc(list.name)} »</h3>${
+    html: `<div class="slot-place"><p class="slot-where"><b>${esc(list.name)}</b><span>${inList ? "Liste de souhaits" : "Retirée de cette liste"}</span></p>${
       inList
-        ? '<button class="secondary" id="wishremove" type="button">Retirer de cette liste</button>'
-        : '<p class="detail-place-where">Retirée de cette liste.</p>'
-    }`,
+        ? '<div class="slot-actions"><button class="slot-btn danger" id="wishremove" type="button"><span aria-hidden="true">✕</span>Retirer de la liste</button></div>'
+        : ""
+    }</div>`,
     bind: () => {
       const button = $("#wishremove");
       if (!button) return;
@@ -267,7 +265,7 @@ function renameWishList(id) {
   const list = state.wishes.find((w) => w.id === id);
   if (!list) return;
   modal(
-    `<h2>Renommer la liste</h2><form id="renameform"><label for="wishname">Nom</label><input id="wishname" required maxlength="70" value="${esc(list.name)}"><button class="primary">Enregistrer</button><button class="secondary" type="button" id="renamecancel">Annuler</button></form>`,
+    `<div class="pop"><h2>Renommer la liste</h2><form id="renameform"><input id="wishname" required maxlength="70" value="${esc(list.name)}" aria-label="Nom de la liste" autocomplete="off"><div class="pop-actions"><button class="pop-btn" type="button" id="renamecancel">Annuler</button><button class="pop-btn primary">Enregistrer</button></div></form></div>`,
   );
   $("#renamecancel").onclick = closeModal;
   $("#renameform").onsubmit = async (event) => {
@@ -287,7 +285,7 @@ function confirmRemoveWishList(id) {
   if (!list) return;
   const count = (list.entries || []).length;
   modal(
-    `<h2>Supprimer « ${esc(list.name)} » ?</h2><ul class="remove-summary"><li><b>${count}</b> souhait${count > 1 ? "s" : ""} retiré${count > 1 ? "s" : ""} avec la liste.</li><li>Tes cartes, tes classeurs et tes autres listes ne changent pas.</li></ul><p class="note">Cette suppression ne peut pas être annulée ensuite.</p><button class="primary" id="removecancel">Annuler</button><button class="secondary danger" id="removeconfirm">Supprimer la liste</button>`,
+    `<div class="pop"><h2>Supprimer « ${esc(list.name)} » ?</h2>${count ? `<p class="pop-text">${count} souhait${count > 1 ? "s" : ""} ${count > 1 ? "partent" : "part"} avec la liste.</p>` : ""}<div class="pop-actions"><button class="pop-btn" id="removecancel">Annuler</button><button class="pop-btn danger" id="removeconfirm">Supprimer</button></div></div>`,
   );
   $("#removecancel").onclick = closeModal;
   $("#removeconfirm").onclick = async () => {

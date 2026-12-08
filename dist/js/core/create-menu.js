@@ -6,15 +6,15 @@
  * - Sur la page Messages : crayon bleu « Nouveau message ».
  * Seulement avec la nouvelle navigation (newNavigation, core/navigation.js).
  * Caché sur le Scanner, dans un classeur, dans une conversation, pendant une sélection de cartes et
- * quand le clavier recouvre la barre. Les actions encore en construction
- * (docs/COMMUNAUTE.md) sont montrées grisées avec « Bientôt ».
+ * quand le clavier recouvre la barre. Le menu ne montre que ce qui marche
+ * déjà (scanner, ajouter une carte, publier).
  */
 // ➕ « Créer » caché partout tant que ce réglage vaut false.
 const CREATE_MENU_ENABLED = false;
 // Sur la page Messages, le bouton devient « Nouveau message » (crayon).
 const CREATE_ICONS = {
   create: [
-    "Créer : ajouter une carte, faire coucou…",
+    "Créer : scanner, ajouter une carte, publier",
     '<path d="M12 5v14M5 12h14" />',
   ],
   write: [
@@ -44,23 +44,15 @@ const CreateMenu = {
       (mode === "write" && Messages.data?.handle === false);
   },
   open() {
-    const soon = [
-      ["✍️", "Publier un post"],
-      ["🔄", "Proposer un échange"],
-      ["🔍", "Demander « Vrai ou faux ? »"],
-      ["🏷️", "Vendre une carte"],
-    ];
-    modal(`<h2>Créer</h2>
-      <div class="create-menu">
-        <button type="button" data-create="scan"><span aria-hidden="true">📷</span>Scanner une carte</button>
-        <button type="button" data-create="search"><span aria-hidden="true">🃏</span>Chercher une carte à ajouter</button>
-        <button type="button" data-create="wave"><span aria-hidden="true">👋</span>Faire coucou à un ami</button>
-        ${soon.map(([icon, label]) => `<button type="button" disabled><span aria-hidden="true">${icon}</span>${label}<small>Bientôt</small></button>`).join("")}
-      </div>`);
+    const row = (key, icon, label) =>
+      `<button type="button" class="pop-row" data-create="${key}"><span class="pop-ico" aria-hidden="true">${icon}</span><span class="pop-label">${label}</span><i aria-hidden="true">›</i></button>`;
+    modal(
+      `<div class="pop"><h2>Créer</h2><div class="pop-list">${row("scan", "📷", "Scanner une carte")}${row("search", "🃏", "Ajouter une carte")}${row("post", "✍️", "Publier un post")}</div></div>`,
+    );
     const actions = {
       scan: () => visitSection("Scan"),
       search: () => openCatalog("", null, "Cartes"),
-      wave: () => openCommunity("fil"),
+      post: () => openPostComposer(() => {}),
     };
     $("#modalbody")
       .querySelectorAll("[data-create]")
