@@ -63,13 +63,17 @@ function binderListContent(binder) {
 }
 
 // Page Classeurs : chaque classeur en tuile aux couleurs de sa couverture
-// (couleur, logo, effet), avec une barre de remplissage.
-function binderTile(binder) {
+// (couleur, logo, effet), avec une barre de remplissage. Le même contenu sert
+// d'aperçu dans la création d'un classeur et l'éditeur de couverture.
+function binderTileContent(binder) {
   const icon = binderIcons.has(binder.icon) ? binder.icon : "poke-ball";
   const filled = binder.slots.filter((slot) => slot?.recordId).length;
   const capacity = binder.pageSize * binder.pageCount;
   const percent = capacity ? Math.round((filled / capacity) * 100) : 0;
-  return `<button type="button" class="binder-tile" data-color="${esc(binder.cover?.color || "classic")}" data-pattern="${esc(binder.cover?.pattern || "plain")}" data-list="${esc(binder.id)}"><span class="binder-tile-top"><img class="binder-avatar${animatedBinderIcons.has(icon) ? " animated" : ""}" src="${binderIconSrc(icon)}" width="46" height="46" alt="${binderIcons.get(icon)}"><span class="binder-value" data-binder-value="${esc(binder.id)}"></span></span><strong class="binder-tile-name">${esc(binder.name)}</strong><span class="binder-tile-count">${filled} / ${capacity} cartes · ${binder.pageCount} ${binder.pageCount === 1 ? "page" : "pages"}</span><span class="binder-fill" role="img" aria-label="Rempli à ${percent} %"><i style="width:${percent}%"></i></span></button>`;
+  return `<span class="binder-tile-top"><img class="binder-avatar${animatedBinderIcons.has(icon) ? " animated" : ""}" src="${binderIconSrc(icon)}" width="46" height="46" alt="${binderIcons.get(icon)}">${binder.id ? `<span class="binder-value" data-binder-value="${esc(binder.id)}"></span>` : ""}</span><strong class="binder-tile-name">${esc(binder.name)}</strong><span class="binder-tile-count">${filled} / ${capacity} cartes · ${binder.pageCount} ${binder.pageCount === 1 ? "page" : "pages"}</span><span class="binder-fill" role="img" aria-label="Rempli à ${percent} %"><i style="width:${percent}%"></i></span>`;
+}
+function binderTile(binder) {
+  return `<button type="button" class="binder-tile" data-color="${esc(binder.cover?.color || "classic")}" data-pattern="${esc(binder.cover?.pattern || "plain")}" data-list="${esc(binder.id)}">${binderTileContent(binder)}</button>`;
 }
 
 function collections() {
@@ -92,7 +96,9 @@ function collections() {
   if (key === "binders") showBinderValues();
   function createList(onBinderCreated = openBinder) {
     modal(
-      `<h2>${key === "binders" ? "Nouveau classeur" : "Nouvelle liste de souhaits"}</h2><form id="newform"><label for="listname">Nom</label><input id="listname" name="name" required maxlength="70" placeholder="${key === "binders" ? "Nouveau classeur" : "À trouver"}">${key === "binders" ? '<label for="newpagesize">Format des pages</label><select id="newpagesize"><option value="9">9 cartes · 3 × 3</option><option value="12">12 cartes · 4 × 3</option></select>' : ""}${key === "binders" ? binderAppearanceEditor() : ""}<button class="primary">Créer</button></form>`,
+      key === "binders"
+        ? `<h2>Nouveau classeur</h2><form id="newform" class="binder-create">${binderCoverPreview()}<input id="listname" name="name" required maxlength="70" placeholder="Nom du classeur" aria-label="Nom du classeur" autocomplete="off">${binderPageFormat()}${binderAppearanceEditor(null, false)}<div class="cover-actions"><button class="primary">Créer</button></div></form>`
+        : `<h2>Nouvelle liste de souhaits</h2><form id="newform"><label for="listname">Nom</label><input id="listname" name="name" required maxlength="70" placeholder="À trouver"><button class="primary">Créer</button></form>`,
     );
     if (key === "binders") bindAppearanceEditor($("#newform"));
     $("#newform").onsubmit = async (e) => {
@@ -112,7 +118,7 @@ function collections() {
               ? {
                   icon: form.get("binderIcon"),
                   ...(cover ? { cover } : {}),
-                  pageSize: Number($("#newpagesize").value),
+                  pageSize: Number(form.get("pageSize")),
                   pageCount: 1,
                   slots: [],
                 }
