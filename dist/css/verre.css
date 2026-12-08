@@ -1955,3 +1955,258 @@ html[data-theme] .home-hero:has(.home-duo) {
 html[data-theme] .home-hero:has(.home-duo) + .home-image-tiles {
   margin-top: 0;
 }
+
+/* ---------- Mes doubles ----------
+   Résumé en verre (3 chiffres + copier), la recherche et le volet Filtres
+   communs, puis une tuile en verre par carte : visuel, infos, valeur, et une
+   ligne d'actions (sites de vente + « Vendue / échangée »). */
+.dbl-summary {
+  display: grid;
+  gap: 14px;
+  margin: 0 0 var(--ds-space-3);
+  padding: 16px;
+  border: 1.5px solid var(--ds-glass-border);
+  border-radius: var(--ds-radius-glass);
+  background: var(--ds-glass-sheen), var(--ds-glass-tint);
+  box-shadow: var(--ds-glass-shadow);
+  -webkit-backdrop-filter: var(--ds-glass-blur);
+  backdrop-filter: var(--ds-glass-blur);
+  color: #fff;
+}
+.dbl-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.dbl-stats > div {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 10px 4px;
+  border-radius: 18px;
+  background: rgb(255 255 255 / 10%);
+  text-align: center;
+}
+.dbl-stats b {
+  color: #fff;
+  font-size: 24px;
+  font-weight: 900;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.dbl-stats small {
+  color: rgb(255 255 255 / 80%);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.dbl-stats .skeleton-text {
+  width: 60px;
+}
+.dbl-copy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+  color: #10213f;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 900;
+  cursor: pointer;
+}
+.dbl-copy svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.dbl-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dbl-row {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr) auto;
+  grid-template-areas:
+    "art info value"
+    "actions actions actions";
+  gap: 12px;
+  align-items: start;
+  padding: 12px;
+  border: 1.5px solid var(--ds-glass-border);
+  border-radius: 24px;
+  background: var(--ds-glass-sheen), var(--ds-glass-tint);
+  box-shadow: var(--ds-glass-shadow);
+  -webkit-backdrop-filter: var(--ds-glass-blur);
+  backdrop-filter: var(--ds-glass-blur);
+  color: #fff;
+}
+.dbl-art {
+  grid-area: art;
+  position: relative;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.dbl-art .cardart {
+  display: block;
+  border-radius: 6px;
+  box-shadow: 0 6px 14px rgb(0 0 0 / 35%);
+}
+.dbl-art .missing-art small {
+  display: none;
+}
+.dbl-qty {
+  position: absolute;
+  right: -6px;
+  bottom: -6px;
+  min-width: 28px;
+  padding: 2px 7px;
+  border: 1.5px solid rgb(255 255 255 / 70%);
+  border-radius: 999px;
+  background: rgb(16 33 63 / 85%);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 900;
+  text-align: center;
+}
+.dbl-info {
+  grid-area: info;
+  display: grid;
+  align-content: start;
+  gap: 3px;
+  min-width: 0;
+}
+.dbl-info b {
+  overflow: hidden;
+  font-size: 16px;
+  font-weight: 900;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dbl-info small {
+  overflow: hidden;
+  color: rgb(255 255 255 / 78%);
+  font-size: 12.5px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dbl-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 4px;
+}
+.dbl-tags span {
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 900;
+}
+.dbl-extra {
+  background: #fff;
+  color: #10213f;
+}
+.dbl-placed {
+  background: rgb(255 255 255 / 14%);
+  color: #fff;
+}
+.dbl-value {
+  grid-area: value;
+  display: grid;
+  justify-items: end;
+  gap: 2px;
+  white-space: nowrap;
+}
+.dbl-value b {
+  font-size: 17px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+.dbl-value small,
+.dbl-value .muted {
+  color: rgb(255 255 255 / 72%);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.dbl-actions {
+  grid-area: actions;
+  display: flex;
+  gap: 8px;
+}
+.dbl-markets {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 12%);
+}
+.dbl-markets a {
+  display: grid;
+  flex: 1 1 auto;
+  place-items: center;
+  min-height: 36px;
+  padding: 0 6px;
+  border-radius: 999px;
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 900;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.dbl-markets a:active,
+.dbl-markets a:hover {
+  background: rgb(255 255 255 / 18%);
+}
+.dbl-sold {
+  min-height: 42px;
+  padding: 0 12px;
+  border: 1.5px solid rgb(255 255 255 / 45%);
+  border-radius: 999px;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 900;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.dbl-sold.confirm {
+  border-color: var(--red);
+  background: var(--red);
+}
+@media (max-width: 370px) {
+  .dbl-actions {
+    flex-wrap: wrap;
+  }
+  .dbl-markets,
+  .dbl-sold {
+    flex: 1 1 100%;
+  }
+}
+@media (min-width: 900px) {
+  .dbl-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .dbl-summary {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+  .dbl-copy {
+    padding: 0 22px;
+  }
+}
