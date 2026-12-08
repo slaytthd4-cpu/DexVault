@@ -47,10 +47,48 @@ html[data-moment][data-theme] .wish-fan img {
   width: 50px;
   box-shadow: 0 6px 12px -4px rgb(0 0 0 / 60%);
 }
-html[data-moment][data-theme] .wish-heart {
-  border-radius: 18px;
-  background: rgb(255 255 255 / 16%);
-  font-size: 32px;
+/* Liste sans carte : un éventail de trois cartes vides en verre, bord en
+   pointillés, avec le cœur rouge sur celle du milieu. */
+html[data-moment][data-theme] .wish-blank {
+  position: absolute;
+  bottom: 2px;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 50px;
+  aspect-ratio: 63 / 88;
+  border: 2px dashed rgb(255 255 255 / 70%);
+  border-radius: 5px;
+  background: rgb(255 255 255 / 12%);
+  -webkit-backdrop-filter: var(--ds-glass-blur);
+  backdrop-filter: var(--ds-glass-blur);
+  box-shadow: 0 6px 12px -6px rgb(0 0 0 / 50%);
+  transform-origin: 50% 100%;
+  translate: -50% 0;
+}
+html[data-moment][data-theme] .wish-blank:nth-child(1) {
+  rotate: -12deg;
+  translate: -88% 3px;
+}
+html[data-moment][data-theme] .wish-blank:nth-child(2) {
+  rotate: 12deg;
+  translate: -12% 3px;
+}
+html[data-moment][data-theme] .wish-blank:nth-child(3) {
+  z-index: 1;
+  border-style: solid;
+  border-color: rgb(255 255 255 / 85%);
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 26%), rgb(255 255 255 / 10%)),
+    rgb(32 46 84 / 94%);
+}
+html[data-moment][data-theme] .wish-blank svg {
+  width: 24px;
+  height: 24px;
+  fill: #e5333b;
+  stroke: #fff;
+  stroke-width: 1.5;
+  filter: drop-shadow(0 2px 4px rgb(0 0 0 / 40%));
 }
 html[data-moment][data-theme] .wish-info {
   gap: 4px;
