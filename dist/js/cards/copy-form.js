@@ -1,62 +1,81 @@
+// Fenêtre « Ajouter à ma collection » (css/ajout.css) : en verre sur le
+// décor du jardin, comme la fenêtre Publier. En haut ✕ et le titre ; une
+// tuile avec la carte et la quantité (− 1 +) ; la version en pastilles ; le
+// classeur ; « Plus de détails » repliable ; le bouton vert ＋ Ajouter en bas.
 function openCopyForm(card, onSaved) {
   const dialog = $("#copy-dialog");
   if (dialog.open) return;
-  dialog.innerHTML = `<form id="copy-form">
-    <div class="copy-header">
+  const variantChip = (value, label = value, checked = false) =>
+    `<label class="ca-chip"><input type="radio" name="variant" value="${esc(value)}" ${checked ? "checked" : ""}><span>${esc(label)}</span></label>`;
+  dialog.innerHTML = `<form id="copy-form" class="ca">
+    <div class="ca-head"><div class="ca-bar">
+      <button type="button" class="ca-round ca-close" aria-label="Fermer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       <h2 id="copy-title" tabindex="-1" autofocus>Ajouter à ma collection</h2>
-      <p id="copy-card">${esc(card.name)} · ${esc(card.setName)} · ${cardNumber(card)}</p>
-    </div>
-    <div class="copy-fields">
-      <div class="copy-field">
-        <span id="copy-quantity-label">Quantité</span>
-        <div class="copy-stepper">
-          <button type="button" data-step="-1" aria-label="Une de moins">−</button>
-          <input name="quantity" type="number" inputmode="numeric" min="1" max="100000" step="1" value="1" required aria-labelledby="copy-quantity-label">
-          <button type="button" data-step="1" aria-label="Une de plus">+</button>
+    </div></div>
+    <div class="ca-body">
+      <div class="ca-tile ca-card">
+        ${art(card)}
+        <div class="ca-card-side">
+          <p id="copy-card"><b>${esc(card.name)}</b><span>${esc(card.setName)} · ${cardNumber(card)}</span></p>
+          <div class="ca-stepper" role="group" aria-label="Quantité">
+            <button type="button" class="ca-round" data-step="-1" aria-label="Une de moins">−</button>
+            <input name="quantity" type="number" inputmode="numeric" min="1" max="100000" step="1" value="1" required aria-label="Quantité">
+            <button type="button" class="ca-round" data-step="1" aria-label="Une de plus">+</button>
+          </div>
         </div>
       </div>
-      <label>Version / finition<select name="variant"><option value="non précisée">Non précisée</option></select></label>
-      <label class="copy-wide">Classeur<select name="binder"><option value="">Sans classeur</option>${state.binders.map((b) => `<option value="${esc(b.id)}" ${context?.key === "binders" && context.id === b.id ? "selected" : ""}>${esc(b.name)}</option>`).join("")}</select></label>
-      <details class="copy-more copy-wide">
-        <summary>Plus de détails<small>État, gradation, prix, date, provenance, notes</small></summary>
-        <div class="copy-more-body">
-          <h3 class="copy-group">État de la carte</h3>
+      <div class="ca-tile" role="radiogroup" aria-labelledby="copy-variant-title">
+        <span class="ca-title" id="copy-variant-title">Version</span>
+        <div class="ca-chips">${variantChip("non précisée", "Non précisée", true)}</div>
+      </div>
+      <label class="ca-tile">
+        <span class="ca-title">Classeur</span>
+        <select name="binder"><option value="">Sans classeur</option>${state.binders.map((b) => `<option value="${esc(b.id)}" ${context?.key === "binders" && context.id === b.id ? "selected" : ""}>${esc(b.name)}</option>`).join("")}</select>
+      </label>
+      <details class="ca-tile ca-more">
+        <summary class="ca-title">Plus de détails<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <div class="ca-grid">
           <label>État<select name="condition">
-            <option value="">Non renseigné</option><option>Mint</option><option>Near Mint</option><option>Excellent</option><option>Good</option><option>Light Played</option><option>Played</option><option>Poor</option>
+            <option value="">—</option><option>Mint</option><option>Near Mint</option><option>Excellent</option><option>Good</option><option>Light Played</option><option>Played</option><option>Poor</option>
           </select></label>
-          <label>Gradation<input name="grade" type="text" maxlength="80" placeholder="PSA 10, CGC 9…"></label>
-          <h3 class="copy-group">Achat</h3>
-          <label>Prix d’achat unitaire (€)<input name="purchasePrice" type="text" inputmode="decimal" maxlength="13" pattern="[0-9]+([,.][0-9]{1,2})?" placeholder="Ex. 12,50"></label>
-          <label>Valeur estimée unitaire (€)<input name="estimatedValue" type="text" inputmode="decimal" maxlength="13" pattern="[0-9]+([,.][0-9]{1,2})?" placeholder="Ex. 15,00"></label>
+          <label>Gradation<input name="grade" type="text" maxlength="80" placeholder="PSA 10…"></label>
+          <label>Prix payé / carte<input name="purchasePrice" type="text" inputmode="decimal" maxlength="13" pattern="[0-9]+([,.][0-9]{1,2})?" placeholder="12,50 €"></label>
+          <label>Valeur / carte<input name="estimatedValue" type="text" inputmode="decimal" maxlength="13" pattern="[0-9]+([,.][0-9]{1,2})?" placeholder="15,00 €"></label>
           <label>Date d’achat<input name="purchaseDate" type="date" max="9999-12-31"></label>
-          <label>Provenance<input name="source" type="text" maxlength="160" placeholder="Boutique, échange…"></label>
-          <label class="copy-wide">Notes<textarea name="notes" maxlength="2000" rows="3"></textarea></label>
+          <label>Provenance<input name="source" type="text" maxlength="160" placeholder="Boutique…"></label>
+          <label class="ca-wide">Notes<textarea name="notes" maxlength="2000" rows="2"></textarea></label>
         </div>
       </details>
+      <p id="copy-error" class="ca-error" role="alert" hidden></p>
     </div>
-    <div class="copy-actions">
-      <p id="copy-error" role="alert" hidden></p>
-      <button type="button" class="copy-cancel">Annuler</button>
-      <button class="primary" type="submit">Confirmer l’ajout</button>
+    <div class="ca-foot">
+      <button type="submit" class="ca-add"><span aria-hidden="true">＋</span> <span class="ca-add-text">Ajouter</span></button>
     </div>
   </form>`;
   const form = dialog.querySelector("form");
   const submit = form.querySelector('[type="submit"]');
-  const cancel = form.querySelector(".copy-cancel");
+  const cancel = form.querySelector(".ca-close");
   const error = form.querySelector('[role="alert"]');
   fetchCardDetails(card, 10000)
     .then((details) => {
       if (!form.isConnected) return;
-      for (const label of cardVariantLabels(details))
-        form.elements.variant.add(new Option(label, label));
+      form.querySelector(".ca-chips").insertAdjacentHTML(
+        "beforeend",
+        cardVariantLabels(details)
+          .map((label) => variantChip(label))
+          .join(""),
+      );
     })
     .catch(() => {});
   cancel.onclick = () => dialog.close();
   // Quantité : boutons − et + (entre 1 et 100 000).
   const quantity = form.elements.quantity;
   const less = form.querySelector('[data-step="-1"]');
+  const addText = form.querySelector(".ca-add-text");
   const syncQuantity = () => {
-    less.disabled = !(Number(quantity.value) > 1);
+    const n = Math.floor(Number(quantity.value)) || 1;
+    less.disabled = !(n > 1);
+    addText.textContent = n > 1 ? `Ajouter ${n} cartes` : "Ajouter";
   };
   for (const button of form.querySelectorAll("[data-step]"))
     button.onclick = () => {
@@ -71,7 +90,7 @@ function openCopyForm(card, onSaved) {
   syncQuantity();
   // « Plus de détails » reste ouvert ou fermé comme la dernière fois, et
   // s'ouvre si un champ replié est mal rempli (sinon l'erreur serait cachée).
-  const more = form.querySelector(".copy-more");
+  const more = form.querySelector(".ca-more");
   more.open =
     DisplayPreferences.get("detailsAjout", ["ouvert", "ferme"], "ferme") ===
     "ouvert";
