@@ -211,8 +211,10 @@
   }
   /* Sous l'heure et la batterie, au-dessus de la barre du titre : un voile
      flouté, pour que les cartes qui défilent disparaissent proprement au lieu
-     de dépasser au-dessus du titre. */
-  html[data-moment] body.new-nav[data-art] .app::before {
+     de dépasser au-dessus du titre. [data-theme] : plus fort que le décor
+     « salle » de Classeurs, Souhaits et Salon (theme.css), sinon ce décor
+     passait en plein écran devant le contenu. */
+  html[data-moment][data-theme] body.new-nav[data-art] .app::before {
     position: fixed;
     inset: 0 0 auto;
     z-index: 29;
