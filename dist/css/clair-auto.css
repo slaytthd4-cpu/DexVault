@@ -1599,6 +1599,13 @@ html[data-theme="clair"] .dock-scanner .dock-icon {
   }
 }
 @media (max-width: 650px) {
+  html[data-theme="clair"][data-moment] body.new-nav[data-art] .app::before {
+    background: linear-gradient(180deg, #f4f6fa8c, #f4f6fa00);
+    -webkit-mask-image: linear-gradient(#ffffff 55%, transparent);
+    mask-image: linear-gradient(#ffffff 55%, transparent);
+  }
+}
+@media (max-width: 650px) {
   html[data-theme="clair"] .dock-scanner[aria-current="page"] .dock-icon {
     background: linear-gradient(115deg, #0e62df, #55efbc);
   }
