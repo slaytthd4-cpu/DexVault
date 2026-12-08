@@ -90,7 +90,7 @@ async function copyDoublesList(groups) {
   const text = doublesText(groups);
   try {
     await navigator.clipboard.writeText(text);
-    toast("Liste copiée : colle-la dans un message ou un groupe d’échange.");
+    toast("Liste de doubles copiée");
   } catch {
     // Copie impossible (navigateur ancien) : on affiche le texte à copier.
     modal(
@@ -119,27 +119,29 @@ function drawDoubles(pricesLoading) {
   let { groups, extra, value } = doublesSummary();
   const main = $("#main");
   if (!groups.length) {
-    main.innerHTML = `<div class="empty doubles-empty"><strong>Aucun double pour l’instant</strong>Une carte apparaît ici dès que tu en as au moins deux exemplaires dans la même version.</div>`;
+    main.innerHTML = `<div class="empty doubles-empty">Aucun double pour l’instant.</div>`;
     return;
   }
   const money = (n) =>
     pricesLoading
       ? '<span class="skeleton skeleton-text"></span>'
       : euros.format(n);
-  main.innerHTML = `<section class="doubles-hero">
-      <small>Mes cartes en trop</small>
-      <strong>${extra.toLocaleString("fr-FR")} carte${extra > 1 ? "s" : ""}</strong>
-      <span>Valeur estimée : <b>${money(value)}</b> · ${groups.length} carte${groups.length > 1 ? "s" : ""} différente${groups.length > 1 ? "s" : ""}</span>
-      <button type="button" class="secondary doubles-copy" id="doubles-copy">Copier ma liste de doubles</button>
+  const plural = (n, word) => `${word}${n > 1 ? "s" : ""}`;
+  main.innerHTML = `<section class="dbl-summary" aria-label="Mes cartes en trop">
+      <div class="dbl-stats">
+        <div><b>${extra.toLocaleString("fr-FR")}</b><small>${plural(extra, "Carte")} en trop</small></div>
+        <div><b>${groups.length.toLocaleString("fr-FR")}</b><small>${plural(groups.length, "Différente")}</small></div>
+        <div><b data-doubles-value>${money(value)}</b><small>Valeur</small></div>
+      </div>
+      <button type="button" class="dbl-copy" id="doubles-copy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8"/></svg>Copier ma liste</button>
     </section>
     ${cardFilterPanel(doublesFilters, {
       doubles: true,
       search: `<div class="search"><input id="doubles-search" placeholder="Rechercher dans mes doubles" aria-label="Rechercher dans mes doubles" value="${esc(doublesQuery)}"></div>`,
     })}
-    <ul class="doubles-list"></ul>
-    <p class="note">Un double, c’est la même carte dans la même version (une Reverse et une normale ne sont pas des doubles). L’exemplaire rangé dans un classeur est gardé en priorité. Valeur : cote Cardmarket, ou la valeur que tu as saisie.</p>`;
+    <ul class="dbl-list"></ul>`;
   const draw = () => {
-    if (page !== "Doubles" || !main.querySelector(".doubles-list")) return;
+    if (page !== "Doubles" || !main.querySelector(".dbl-list")) return;
     const holdings = playerHoldings();
     const search = cardSearch(doublesQuery);
     const filters = { ...doublesFilters, rarity: "" };
@@ -171,7 +173,7 @@ function drawDoubles(pricesLoading) {
       );
     }
     updateFilterResults(main, list.length);
-    main.querySelector(".doubles-list").innerHTML =
+    main.querySelector(".dbl-list").innerHTML =
       list
         .map((g) => {
           const card = g.card,
@@ -179,20 +181,22 @@ function drawDoubles(pricesLoading) {
             rarity = cardRarities().get(card.id),
             version = plainVersion(g.variant),
             placed = g.records.filter((r) => r.binder).length;
-          return `<li class="double-row">
-          <button type="button" class="double-art" data-double-card="${esc(card.id)}" aria-label="Voir ${esc(card.name)}">${art(card)}</button>
-          <div class="double-info">
+          return `<li class="dbl-row">
+          <button type="button" class="dbl-art" data-double-card="${esc(card.id)}" aria-label="Voir ${esc(card.name)}">${art(card)}<span class="dbl-qty" aria-hidden="true">×${g.qty}</span></button>
+          <div class="dbl-info">
             <b>${esc(card.name)}</b>
             <small>${esc(card.setName)} · ${cardNumber(card)}${version ? " · " + esc(version) : ""}</small>
-            ${rarity && rarity !== "Sans Rareté" ? `<span class="double-rarity">${raritySymbol(rarity, card.setId)} ${esc(rarityLabel(rarity))}</span>` : ""}
-            <span class="double-count">Tu en as ${g.qty} → <b>${g.extra} en trop</b>${placed ? ` · ${placed} dans un classeur` : ""}</span>
+            ${rarity && rarity !== "Sans Rareté" ? `<small class="dbl-rarity">${raritySymbol(rarity, card.setId)} ${esc(rarityLabel(rarity))}</small>` : ""}
+            <span class="dbl-tags"><span class="dbl-extra">${g.extra} en trop</span>${placed ? `<span class="dbl-placed">${placed} en classeur</span>` : ""}</span>
           </div>
-          <div class="double-value">${g.priced ? money(g.value) : '<span class="muted">sans cote</span>'}${g.extra > 1 && g.priced ? `<small>${pricesLoading ? "" : euros.format(g.value / g.priced) + " l’unité"}</small>` : ""}</div>
-          <div class="double-actions">
-            <a class="double-market cardmarket" href="${esc(urls.cardmarket)}" target="_blank" rel="noopener noreferrer" aria-label="Cardmarket (nouvel onglet)">Cardmarket</a>
-            <a class="double-market vinted" href="${esc(urls.vinted)}" target="_blank" rel="noopener noreferrer" aria-label="Vinted (nouvel onglet)">Vinted</a>
-            <a class="double-market ebay" href="${esc(urls.ebay)}" target="_blank" rel="noopener noreferrer" aria-label="eBay (nouvel onglet)">eBay</a>
-            <button type="button" class="double-sold" data-double-sold="${esc(g.key)}">Vendue / échangée</button>
+          <div class="dbl-value">${g.priced ? `<b>${money(g.value)}</b>` : '<span class="muted">Sans cote</span>'}${g.extra > 1 && g.priced && !pricesLoading ? `<small>${euros.format(g.value / g.priced)} l’unité</small>` : ""}</div>
+          <div class="dbl-actions">
+            <div class="dbl-markets" role="group" aria-label="Vendre sur">
+              <a class="cardmarket" href="${esc(urls.cardmarket)}" target="_blank" rel="noopener noreferrer" aria-label="Cardmarket (nouvel onglet)">Cardmarket</a>
+              <a class="vinted" href="${esc(urls.vinted)}" target="_blank" rel="noopener noreferrer" aria-label="Vinted (nouvel onglet)">Vinted</a>
+              <a class="ebay" href="${esc(urls.ebay)}" target="_blank" rel="noopener noreferrer" aria-label="eBay (nouvel onglet)">eBay</a>
+            </div>
+            <button type="button" class="dbl-sold" data-double-sold="${esc(g.key)}">Vendue / échangée</button>
           </div>
         </li>`;
         })
@@ -220,12 +224,13 @@ function drawDoubles(pricesLoading) {
     draw();
   };
   draw();
-  const hero = main.querySelector(".doubles-hero");
+  const hero = main.querySelector(".dbl-summary");
   return () => {
     if (!hero.isConnected) return;
     pricesLoading = false;
     ({ groups, value } = doublesSummary());
-    hero.querySelector("span b").textContent = euros.format(value);
+    hero.querySelector("[data-doubles-value]").textContent =
+      euros.format(value);
     draw();
   };
 }

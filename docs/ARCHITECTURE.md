@@ -265,12 +265,12 @@ Un point par compte et par jour (jour de Paris) dans `myvault.value_history` (mi
 
 ## Mes doubles
 
-`dist/js/collection/doubles.js` (page « Doubles », styles `css/doubles.css`). Un double est la **même carte dans la même version** (une Reverse et une normale ne sont pas des doubles ; « non précisée » sans tenir compte des majuscules). Les exemplaires en trop sont ceux qui partiraient en premier : d'abord les non rangés, puis ceux des classeurs (`removalOrder`), donc l'exemplaire rangé est gardé en priorité. Valeur des exemplaires en trop avec le calcul commun (`valuation-core.js`).
+`dist/js/collection/doubles.js` (page « Doubles », styles du bloc « Mes doubles » de `css/verre.css`). Un double est la **même carte dans la même version** (une Reverse et une normale ne sont pas des doubles ; « non précisée » sans tenir compte des majuscules). Les exemplaires en trop sont ceux qui partiraient en premier : d'abord les non rangés, puis ceux des classeurs (`removalOrder`), donc l'exemplaire rangé est gardé en priorité. Valeur des exemplaires en trop avec le calcul commun (`valuation-core.js`).
 
-- Résumé (cartes en trop, valeur), recherche, tri par valeur / extension / nom, boutons Cardmarket / Vinted / eBay (`marketUrls`, partagé avec la fiche).
+- Résumé en verre : trois chiffres (cartes en trop, cartes différentes, valeur) et « Copier ma liste ». Puis la recherche et le volet Filtres communs. Une tuile en verre par carte : visuel avec le nombre d'exemplaires (×N), nom, extension · numéro, rareté, pastilles « N en trop » et « N en classeur », valeur à droite, puis une ligne d'actions : Cardmarket / Vinted / eBay dans une seule pilule (`marketUrls`, partagé avec la fiche) et « Vendue / échangée ». Deux colonnes sur ordinateur.
 - « Vendue / échangée » retire un exemplaire (`removeOneCopy`, partagé avec la fiche) après un second appui ; si tous les exemplaires restants sont rangés, une fenêtre nomme le classeur et la page avant de retirer.
-- « Copier ma liste de doubles » : texte prêt à coller (nom, extension, numéro, rareté, version, nombre en trop) ; fenêtre de copie manuelle si le presse-papiers est refusé.
-- Raccourcis : accueil (sous le résumé de la collection) et Statistiques, seulement s'il y a des doubles. Le filtre « En double ou plus » des listes de cartes reste disponible.
+- « Copier ma liste » : texte prêt à coller (nom, extension, numéro, rareté, version, nombre en trop) ; fenêtre de copie manuelle si le presse-papiers est refusé.
+- Raccourcis : tuile « Mes doubles » de l'accueil et lien de Statistiques, seulement s'il y a des doubles. Le filtre « En double ou plus » des listes de cartes reste disponible.
 - Test : `scripts/test-doubles.cjs`.
 
 ## Scanner
