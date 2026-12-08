@@ -535,7 +535,7 @@ function openPostReport({ kind, id, name }, refresh) {
   };
 }
 
-function openPostComposer(done) {
+function openPostComposer(done, preset = {}) {
   modal(`<form class="auth-panel posts-compose" data-post-compose-form>
     <h2>Publier</h2>
     <p class="note">Tes publications suivent la visibilité de ton profil.</p>
@@ -761,6 +761,11 @@ function openPostComposer(done) {
       syncSubmit();
     }
   };
+  // Partage depuis la fiche d'une carte : texte et carte déjà ajoutés.
+  if (preset.body) form.elements.body.value = preset.body;
+  for (const id of preset.cards || [])
+    if (byCard.has(id) && !cards.includes(id) && cards.length < 4)
+      cards.push(id);
   drawCards();
   drawOptions();
 }
