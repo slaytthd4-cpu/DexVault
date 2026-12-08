@@ -1896,3 +1896,62 @@ body.drag-selecting {
   -webkit-user-select: none;
   user-select: none;
 }
+
+/* ---------- Accueil : tuiles « Meilleure extension » et « Mes doubles » ---------- */
+html[data-theme] .home-hero .home-duo {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+}
+html[data-theme] .home-hero .home-duo.single {
+  grid-template-columns: minmax(0, 1fr);
+}
+html[data-theme] .home-duo .duo-tile {
+  align-content: start;
+  gap: 6px;
+  padding: 16px 12px 14px;
+  color: #fff;
+}
+html[data-theme] .home-duo .duo-art {
+  display: grid;
+  place-items: center;
+  height: 44px;
+  max-width: 100%;
+}
+html[data-theme] .home-duo .duo-art .set-logo {
+  display: grid;
+  place-items: center;
+  width: auto;
+  height: 44px;
+  margin: 0;
+  background: none;
+}
+html[data-theme] .home-duo .duo-art img {
+  max-width: 120px;
+  max-height: 44px;
+  object-fit: contain;
+}
+html[data-theme] .home-duo .duo-sub {
+  font-size: var(--ds-font-size-sm);
+  font-weight: 700;
+  opacity: 0.85;
+}
+html[data-theme] .home-duo .duo-bar {
+  display: block;
+  width: 78%;
+  height: 5px;
+  border-radius: 99px;
+  background: rgb(255 255 255 / 22%);
+  overflow: hidden;
+}
+html[data-theme] .home-duo .duo-bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #fff;
+}
+html[data-theme] .home-hero:has(.home-duo) {
+  margin-bottom: 10px;
+}
+html[data-theme] .home-hero:has(.home-duo) + .home-image-tiles {
+  margin-top: 0;
+}
