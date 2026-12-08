@@ -540,6 +540,11 @@ html[data-theme="sombre"] .dock-button[aria-current="page"] .dock-icon {
     background: #121c2d;
   }
 }
+@media (max-width: 650px) {
+  html[data-theme="sombre"][data-moment] body.new-nav[data-art] .app::before {
+    background: linear-gradient(180deg, #0a15298c, #0a152900);
+  }
+}
 html[data-theme="sombre"] .nav-badge {
   border: 2px solid #08101e;
 }

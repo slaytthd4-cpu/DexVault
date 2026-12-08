@@ -33,7 +33,7 @@ function cardTile(c, n = owned(c.id), hasWish = wished(c.id)) {
       <button aria-label="Voir ${label}" class="cardopen" type="button" data-card="${esc(c.id)}">
         ${art(c)}
       </button>
-      ${picking ? "" : `<button class="tile-heart tile-round" type="button" data-wish-card="${esc(c.id)}" aria-pressed="${hasWish}" aria-label="${hasWish ? "Voir les souhaits pour" : "Ajouter aux souhaits ·"} ${esc(c.name)}">${hasWish ? "♥" : "♡"}</button>`}
+      ${picking ? "" : `<button class="tile-heart tile-round" type="button" data-wish-card="${esc(c.id)}" aria-pressed="${hasWish}" aria-label="${hasWish ? "Retirer des souhaits ·" : "Ajouter aux souhaits ·"} ${esc(c.name)}">${hasWish ? "♥" : "♡"}</button>`}
       <div class="tile-qty-buttons">
         ${n && !picking ? `<button class="tile-round" type="button" data-minus-card="${esc(c.id)}" aria-label="Retirer un exemplaire de ${esc(c.name)}">−</button>` : ""}
         <button class="tile-round" type="button" data-quick="${esc(c.id)}" aria-label="Ajouter ${esc(c.name)} à ${context ? "la sélection" : "ma collection"}">＋</button>
@@ -65,6 +65,18 @@ async function removeOneFromTile(card) {
   toast(`Un exemplaire de ${card.name} retiré`);
 }
 
+// Cœur rouge d'une tuile : retire la carte de toutes les listes de souhaits.
+async function removeWishFromTile(card) {
+  const ok = await CollectionSync.change(() => {
+    for (const list of state.wishes)
+      list.entries = (list.entries || []).filter((e) => e.cardId !== card.id);
+  });
+  if (!ok) return;
+  if ($("#cardgrid")) drawCards();
+  else render();
+  toast(`${card.name} retirée des souhaits`);
+}
+
 function cardNumber(c) {
   return `${esc(c.localId)}${c.official ? "/" + esc(c.official) : ""}`;
 }
@@ -80,7 +92,8 @@ async function handleCardGridClick(event) {
   if (isBulkSelection()) return bulkToggle(card.id);
   if (minusCard) return removeOneFromTile(card);
   if (wishCard) {
-    if (wished(card.id)) return cardDetail(card.id, displayedCards, "Souhaits");
+    // ♥ rouge : un nouvel appui retire la carte de toutes les listes de souhaits.
+    if (wished(card.id)) return removeWishFromTile(card);
     if (await putWish(card)) drawCards();
     return;
   }

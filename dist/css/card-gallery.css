@@ -1687,16 +1687,56 @@
   border-radius: 2px;
   box-shadow: 0 0 0 1px #00000026;
 }
-/* Mosaïque : image seule, avec juste le nombre d'exemplaires. */
-.compact-tiles :is(.tile-heart, .tile-qty-buttons, .tile-ball, .tile-number) {
+/* Mosaïque : beaucoup de cartes d'un coup d'œil. Chaque carte dans une petite
+   tuile de verre : l'image seule, rien posé dessus (demande d'Evan : sinon
+   c'est illisible), la cote dessous. Possédée = en couleur, manquante = grisée.
+   Les boutons ♡ − ＋, le numéro et ×N restent dans la Galerie et dans la fiche
+   de la carte (toucher la carte l'ouvre). */
+:is(#cardgrid, .cardgrid).compact-tiles {
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: var(--ds-space-2);
+}
+:is(#cardgrid, .cardgrid).compact-tiles
+  :is(.tile-heart, .tile-qty-buttons, .tile-meta, .tile-ball, .card-caption) {
   display: none;
 }
-.compact-tiles .cardtile .tile-price:not([hidden]) {
-  display: none;
+:is(#cardgrid, .cardgrid).compact-tiles .cardtile:not(.selected-card) {
+  display: flex;
+  flex-direction: column;
+  padding: 4px;
+  border: 1px solid var(--ds-glass-line);
+  border-radius: var(--ds-radius-md);
+  background: var(--ds-glass-sheen), var(--ds-glass-tint);
+  -webkit-backdrop-filter: var(--ds-glass-blur);
+  backdrop-filter: var(--ds-glass-blur);
 }
-.compact-tiles .tile-meta {
-  bottom: 4px;
-  left: 4px;
+:is(#cardgrid, .cardgrid).compact-tiles .cardart {
+  border-radius: 6px;
+}
+:is(#cardgrid, .cardgrid).compact-tiles .cardtile .tile-price:not([hidden]) {
+  gap: 4px;
+  margin: 0;
+  padding: 5px 0 2px;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+:is(#cardgrid, .cardgrid).compact-tiles .flag-fr {
+  width: 14px;
+  height: 9px;
+}
+@media (max-width: 650px) {
+  :is(#cardgrid, .cardgrid).compact-tiles {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+  :is(#cardgrid, .cardgrid).compact-tiles .cardtile:not(.selected-card) {
+    padding: 3px;
+    border-radius: 10px;
+  }
+  :is(#cardgrid, .cardgrid).compact-tiles .cardtile .tile-price:not([hidden]) {
+    font-size: 10px;
+  }
 }
 @media (max-width: 650px) {
   :is(#cardgrid, .cardgrid) .tile-round {
