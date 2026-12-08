@@ -541,7 +541,7 @@ html[data-theme="sombre"] .dock-button[aria-current="page"] .dock-icon {
   }
 }
 @media (max-width: 650px) {
-  html[data-theme="sombre"][data-moment] body.new-nav[data-art] .app::before {
+  html[data-theme="sombre"][data-moment][data-theme] body.new-nav[data-art] .app::before {
     background: linear-gradient(180deg, #0a15298c, #0a152900);
   }
 }
