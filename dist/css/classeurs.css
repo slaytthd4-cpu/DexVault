@@ -433,10 +433,10 @@ button:disabled {
   font-size: 0.76rem;
 }
 .binder-icon-group input:checked + span {
-  color: #83f5df;
-  background: #173e46;
-  border-color: #48d9c3;
-  box-shadow: inset 0 0 0 1px #48d9c3;
+  color: #ffffff;
+  background: #ffffff24;
+  border-color: #ffffff;
+  box-shadow: inset 0 0 0 1px #ffffff;
 }
 .binder-icon-group input:focus-visible + span {
   outline: 3px solid white;
@@ -549,9 +549,9 @@ button:disabled {
   background: var(--cover-accent);
 }
 .cover-options input:checked + span {
-  border-color: #4dd9c6;
-  color: #91f2df;
-  background: #193e48;
+  border-color: #ffffff;
+  color: #ffffff;
+  background: #ffffff24;
 }
 .cover-options input:focus-visible + span {
   outline: 3px solid white;
@@ -559,7 +559,7 @@ button:disabled {
 #classic-cover {
   min-height: 44px;
   background: transparent;
-  color: #9de9dc;
+  color: #ffffff;
   border: 0;
   text-decoration: underline;
 }

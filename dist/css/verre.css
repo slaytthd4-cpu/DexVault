@@ -601,3 +601,111 @@ html[data-moment][data-theme] .stats-source {
   font-weight: 700;
   text-align: center;
 }
+
+/* Classeur ouvert : bannière aux couleurs de la couverture (logo, nom,
+   cartes rangées) et bouton « Couverture ». */
+.binder-view #main {
+  grid-template:
+    "toolbar" auto "banner" auto "notice" auto "sheet" minmax(204px, 1fr)
+    "pages" auto "inventory" auto / minmax(0, 1fr);
+}
+html[data-moment] .binder-topbar {
+  justify-content: space-between;
+  min-height: 44px;
+  margin: 0 0 var(--ds-space-2);
+}
+html[data-moment][data-theme] .binder-banner.collectionitem {
+  grid-area: banner;
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  -webkit-mask: none;
+  mask: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin: 0 0 var(--ds-space-3);
+  padding: 10px 12px 10px 14px;
+  border: 1.5px solid var(--ds-glass-border);
+  border-radius: 24px;
+  background: var(--ds-glass-sheen), var(--ds-glass-tint);
+  box-shadow: 0 14px 26px -14px rgb(0 0 0 / 60%);
+  cursor: default;
+}
+html[data-moment][data-theme]
+  .binder-banner.collectionitem[data-color]:not([data-color="classic"]) {
+  border-color: var(--cover-accent);
+  background: linear-gradient(
+    135deg,
+    var(--cover-accent) -40%,
+    var(--cover-tone) 70%
+  );
+}
+html[data-moment][data-theme] .binder-banner > .binder-avatar + div {
+  padding-left: 12px;
+}
+html[data-moment] .binder-banner .binder-avatar {
+  flex: none;
+  width: 46px;
+  height: 46px;
+}
+html[data-moment] .binder-banner > div {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+html[data-moment] .binder-banner h1 {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  color: #fff;
+  font-size: 17px;
+  font-weight: 900;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  text-shadow: var(--ds-text-shadow);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+html[data-moment][data-theme] .binder-banner small {
+  color: rgb(255 255 255 / 85%);
+  font-size: 13px;
+  font-weight: 800;
+}
+html[data-moment] .binder-cover-button {
+  flex: none;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 24%);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+/* Confirmations : petite fenêtre en haut de l'écran, coche verte, qui
+   glisse puis disparaît toute seule. */
+html[data-moment] #toast,
+html[data-moment] .binder-view #toast {
+  top: calc(max(10px, env(safe-area-inset-top)) + 8px);
+  bottom: auto;
+  z-index: 60;
+  border: 1.5px solid var(--ds-glass-border);
+  background: var(--ds-glass-sheen), var(--ds-glass-tint);
+  -webkit-backdrop-filter: blur(24px) saturate(140%);
+  backdrop-filter: blur(24px) saturate(140%);
+  color: #fff;
+  font-weight: 800;
+  transform: translate(-50%, -12px) scale(0.97);
+}
+html[data-moment] #toast.show {
+  transform: translate(-50%, 0) scale(1);
+}
+html[data-moment] #toast:not([data-kind="warning"]) .toast-icon {
+  background: #22c55e;
+  color: #fff;
+}

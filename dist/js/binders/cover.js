@@ -123,6 +123,7 @@ function customizeBinderCover() {
       })
     ) {
       closeModal();
+      render();
       toast("Couverture enregistrée");
     }
   };
