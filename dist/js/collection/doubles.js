@@ -192,9 +192,9 @@ function drawDoubles(pricesLoading) {
           <div class="dbl-value">${g.priced ? `<b>${money(g.value)}</b>` : '<span class="muted">Sans cote</span>'}${g.extra > 1 && g.priced && !pricesLoading ? `<small>${euros.format(g.value / g.priced)} l’unité</small>` : ""}</div>
           <div class="dbl-actions">
             <div class="dbl-markets" role="group" aria-label="Vendre sur">
-              <a href="${esc(urls.cardmarket)}" target="_blank" rel="noopener noreferrer" aria-label="Cardmarket (nouvel onglet)">Cardmarket</a>
-              <a href="${esc(urls.vinted)}" target="_blank" rel="noopener noreferrer" aria-label="Vinted (nouvel onglet)">Vinted</a>
-              <a href="${esc(urls.ebay)}" target="_blank" rel="noopener noreferrer" aria-label="eBay (nouvel onglet)">eBay</a>
+              <a class="cardmarket" href="${esc(urls.cardmarket)}" target="_blank" rel="noopener noreferrer" aria-label="Cardmarket (nouvel onglet)">Cardmarket</a>
+              <a class="vinted" href="${esc(urls.vinted)}" target="_blank" rel="noopener noreferrer" aria-label="Vinted (nouvel onglet)">Vinted</a>
+              <a class="ebay" href="${esc(urls.ebay)}" target="_blank" rel="noopener noreferrer" aria-label="eBay (nouvel onglet)">eBay</a>
             </div>
             <button type="button" class="dbl-sold" data-double-sold="${esc(g.key)}">Vendue / échangée</button>
           </div>
