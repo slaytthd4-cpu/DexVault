@@ -2,12 +2,13 @@
  * Profil du joueur (page Compte) : nom affiché, pseudo unique (@pseudo),
  * avatar (une carte de sa collection, recadrée sur l'illustration) et
  * confidentialité (« Qui peut voir ma collection ? », valeur visible ou non).
- * Serveur : /api/profile (server/profile.cjs). « Mes amis » ouvre la
- * collection aux amis (core/friend-collection.js).
+ * Serveur : /api/profile (server/profile.cjs). « Abonnés » ouvre la
+ * collection aux abonnés qui se suivent mutuellement (pour l'instant la
+ * liste d'amis du serveur, core/friend-collection.js).
  */
 const VISIBILITY_LABELS = {
-  private: ["Personne", "Ta collection reste visible par toi seul."],
-  friends: ["Mes amis", "Seuls tes amis peuvent la consulter."],
+  private: ["Moi seul"],
+  friends: ["Abonnés"],
 };
 
 const PlayerProfile = {
@@ -152,7 +153,8 @@ async function openProfileEditor(focus = null, onBack = null) {
     .filter((c) => avatarSource(c))
     .sort((a, b) => (cardTrend(b.id) ?? -1) - (cardTrend(a.id) ?? -1));
   modal(
-    `<form class="auth-panel profile-form profile-editor${player ? " profile-editor-tabs" : ""}" id="profile-form" novalidate>
+    `<form class="auth-panel profile-form profile-editor cv-fenetre cv-profil${player ? " profile-editor-tabs" : ""}" id="profile-form" novalidate>
+    <span class="cv-poignee" aria-hidden="true"></span>
     <h2>Modifier mon profil</h2>
     ${
       player
@@ -168,14 +170,13 @@ async function openProfileEditor(focus = null, onBack = null) {
     <input id="profile-display-name" maxlength="70" autocomplete="nickname" value="${esc(Account.user.displayName)}" required>
     <label for="profile-handle">Pseudo</label>
     <div class="handle-field"><span aria-hidden="true">@</span><input id="profile-handle" maxlength="21" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="ton_pseudo" value="${esc(current.handle || "")}"></div>
-    <p class="note">Unique, pour que tes amis te trouvent. 3 à 20 caractères : lettres sans accent, chiffres ou _. Ton adresse e-mail n’est jamais montrée.</p>
     <fieldset class="avatar-picker">
       <legend>Avatar</legend>
       ${
         owned.length
           ? `<input type="search" id="avatar-search" placeholder="Chercher une de mes cartes" aria-label="Chercher une carte pour l’avatar">
       <div class="avatar-grid" id="avatar-grid"></div>`
-          : '<p class="note">Ajoute des cartes à ta collection pour en choisir une comme avatar.</p>'
+          : '<p class="cv-vide">Pas encore de carte dans ta collection.</p>'
       }
     </fieldset>
     </div>
@@ -184,8 +185,8 @@ async function openProfileEditor(focus = null, onBack = null) {
     <div class="profile-editor-footer">
     <p class="auth-error" id="profile-error" role="alert"></p>
     <div class="profile-actions">
-      <button class="secondary" id="profile-cancel" type="button">Annuler</button>
-      <button class="primary" id="profile-submit" type="submit">Enregistrer</button>
+      <button class="secondary cv-verre-bouton" id="profile-cancel" type="button">Annuler</button>
+      <button class="primary cv-blanc" id="profile-submit" type="submit">Enregistrer</button>
     </div>
     </div>
   </form>`,
@@ -252,7 +253,7 @@ async function openProfileEditor(focus = null, onBack = null) {
       }
       if (form.isConnected && $("#modal").open) (onBack || closeModal)();
       if (page === "Compte") Account.profile();
-      toast("Profil enregistré.");
+      toast("Profil mis à jour");
     } catch (e) {
       error.textContent = e.message;
       submit.disabled = false;
@@ -260,28 +261,33 @@ async function openProfileEditor(focus = null, onBack = null) {
   };
 }
 
-// Fenêtre « Qui peut voir ma collection ? ».
-function openPrivacySettings() {
+// Fenêtre « Qui peut voir ma collection ? » : deux pastilles (Moi seul,
+// Abonnés) et un interrupteur pour la valeur en euros.
+function openPrivacySettings(onBack = null) {
   const current = PlayerProfile.data || {};
-  modal(`<form class="auth-panel privacy-form" id="privacy-form">
+  const chosen = current.visibility === "friends" ? "friends" : "private";
+  modal(
+    `<form class="auth-panel privacy-form cv-fenetre cv-feuille" id="privacy-form">
+    <span class="cv-poignee" aria-hidden="true"></span>
     <h2>Qui peut voir ma collection ?</h2>
-    <p class="privacy-soon">Tes amis voient tes cartes, tes classeurs et tes souhaits, en lecture seule. <b>Jamais tes prix d’achat, tes notes ni ton adresse e-mail.</b></p>
-    <div class="privacy-options" role="radiogroup">
+    <div class="cv-choix" role="radiogroup" aria-label="Qui peut voir ma collection ?">
       ${Object.entries(VISIBILITY_LABELS)
         .map(
-          ([key, [label, help]]) =>
-            `<label class="privacy-option"><input type="radio" name="visibility" value="${key}" ${(current.visibility || "private") === key ? "checked" : ""}><span><b>${label}</b><small>${help}</small></span></label>`,
+          ([key, [label]]) =>
+            `<label class="privacy-option"><input type="radio" name="visibility" value="${key}" ${chosen === key ? "checked" : ""}><span>${key === "private" ? "🔒" : "👥"} ${label}</span></label>`,
         )
         .join("")}
     </div>
-    <label class="privacy-value"><input type="checkbox" id="privacy-show-value" ${current.showValue ? "checked" : ""}><span><b>Montrer la valeur de ma collection</b><small>Sinon, les autres voient tes cartes mais jamais leur valeur en €.</small></span></label>
+    <label class="cv-interrupteur privacy-value"><span>Montrer la valeur en €</span><input type="checkbox" role="switch" id="privacy-show-value" ${current.showValue ? "checked" : ""}></label>
     <p class="auth-error" id="privacy-error" role="alert"></p>
-    <div class="profile-actions">
-      <button class="secondary" id="privacy-cancel" type="button">Annuler</button>
-      <button class="primary" id="privacy-submit" type="submit">Enregistrer</button>
+    <div class="cv-boutons">
+      <button class="primary cv-blanc" id="privacy-submit" type="submit">Enregistrer</button>
+      <button class="secondary cv-verre-bouton" id="privacy-cancel" type="button">Annuler</button>
     </div>
-  </form>`);
-  $("#privacy-cancel").onclick = closeModal;
+  </form>`,
+    onBack,
+  );
+  $("#privacy-cancel").onclick = onBack || closeModal;
   $("#privacy-form").onsubmit = async (event) => {
     event.preventDefault();
     const submit = $("#privacy-submit");
@@ -292,10 +298,10 @@ function openPrivacySettings() {
         showValue: $("#privacy-show-value").checked,
       });
       if (!saved) return (submit.disabled = false);
-      closeModal();
+      (onBack || closeModal)();
       if (page === "Compte") Account.profile();
       if (page === "Communauté") Community.load().then(() => communityView());
-      toast("Confidentialité enregistrée.");
+      toast("Confidentialité enregistrée");
     } catch (e) {
       $("#privacy-error").textContent = e.message;
       submit.disabled = false;
@@ -323,15 +329,14 @@ async function askForHandle() {
   if (!PlayerProfile.data) await PlayerProfile.load();
   if (!PlayerProfile.data || PlayerProfile.data.handle) return;
   if ($("#modal").open) return;
-  modal(`<form class="auth-panel profile-form handle-ask" id="handle-ask" novalidate>
+  modal(`<form class="auth-panel profile-form handle-ask cv-fenetre cv-feuille" id="handle-ask" novalidate>
+    <span class="cv-poignee" aria-hidden="true"></span>
     <h2>Choisis ton pseudo</h2>
-    <p>Nouveau : chaque joueur a un <b>@pseudo</b> unique. C’est grâce à lui que tes amis te trouvent et t’ajoutent.</p>
     <div class="handle-field"><span aria-hidden="true">@</span><input id="handle-ask-input" maxlength="21" autocapitalize="none" autocomplete="off" spellcheck="false" value="${esc(suggestedHandle(Account.user.displayName))}" aria-label="Ton pseudo"></div>
-    <p class="note">3 à 20 caractères : lettres sans accent, chiffres ou _. Tu pourras le changer dans ⚙ → Modifier mon profil.</p>
     <p class="auth-error" id="handle-ask-error" role="alert"></p>
-    <div class="profile-actions">
-      <button class="secondary" id="handle-ask-later" type="button">Plus tard</button>
-      <button class="primary" id="handle-ask-submit" type="submit">Valider</button>
+    <div class="cv-boutons">
+      <button class="primary cv-blanc" id="handle-ask-submit" type="submit">Valider</button>
+      <button class="secondary cv-verre-bouton" id="handle-ask-later" type="button">Plus tard</button>
     </div>
   </form>`);
   const input = $("#handle-ask-input");
