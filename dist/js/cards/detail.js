@@ -11,18 +11,17 @@ async function cardDetail(
   sequence ||= galleryCards(c);
   const tab = initialTab;
   const bulk = isBulkSelection();
-  // Fiche en tuiles de verre : la carte, ses infos (rareté, illustrateur),
-  // deux boutons (＋ collection, ❤️ souhaits), la cote Cardmarket avec les
+  // Fiche en tuiles de verre : en haut le nom, la série, le numéro, la rareté
+  // et l'illustrateur ; sous la carte deux boutons (＋ collection, ❤️ souhaits), la cote Cardmarket avec les
   // liens de vente, le partage, puis « Mes exemplaires » tout en bas.
   modal(
     `<div class="card-detail-heading">
       <h2 id="gallery-title" tabindex="-1">${esc(c.name)}</h2>
-      <p>${esc(c.setName)} <span class="card-number">${cardNumber(c)}</span></p>
+      <div class="fc-sub"><span>${esc(c.setName)}</span><span class="card-number">${cardNumber(c)}</span><span class="fc-meta" id="cardmeta" aria-live="polite">${detailFacts(c)}</span></div>
       ${c.editionLabel ? `<p>${esc(c.editionLabel)}</p>` : ""}
     </div>
     ${galleryStage(c, sequence)}
     <div class="card-detail-controls fiche-carte">
-      <div class="card-facts fc-facts" id="cardmeta" aria-live="polite">${detailFacts(c)}</div>
       ${place ? `<section class="detail-place${place.compact ? " compact" : ""}" aria-label="Où se trouve cette carte">${place.html}</section>` : ""}
       ${bulk ? '<button class="primary" id="pickbulk" type="button"></button>' : ""}
       <div class="fc-actions" id="fc-actions" aria-live="polite"></div>
