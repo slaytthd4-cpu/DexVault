@@ -14,6 +14,7 @@ Commandes, dans l'ordre de la première installation :
                 myvault.env (mots de passe tirés au hasard, jamais affichés)
   base          installe schéma + catalogue (une seule fois)
   faux-joueurs  ajoute ou remet les comptes fictifs
+  compte-demo   remplit un compte existant avec une collection fictive
   droits        rétablit les droits précis du site sur la base (alwaysdata
                 les remplace quand il ouvre la connexion)
   publier       envoie le code (dist/, server/, node_modules) et redémarre
@@ -500,11 +501,11 @@ if __name__ == "__main__":
         comptes()
     elif action == "base":
         lancer_sql(sys.argv[2], verifier_installee=True)
-    elif action in ("faux-joueurs", "droits", "migrations"):
+    elif action in ("faux-joueurs", "droits", "migrations", "compte-demo"):
         lancer_sql(sys.argv[2])
     elif action == "publier":
         publier(sys.argv[2])
     elif action == "diagnostic":
         diagnostic()
     else:
-        raise SystemExit("Usage : beta.py site|comptes|base FICHIER|migrations FICHIER|faux-joueurs FICHIER|droits FICHIER|publier ARCHIVE|diagnostic")
+        raise SystemExit("Usage : beta.py site|comptes|base FICHIER|migrations FICHIER|faux-joueurs FICHIER|compte-demo FICHIER|droits FICHIER|publier ARCHIVE|diagnostic")

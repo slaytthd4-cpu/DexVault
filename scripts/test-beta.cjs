@@ -152,6 +152,53 @@ const local = (sql) =>
     "aucune vraie adresse",
   );
 
+  // Compte de démonstration : rempli une seule fois, sans rien effacer.
+  await assert.rejects(
+    () => db.exec(local(beta.compteDemo("Personne"))),
+    /0 compte\(s\) trouvé/,
+    "refus si aucun compte ne porte ce nom",
+  );
+  await db.exec("ROLLBACK");
+  assert.throws(() => beta.compteDemo("x'; DROP TABLE"), /non valide/);
+  const { id: testId } =
+    await one(`INSERT INTO myvault.users(email, display_name, password_hash)
+    VALUES ('test@exemple.invalid', 'Test', 'compte-de-test-sans-mot-de-passe') RETURNING id`);
+  await db.exec(`SELECT set_config('myvault.user_id', '${testId}', false);
+    INSERT INTO myvault.profiles(user_id, handle, profile_visibility) VALUES ('${testId}', 'testeur', 'public');
+    INSERT INTO myvault.collection_snapshots(owner_id, revision, content) VALUES ('${testId}', 4,
+      '{"cards":[{"id":"perso","cardId":"base1-1","name":"Alakazam","qty":1}],"binders":[],"wishes":[],"lists":[]}');
+    SELECT set_config('myvault.user_id', '', false);`);
+  await db.exec(local(beta.compteDemo("Test")));
+  await db.exec(local(beta.compteDemo("testeur"))); // relancé (par le pseudo) : rien en double
+  const instantane = await one(
+    `SELECT revision, content FROM myvault.collection_snapshots WHERE owner_id = '${testId}'`,
+  );
+  const demo = beta.collectionDemo();
+  assert.equal(instantane.revision, 5, "une seule mise à jour");
+  assert.equal(
+    instantane.content.cards.length,
+    demo.cards.length + 1,
+    "carte d'origine gardée",
+  );
+  assert.equal(instantane.content.cards[0].id, "perso");
+  assert.equal(instantane.content.binders.length, 4);
+  require("../server/collection-validation.cjs").validateCollection(
+    instantane.content,
+  );
+  const compte = (table, colonne) =>
+    n(`SELECT count(*) n FROM myvault.${table} WHERE ${colonne} = '${testId}'`);
+  assert.equal(await compte("posts", "author_id"), 3);
+  assert.equal(
+    await compte("follows", "followed_id"),
+    beta.JOUEURS.length,
+    "abonnés",
+  );
+  assert.equal(await compte("follows", "follower_id"), 4, "abonnements");
+  assert.equal(await compte("value_history", "owner_id"), 30);
+  assert.equal(await n("SELECT count(*) n FROM myvault.post_replies"), 3);
+  assert((await n("SELECT count(*) n FROM myvault.post_likes")) > 5);
+  assert((await n("SELECT count(*) n FROM myvault.post_votes")) > 2);
+
   // Le rôle du site garde ses limites : pas de lecture directe des collections.
   await db.exec("RESET ROLE; SET ROLE myvault_betaapp;");
   await assert.rejects(

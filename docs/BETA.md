@@ -22,6 +22,7 @@ Dans GitHub : **Actions → « Site d'essai beta.dexvault.fr (manuel) » → Run
 - **installer** : première mise en route. Passe le site alwaysdata de l'essai en Node.js 22, crée les comptes PostgreSQL `myvault_beta` (propriétaire) et `myvault_betaapp` (site) et la base `myvault_beta`, donne au site le droit de s'y connecter, écrit `myvault.env`, installe le schéma et le catalogue, rétablit les droits précis du site (alwaysdata les remplace par une lecture de tout quand il ouvre la connexion), ajoute les faux joueurs, envoie le code puis vérifie que https://beta.dexvault.fr répond. Rejouable : ce qui existe déjà est gardé, la base n'est installée qu'une fois.
 - **publier** : envoie le code de la branche choisie et redémarre l'essai. C'est l'action de tous les jours pendant le chantier.
 - **faux-joueurs** : remet les comptes fictifs (sans doublon).
+- **compte-demo** : remplit le compte de l'essai indiqué dans « compte » (nom affiché ou pseudo, `Test` par défaut) pour voir les écrans avec du contenu : 4 classeurs avec couvertures et cases réservées, cartes à ranger avec doublons, une liste de souhaits, une courbe de valeur sur 30 jours, 3 publications (dont un sondage), les faux joueurs en abonnés avec J'aime, réponses et votes. Ajoute sans rien effacer, une seule fois ; refuse si aucun ou plusieurs comptes portent ce nom.
 - **diagnostic** : si l'essai ne répond pas, affiche sans rien modifier la configuration du site alwaysdata, la version de Node, les fichiers présents, un essai de démarrage sur un port local et la fin du journal du site. Le contenu de `myvault.env` n'est jamais affiché, seulement le nom de ses réglages.
 
 Le champ « branche » choisit le code envoyé (`main` par défaut, ou une branche `feature/…` en cours). Les tests (`npm test`, `deployment/test-beta.py`) passent avant tout envoi. Sur l'essai, les nouveautés en cours (Espace Commu, messagerie, profils) sont ouvertes à tous les comptes (`ACCES_DEVELOPPEMENT=*`).
@@ -51,6 +52,6 @@ Les mots de passe de l'essai sont tirés au hasard pendant l'installation et ne 
 
 ## Tests
 
-- `node scripts/test-beta.cjs` (dans `npm test`) : installation complète dans une base vide avec un propriétaire sans super-pouvoirs, refus hors de `myvault_beta` ou sur une base déjà installée, faux joueurs écrits malgré la sécurité par ligne, sans doublon.
+- `node scripts/test-beta.cjs` (dans `npm test`) : installation complète dans une base vide avec un propriétaire sans super-pouvoirs, refus hors de `myvault_beta` ou sur une base déjà installée, faux joueurs écrits malgré la sécurité par ligne, sans doublon ; compte de démonstration rempli une seule fois, sans effacer l'existant, et refusé pour un nom inconnu.
 - `python3 deployment/test-beta.py` : garde-fous contre la production, contenu de `myvault.env`, installation du code dans un dossier temporaire sans toucher à `myvault.env`.
 - `scripts/test-referencement.cjs` : l'essai est caché des moteurs, le vrai site non.
