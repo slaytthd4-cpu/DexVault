@@ -523,6 +523,15 @@ html[data-theme="sombre"] .card-detail-controls .copy-remove {
 html[data-theme="sombre"] .detail-place {
   background: #101e35;
 }
+html[data-theme="sombre"] :is(#cardgrid, .cardgrid) .tile-round {
+  background: #0e192dc7;
+}
+html[data-theme="sombre"] :is(#cardgrid, .cardgrid) .tile-meta > span {
+  background: #0e192dc7;
+}
+html[data-theme="sombre"] :is(#cardgrid, .cardgrid) .tile-ball {
+  background: #0e192dc7;
+}
 /* navigation.css */
 html[data-theme="sombre"] #bottomnav:not([hidden]) {
   border: 1px solid #233555;

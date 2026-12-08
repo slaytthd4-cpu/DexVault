@@ -1526,6 +1526,43 @@ html[data-theme="clair"] .holo-gold .holo-shine {
       )
       calc(var(--mx, 50%) * 1.5) 0 / 200% 100%;
 }
+html[data-theme="clair"] :is(#cardgrid, .cardgrid) .tile-visual .cardart {
+  box-shadow: 0 6px 16px #13204a24;
+}
+html[data-theme="clair"] :is(#cardgrid, .cardgrid) .tile-round {
+  border: 1px solid #7e8eb42e;
+  background: #f2f4f9c7;
+  box-shadow: 0 2px 6px #13204a1f;
+  color: #141d34;
+}
+html[data-theme="clair"] :is(#cardgrid, .cardgrid) .tile-heart.tile-round[aria-pressed="true"] {
+  color: #a50d27;
+}
+html[data-theme="clair"] :is(#cardgrid, .cardgrid) .tile-meta > span {
+  background: #f2f4f9c7;
+  color: #141d34;
+}
+html[data-theme="clair"] :is(#cardgrid, .cardgrid) .tile-dot {
+  background: #7e8eb459;
+}
+html[data-theme="clair"] :is(#cardgrid, .cardgrid) .cardtile.owned .tile-dot {
+  box-shadow: 0 0 6px #3ddc8466;
+}
+html[data-theme="clair"] :is(#cardgrid, .cardgrid) .tile-ball {
+  background: #f2f4f9c7;
+}
+html[data-theme="clair"] :is(#cardgrid, .cardgrid) .tile-ball .ball-bottom {
+  fill: #141d34;
+}
+html[data-theme="clair"] :is(#cardgrid, .cardgrid) .tile-ball .ball-center {
+  fill: #141d34;
+}
+html[data-theme="clair"] :is(#cardgrid, .cardgrid) .cardtile .tile-price:not([hidden]) {
+  color: #141d34;
+}
+html[data-theme="clair"] :is(#cardgrid, .cardgrid) .flag-fr {
+  box-shadow: 0 0 0 1px #13204a0d;
+}
 /* navigation.css */
 html[data-theme="clair"] #bottomnav:not([hidden]) {
   border: 1px solid #e3e7f1;
