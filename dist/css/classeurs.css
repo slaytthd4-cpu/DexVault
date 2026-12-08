@@ -87,8 +87,7 @@ button:disabled {
   border-style: dashed;
 }
 .binder-slot.reserved .cardart {
-  opacity: 0.35;
-  filter: grayscale(0.65);
+  filter: var(--carte-manquante);
 }
 .binder-slot.reserved > small {
   color: #64e7cd;
@@ -310,7 +309,7 @@ button:disabled {
   padding: 10px;
 }
 .binder-view .reserved .cardart {
-  opacity: 0.4;
+  filter: var(--carte-manquante);
 }
 .binder-view #main {
   max-width: 1050px;
