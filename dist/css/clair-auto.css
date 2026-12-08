@@ -428,6 +428,16 @@ html[data-theme="clair"] [data-pattern="scales"]::before {
       )
       14px 8px / 28px 16px;
 }
+html[data-theme="clair"] [data-pattern="snow"]::before {
+  background: 0 0 / 64px 64px repeat
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='white'%3E%3Ccircle cx='7' cy='9' r='1.8' fill-opacity='.9'/%3E%3Ccircle cx='29' cy='4' r='1.1' fill-opacity='.6'/%3E%3Ccircle cx='50' cy='15' r='2.2' fill-opacity='.85'/%3E%3Ccircle cx='18' cy='27' r='1.3' fill-opacity='.7'/%3E%3Ccircle cx='40' cy='36' r='1.7' fill-opacity='.8'/%3E%3Ccircle cx='60' cy='44' r='1' fill-opacity='.55'/%3E%3Ccircle cx='9' cy='50' r='2' fill-opacity='.8'/%3E%3Ccircle cx='31' cy='58' r='1.2' fill-opacity='.6'/%3E%3C/svg%3E"),
+    linear-gradient(180deg, transparent 55%, #7e8eb424);
+}
+html[data-theme="clair"] [data-pattern="crystals"]::before {
+  background: 0 0 / 52px 46px repeat
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 52 46' fill='none' stroke='%23e4f8ff' stroke-opacity='.75' stroke-width='1.3' stroke-linecap='round'%3E%3Cpath transform='translate(14 13)' d='M0 -8v16M-6.9 -4l13.8 8M-6.9 4l13.8 -8M-2 -6l2 2 2 -2M-2 6l2 -2 2 2'/%3E%3Cpath transform='translate(39 33) scale(.6)' d='M0 -8v16M-6.9 -4l13.8 8M-6.9 4l13.8 -8M-2 -6l2 2 2 -2M-2 6l2 -2 2 2'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse at 85% 30%, #498df340, transparent 65%);
+}
 /* catalogue-details.css */
 html[data-theme="clair"] dialog.card-view .close {
   background: #eef1f7ed;
