@@ -159,12 +159,6 @@ html[data-theme="sombre"] .binder-view .binder-pagination select {
   background: #0f1c34;
   border: 1px solid #5f81bd;
 }
-html[data-theme="sombre"] .binder-icon-group input:checked + span {
-  background: #1b2f51;
-}
-html[data-theme="sombre"] .cover-options input:checked + span {
-  background: #1d3153;
-}
 html[data-theme="sombre"] .appearance-sections {
   background: #0d182c;
 }

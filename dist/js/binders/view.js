@@ -25,7 +25,7 @@ function renderBinder() {
   binderPage = Math.min(binderPage, b.pageCount - 1);
   $("#title").textContent = b.name;
   $("#main").innerHTML =
-    `<div class="binder-topbar"><button id="bindersback" class="binder-pill" aria-label="Retour aux classeurs"><span aria-hidden="true">‹</span> Classeurs</button><button id="bindermenu" class="binder-pill" aria-label="Options du classeur" aria-haspopup="dialog"><span aria-hidden="true">···</span> Options</button><div class="binder-heading"><h1>${esc(b.name)}</h1><span id="binder-feedback" role="status"></span></div></div>${binderMove !== null ? `<p class="selectionnotice reorder-notice" role="status">Carte ${binderMove + 1} sélectionnée : touche une autre carte pour les intervertir, ou une case vide pour la déplacer. Tu peux changer de page.<button id="cancelmove">Annuler la sélection</button></p>` : ""}<div class="binder-canvas" data-color="${esc(b.cover?.color || "classic")}"><div class="binder-sheet cols-${b.pageSize === 12 ? 4 : 3}">${'<button type="button" class="binder-slot"></button>'.repeat(b.pageSize)}</div></div><div class="binder-pagination" data-color="${esc(b.cover?.color || "classic")}"><button id="prevpage" ${binderPage === 0 ? "disabled" : ""} aria-label="Page précédente">←</button><select id="binderpage" aria-label="Page du classeur">${Array.from({ length: b.pageCount }, (_, i) => `<option value="${i}" ${i === binderPage ? "selected" : ""}>Page ${i + 1} sur ${b.pageCount}</option>`).join("")}</select><button id="nextpage" ${binderPage === b.pageCount - 1 ? "disabled" : ""} aria-label="Page suivante">→</button></div><section id="bindertray" aria-label="Cartes à ranger"></section>`;
+    `<div class="binder-topbar"><button id="bindersback" class="binder-pill" aria-label="Retour aux classeurs"><span aria-hidden="true">‹</span> Classeurs</button><button id="bindermenu" class="binder-pill" aria-label="Options du classeur" aria-haspopup="dialog"><span aria-hidden="true">···</span> Options</button></div><div class="binder-banner collectionitem" data-color="${esc(b.cover?.color || "classic")}" data-pattern="${esc(b.cover?.pattern || "plain")}">${binderBannerContent(b)}<button type="button" id="bindercover" class="binder-cover-button" aria-label="Personnaliser la couverture">🎨 Couverture</button></div>${binderMove !== null ? `<p class="selectionnotice reorder-notice" role="status">Carte ${binderMove + 1} sélectionnée : touche une autre carte pour les intervertir, ou une case vide pour la déplacer. Tu peux changer de page.<button id="cancelmove">Annuler la sélection</button></p>` : ""}<div class="binder-canvas" data-color="${esc(b.cover?.color || "classic")}"><div class="binder-sheet cols-${b.pageSize === 12 ? 4 : 3}">${'<button type="button" class="binder-slot"></button>'.repeat(b.pageSize)}</div></div><div class="binder-pagination" data-color="${esc(b.cover?.color || "classic")}"><button id="prevpage" ${binderPage === 0 ? "disabled" : ""} aria-label="Page précédente">←</button><select id="binderpage" aria-label="Page du classeur">${Array.from({ length: b.pageCount }, (_, i) => `<option value="${i}" ${i === binderPage ? "selected" : ""}>Page ${i + 1} sur ${b.pageCount}</option>`).join("")}</select><button id="nextpage" ${binderPage === b.pageCount - 1 ? "disabled" : ""} aria-label="Page suivante">→</button></div><section id="bindertray" aria-label="Cartes à ranger"></section>`;
   $(".binder-sheet").addEventListener(
     "load",
     (event) => {
@@ -45,6 +45,7 @@ function renderBinder() {
   $("#nextpage").onclick = () => showBinderPage(b, binderPage + 1);
   $("#binderpage").onchange = (e) => showBinderPage(b, Number(e.target.value));
   $("#bindermenu").onclick = binderMenu;
+  $("#bindercover").onclick = customizeBinderCover;
   if ($("#cancelmove"))
     $("#cancelmove").onclick = () => {
       binderMove = null;
@@ -117,16 +118,17 @@ function showBinderPage(b, requestedPage) {
   $("#nextpage").disabled = binderPage === b.pageCount - 1;
 }
 
+// Confirmations du classeur : la petite fenêtre en haut, comme partout.
 function binderFeedback(message) {
-  const feedback = $("#binder-feedback");
-  if (!feedback || !window.matchMedia("(max-width: 650px)").matches) {
-    toast(message);
-    return;
-  }
-  feedback.textContent = message;
-  setTimeout(() => {
-    if (feedback.textContent === message) feedback.textContent = "";
-  }, 2600);
+  toast(message);
+}
+
+// Bannière du classeur : logo, nom, cartes rangées, aux couleurs de la couverture.
+function binderBannerContent(b) {
+  const icon = binderIcons.has(b.icon) ? b.icon : "poke-ball";
+  const filled = b.slots.filter((slot) => slot?.recordId).length;
+  const capacity = b.pageSize * b.pageCount;
+  return `<img class="binder-avatar${animatedBinderIcons.has(icon) ? " animated" : ""}" src="${binderIconSrc(icon)}" width="46" height="46" alt="${binderIcons.get(icon)}"><div><h1>${esc(b.name)}</h1><small>${filled} / ${capacity} cartes</small></div>`;
 }
 
 async function returnBinderCard(b, index) {

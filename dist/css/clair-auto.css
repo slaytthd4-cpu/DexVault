@@ -339,10 +339,9 @@ html[data-theme="clair"] .binder-view .binder-pagination select {
   border: 1px solid #bec6d9;
 }
 html[data-theme="clair"] .binder-icon-group input:checked + span {
-  color: #0d58c9;
-  background: #e6eaf3;
-  border-color: #2f7df2;
-  box-shadow: inset 0 0 0 1px #2f7df2;
+  color: #141d34;
+  background: #7e8eb424;
+  box-shadow: inset 0 0 0 1px #13204a2e;
 }
 html[data-theme="clair"] .binder-icon-group input:focus-visible + span {
   outline: 3px solid #141d34;
@@ -354,15 +353,14 @@ html[data-theme="clair"] [data-pattern="holo"]::before {
   mask-image: linear-gradient(to right, transparent, #ffffff 85%);
 }
 html[data-theme="clair"] .cover-options input:checked + span {
-  border-color: #3480f2;
-  color: #0d58c9;
-  background: #e5e9f2;
+  color: #141d34;
+  background: #7e8eb424;
 }
 html[data-theme="clair"] .cover-options input:focus-visible + span {
   outline: 3px solid #141d34;
 }
 html[data-theme="clair"] #classic-cover {
-  color: #0d58c9;
+  color: #141d34;
 }
 html[data-theme="clair"] [data-pattern="prism"]::before {
   background: conic-gradient(
