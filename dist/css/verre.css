@@ -1638,3 +1638,244 @@ html[data-moment][data-theme]
   background: #13204a;
   color: #fff;
 }
+
+/* ---------- Ajout multiple ----------
+   Plus de fenêtre au départ : la barre du bas (en verre, à la place du
+   menu sur téléphone) montre le nombre de cartes choisies, la destination
+   (touchée = liste Inventaire / Classeurs / Souhaits) et « Ajouter (n) ». */
+@media (max-width: 650px) {
+  html[data-moment] body.bulk-select #bottomnav {
+    display: none;
+  }
+}
+html[data-moment][data-theme] .bulk-bar {
+  position: fixed;
+  z-index: 40;
+  right: 10px;
+  bottom: calc(10px + env(safe-area-inset-bottom));
+  left: 10px;
+  display: grid;
+  gap: 10px;
+  padding: 12px 12px 12px 18px;
+  border: 1.5px solid var(--ds-glass-border);
+  border-radius: 26px;
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 12%), transparent 60%),
+    rgb(12 24 50 / 86%);
+  box-shadow: 0 20px 40px -16px rgb(0 0 0 / 75%);
+  color: #fff;
+  -webkit-backdrop-filter: blur(24px) saturate(1.3);
+  backdrop-filter: blur(24px) saturate(1.3);
+}
+@media (min-width: 651px) {
+  html[data-moment][data-theme] .bulk-bar {
+    right: 24px;
+    bottom: 20px;
+    left: calc(var(--sidebar-width, 0px) + 24px);
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    max-width: 720px;
+    margin-inline: auto;
+  }
+}
+html[data-moment] .bulk-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+html[data-moment] .bulk-row:first-child {
+  justify-content: space-between;
+  padding-right: 6px;
+}
+html[data-moment] #bulkcount {
+  font-size: 16px;
+  font-weight: 900;
+}
+html[data-moment][data-theme] .bulk-bar #bulkclear {
+  min-height: 32px;
+  margin: 0;
+  padding: 0 12px;
+  border: 1px solid rgb(255 255 255 / 35%);
+  border-radius: 999px;
+  background: none;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 800;
+}
+html[data-moment][data-theme] .bulk-dest {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  height: 48px;
+  margin: 0;
+  padding: 0 14px 0 8px;
+  border: 1px solid rgb(255 255 255 / 25%);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 12%);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 800;
+  text-align: left;
+}
+html[data-moment][data-theme] .bulk-dest.locked {
+  border-color: transparent;
+  background: none;
+}
+html[data-moment] .bulk-dest img,
+html[data-moment] .dest-option img {
+  flex: none;
+  object-fit: contain;
+}
+html[data-moment] .bulk-dest-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 18%);
+  font-size: 15px;
+}
+html[data-moment] .bulk-dest-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+html[data-moment] .bulk-dest-caret {
+  opacity: 0.7;
+}
+html[data-moment][data-theme] .bulk-bar #bulkconfirm {
+  flex: none;
+  min-width: 128px;
+  height: 48px;
+  margin: 0;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 999px;
+  background: #d51821;
+  box-shadow: 0 10px 22px -10px rgb(213 24 33 / 80%);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 900;
+}
+html[data-moment][data-theme] .bulk-bar #bulkconfirm:disabled {
+  opacity: 0.45;
+  box-shadow: none;
+}
+html[data-moment] body.bulk-select #main {
+  padding-bottom: 170px;
+}
+/* Cartes choisies : contour blanc et coche. */
+html[data-moment][data-theme] .cardtile.selected-card {
+  border-color: #fff;
+  box-shadow:
+    0 0 0 3px #fff,
+    0 12px 24px -12px rgb(0 0 0 / 70%);
+}
+html[data-moment][data-theme] .cardtile.selected-card [data-quick] {
+  background: #fff;
+  color: #13204a;
+}
+/* Fenêtres « Ajouter dans… » et « Ajouter N cartes » (classeur). */
+html[data-moment] .dest-picker .dest-group {
+  margin: 14px 0 0;
+}
+html[data-moment][data-theme] .dest-picker .dest-group h3 {
+  margin: 0 0 8px;
+  color: rgb(255 255 255 / 72%);
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+html[data-moment] .dest-picker .dest-list {
+  display: grid;
+  gap: 8px;
+}
+html[data-moment][data-theme] .dest-picker .dest-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 54px;
+  margin: 0;
+  padding: 8px 16px 8px 10px;
+  border: 1px solid rgb(255 255 255 / 18%);
+  border-radius: 18px;
+  background: rgb(255 255 255 / 8%);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 800;
+  text-align: left;
+}
+html[data-moment][data-theme] .dest-picker [aria-pressed="true"] {
+  border-color: #fff;
+  background: #fff;
+  color: #13204a;
+}
+html[data-moment][data-theme]
+  .dest-picker
+  [aria-pressed="true"]
+  .bulk-dest-icon {
+  background: #13204a1f;
+}
+html[data-moment] .bulk-place-note {
+  margin: 4px 0 0;
+  color: rgb(255 255 255 / 75%);
+  font-size: 14px;
+  font-weight: 700;
+}
+html[data-moment] .bulk-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+html[data-moment] .bulk-choices.stacked {
+  display: grid;
+}
+html[data-moment][data-theme] .dest-picker .bulk-choice {
+  display: grid;
+  gap: 2px;
+  min-height: 42px;
+  margin: 0;
+  padding: 8px 16px;
+  border: 1px solid rgb(255 255 255 / 20%);
+  border-radius: 18px;
+  background: rgb(255 255 255 / 8%);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 800;
+  text-align: left;
+}
+html[data-moment] .bulk-choices:not(.stacked) .bulk-choice {
+  border-radius: 999px;
+}
+html[data-moment] .bulk-choice small {
+  color: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  opacity: 0.7;
+}
+html[data-moment] .bulk-choice:disabled {
+  opacity: 0.4;
+}
+html[data-moment][data-theme] .dest-picker > .primary {
+  width: 100%;
+  min-height: 52px;
+  margin-top: 18px;
+  border: 0;
+  border-radius: 999px;
+  background: #d51821;
+  color: #fff;
+  font-weight: 900;
+}
+html[data-moment][data-theme] .dest-picker .bulk-choice[aria-pressed="true"] {
+  border-color: #fff;
+  background: #fff;
+  color: #13204a;
+}

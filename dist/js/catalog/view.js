@@ -78,7 +78,7 @@ function catalogView() {
     }
     ${series ? "" : choiceButtons("Présentation des cartes", cardLayouts, cardLayout, "data-layout")}
     <p class="note result-total" id="resultcount" aria-live="polite"></p><div id="cardgrid" class="${series ? "series-directory" : "cardgrid"}">${ready ? "" : loading()}</div><div id="more"></div>
-    ${isBulkSelection() ? `<div class="bulk-bar"><div class="bulk-summary"><strong>${esc(bulkTarget.name)}</strong><span id="bulkcount" role="status"></span></div><button id="bulkclear">Tout désélectionner</button><button class="primary" id="bulkconfirm">${{ "binder-slot": "Ajouter au classeur", wishes: "Ajouter aux souhaits", inventory: "Ajouter à l’inventaire" }[bulkTarget.key]}</button></div>` : ""}${page === "Mes cartes" ? '<div id="legacy"></div>' : ""}`;
+    ${isBulkSelection() ? bulkBar() : ""}${page === "Mes cartes" ? '<div id="legacy"></div>' : ""}`;
   $("#bulk-mode").onclick = isBulkSelection()
     ? finishBulkSelection
     : startBulkSelection;
@@ -152,13 +152,7 @@ function catalogView() {
     },
     filterPreferenceKey(page, context),
   );
-  if (isBulkSelection()) {
-    $("#bulkclear").onclick = () => {
-      selectedCards.clear();
-      updateBulkSelection();
-    };
-    $("#bulkconfirm").onclick = confirmBulkSelection;
-  }
+  if (isBulkSelection()) bindBulkBar();
   if (ready) drawCards();
   if (isBulkSelection() && (!ready || series)) updateBulkSelection();
   if ($("#retry")) $("#retry").onclick = loadCatalog;
