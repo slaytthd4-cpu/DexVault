@@ -229,7 +229,8 @@ function drawDoubles(pricesLoading) {
     if (!hero.isConnected) return;
     pricesLoading = false;
     ({ groups, value } = doublesSummary());
-    hero.querySelector("[data-doubles-value]").textContent = euros.format(value);
+    hero.querySelector("[data-doubles-value]").textContent =
+      euros.format(value);
     draw();
   };
 }
