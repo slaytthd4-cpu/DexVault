@@ -490,9 +490,6 @@
   .card-detail-controls {
     padding: 10px 15px 22px;
   }
-  .gallery-dialog .copy-fields label {
-    margin: 3px 0;
-  }
 }
 #modal.gallery-dialog .card-detail-heading {
   padding-right: 116px;
