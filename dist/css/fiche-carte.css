@@ -99,17 +99,23 @@ html[data-moment] #modal .fiche-carte .fc-btn {
   font: inherit;
   font-weight: 900;
 }
-/* ＋ Ajouter : rouge DexVault, un reflet qui passe de temps en temps ;
+/* ＋ Ajouter : vert en verre (un peu transparent), un reflet qui passe de temps en temps ;
    au toucher il s'enfonce et le ＋ tourne ; après un ajout, il rebondit
    et la pastille du nombre saute. */
 html[data-moment] #modal .fiche-carte .fc-own {
   flex: 1;
   overflow: hidden;
   padding: 0 20px;
-  border: 0;
-  background: linear-gradient(135deg, #f0384f, #c8101f);
+  border: 1.5px solid rgb(255 255 255 / 45%);
+  background: linear-gradient(
+    135deg,
+    rgb(52 211 110 / 72%),
+    rgb(22 163 74 / 62%)
+  );
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  backdrop-filter: blur(18px) saturate(150%);
   box-shadow:
-    0 12px 24px -12px rgb(213 24 33 / 90%),
+    0 12px 24px -14px rgb(22 163 74 / 90%),
     inset 0 1px 0 rgb(255 255 255 / 35%);
   color: #fff;
   font-size: 17px;
@@ -138,7 +144,7 @@ html[data-moment] #modal .fiche-carte .fc-own > span {
 }
 html[data-moment] #modal .fiche-carte .fc-own:active {
   transform: scale(0.94);
-  box-shadow: 0 6px 14px -10px rgb(213 24 33 / 90%);
+  box-shadow: 0 6px 14px -10px rgb(22 163 74 / 90%);
 }
 html[data-moment] #modal .fiche-carte .fc-own:active > span {
   transform: rotate(90deg) scale(1.15);
@@ -157,7 +163,7 @@ html[data-moment] #modal .fiche-carte .fc-count {
   padding: 0 7px;
   border-radius: 999px;
   background: #fff;
-  color: #c8101f;
+  color: #15803d;
   font-size: 13.5px;
   font-variant-numeric: tabular-nums;
 }
@@ -184,8 +190,13 @@ html[data-moment] #modal .fiche-carte .fc-heart .nav-icon {
   height: 25px;
 }
 html[data-moment] #modal .fiche-carte .fc-heart[aria-pressed="true"] {
-  border-color: transparent;
-  background: #e5304a;
+  border-color: rgb(255 255 255 / 45%);
+  background: linear-gradient(
+    135deg,
+    rgb(244 63 94 / 72%),
+    rgb(213 24 33 / 62%)
+  );
+  box-shadow: 0 12px 24px -14px rgb(213 24 33 / 90%);
 }
 html[data-moment] #modal .fiche-carte .fc-heart[aria-pressed="true"] .nav-icon {
   fill: currentColor;
