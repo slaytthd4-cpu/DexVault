@@ -39,6 +39,8 @@ Sous l'image (`cards/detail.js`), des tuiles de verre séparées, de haut en bas
 1. le bouton rouge « Partager dans l'Espace Commu » (`#share-commu`, caché en sélection multiple) : ouvre Publier (`openPostComposer(done, { body, cards })`) avec la carte jointe et un texte déjà écrit (« Nouvelle carte dans ma collection : … » si elle est possédée, sinon « Je cherche cette carte : … »).
 1. tout en bas, « Mes exemplaires » (`#fc-owned`, caché sans exemplaire) : un par ligne avec version, classeur ou « Cartes à ranger », détails (`copyFacts`), ×N et « − » (`removeCopyFromDetail`).
 
+En-tête sans bande sombre (le décor continue, léger voile en haut) : série et numéro sur la première ligne, rareté et illustrateur sur la deuxième (une seule ligne sur ordinateur), toutes en pastilles de verre identiques. La croix, les flèches ‹ › et le compteur « 2 / 12 » sont en verre ; « Partager dans l'Espace Commu » est en rouge transparent comme le ❤️. La courbe n'écrit la valeur qu'au premier et au dernier point.
+
 Les anciens onglets Collection / Souhaits, les tuiles « Ma collection » / « Mes souhaits » et le bouton « Retirer » à côté du nombre ont disparu (demande du propriétaire : moins de choses sous la carte).
 
 ## Valeur de la collection
