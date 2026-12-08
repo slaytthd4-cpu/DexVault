@@ -4,6 +4,34 @@ Fiche de cadrage demandée par le propriétaire le 4 décembre 2026. Inspiration
 
 **Règle du chantier :** tout est d'abord construit et essayé **hors ligne**, sur l'aperçu local (`npm run dev`, faux comptes éphémères, aucune donnée réelle). Rien n'est publié et aucune migration n'est appliquée sur la base d'alwaysdata sans l'accord du propriétaire. On avance **une brique à la fois**, dans l'ordre ci-dessous.
 
+## Écrans de l'Espace Commu (maquette, 8 décembre 2026)
+
+Tous les écrans de l'Espace Commu suivent la Maquette DexVault : décor Jardin
+(jour/nuit), décor choisi par le joueur sur son profil, tuiles et volets en
+verre (`dist/css/commu.css`, outils communs dans `dist/js/core/commu.js`).
+
+- Barre du bas : Fil · Marché · ＋ Publier · Messages · Profil. Barre du haut :
+  logo + titre ; « ‹ » + titre sur les pages intérieures (Explorer, profil d'un
+  autre joueur, Demandes, Abonnés, Modération) ; loupe sur le Fil (Explorer) ;
+  ☰ Paramètres sur son propre profil.
+- Fil : pastilles « Pour toi / Authentification de cartes / Échanges » (plus de
+  sous-onglets Abonnements/Amis ni de Quêtes). Authentification, Échanges et
+  Marché sont des pages « Bientôt » tant que le serveur ne les gère pas.
+- Publications façon Instagram : ♡ 💬 ➤, « N j'aime », « Voir les N
+  commentaires » ; ⋯ ouvre un volet (Retirer / Suivre, Signaler, Bloquer).
+- Messages : recherche + crayon « Nouveau message », pastilles Tous / Non lus,
+  ligne « Demandes de message » ; conversation avec barre ‹ nom ⋯ et bulles ;
+  tous les choix (signaler, bloquer, supprimer, « Qui peut m'écrire ? ») en
+  volets.
+- Profil : avatar, Abonnés / Abonnements, bio, chiffres de la collection,
+  onglets Posts · Vitrine (présentoir, 4 cartes : limite de la base) · Souhaits ·
+  Classeurs. ☰ Paramètres : visibilité, mode nuit, messages, partage des
+  doubles, abonnés, comptes bloqués, modération, premier lancement, retour à
+  l'accueil, déconnexion.
+- « Amis » n'apparaît plus : on parle d'abonnés. Côté serveur, « Vous vous
+  suivez » correspond encore aux amitiés acceptées (`are_friends`) ; le passage
+  aux abonnements réciproques demandera une migration de la base.
+
 ## Ce qui existe déjà (à conserver)
 
 Profil (@pseudo, avatar, vitrine de 3 badges), amis (demandes, invitation par lien, blocage), notifications sur le téléphone, collection d'un ami en lecture seule (seulement s'il l'a ouverte), badges. L'onglet Échanges a été retiré à la demande du propriétaire en novembre 2026 ; il revient dans la Communauté (décision du 4 décembre, plus bas).

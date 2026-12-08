@@ -1,8 +1,9 @@
 /**
- * Amis (partie « amis » de la page Compte) : ajouter un ami par son pseudo
- * exact ou par un lien d'invitation, répondre aux demandes, retirer, bloquer.
- * Serveur : /api/friends (server/friends.cjs). Les collections des amis ne
- * sont pas encore visibles.
+ * Abonnés de l'Espace Commu (page « Abonnés », depuis les chiffres du profil
+ * ou ☰ Paramètres) : ajouter quelqu'un par son @pseudo exact ou par un lien
+ * d'invitation, répondre aux demandes, retirer, bloquer, voir sa collection.
+ * Serveur : /api/friends (server/friends.cjs) ; côté serveur ce sont encore
+ * les « amis » (abonnés réciproques).
  */
 const Friends = {
   data: null,
@@ -20,12 +21,12 @@ const Friends = {
     this.showBadge();
     return this.data;
   },
-  // Pastille rose sur l'icône Compte (menu du bas et ordinateur) : nombre de
-  // demandes d'amis reçues.
+  // Pastille rose sur l’onglet Profil de l’Espace Commu : nombre de
+  // demandes d’abonnement reçues.
   showBadge() {
     Account.refreshCounts();
     const n = this.data?.incoming.length || 0;
-    for (const button of document.querySelectorAll('[data-nav="Compte"]')) {
+    for (const button of document.querySelectorAll('[data-nav="Profil"]')) {
       let badge = button.querySelector(".nav-badge");
       if (!n) {
         badge?.remove();
@@ -39,7 +40,7 @@ const Friends = {
       badge.textContent = n > 9 ? "9+" : String(n);
       badge.setAttribute(
         "aria-label",
-        `${n} demande${n > 1 ? "s" : ""} d’ami ou défi${n > 1 ? "s" : ""}`,
+        `${n} demande${n > 1 ? "s" : ""} d’abonnement`,
       );
     }
   },
@@ -52,7 +53,7 @@ const Friends = {
       if (Date.now() - last < 30000) return;
       last = Date.now();
       this.load().then(() => {
-        if (page === "Compte" && $(".account-social")) Account.profile();
+        if (page === "Profil" && Players.sub === "abonnes") drawFriends();
       });
     };
     check();
@@ -77,11 +78,11 @@ const Friends = {
     await this.load();
     return result;
   },
-  // Lien d’invitation « …/?ami=pseudo » : ouvre Compte avec le pseudo rempli.
+  // Lien d’invitation « …/?ami=pseudo » : ouvre Abonnés avec le pseudo rempli.
   invite: null,
   readInvite() {
     const params = new URLSearchParams(window.location.search);
-    // Ouverture depuis une notification (« ?vue=compte ») : page Compte.
+    // Ouverture depuis une notification (« ?vue=compte ») : page Abonnés.
     if (params.get("vue") === "compte" && !params.has("ami")) {
       params.delete("vue");
       const rest = params.toString();
@@ -115,104 +116,105 @@ const Friends = {
 };
 
 // Une ligne « joueur » : avatar, nom, @pseudo, puis les boutons.
-function friendRow(p, actions) {
-  return `<li class="friend-row">
-    ${profileAvatar(p.displayName, p.avatarCardId, "small")}
-    <span class="friend-name"><b>${esc(p.displayName)}</b><small>${p.handle ? "@" + esc(p.handle) : "Sans pseudo"}</small></span>
-    <span class="friend-actions">${actions}</span>
+function friendRow(p, actions, note = "") {
+  return `<li class="cm-row cm-player-row">
+    <button type="button" class="cm-player-link" data-profile="${esc(p.handle || "")}"${p.handle ? "" : " disabled"} aria-label="Voir le profil de ${esc(p.displayName)}">
+      ${profileAvatar(p.displayName, p.avatarCardId, "small")}
+      <span class="cm-player-name"><b>${esc(p.displayName)}</b><small>${p.handle ? "@" + esc(p.handle) : ""}</small>${note ? `<small class="cm-player-note">${note}</small>` : ""}</span>
+    </button>
+    <span class="cm-player-actions">${actions}</span>
   </li>`;
 }
 
-// Les invitations et notifications ouvrent directement la rubrique concernée.
+// Page Abonnés (Espace Commu), depuis le profil, ☰ ou une notification.
 function friendsView() {
-  go("Compte");
-  const panel = $("#account-friends");
-  if (panel) panel.open = true;
+  Espace.set("commu");
+  Players.target = "me";
+  Players.sub = "abonnes";
+  if (page === "Profil") render();
+  else visitSection("Profil");
 }
 
-// Partie « amis » de la page Compte (dans #friends-host).
+function followersView() {
+  const me = Players.mine;
+  commuSubPage(me?.handle ? "@" + me.handle : "Abonnés", () => {
+    Players.sub = null;
+    render();
+  });
+  $("#main").innerHTML =
+    `<section class="cm-page" aria-label="Abonnés"><div id="friends-host"></div></section>`;
+  commuBackButton($("#main"));
+  drawFriends();
+  if (!Friends.data) Friends.load().then(() => drawFriends());
+}
+
+// Contenu de la page Abonnés (dans #friends-host).
 function drawFriends(message = "") {
   const main = $("#friends-host");
   if (!main) return;
   const d = Friends.data;
-  const mine = PlayerProfile.data?.handle;
+  const mine = PlayerProfile.data?.handle || Players.mine?.handle;
   if (!d) {
-    main.innerHTML = `<p class="empty">Les amis sont momentanément indisponibles. Réessaie dans quelques minutes.</p>`;
+    main.innerHTML = `<span class="skeleton skeleton-row"></span><span class="skeleton skeleton-row"></span>`;
     return;
   }
   const handleValue = $("#friend-handle")?.value ?? Friends.invite ?? "";
   if (mine) Friends.invite = null;
   const id = (p) => `data-id="${esc(p.id)}"`;
-  main.innerHTML = `<section class="friends-page">
+  const more = (p, kind) =>
+    `<button type="button" class="cm-round small" data-more="${kind}" ${id(p)} aria-label="Choix pour ${esc(p.displayName)}">${COMMU_ICONS.more}</button>`;
+  main.innerHTML = `
+    ${
+      mine
+        ? `<form class="cm-add" id="friends-add" novalidate>
+      <label class="cm-search"><span aria-hidden="true">@</span><input id="friend-handle" aria-label="Pseudo d’un joueur" placeholder="Pseudo d’un joueur" maxlength="21" autocapitalize="none" autocomplete="off" spellcheck="false" enterkeyhint="send" value="${esc(handleValue)}"></label>
+      <button class="cm-button red" type="submit" id="friend-send">Ajouter</button>
+      <button type="button" class="cm-round" id="friends-invite" aria-label="Partager mon pseudo">${COMMU_ICONS.send}</button>
+      <p class="auth-error" id="friend-error" role="alert">${esc(message)}</p>
+    </form>`
+        : `<div class="cm-tile cm-need-handle"><b>Choisis d’abord ton pseudo.</b><button class="cm-button red" type="button" id="friends-handle">Choisir mon pseudo</button></div>`
+    }
     ${
       d.incoming.length
-        ? `<h2 class="friends-title">Demandes reçues <small>${d.incoming.length}</small></h2>
-      <ul class="friends-list incoming">${d.incoming
+        ? `<h2 class="cm-section">Demandes reçues <small>${d.incoming.length}</small></h2>
+      <ul class="cm-list">${d.incoming
         .map((p) =>
           friendRow(
             p,
-            `<button type="button" class="friend-accept" data-accept ${id(p)}>Accepter</button><button type="button" class="friend-more" data-more="incoming" ${id(p)} aria-label="Autres choix pour ${esc(p.displayName)}">⋯</button>`,
+            `<button type="button" class="cm-button white small" data-accept ${id(p)}>Accepter</button>${more(p, "incoming")}`,
           ),
         )
         .join("")}</ul>`
         : ""
     }
-    <div class="friends-list-heading">
-      <h2 class="friends-title">Mes amis <small>${d.friends.length}</small></h2>
-      ${mine ? `<button type="button" class="friend-share" id="friends-invite" aria-label="Partager mon pseudo" title="Partager mon pseudo"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4"/></svg></button>` : ""}
-    </div>
+    <h2 class="cm-section">Vous vous suivez <small>${d.friends.length}</small></h2>
     ${
       d.friends.length
-        ? `<ul class="friends-list">${d.friends
+        ? `<ul class="cm-list">${d.friends
             .map((p) =>
               friendRow(
                 p,
-                `${newNavigation() ? `<button type="button" class="friend-write" data-write ${id(p)} aria-label="Écrire à ${esc(p.displayName)}" title="Écrire un message">💬</button>` : ""}${p.shared ? `<button type="button" class="friend-accept" data-view ${id(p)}>Collection</button>` : '<span class="friend-wait">Privée</span>'}<button type="button" class="friend-more" data-more="friend" ${id(p)} aria-label="Choix pour ${esc(p.displayName)}">⋯</button>`,
+                `<span class="cm-chip">Abonné ✓</span>${more(p, "friend")}`,
+                p.shared ? "⇄ Collection ouverte" : "",
               ),
             )
-            .join("")}</ul>
-      <p class="note friends-soon">${newNavigation() ? "« 💬 » : lui écrire un message. " : ""}« Collection » : ses cartes, classeurs et souhaits, en lecture seule. « Privée » : il n’a pas encore ouvert sa collection à ses amis (⚙ → Confidentialité).</p>`
-        : '<p class="empty friends-empty">Pas encore d’amis.</p>'
-    }
-    ${
-      mine
-        ? `<form class="friends-add" id="friends-add" novalidate>
-      <div class="friends-add-row">
-        <input id="friend-handle" aria-label="Pseudo de votre ami" placeholder="@Pseudo de votre ami" maxlength="21" autocapitalize="none" autocomplete="off" spellcheck="false" enterkeyhint="send" value="${esc(handleValue)}">
-        <button class="primary" type="submit" id="friend-send">Ajouter</button>
-      </div>
-      <p class="auth-error" id="friend-error" role="alert">${esc(message)}</p>
-    </form>`
-        : `<div class="friends-need-handle"><p><b>Choisis d’abord ton pseudo.</b> C’est grâce à lui que tes amis te trouvent, et c’est lui qu’ils verront.</p><button class="primary" type="button" id="friends-handle">Choisir mon pseudo</button></div>`
+            .join("")}</ul>`
+        : '<p class="cm-empty">Personne pour l’instant.</p>'
     }
     ${
       d.outgoing.length
-        ? `<h2 class="friends-title">Demandes envoyées <small>${d.outgoing.length}</small></h2>
-      <ul class="friends-list">${d.outgoing
+        ? `<h2 class="cm-section">Demandes envoyées <small>${d.outgoing.length}</small></h2>
+      <ul class="cm-list">${d.outgoing
         .map((p) =>
           friendRow(
             p,
-            `<span class="friend-wait">En attente</span><button type="button" class="friend-cancel" data-cancel ${id(p)}>Annuler</button>`,
+            `<button type="button" class="cm-button small" data-cancel ${id(p)}>Annuler</button>`,
+            "En attente",
           ),
         )
         .join("")}</ul>`
         : ""
-    }
-    ${
-      d.blocked.length
-        ? `<details class="friends-blocked"><summary>Joueurs bloqués (${d.blocked.length})</summary>
-      <ul class="friends-list">${d.blocked
-        .map((p) =>
-          friendRow(
-            p,
-            `<button type="button" class="friend-cancel" data-unblock ${id(p)}>Débloquer</button>`,
-          ),
-        )
-        .join("")}</ul>
-      <p class="note">Un joueur bloqué ne peut plus te trouver ni te demander en ami.</p></details>`
-        : ""
-    }
-  </section>`;
+    }`;
   if ($("#friends-handle"))
     $("#friends-handle").onclick = () => openProfileEditor("handle");
   const byId = (list, value) => list.find((p) => p.id === value);
@@ -228,6 +230,9 @@ function drawFriends(message = "") {
     }
   };
   main
+    .querySelectorAll("[data-profile]")
+    .forEach((b) => (b.onclick = () => openPlayer(b.dataset.profile)));
+  main
     .querySelectorAll("[data-accept]")
     .forEach(
       (b) =>
@@ -236,7 +241,7 @@ function drawFriends(message = "") {
             b,
             "respond",
             { id: b.dataset.id, accept: true },
-            `Vous êtes maintenant amis avec ${byId(d.incoming, b.dataset.id)?.displayName || "ce joueur"} !`,
+            `Toi et ${byId(d.incoming, b.dataset.id)?.displayName || "ce joueur"}, vous vous suivez !`,
           )),
     );
   main
@@ -246,28 +251,6 @@ function drawFriends(message = "") {
         (b.onclick = () =>
           run(b, "remove", { id: b.dataset.id }, "Demande annulée.")),
     );
-  main
-    .querySelectorAll("[data-unblock]")
-    .forEach(
-      (b) =>
-        (b.onclick = () =>
-          run(b, "unblock", { id: b.dataset.id }, "Joueur débloqué.")),
-    );
-  main
-    .querySelectorAll("[data-view]")
-    .forEach((b) => (b.onclick = () => openFriend(b.dataset.id)));
-  main.querySelectorAll("[data-write]").forEach(
-    (b) =>
-      (b.onclick = async () => {
-        b.disabled = true;
-        try {
-          await writeTo({ id: b.dataset.id });
-        } catch (e) {
-          toast(e.message, "warning");
-        }
-        b.disabled = false;
-      }),
-  );
   main.querySelectorAll("[data-more]").forEach(
     (b) =>
       (b.onclick = () => {
@@ -291,7 +274,7 @@ function drawFriends(message = "") {
       input.value = "";
       toast(
         result.status === "accepted"
-          ? "Il t’avait déjà demandé : vous êtes maintenant amis !"
+          ? "Vous vous suivez maintenant !"
           : "Demande envoyée.",
       );
       drawFriends();
@@ -303,64 +286,76 @@ function drawFriends(message = "") {
   };
 }
 
-// Choix pour un ami ou une demande reçue : refuser, retirer, bloquer.
+// ⋯ d'un abonné ou d'une demande reçue : un volet en bas.
 function friendOptions(p, kind) {
   const incoming = kind === "incoming";
-  modal(`<div class="auth-panel friend-options">
-    <div class="profile-preview">${profileAvatar(p.displayName, p.avatarCardId, "big")}<span><b>${esc(p.displayName)}</b><small>${p.handle ? "@" + esc(p.handle) : ""}</small></span></div>
-    ${incoming ? "" : `<p class="note">Amis depuis le ${new Date(p.since).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}.${p.shared ? "" : " Sa collection est privée pour l’instant."}</p>${p.shared ? '<button type="button" class="primary" id="friend-view">Voir sa collection</button>' : ""}`}
-    <button type="button" class="secondary" id="friend-remove">${incoming ? "Refuser la demande" : "Retirer de mes amis"}</button>
-    <button type="button" class="secondary friend-block" id="friend-block">Bloquer ${esc(p.displayName)}</button>
-    <p class="note">Bloquer retire ce joueur de tes amis : il ne pourra plus te trouver ni te demander en ami. Il n’est pas prévenu.</p>
-    <p class="auth-error" id="friend-option-error" role="alert"></p>
-  </div>`);
-  if ($("#friend-view"))
-    $("#friend-view").onclick = () => {
-      closeModal();
-      openFriend(p.id);
-    };
-  const fail = (button, e) => {
-    $("#friend-option-error").textContent = e.message;
-    button.disabled = false;
-  };
-  const confirmThen = (button, label, action) => {
-    button.onclick = async () => {
-      if (!button.classList.contains("confirm")) {
-        button.classList.add("confirm");
-        button.textContent = label;
-        return;
-      }
-      button.disabled = true;
-      try {
-        await action();
-        closeModal();
-        if (page === "Compte") Account.profile();
-      } catch (e) {
-        fail(button, e);
-      }
-    };
-  };
-  confirmThen(
-    $("#friend-remove"),
-    incoming ? "Confirmer le refus" : "Confirmer le retrait",
-    async () => {
-      await Friends.act(
-        incoming ? "respond" : "remove",
-        incoming ? { id: p.id, accept: false } : { id: p.id },
-      );
-      toast(incoming ? "Demande refusée." : "Ami retiré.");
+  const actions = incoming
+    ? [
+        {
+          icon: "✕",
+          label: "Refuser la demande",
+          run: async () => {
+            await Friends.act("respond", { id: p.id, accept: false });
+            toast("Demande refusée.");
+            drawFriends();
+          },
+        },
+      ]
+    : [
+        ...(p.handle
+          ? [
+              {
+                icon: "👤",
+                label: "Voir son profil",
+                run: () => openPlayer(p.handle),
+              },
+            ]
+          : []),
+        ...(p.shared
+          ? [
+              {
+                icon: "📚",
+                label: "Voir sa collection",
+                run: () => openFriend(p.id),
+              },
+            ]
+          : []),
+        {
+          icon: "✉",
+          label: "Écrire un message",
+          run: () => writeTo({ id: p.id }),
+        },
+        {
+          icon: "－",
+          label: "Retirer de mes abonnés",
+          danger: true,
+          run: () =>
+            commuConfirm(`Retirer ${p.displayName} ?`, "Retirer", async () => {
+              await Friends.act("remove", { id: p.id });
+              toast(`${p.displayName} est retiré.`);
+              drawFriends();
+            }),
+        },
+      ];
+  commuSheet(p.displayName, [
+    ...actions,
+    {
+      icon: "⛔",
+      label: "Bloquer " + p.displayName,
+      run: () =>
+        commuConfirm(`Bloquer ${p.displayName} ?`, "Bloquer", async () => {
+          await Friends.act("block", { id: p.id });
+          toast(`${p.displayName} est bloqué.`);
+          drawFriends();
+        }),
     },
-  );
-  confirmThen($("#friend-block"), "Confirmer le blocage", async () => {
-    await Friends.act("block", { id: p.id });
-    toast("Joueur bloqué.");
-  });
+  ]);
 }
 
-// Partage du pseudo avec un lien qui ouvre directement « Ajouter un ami ».
+// Partage du pseudo avec un lien qui ouvre directement la page Abonnés.
 async function shareFriendInvite(handle) {
   const url = `${window.location.origin}/?ami=${encodeURIComponent(handle)}`;
-  const text = `Ajoute-moi en ami sur DexVault : @${handle}`;
+  const text = `Suis-moi sur DexVault : @${handle}`;
   if (navigator.share)
     try {
       await navigator.share({ title: "DexVault", text, url });
@@ -373,7 +368,7 @@ async function shareFriendInvite(handle) {
     toast("Lien d’invitation copié.");
   } catch {
     modal(
-      `<div class="auth-panel"><h2>Inviter un ami</h2><p>Envoie-lui ce message :</p><textarea class="doubles-text" rows="3" readonly>${esc(text)}\n${esc(url)}</textarea></div>`,
+      `<div class="auth-panel"><h2>Partager mon pseudo</h2><textarea class="doubles-text" rows="3" readonly>${esc(text)}\n${esc(url)}</textarea></div>`,
     );
   }
 }

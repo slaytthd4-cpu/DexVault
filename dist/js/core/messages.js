@@ -2,29 +2,19 @@
  * Messagerie (docs/COMMUNAUTE.md, « Brique Messagerie ») : conversations
  * privées entre joueurs, texte et cartes du catalogue. Serveur :
  * /api/messages (server/messages.cjs).
- * - Bouton 💬 en haut à droite (téléphone) ou « Messages » dans le menu
- *   (ordinateur), avec une pastille du nombre de conversations non lues et
- *   de demandes reçues.
- * - Page « Messages » : onglets Messages et Demandes, « Nouveau message ».
- * - Page « Conversation » : bulles, cartes en vignette, zone de saisie,
- *   menu ⋯ (signaler, bloquer, supprimer), demande à accepter ou refuser.
- * - « Qui peut m'écrire ? » dans Mon compte → Confidentialité.
+ * - Onglet « Messages » de l'Espace Commu (maquette) : recherche, pastilles
+ *   Tous / Non lus, ligne « Demandes de message », conversations en verre,
+ *   crayon « Nouveau message ».
+ * - Page « Conversation » : barre ‹ nom ⋯, bulles, zone de saisie en
+ *   pilule ; ⋯ ouvre un volet (signaler, bloquer, supprimer).
+ * - « Qui peut m'écrire ? » dans ☰ Paramètres du profil.
  * - Réservée pour l'instant aux comptes de test (newNavigation,
  *   core/navigation.js ; server/dev-access.cjs).
  */
 const MESSAGE_SETTINGS = {
-  everyone: [
-    "Tout le monde",
-    "Tes amis t’écrivent directement. Le premier message d’un autre joueur arrive dans « Demandes » : tu choisis de l’accepter ou non.",
-  ],
-  friends: [
-    "Mes amis seulement",
-    "Les autres joueurs ne peuvent pas t’écrire.",
-  ],
-  nobody: [
-    "Personne",
-    "Personne ne peut t’écrire ni te répondre, même tes amis.",
-  ],
+  everyone: ["Tout le monde", ""],
+  friends: ["Mes abonnés", ""],
+  nobody: ["Personne", ""],
 };
 const MESSAGE_REASONS = [
   ["harcelement", "Insulte ou harcèlement"],
@@ -42,6 +32,8 @@ const Messages = {
   loadedAt: 0,
   counts: { unread: 0, requests: 0 },
   tab: "messages", // ou "demandes"
+  filter: "all", // pastilles Tous / Non lus
+  search: "",
   // Conversation ouverte : { id (null avant le premier message), player,
   // conversation, messages, more, failed, access }.
   current: null,
@@ -192,7 +184,7 @@ function openConversation(id, player = null) {
   else visitSection("Conversation");
 }
 
-// Écrire à un joueur (ami ou pseudo) : ouvre la conversation existante, ou
+// Écrire à un joueur (abonné ou pseudo) : ouvre la conversation existante, ou
 // une conversation vide avant le premier message.
 async function writeTo(target) {
   const result = await Messages.act("target", target);
@@ -251,41 +243,40 @@ function messagePreview(last) {
   return (last.mine ? "Toi : " : "") + text;
 }
 
-// Deux onglets de même taille, icônes dessinées comme celles de la barre.
-const MESSAGES_TAB_ICONS = {
-  messages: '<use href="#nav-icon-messages" />',
-  demandes:
-    '<path d="M4 13h4.5l1.5 2.5h4l1.5-2.5H20" /><path d="M6.5 5h11L20 13v6H4v-6Z" />',
-};
-function messagesTabs(d) {
-  const tabs = [
-    ["messages", "Messages", d?.unread || 0],
-    ["demandes", "Demandes", d?.requests || 0],
-  ];
-  return `<div class="messages-tabs" role="tablist" aria-label="Messages">${tabs
-    .map(
-      ([key, label, n]) =>
-        `<button type="button" class="messages-tab" role="tab" data-messages-tab="${key}" aria-selected="${Messages.tab === key}"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">${MESSAGES_TAB_ICONS[key]}</svg>${label}${n ? ` <small class="messages-count">${n}</small>` : ""}</button>`,
-    )
-    .join("")}</div>`;
+function messageRow(c) {
+  const unread = c.unread && c.status !== "received";
+  return `<li><button type="button" class="cm-row cm-convo${unread ? " unread" : ""}" data-open="${esc(c.id)}">
+    ${profileAvatar(c.player.displayName, c.player.avatarCardId, "small")}
+    <span class="cm-convo-text"><span class="cm-convo-top"><b>${esc(c.player.displayName)}</b><time datetime="${esc(c.last.at)}">${esc(messageAgo(c.last.at))}</time></span><small>${esc(messagePreview(c.last))}</small></span>
+    ${c.status === "sent" ? '<small class="cm-chip">En attente</small>' : unread ? `<i class="cm-dot" aria-label="${c.unread} non lu${c.unread > 1 ? "s" : ""}"></i>` : ""}
+  </button></li>`;
 }
 
-function messageRow(c) {
-  return `<li><button type="button" class="message-row${c.unread && c.status !== "received" ? " unread" : ""}" data-open="${esc(c.id)}">
-    ${profileAvatar(c.player.displayName, c.player.avatarCardId, "small")}
-    <span class="message-row-text"><b>${esc(c.player.displayName)}</b><small>${esc(messagePreview(c.last))}</small></span>
-    <span class="message-row-meta"><time datetime="${esc(c.last.at)}">${esc(messageAgo(c.last.at))}</time>${c.status === "sent" ? '<small class="message-wait">En attente</small>' : c.unread && c.status !== "received" ? `<i class="message-dot" aria-label="${c.unread} non lu${c.unread > 1 ? "s" : ""}"></i>` : ""}</span>
-  </button></li>`;
+// Demande reçue : le premier message, Accepter ou Supprimer (maquette).
+function messageRequest(c) {
+  return `<li class="cm-tile cm-request">
+    <button type="button" class="cm-request-who" data-open="${esc(c.id)}">
+      ${profileAvatar(c.player.displayName, c.player.avatarCardId, "small")}
+      <span><b>${esc(c.player.displayName)}</b>${c.player.handle ? ` <small>@${esc(c.player.handle)}</small>` : ""}<span class="cm-request-text">${esc(messagePreview(c.last))}</span></span>
+    </button>
+    <div class="cm-request-actions"><button type="button" class="cm-button white" data-accept="${esc(c.id)}">Accepter</button><button type="button" class="cm-button" data-decline="${esc(c.id)}">Supprimer</button></div>
+  </li>`;
 }
 
 function messagesView() {
   const main = $("#main");
   const d = Messages.data;
+  const requests = Messages.tab === "demandes";
+  if (requests)
+    commuSubPage("Demandes", () => {
+      Messages.tab = "messages";
+      render();
+    });
   if (!d) {
-    main.innerHTML = `<section class="messages-page">
-      ${messagesTabs(null)}
-      ${Messages.failed ? '<p class="empty">La messagerie est momentanément indisponible. Réessaie dans quelques minutes.</p><button class="primary" id="messages-retry" type="button">Réessayer</button>' : '<span class="skeleton skeleton-row"></span><span class="skeleton skeleton-row"></span>'}
+    main.innerHTML = `<section class="cm-page">
+      ${Messages.failed ? '<p class="empty">La messagerie est momentanément indisponible.</p><button class="cm-button red" id="messages-retry" type="button">Réessayer</button>' : '<span class="skeleton skeleton-row"></span><span class="skeleton skeleton-row"></span>'}
     </section>`;
+    if (requests) commuBackButton(main);
     if ($("#messages-retry"))
       $("#messages-retry").onclick = () => {
         Messages.failed = false;
@@ -295,78 +286,133 @@ function messagesView() {
       Messages.load().then(() => page === "Messages" && messagesView());
     return;
   }
-  const requests = d.conversations.filter((c) => c.status === "received");
-  const list =
-    Messages.tab === "demandes"
-      ? requests
-      : d.conversations.filter((c) => c.status !== "received");
-  main.innerHTML = `<section class="messages-page" aria-label="Messages">
-    ${messagesTabs(d)}
-    ${
-      !d.handle
-        ? `<div class="community-notice"><p><b>Choisis d’abord ton pseudo.</b> Il faut un @pseudo pour écrire et recevoir des messages.</p><button type="button" class="primary" id="messages-handle">Choisir mon pseudo</button></div>`
-        : Messages.tab === "messages"
-          ? // Téléphone : le bouton rouge en bas à droite (core/create-menu.js).
-            `<button type="button" class="primary messages-new desktop-only" id="messages-new"><span aria-hidden="true">✏️</span> Nouveau message</button>`
-          : `<p class="note messages-requests-help">Les premiers messages des joueurs qui ne sont pas tes amis arrivent ici. Ils ne savent pas si tu les as lus tant que tu n’as pas accepté.</p>`
-    }
-    ${
-      list.length
-        ? `<ul class="messages-list">${list.map(messageRow).join("")}</ul>`
-        : `<p class="empty messages-empty">${Messages.tab === "demandes" ? "<b>Aucune demande</b>" : "<b>Aucune discussion commencée</b>"}</p>`
-    }
-  </section>`;
-  main.querySelectorAll("[data-messages-tab]").forEach(
-    (b) =>
-      (b.onclick = () => {
-        Messages.tab = b.dataset.messagesTab;
-        messagesView();
-        $(`[data-messages-tab="${Messages.tab}"]`)?.focus({
-          preventScroll: true,
-        });
-      }),
-  );
+  const received = d.conversations.filter((c) => c.status === "received");
+  if (requests) {
+    main.innerHTML = `<section class="cm-page" aria-label="Demandes de message">
+      ${received.length ? `<ul class="cm-list">${received.map(messageRequest).join("")}</ul>` : '<p class="cm-empty">Aucune demande.</p>'}
+    </section>`;
+    commuBackButton(main);
+  } else {
+    const q = norm(Messages.search);
+    const list = d.conversations
+      .filter((c) => c.status !== "received")
+      .filter((c) => Messages.filter !== "unread" || c.unread)
+      .filter(
+        (c) =>
+          !q ||
+          norm(c.player.displayName).includes(q) ||
+          norm(c.player.handle || "").includes(q),
+      );
+    main.innerHTML = `<section class="cm-page" aria-label="Messages">
+      ${
+        d.handle
+          ? `<div class="cm-search-row"><label class="cm-search"><span aria-hidden="true">${COMMU_ICONS.search}</span><input type="search" id="messages-search" value="${esc(Messages.search)}" placeholder="Chercher une conversation" aria-label="Chercher une conversation" autocomplete="off"></label><button type="button" class="cm-round" id="messages-new" aria-label="Nouveau message">${COMMU_ICONS.pen}</button></div>
+      <div class="cm-pills" role="group" aria-label="Conversations">${[
+        ["all", "Tous"],
+        ["unread", "Non lus"],
+      ]
+        .map(
+          ([key, label]) =>
+            `<button type="button" data-messages-filter="${key}" aria-pressed="${Messages.filter === key}">${label}</button>`,
+        )
+        .join("")}</div>
+      <button type="button" class="cm-row cm-requests-row" id="messages-requests"><span class="cm-round small" aria-hidden="true">${COMMU_ICONS.inbox}</span><span><b>Demandes de message</b></span>${received.length ? `<i class="cm-count">${received.length}</i>` : ""}<i class="cm-chevron" aria-hidden="true">${COMMU_ICONS.chevron}</i></button>`
+          : `<div class="cm-tile cm-need-handle"><b>Choisis d’abord ton pseudo.</b><button type="button" class="cm-button red" id="messages-handle">Choisir mon pseudo</button></div>`
+      }
+      ${
+        list.length
+          ? `<ul class="cm-list">${list.map(messageRow).join("")}</ul>`
+          : `<p class="cm-empty">${q || Messages.filter === "unread" ? "Aucune conversation." : "Aucune discussion commencée."}</p>`
+      }
+    </section>`;
+  }
   main
     .querySelectorAll("[data-open]")
     .forEach((b) => (b.onclick = () => openConversation(b.dataset.open)));
+  main.querySelectorAll("[data-messages-filter]").forEach(
+    (b) =>
+      (b.onclick = () => {
+        Messages.filter = b.dataset.messagesFilter;
+        messagesView();
+      }),
+  );
+  const search = $("#messages-search");
+  if (search)
+    search.oninput = () => {
+      Messages.search = search.value;
+      const at = search.selectionStart;
+      messagesView();
+      const again = $("#messages-search");
+      again.focus();
+      again.setSelectionRange(at, at);
+    };
+  if ($("#messages-requests"))
+    $("#messages-requests").onclick = () => {
+      Messages.tab = "demandes";
+      messagesView();
+      window.scrollTo(0, 0);
+    };
   if ($("#messages-new")) $("#messages-new").onclick = () => newMessage();
   if ($("#messages-handle"))
     $("#messages-handle").onclick = () => openProfileEditor("handle");
+  main.querySelectorAll("[data-accept]").forEach((b) =>
+    postAction(
+      b,
+      () => Messages.act("accept", { id: b.dataset.accept }),
+      async () => {
+        Messages.loadedAt = 0;
+        await Messages.load();
+        Messages.refreshCounts();
+        toast("Demande acceptée.");
+        if (page === "Messages") messagesView();
+      },
+    ),
+  );
+  main.querySelectorAll("[data-decline]").forEach(
+    (b) =>
+      (b.onclick = () =>
+        commuConfirm("Supprimer la demande ?", "Supprimer", async () => {
+          const done = await Messages.act("remove", { id: b.dataset.decline });
+          if (!done) return false;
+          await Messages.load();
+          Messages.refreshCounts();
+          toast("Demande supprimée.");
+          if (page === "Messages") messagesView();
+        })),
+  );
   CreateMenu.sync();
   if (Date.now() - Messages.loadedAt > 15000 && !Messages.loading)
     Messages.load().then(() => page === "Messages" && messagesView());
 }
 
-// « Nouveau message » : un ami, ou le @pseudo exact d'un joueur.
+// « Nouveau message » : un @pseudo exact, ou une personne qui te suit.
 function newMessage() {
   const friends = Friends.data?.friends || [];
-  modal(`<form class="auth-panel messages-new-panel" id="messages-to" novalidate>
-    <h2>Nouveau message</h2>
-    <label for="messages-to-handle">À qui ?</label>
-    <div class="friends-add-row">
-      <div class="handle-field"><span aria-hidden="true">@</span><input id="messages-to-handle" maxlength="21" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="pseudo exact" enterkeyhint="go"></div>
-      <button class="primary" type="submit" id="messages-to-go">Écrire</button>
-    </div>
-    <p class="auth-error" id="messages-to-error" role="alert"></p>
+  const root = commuSheet("Nouveau message", [], {
+    cancel: "Annuler",
+    html: `<form class="cm-add" id="messages-to" novalidate>
+      <label class="cm-search"><span aria-hidden="true">@</span><input id="messages-to-handle" maxlength="21" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="Pseudo exact" aria-label="Pseudo exact" enterkeyhint="go"></label>
+      <button class="cm-button red" type="submit" id="messages-to-go">Écrire</button>
+      <p class="auth-error" id="messages-to-error" role="alert"></p>
+    </form>
     ${
       friends.length
-        ? `<h3 class="friends-title">Mes amis</h3><ul class="friends-list">${friends
+        ? `<ul class="cm-list">${friends
             .map((p) =>
               friendRow(
                 p,
-                `<button type="button" class="friend-accept" data-write="${esc(p.id)}">Écrire</button>`,
+                `<button type="button" class="cm-button white small" data-write="${esc(p.id)}">Écrire</button>`,
               ),
             )
             .join("")}</ul>`
         : ""
-    }
-    <div class="profile-actions"><button class="secondary" type="button" id="messages-to-cancel">Annuler</button></div>
-  </form>`);
+    }`,
+  });
+  root.querySelectorAll("[data-profile]").forEach((b) => (b.disabled = true));
   const fail = (e, button) => {
     $("#messages-to-error").textContent = e.message;
     if (button) button.disabled = false;
   };
-  $("#messages-to-cancel").onclick = closeModal;
   $("#messages-to").onsubmit = async (event) => {
     event.preventDefault();
     const input = $("#messages-to-handle"),
@@ -379,19 +425,17 @@ function newMessage() {
       fail(e, button);
     }
   };
-  $("#modalbody")
-    .querySelectorAll("[data-write]")
-    .forEach(
-      (b) =>
-        (b.onclick = async () => {
-          b.disabled = true;
-          try {
-            await writeTo({ id: b.dataset.write });
-          } catch (e) {
-            fail(e, b);
-          }
-        }),
-    );
+  root.querySelectorAll("[data-write]").forEach(
+    (b) =>
+      (b.onclick = async () => {
+        b.disabled = true;
+        try {
+          await writeTo({ id: b.dataset.write });
+        } catch (e) {
+          fail(e, b);
+        }
+      }),
+  );
   if (!Friends.data)
     Friends.load().then(() => {
       if ($("#messages-to") && Friends.data?.friends.length) newMessage();
@@ -530,8 +574,8 @@ function drawConversation(scroll = false) {
   const typing = document.activeElement === textarea;
   if (cur.failed) {
     main.innerHTML = `<section class="chat-page">
-      <div class="chat-bar"><button type="button" class="chat-back" id="back" aria-label="Retour aux messages">←</button><span class="chat-who"><b>Conversation</b></span></div>
-      <p class="empty">${esc(cur.failed)}</p>
+      <div class="chat-bar"><button type="button" class="chat-back" id="back" aria-label="Retour aux messages">${COMMU_ICONS.back}</button><span class="chat-who"><b>Conversation</b></span></div>
+      <p class="cm-empty">${esc(cur.failed)}</p>
     </section>`;
     $("#back").onclick = () => openMessages();
     return;
@@ -547,13 +591,13 @@ function drawConversation(scroll = false) {
   let banner = "";
   if (status === "received")
     banner = `<div class="chat-request" role="region" aria-label="Demande de message">
-      <p><b>${esc(p.displayName)}</b> veut t’écrire. Vous n’êtes pas amis : accepte seulement si tu veux discuter avec ce joueur. Il ne sait pas que tu as lu son message.</p>
-      <div class="chat-request-actions"><button type="button" class="primary" id="chat-accept">Accepter</button><button type="button" class="secondary" id="chat-decline">Refuser</button><button type="button" class="secondary friend-block" id="chat-block">Bloquer</button></div>
+      <p><b>${esc(p.displayName)}</b> veut t’écrire.</p>
+      <div class="chat-request-actions"><button type="button" class="cm-button white" id="chat-accept">Accepter</button><button type="button" class="cm-button" id="chat-decline">Refuser</button><button type="button" class="cm-button danger" id="chat-block">Bloquer</button></div>
     </div>`;
   else if (status === "sent")
-    banner = `<p class="chat-info">📨 Demande envoyée. Tu pourras écrire à nouveau quand ${esc(p.displayName)} l’aura acceptée.</p>`;
+    banner = `<p class="chat-info">Demande envoyée</p>`;
   else if (status === "draft-request")
-    banner = `<p class="chat-info">${esc(p.displayName)} n’est pas ton ami : ton premier message sera une <b>demande</b>. Tu pourras écrire à nouveau quand il l’aura acceptée.</p>`;
+    banner = `<p class="chat-info">Ton premier message sera une demande.</p>`;
   const footer =
     status === "received"
       ? ""
@@ -561,17 +605,17 @@ function drawConversation(scroll = false) {
         ? chatComposer(cur)
         : status === "sent"
           ? ""
-          : `<p class="chat-closed">Tu ne peux plus écrire dans cette conversation.</p>`;
+          : `<p class="chat-info">Tu ne peux plus écrire dans cette conversation.</p>`;
   main.innerHTML = `<section class="chat-page" aria-label="Conversation avec ${esc(p.displayName || "")}">
     <div class="chat-bar">
-      <button type="button" class="chat-back" id="back" aria-label="Retour aux messages">←</button>
-      ${profileAvatar(p.displayName, p.avatarCardId, "small")}
-      <span class="chat-who"><b>${esc(p.displayName || "")}</b><small>${p.handle ? "@" + esc(p.handle) : ""}${c?.friends ? " · ami" : ""}</small></span>
-      ${cur.id ? '<button type="button" class="chat-more" id="chat-more" aria-label="Options de la conversation">⋯</button>' : ""}
+      <button type="button" class="chat-back" id="back" aria-label="Retour aux messages">${COMMU_ICONS.back}</button>
+      <button type="button" class="chat-person" id="chat-person"${p.handle ? "" : " disabled"}>${profileAvatar(p.displayName, p.avatarCardId, "small")}
+      <span class="chat-who"><b>${esc(p.displayName || "")}</b><small>${p.handle ? "@" + esc(p.handle) : ""}</small></span></button>
+      ${cur.id ? `<button type="button" class="chat-more" id="chat-more" aria-label="Options de la conversation">${COMMU_ICONS.more}</button>` : ""}
     </div>
-    ${cur.more ? '<button type="button" class="secondary chat-older" id="chat-older">Messages plus anciens</button>' : ""}
+    ${cur.more ? '<button type="button" class="cm-button small chat-older" id="chat-older">Messages plus anciens</button>' : ""}
     <ol class="chat-messages" aria-live="polite">${messageBubbles(cur.messages)}</ol>
-    ${cur.messages.length ? "" : `<p class="note chat-empty">Dis bonjour à ${esc(p.displayName || "ce joueur")} 👋 Tu peux aussi lui envoyer une carte avec 🃏.</p>`}
+    ${cur.messages.length ? "" : `<p class="cm-empty chat-empty">Dis bonjour à ${esc(p.displayName || "ce joueur")} 👋</p>`}
     ${banner}
     ${footer}
   </section>`;
@@ -586,6 +630,8 @@ function drawConversation(scroll = false) {
 function bindConversation(cur) {
   const main = $("#main");
   $("#back").onclick = () => openMessages();
+  if ($("#chat-person") && cur.player?.handle)
+    $("#chat-person").onclick = () => openPlayer(cur.player.handle);
   main
     .querySelectorAll("[data-card]")
     .forEach((b) => (b.onclick = () => cardDetail(b.dataset.card)));
@@ -638,7 +684,7 @@ function bindConversation(cur) {
     $("#chat-decline").onclick = () =>
       confirmConversation(
         "Refuser la demande ?",
-        `Le message de ${cur.player.displayName} disparaît. Il n’est pas prévenu et ne pourra pas t’écrire à nouveau dans cette conversation.`,
+        "",
         "Refuser",
         "remove",
         "Demande refusée.",
@@ -725,13 +771,11 @@ function pickMessageCard() {
   ]
     .map((id) => byCard.get(id))
     .sort((a, b) => (cardTrend(b.id) ?? -1) - (cardTrend(a.id) ?? -1));
-  modal(`<div class="auth-panel messages-card-picker">
-    <h2>Joindre une carte</h2>
-    <input type="search" id="message-card-search" placeholder="Chercher une carte (nom, numéro, extension)" aria-label="Chercher une carte" autocomplete="off">
-    <p class="note" id="message-card-help"></p>
-    <div class="avatar-grid message-card-grid" id="message-card-grid"></div>
-    <div class="profile-actions"><button type="button" class="secondary" id="message-card-cancel">Annuler</button></div>
-  </div>`);
+  commuSheet("Joindre une carte", [], {
+    html: `<label class="cm-search"><span aria-hidden="true">${COMMU_ICONS.search}</span><input type="search" id="message-card-search" placeholder="Nom, numéro, extension" aria-label="Chercher une carte" autocomplete="off"></label>
+    <p class="cm-empty small" id="message-card-help"></p>
+    <div class="cm-card-grid message-card-grid" id="message-card-grid"></div>`,
+  });
   const input = $("#message-card-search"),
     grid = $("#message-card-grid"),
     help = $("#message-card-help");
@@ -740,9 +784,7 @@ function pickMessageCard() {
     let list;
     if (!query) {
       list = owned.slice(0, 60);
-      help.textContent = owned.length
-        ? "Tes cartes, les plus chères d’abord. Cherche pour voir tout le catalogue."
-        : "Cherche une carte dans tout le catalogue.";
+      help.textContent = "";
     } else {
       const search = cardSearch(query);
       list = [];
@@ -764,7 +806,7 @@ function pickMessageCard() {
     grid.innerHTML = list
       .map((c) => {
         const src = avatarSource(c);
-        return `<button type="button" class="avatar-choice message-card-choice" data-pick="${esc(c.id)}" aria-label="${esc(c.name)}, ${esc(c.setName || "")}">${src ? `<img src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-on-error="remove">` : `<span>${esc(c.name)}</span>`}</button>`;
+        return `<button type="button" class="cm-card message-card-choice" data-pick="${esc(c.id)}" aria-label="${esc(c.name)}, ${esc(c.setName || "")}">${src ? `<img src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-on-error="remove">` : `<span>${esc(c.name)}</span>`}</button>`;
       })
       .join("");
     grid.querySelectorAll("[data-pick]").forEach(
@@ -782,74 +824,80 @@ function pickMessageCard() {
     clearTimeout(pending);
     pending = setTimeout(draw, 150);
   };
-  $("#message-card-cancel").onclick = closeModal;
   draw();
   input.focus();
 }
 
-function confirmConversation(title, text, label, action, done) {
+// Confirmation dans un volet (supprimer, refuser, bloquer).
+function confirmConversation(title, _text, label, action, done) {
   const cur = Messages.current;
-  modal(`<div class="auth-panel">
-    <h2>${esc(title)}</h2>
-    <p class="note">${esc(text)}</p>
-    <p class="auth-error" id="chat-confirm-error" role="alert"></p>
-    <div class="profile-actions"><button type="button" class="secondary" id="chat-confirm-cancel">Annuler</button><button type="button" class="primary" id="chat-confirm-ok">${esc(label)}</button></div>
-  </div>`);
-  $("#chat-confirm-cancel").onclick = closeModal;
-  $("#chat-confirm-ok").onclick = async (event) => {
-    event.currentTarget.disabled = true;
-    try {
-      if (!(await Messages.act(action, { id: cur.id })))
-        return (event.currentTarget.disabled = false);
-      closeModal();
-      Messages.current = null;
-      Messages.loadedAt = 0;
-      Messages.data = null;
-      Messages.refreshCounts();
-      if (action === "block") Friends.load();
-      openMessages();
-      toast(done);
-    } catch (e) {
-      $("#chat-confirm-error").textContent = e.message;
-      event.currentTarget.disabled = false;
-    }
-  };
+  commuConfirm(title, label, async () => {
+    if (!(await Messages.act(action, { id: cur.id }))) return false;
+    Messages.current = null;
+    Messages.loadedAt = 0;
+    Messages.data = null;
+    Messages.refreshCounts();
+    if (action === "block") Friends.load();
+    closeModal();
+    openMessages();
+    toast(done);
+  });
 }
 
 function blockConversation() {
   const p = Messages.current.player;
   confirmConversation(
     `Bloquer ${p.displayName} ?`,
-    `Vous ne pourrez plus vous écrire, il ne pourra plus te trouver ni te demander en ami, et cette conversation disparaît. Il n’est pas prévenu. Tu pourras le débloquer dans Mon compte → Amis.`,
+    "",
     "Bloquer",
     "block",
     "Joueur bloqué.",
   );
 }
 
+// ⋯ de la conversation : un volet (maquette).
 function conversationOptions() {
   const cur = Messages.current;
   const p = cur.player;
   const theirs = cur.messages.filter((m) => !m.mine);
-  modal(`<div class="auth-panel friend-options">
-    <div class="profile-preview">${profileAvatar(p.displayName, p.avatarCardId, "big")}<span><b>${esc(p.displayName)}</b><small>${p.handle ? "@" + esc(p.handle) : ""}</small></span></div>
-    ${theirs.length ? '<button type="button" class="secondary" id="chat-option-report">Signaler un message</button>' : ""}
-    <button type="button" class="secondary" id="chat-option-remove">Supprimer la conversation</button>
-    <button type="button" class="secondary friend-block" id="chat-option-block">Bloquer ${esc(p.displayName)}</button>
-    <p class="note">Supprimer efface l’historique pour toi seulement. Bloquer empêche tout message, dans les deux sens.</p>
-  </div>`);
-  if ($("#chat-option-report"))
-    $("#chat-option-report").onclick = () =>
-      reportMessage(theirs[theirs.length - 1].id, true);
-  $("#chat-option-remove").onclick = () =>
-    confirmConversation(
-      "Supprimer la conversation ?",
-      `L’historique est effacé pour toi seulement : ${p.displayName} garde le sien. Si vous vous écrivez à nouveau, la conversation repart de zéro.`,
-      "Supprimer",
-      "remove",
-      "Conversation supprimée.",
-    );
-  $("#chat-option-block").onclick = () => blockConversation();
+  commuSheet(p.displayName, [
+    ...(p.handle
+      ? [
+          {
+            label: "Voir le profil",
+            run: () => openPlayer(p.handle),
+          },
+        ]
+      : []),
+    ...(theirs.length
+      ? [
+          {
+            label: "Signaler",
+            keep: true,
+            run: () => reportMessage(theirs[theirs.length - 1].id, true),
+          },
+        ]
+      : []),
+    {
+      label: "Supprimer la conversation",
+      danger: true,
+      keep: true,
+      run: () =>
+        confirmConversation(
+          "Supprimer la conversation ?",
+          "",
+          "Supprimer",
+          "remove",
+          "Conversation supprimée.",
+        ),
+    },
+    {
+      label: `Bloquer ${p.displayName}`,
+      danger: true,
+      keep: true,
+      run: () => blockConversation(),
+    },
+  ]);
 }
 
 // Signaler un message reçu (motif, et bloquer en même temps si on veut).
@@ -863,30 +911,29 @@ function reportMessage(messageId, pick = false) {
   const shown = (m) =>
     m.text ||
     (m.cardId ? "🃏 " + (byCard.get(m.cardId)?.name || "Une carte") : "");
-  modal(`<form class="auth-panel privacy-form chat-report-form" id="chat-report-form">
-    <h2>Signaler un message</h2>
+  commuSheet("Signaler", [], {
+    html: `<form class="cm-form" id="chat-report-form" novalidate>
     ${
       pick && theirs.length > 1
-        ? `<label for="chat-report-message">Quel message ?</label><select id="chat-report-message">${theirs
+        ? `<label class="cm-field"><span>Message</span><select id="chat-report-message">${theirs
             .map(
               (m) =>
                 `<option value="${esc(m.id)}"${m.id === messageId ? " selected" : ""}>${esc(shown(m).slice(0, 80))}</option>`,
             )
-            .join("")}</select>`
-        : `<blockquote class="chat-report-quote">${esc(shown(cur.messages.find((m) => m.id === messageId) || {}))}</blockquote>`
+            .join("")}</select></label>`
+        : `<blockquote class="cm-quote">${esc(shown(cur.messages.find((m) => m.id === messageId) || {}))}</blockquote>`
     }
-    <div class="privacy-options" role="radiogroup" aria-label="Motif">
+    <div class="cm-choices" role="radiogroup" aria-label="Motif">
       ${MESSAGE_REASONS.map(
-        ([key, label], i) =>
-          `<label class="privacy-option"><input type="radio" name="reason" value="${key}"${i ? "" : " required"}><span><b>${label}</b></span></label>`,
+        ([key, label]) =>
+          `<label class="cm-choice"><input type="radio" name="reason" value="${key}"><span>${label}</span></label>`,
       ).join("")}
     </div>
-    <label class="privacy-value"><input type="checkbox" id="chat-report-block" checked><span><b>Bloquer aussi ${esc(cur.player.displayName)}</b><small>Il ne pourra plus t’écrire. Il n’est pas prévenu.</small></span></label>
-    <p class="note">Le signalement est envoyé à l’équipe DexVault avec une copie du message.</p>
+    <label class="cm-switch"><input type="checkbox" id="chat-report-block" checked><span>Bloquer aussi ${esc(cur.player.displayName)}</span></label>
     <p class="auth-error" id="chat-report-error" role="alert"></p>
-    <div class="profile-actions"><button type="button" class="secondary" id="chat-report-cancel">Annuler</button><button type="submit" class="primary" id="chat-report-send">Signaler</button></div>
-  </form>`);
-  $("#chat-report-cancel").onclick = closeModal;
+    <button type="submit" class="cm-button red wide" id="chat-report-send">Signaler</button>
+  </form>`,
+  });
   $("#chat-report-form").onsubmit = async (event) => {
     event.preventDefault();
     const reason = $("#chat-report-form").reason.value;
@@ -923,46 +970,23 @@ function reportMessage(messageId, pick = false) {
   };
 }
 
-// Fenêtre « Qui peut m'écrire ? » (Mon compte → Confidentialité).
+// « Qui peut m'écrire ? » (☰ Paramètres) : un volet, enregistré au choix.
 async function openMessageSettings() {
   if (!Messages.data) await Messages.load();
   const current = Messages.data?.messagesFrom || "everyone";
   if (Messages.data && !Messages.data.handle)
     return openProfileEditor("handle");
-  modal(`<form class="auth-panel privacy-form" id="message-settings">
-    <h2>Qui peut m’écrire ?</h2>
-    <p class="privacy-soon">Tes messages sont privés. Tu peux toujours bloquer ou signaler un joueur depuis une conversation.</p>
-    <div class="privacy-options" role="radiogroup">
-      ${Object.entries(MESSAGE_SETTINGS)
-        .map(
-          ([key, [label, help]]) =>
-            `<label class="privacy-option"><input type="radio" name="from" value="${key}" ${current === key ? "checked" : ""}><span><b>${label}</b><small>${help}</small></span></label>`,
-        )
-        .join("")}
-    </div>
-    <p class="auth-error" id="message-settings-error" role="alert"></p>
-    <div class="profile-actions">
-      <button class="secondary" id="message-settings-cancel" type="button">Annuler</button>
-      <button class="primary" id="message-settings-submit" type="submit">Enregistrer</button>
-    </div>
-  </form>`);
-  $("#message-settings-cancel").onclick = closeModal;
-  $("#message-settings").onsubmit = async (event) => {
-    event.preventDefault();
-    const submit = $("#message-settings-submit");
-    submit.disabled = true;
-    try {
-      const result = await Messages.act("settings", {
-        messagesFrom: $("#message-settings").from.value,
-      });
-      if (!result) return (submit.disabled = false);
-      if (Messages.data) Messages.data.messagesFrom = result.messagesFrom;
-      closeModal();
-      if (page === "Compte") Account.profile();
-      toast("Réglage des messages enregistré.");
-    } catch (e) {
-      $("#message-settings-error").textContent = e.message;
-      submit.disabled = false;
-    }
-  };
+  commuSheet(
+    "Qui peut m’écrire ?",
+    Object.entries(MESSAGE_SETTINGS).map(([key, [label]]) => ({
+      label,
+      value: current === key ? "✓" : "",
+      run: async () => {
+        const result = await Messages.act("settings", { messagesFrom: key });
+        if (!result) return true;
+        if (Messages.data) Messages.data.messagesFrom = result.messagesFrom;
+        toast("Réglage des messages enregistré.");
+      },
+    })),
+  );
 }
