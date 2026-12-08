@@ -709,3 +709,48 @@ html[data-moment] #toast:not([data-kind="warning"]) .toast-icon {
   background: #22c55e;
   color: #fff;
 }
+
+/* Fiche d'une carte : les commandes dans une grande tuile de verre, cote
+   Cardmarket en bleu, « Partager dans l'Espace Commu » en rouge. */
+html[data-moment] #modal.gallery-dialog .card-detail-controls {
+  margin: 4px 10px 12px;
+  padding: 16px;
+  border: 1.5px solid var(--ds-glass-border);
+  border-radius: 28px;
+  background: var(--ds-glass-sheen), var(--ds-glass-tint);
+  -webkit-backdrop-filter: blur(24px) saturate(140%);
+  backdrop-filter: blur(24px) saturate(140%);
+}
+html[data-moment][data-theme] #modal .card-detail-controls .detail-owned {
+  background: rgb(255 255 255 / 22%);
+  color: #fff;
+  font-weight: 900;
+}
+html[data-moment][data-theme] #modal .card-detail-controls .detail-remove {
+  border: 0;
+  background: rgb(255 255 255 / 22%);
+  color: #fff;
+  font-weight: 900;
+}
+html[data-moment][data-theme] #modal .card-detail-controls .detail-price {
+  border: 0;
+  border-radius: 20px;
+  background: linear-gradient(
+    135deg,
+    rgb(20 99 230 / 80%),
+    rgb(20 60 160 / 70%)
+  );
+}
+html[data-moment][data-theme] #modal .card-detail-controls .detail-share {
+  display: block;
+  width: 100%;
+  min-height: 50px;
+  margin: 0 0 12px;
+  border: 0;
+  border-radius: 18px;
+  background: #d51821;
+  box-shadow: 0 10px 22px -12px #d51821;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 900;
+}

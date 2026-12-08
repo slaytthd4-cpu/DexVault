@@ -29,6 +29,7 @@ async function cardDetail(
       <section class="detail-price" aria-label="Prix Cardmarket">
         <div id="detail-price" aria-live="polite">${priceBlock(c)}</div>
       </section>
+      ${isBulkSelection() || typeof openPostComposer !== "function" ? "" : '<button class="detail-share" id="share-commu" type="button">Partager dans l’Espace Commu</button>'}
       ${isBulkSelection() ? '<button class="primary" id="pickbulk" type="button"></button>' : ""}
       ${choiceButtons("Gérer cette carte", ["Collection", "Souhaits"], tab, "data-detail-tab")}
       <section id="detail-collection" aria-label="Ma collection">
@@ -46,6 +47,13 @@ async function cardDetail(
   );
   $("#gallery-title").focus({ preventScroll: true });
   place?.bind?.();
+  // Partager la carte : la fenêtre Publier de l'Espace Commu, déjà remplie.
+  if ($("#share-commu"))
+    $("#share-commu").onclick = () =>
+      openPostComposer(() => {}, {
+        body: `${owned(id) ? "Nouvelle carte dans ma collection" : "Je cherche cette carte"} : ${c.name} (${c.setName} · ${cardNumber(c)}) !`,
+        cards: [id],
+      });
   activeCard = id;
   const meta = $("#cardmeta");
   function navigate(next) {
@@ -329,9 +337,7 @@ function marketLinks(card) {
       ([key, url, label, brand]) =>
         `<a class="market-link ${key}" href="${esc(url)}" target="_blank" rel="noopener noreferrer" aria-label="${label} (nouvel onglet)">${brand}<svg class="market-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>`,
     )
-    .join(
-      "",
-    )}</div>${card.cm ? '<p class="market-links-note">Cardmarket demande d’être connecté à ton compte.</p>' : ""}</nav>`;
+    .join("")}</div></nav>`;
 }
 
 // Petit rappel dans l'encadré des prix : combien d'exemplaires on possède.
