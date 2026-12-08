@@ -8,6 +8,10 @@ Les fichiers sont séparés par responsabilité. L'écran de connexion charge se
 
 Côté serveur, `server/app.cjs` assemble les routes et sert les pages. `server/http/session.cjs` gère les cookies et la protection des requêtes. Les routes délèguent au service des comptes ou au stockage de la collection. `server/collection-validation.cjs` contrôle la forme et la cohérence des données avant l'écriture. Il distingue les identifiants internes (exemplaire, classeur, liste : lettres, chiffres, `_` et `-`) des références du catalogue (`cardId` des exemplaires, cases, réservations et souhaits), qui acceptent aussi `.`, `!` et la seule séquence `%3F` pour les extensions comme `sv03.5` et les Zarbi `exu-!` / `exu-%3F`. Ce format reste fermé (pas d'espace, de `..`, de barre oblique, de guillemet ni de chevron) ; l'appartenance au catalogue n'est pas vérifiée, pour conserver les anciennes références et les fiches manuelles.
 
+## Page Classeurs
+
+`collection/lists-view.js` (`binderTile`) affiche chaque classeur en tuile aux couleurs de sa couverture (couleur, logo, effet, dos plus sombre à gauche), avec sa valeur, « x / y cartes · n pages » et une barre de remplissage ; deux tuiles par ligne sur téléphone (`.binder-shelf`, une seule pleine largeur s'il n'y a qu'un classeur), plus sur ordinateur. Le nombre de classeurs s'affiche à côté du titre de la barre du haut (`#title[data-count]`, retiré à chaque changement de page dans `navigation.js`) ; le bouton rouge « ＋ Créer un classeur » reste seul à droite.
+
 ## Cartes à ranger
 
 `binders/unfiled.js` affiche sous les classeurs les exemplaires possédés sans classeur, regroupés par carte, sur une seule rangée qu'on fait défiler sur le côté (`.unfiled-rail`, triée par extension puis numéro), comme dans un classeur ouvert. Toucher une de ces cartes ouvre sa fiche. On range une carte uniquement en la glissant depuis le bandeau « Cartes à ranger » d'un classeur ouvert (titre avec le nombre d'exemplaires et bouton « + Ajouter »). Toucher une case vide affiche seulement un rappel dans la petite fenêtre du haut ; les anciens choix de case et de carte ont été retirés.

@@ -830,3 +830,165 @@ html[data-moment][data-theme] .unfiled-rail .unfiled-card strong {
 html[data-moment][data-theme] .unfiled-rail .unfiled-card small {
   font-size: 12px;
 }
+
+/* ---------- Page Classeurs : étagère de couvertures ----------
+   Le nombre de classeurs passe sous le titre de la barre du haut ; le bouton
+   rouge reste seul à droite. Chaque classeur est une tuile aux couleurs de sa
+   couverture (couleur, logo, effet) avec une barre de remplissage, deux par
+   ligne (une seule tuile pleine largeur s'il n'y en a qu'un). */
+html[data-moment] #title[data-count]::after {
+  content: attr(data-count);
+  display: block;
+  margin-top: 1px;
+  color: rgb(255 255 255 / 78%);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-shadow: none;
+}
+html[data-moment][data-theme] body[data-art="classeurs"] #main > .sectionhead {
+  display: flex;
+  justify-content: flex-end;
+}
+html[data-moment][data-theme]
+  body[data-art="classeurs"]
+  #main
+  > .sectionhead
+  > .note {
+  display: none;
+}
+html[data-moment] .binder-shelf {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0 0 var(--ds-space-5);
+}
+html[data-moment] .binder-shelf.single {
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 651px) {
+  html[data-moment] .binder-shelf,
+  html[data-moment] .binder-shelf.single {
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  }
+}
+html[data-moment][data-theme] .binder-shelf > .binder-tile {
+  isolation: isolate;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 168px;
+  margin: 0;
+  padding: 14px 14px 16px;
+  overflow: hidden;
+  border: 1.5px solid var(--ds-glass-border);
+  border-radius: 22px;
+  background: var(--ds-glass-sheen), var(--ds-glass-tint);
+  box-shadow: 0 14px 28px -18px rgb(0 0 0 / 70%);
+  color: #fff;
+  text-align: left;
+  cursor: pointer;
+  -webkit-backdrop-filter: var(--ds-glass-blur);
+  backdrop-filter: var(--ds-glass-blur);
+  transition: transform 0.15s ease;
+}
+html[data-moment][data-theme] .binder-shelf > .binder-tile:active {
+  transform: scale(0.98);
+}
+html[data-moment][data-theme]
+  .binder-shelf
+  > .binder-tile[data-color]:not([data-color="classic"]) {
+  border-color: var(--cover-accent);
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 16%), transparent 40%),
+    linear-gradient(150deg, var(--cover-accent) -50%, var(--cover-tone) 65%);
+}
+/* Le dos du classeur : une bande plus sombre à gauche. */
+html[data-moment][data-theme] .binder-shelf > .binder-tile::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 auto 0 0;
+  width: 9px;
+  background: rgb(0 0 0 / 22%);
+  box-shadow: 1px 0 0 rgb(255 255 255 / 18%);
+  pointer-events: none;
+}
+html[data-moment]
+  .binder-shelf
+  > .binder-tile[data-pattern]:not([data-pattern="plain"])::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+}
+.binder-shelf .binder-tile-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 52px;
+  margin-bottom: auto;
+}
+.binder-shelf .binder-tile .binder-avatar {
+  width: 50px;
+  height: 50px;
+  padding: 4px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 18%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 30%);
+  object-fit: contain;
+}
+html[data-moment][data-theme] .binder-shelf .binder-value {
+  margin: 0;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 28%);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+html[data-moment][data-theme] .binder-shelf .binder-value:empty {
+  display: none;
+}
+.binder-shelf .binder-tile-name {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 16px;
+  font-weight: 900;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 35%);
+}
+.binder-shelf .binder-tile-count {
+  color: rgb(255 255 255 / 82%);
+  font-size: 12px;
+  font-weight: 700;
+}
+.binder-shelf .binder-fill {
+  display: block;
+  height: 6px;
+  margin-top: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 24%);
+}
+.binder-shelf .binder-fill i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #fff;
+}
+html[data-moment] .binder-shelf.single > .binder-tile {
+  min-height: 0;
+}
+html[data-moment] .binder-shelf.single .binder-tile-top {
+  margin-bottom: 6px;
+}
