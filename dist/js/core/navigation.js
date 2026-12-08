@@ -138,6 +138,7 @@ function render() {
     Classeurs: "classeurs",
     Classeur: "classeurs",
     Souhaits: "souhaits",
+    Souhait: "souhaits",
     Compte: "salon",
     Statistiques: "statistiques",
     Badges: "badges",
@@ -161,7 +162,7 @@ function render() {
   const section =
     page === "Classeur" || ["binder-slot", "inventory"].includes(context?.key)
       ? "Classeurs"
-      : context?.key === "wishes"
+      : context?.key === "wishes" || page === "Souhait"
         ? "Souhaits"
         : [
               "Classeurs",
@@ -238,6 +239,7 @@ function render() {
   else if (page === "Modération") moderationView();
   else if (page === "Profil") playerView();
   else if (page === "Classeur") renderBinder();
+  else if (page === "Souhait") renderWishList();
   else collections();
   AndroidBack.sync();
 }

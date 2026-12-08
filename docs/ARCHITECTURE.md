@@ -43,6 +43,13 @@ En-tête sans bande sombre (le décor continue, léger voile en haut) : série e
 
 Les anciens onglets Collection / Souhaits, les tuiles « Ma collection » / « Mes souhaits » et le bouton « Retirer » à côté du nombre ont disparu (demande du propriétaire : moins de choses sous la carte).
 
+## Souhaits
+
+Styles dans `css/souhaits.css` (chargé après `verre.css`, avant `cartes.css`), d'après la maquette validée :
+
+- **Page des listes** (`renderWishLists`, `collection/lists-view.js`) : chaque liste dans une tuile en verre posée sur le décor (éventail de trois cartes, nom, nombre et cartes trouvées, valeur, barre verte des trouvées), deux colonnes sur ordinateur. Dessous, les suggestions (`wishes/suggestions.js`) : sous chaque carte, la même petite tuile en verre que dans une liste (cote + ♡), rien posé sur l'image.
+- **Page d'une liste** (`openList` / `renderWishList`, `wishes/wishes.js`, page `"Souhait"`) : une vraie page sur le décor, plus une fenêtre. En haut ‹ (retour aux listes), les listes en pastilles de verre (la liste ouverte en blanc) et ··· (Renommer / Supprimer la liste). Puis la recherche et le bouton Filtres communs, le nombre de cartes et la valeur de la liste, la mosaïque (3 cartes par ligne sur téléphone) et le bouton rouge « ＋ Ajouter plusieurs cartes ». Rien n'est posé sur les cartes : dessous, une petite tuile en verre avec ✓ vert si la carte est déjà dans la collection, la cote, et le ♥ rouge qui retire la carte de cette liste seulement. Toucher une carte ouvre sa fiche ; à la fermeture, la mosaïque se met à jour.
+
 ## Valeur de la collection
 
 L'écran Statistiques (`stats` dans `collection/collection.js`, valeur dans `collection/value.js`, styles `css/valeur.css`) est organisé de haut en bas : valeur estimée totale (et total dépensé / plus-value si des prix d'achat sont saisis) ; courbe « Évolution de la valeur » avec la variation de la période (la valeur n'est pas répétée) ; quatre chiffres clés (exemplaires, cartes différentes, extensions, classeurs) ; raccourci « Mes doubles » ; « Mes cartes les plus chères » (5, puis « Voir le top 10 ») ; « Mes extensions » (`drawStatsSets`), une seule liste avec logo, progression « possédées / disponibles », barre (dorée si complète) et valeur, les plus précieuses d'abord (6, puis « Voir les N extensions ») ; enfin l'astuce du prix d'achat et la note sur les cotes.
