@@ -1,14 +1,14 @@
 /**
  * Badges, calculés à partir de la collection (rien n'est enregistré : ils
- * suivent les ajouts et les retraits). Trois sortes :
- * - familles à niveaux (bronze, argent, or, diamant) : Collectionneur… ;
- * - un badge par extension commencée : 25 %, 50 %, 75 %, 100 % ;
- * - badges secrets, cachés jusqu'à leur découverte.
- * Médailles dessinées (SVG) selon le niveau. Visibles par soi (Compte → Mes
- * badges) et par ses amis qui voient sa collection. Vitrine : 3 badges
- * choisis, affichés sous le pseudo (profil, champ `showcase`).
- * Un badge gagné pendant un ajout est fêté (CollectionSync.change) : bulle
- * pour bronze et argent, plein écran pour or, diamant et secrets.
+ * suivent les ajouts et les retraits). Deux sortes :
+ * - 8 badges à niveaux (bronze, argent, or, diamant) : Collectionneur… ;
+ * - 5 badges secrets, cachés jusqu'à leur découverte.
+ * Médailles rondes en verre : anneau de la couleur du niveau, dessin au
+ * centre (icônes maison, pas d'emoji). Page en deux onglets (Ma collection,
+ * Secrets) ; toucher un badge ouvre sa fiche avec les 4 niveaux.
+ * Un badge gagné pendant un ajout s'annonce par une petite fenêtre en verre
+ * en haut de l'écran, qui disparaît seule (même chose pour tous les niveaux).
+ * Pas de vitrine de badges sous le pseudo (choix d'Evan, 07/12/2026).
  */
 const BADGE_TIERS = [
   { key: "bronze", label: "Bronze" },
@@ -16,38 +16,60 @@ const BADGE_TIERS = [
   { key: "gold", label: "Or" },
   { key: "diamond", label: "Diamant" },
 ];
-const BADGE_GOALS = ["le bronze", "l’argent", "l’or", "le diamant"];
-const SET_STEPS = [0.25, 0.5, 0.75, 1];
-const SHOWCASE_SIZE = 3;
 
+// Dessins du centre des médailles (traits blancs, grille 24 × 24).
+const BADGE_ICONS = {
+  cards:
+    '<rect x="6" y="4" width="11" height="15" rx="2"/><path d="M9 20h9a2 2 0 0 0 2-2V8"/>',
+  book: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M9 8h6"/>',
+  compass: '<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',
+  trophy:
+    '<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8M10 17h4"/>',
+  spark:
+    '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16v4M17 18h4"/>',
+  binder:
+    '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3v18M3 8h4M3 16h4"/>',
+  coin: '<circle cx="12" cy="12" r="9"/><path d="M15 9.5a3.5 3.5 0 1 0 0 5M8 11h5M8 13h5"/>',
+  heart:
+    '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
+  full: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 3v18M14 3v18"/>',
+  twins:
+    '<rect x="3" y="5" width="8" height="12" rx="1.5"/><rect x="13" y="7" width="8" height="12" rx="1.5"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  gem: '<path d="M6 4h12l3 5-9 11L3 9z"/><path d="M3 9h18M9 4l3 16 3-16"/>',
+  repeat:
+    '<path d="M17 2l3 3-3 3M4 11V9a4 4 0 0 1 4-4h12M7 22l-3-3 3-3M20 13v2a4 4 0 0 1-4 4H4"/>',
+};
+
+// Les identifiants restent ceux de l'ancienne version (fil de l'Espace Commu).
 const BADGE_FAMILIES = [
   {
     id: "collector",
-    icon: "🗂️",
+    icon: "cards",
     name: "Collectionneur",
-    unit: ["carte", "cartes"],
+    unit: ["carte dans la collection", "cartes dans la collection"],
     steps: [50, 250, 1000, 5000],
     metric: "copies",
   },
   {
     id: "encyclopedist",
-    icon: "📖",
-    name: "Encyclopédiste",
+    icon: "book",
+    name: "Pokédex",
     unit: ["carte différente", "cartes différentes"],
     steps: [25, 150, 600, 2500],
     metric: "distinct",
   },
   {
     id: "explorer",
-    icon: "🧭",
-    name: "Explorateur",
+    icon: "compass",
+    name: "Voyageur",
     unit: ["extension commencée", "extensions commencées"],
     steps: [3, 10, 25, 60],
     metric: "started",
   },
   {
     id: "completist",
-    icon: "🏆",
+    icon: "trophy",
     name: "Complétiste",
     unit: ["extension complète", "extensions complètes"],
     steps: [1, 3, 10, 25],
@@ -55,76 +77,73 @@ const BADGE_FAMILIES = [
   },
   {
     id: "hunter",
-    icon: "✨",
+    icon: "spark",
     name: "Chasseur de raretés",
     unit: ["carte spéciale", "cartes spéciales"],
-    hint: "Illustrations rares, cartes dorées et chromatiques",
     steps: [1, 15, 60, 200],
     metric: "special",
   },
   {
     id: "archivist",
-    icon: "📒",
+    icon: "binder",
     name: "Archiviste",
     unit: ["carte rangée", "cartes rangées"],
-    hint: "Cartes rangées dans un classeur",
     steps: [25, 200, 1000, 4000],
     metric: "filed",
   },
   {
     id: "treasurer",
-    icon: "💶",
+    icon: "coin",
     name: "Trésorier",
-    unit: ["", ""],
-    hint: "Valeur estimée de la collection (cote Cardmarket)",
+    unit: ["de valeur estimée", "de valeur estimée"],
     steps: [100, 500, 2500, 10000],
     metric: "value",
   },
   {
-    id: "social",
-    icon: "👥",
-    name: "Sociable",
-    unit: ["ami", "amis"],
-    steps: [1, 5, 15, 30],
-    metric: "friends",
+    id: "wishes",
+    icon: "heart",
+    name: "Vœux exaucés",
+    unit: ["souhait obtenu", "souhaits obtenus"],
+    steps: [1, 10, 50, 200],
+    metric: "wishes",
   },
 ];
 
 const BADGE_SECRETS = [
   {
     id: "perfect",
-    icon: "📘",
+    icon: "full",
     name: "Classeur parfait",
-    hint: "Un classeur entièrement rempli, sans aucune case vide",
+    hint: "Un classeur rempli sans aucune case vide",
     test: (m) => m.perfectBinder,
   },
   {
-    id: "obsessed",
-    icon: "🔁",
-    name: "Obsessionnel",
-    hint: "10 exemplaires de la même carte",
-    test: (m) => m.maxSame >= 10,
-  },
-  {
     id: "twins",
-    icon: "🪞",
+    icon: "twins",
     name: "Jumelles",
     hint: "La même carte en version normale et en Reverse",
     test: (m) => m.bothVersions,
   },
   {
     id: "vintage",
-    icon: "🕰️",
+    icon: "clock",
     name: "Vintage",
     hint: "Une carte d’une extension sortie avant 2003",
     test: (m) => m.vintage,
   },
   {
     id: "nugget",
-    icon: "💰",
+    icon: "gem",
     name: "Pépite",
     hint: "Une carte qui vaut 100 € ou plus",
     test: (m) => m.topValue !== null && m.topValue >= 100,
+  },
+  {
+    id: "obsessed",
+    icon: "repeat",
+    name: "Obsessionnel",
+    hint: "10 exemplaires de la même carte",
+    test: (m) => m.maxSame >= 10,
   },
 ];
 
@@ -133,7 +152,8 @@ const isReverse = (variant) => /reverse/i.test(variant || "");
 /**
  * Chiffres de la collection utiles aux badges.
  * cards : [{ cardId, qty, variant }] ; binders : [{ capacity, filled }] ;
- * filed : cartes rangées ; value, topValue, friends : null si inconnus.
+ * filed : cartes rangées ; wished : cartes des listes de souhaits ;
+ * value, topValue : null si inconnus.
  */
 function badgeMetrics({
   cards,
@@ -141,7 +161,7 @@ function badgeMetrics({
   filed = 0,
   value = null,
   topValue = null,
-  friends = null,
+  wished = null,
 }) {
   const distinct = new Set();
   const perCard = new Map();
@@ -183,8 +203,10 @@ function badgeMetrics({
     special,
     filed,
     value,
-    friends,
     sets,
+    wishes: wished
+      ? [...new Set(wished)].filter((id) => distinct.has(id)).length
+      : null,
     perfectBinder: binders.some(
       (b) => b.capacity > 0 && b.filled >= b.capacity,
     ),
@@ -216,11 +238,13 @@ function myBadgeMetrics(source = state) {
           ...source.cards.map((r) => recordUnitValue(r, priceOf) ?? 0),
         )
       : null,
-    friends: Friends.data ? Friends.data.friends.length : null,
+    wished: (source.wishes || []).flatMap((w) =>
+      (w.entries || []).map((e) => e.cardId).filter(Boolean),
+    ),
   });
 }
 
-// Niveau d'une famille (-1 : aucun) et ce qu'il reste à faire.
+// Niveau d'un badge (-1 : aucun) et ce qu'il reste à faire.
 function badgeLevel(family, metrics) {
   const amount = metrics[family.metric];
   if (amount === null || amount === undefined) return null;
@@ -236,13 +260,11 @@ function badgeLevel(family, metrics) {
   };
 }
 
-// Toutes les entrées : familles, extensions, secrets (clé, niveau, textes).
-function badgeEntries(metrics, { self = true } = {}) {
-  const entries = [];
-  for (const family of BADGE_FAMILIES) {
-    if (!self && family.metric === "friends") continue;
+// Toutes les entrées : badges à niveaux puis secrets.
+function badgeEntries(metrics) {
+  const entries = BADGE_FAMILIES.map((family) => {
     const level = badgeLevel(family, metrics);
-    entries.push({
+    return {
       key: "f:" + family.id,
       kind: "family",
       family,
@@ -250,33 +272,8 @@ function badgeEntries(metrics, { self = true } = {}) {
       name: family.name,
       level,
       tier: level ? level.tier : -1,
-    });
-  }
-  const sets = [...(metrics.sets || [])]
-    .map(([id, have]) => ({ set: bySet.get(id), have }))
-    .filter((x) => x.set?.available)
-    .sort((a, b) => b.have / b.set.available - a.have / a.set.available);
-  for (const { set, have } of sets) {
-    const steps = SET_STEPS.map((s) => Math.ceil(set.available * s));
-    let tier = -1;
-    steps.forEach((step, i) => have >= step && (tier = i));
-    const next = steps[tier + 1] ?? null;
-    const previous = tier >= 0 ? steps[tier] : 0;
-    entries.push({
-      key: "s:" + set.id,
-      kind: "set",
-      set,
-      name: set.name,
-      tier,
-      level: {
-        amount: have,
-        tier,
-        next,
-        progress: next ? (have - previous) / (next - previous) : 1,
-        total: set.available,
-      },
-    });
-  }
+    };
+  });
   for (const secret of BADGE_SECRETS) {
     const found = secret.test(metrics) === true;
     entries.push({
@@ -292,69 +289,47 @@ function badgeEntries(metrics, { self = true } = {}) {
   return entries;
 }
 
-function badgeSummary(metrics, options) {
-  const entries = badgeEntries(metrics, options);
+// Compteur : un point par niveau gagné et par secret découvert.
+function badgeSummary(metrics) {
+  const entries = badgeEntries(metrics);
   const families = entries.filter((e) => e.kind === "family");
+  const secrets = entries.filter((e) => e.kind === "secret" && e.found).length;
   return {
     entries,
     levels: families.map((e) => ({ family: e.family, level: e.level })),
-    earned: families.reduce((n, e) => n + e.tier + 1, 0),
-    total: BADGE_FAMILIES.length * BADGE_TIERS.length,
-    sets: entries.filter((e) => e.kind === "set" && e.tier >= 0).length,
-    secrets: entries.filter((e) => e.kind === "secret" && e.found).length,
+    earned: families.reduce((n, e) => n + e.tier + 1, 0) + secrets,
+    total: BADGE_FAMILIES.length * BADGE_TIERS.length + BADGE_SECRETS.length,
+    secrets,
   };
 }
 
-// « 1 extension commencée », « 3 extensions commencées » (0 et 1 au singulier).
+// « 1 carte rangée », « 3 cartes rangées » (0 et 1 au singulier).
 const badgeUnit = (family, n) => family.unit[n > 1 ? 1 : 0];
 const badgeNumber = (family, n) =>
   family.metric === "value"
     ? historyAxis.format(n)
     : Number(n).toLocaleString("fr-FR");
 
-// Médaille dessinée : disque (bronze), ruban (argent), lauriers (or),
-// pierre taillée (diamant), étoiles (secret), grise si non obtenue.
+// Médaille : anneau métal (bronze, argent, or, diamant), disque de verre
+// bleu nuit, dessin blanc au centre. Grise et « ? » si pas encore gagnée.
 let medalSeq = 0;
 const MEDAL_COLORS = {
-  bronze: ["#ffd2a8", "#c27a3c", "#5a2c0c", "#cd8a4f"],
-  silver: ["#ffffff", "#b9c3cf", "#4f5a66", "#e6edf3"],
-  gold: ["#fff6c4", "#f1b52c", "#7a4e04", "#ffd45c"],
-  diamond: ["#f2feff", "#6fe0ff", "#6c4cff", "#b6f7ff"],
-  secret: ["#f6e2ff", "#b26cff", "#3b1673", "#e2b8ff"],
-  locked: ["#56636f", "#2c3946", "#141d27", "#3d4a56"],
+  bronze: ["#f0b07a", "#a35d2c", "#6e3816"],
+  silver: ["#ffffff", "#b9c4d4", "#6f7c90"],
+  gold: ["#fff1a8", "#f0b623", "#9a6508"],
+  diamond: ["#ffffff", "#9fe4ff", "#3a8fd6"],
+  secret: ["#fff1a8", "#f0b623", "#9a6508"],
+  locked: ["#d7deea", "#8995a8", "#4c5668"],
 };
-function medalFrame(kind) {
+function medalFrame(kind, inner = "") {
   const id = "medal" + ++medalSeq;
-  const [light, mid, dark, rim] = MEDAL_COLORS[kind];
-  const defs = `<defs><radialGradient id="${id}" cx="35%" cy="28%" r="80%"><stop offset="0" stop-color="${light}"/><stop offset=".5" stop-color="${mid}"/><stop offset="1" stop-color="${dark}"/></radialGradient></defs>`;
-  const ribbonColor = {
-    silver: "#2f7be0",
-    gold: "#d6453a",
-    diamond: "#6c4cff",
-    secret: "#8a3fe0",
-  }[kind];
-  const ribbon = ribbonColor
-    ? `<path d="M33 66 23 97l12-6 7 9 7-28Z M67 66l10 31-12-6-7 9-7-28Z" fill="${ribbonColor}"/><path d="M33 66 23 97l12-6 7 9 7-28Z M67 66l10 31-12-6-7 9-7-28Z" fill="#fff" opacity=".18"/>`
-    : "";
-  let laurel = "";
-  if (kind === "gold" || kind === "diamond") {
-    const leaf = kind === "gold" ? "#f1b52c" : "#9ff6ff";
-    // Six feuilles de chaque côté, le long du bas de la médaille.
-    for (let i = 0; i < 6; i++) {
-      const degrees = 78 + i * 19;
-      const angle = (degrees * Math.PI) / 180;
-      for (const side of [-1, 1]) {
-        const x = (50 + side * 45 * Math.sin(angle)).toFixed(1);
-        const y = (50 - 45 * Math.cos(angle)).toFixed(1);
-        laurel += `<ellipse cx="${x}" cy="${y}" rx="6.5" ry="3" fill="${leaf}" stroke="${dark}" stroke-width=".6" transform="rotate(${side * (degrees - 90)} ${x} ${y})"/>`;
-      }
-    }
-  }
-  const body =
+  const [light, mid, dark] = MEDAL_COLORS[kind];
+  const stops =
     kind === "diamond"
-      ? `<polygon points="50,9 85,29 85,71 50,91 15,71 15,29" fill="url(#${id})" stroke="${rim}" stroke-width="3"/><path d="M50 9v82M15 29l70 42M85 29 15 71" stroke="#fff" stroke-width="1" opacity=".3"/><polygon points="50,24 72,37 72,63 50,76 28,63 28,37" fill="none" stroke="#fff" stroke-width="1.2" opacity=".4"/><path d="m88 9 2 5 5 2-5 2-2 5-2-5-5-2 5-2Z m-77 70 1.6 4 4 1.6-4 1.6-1.6 4-1.6-4-4-1.6 4-1.6Z" fill="#fff"/>`
-      : `<circle cx="50" cy="50" r="38" fill="url(#${id})" stroke="${rim}" stroke-width="3.5"${kind === "locked" ? ' stroke-dasharray="5 4"' : ""}/><circle cx="50" cy="50" r="31" fill="none" stroke="${dark}" stroke-width="1.5" opacity=".55"/>${kind === "secret" ? '<path d="m50 4 2.4 5.6 6 .4-4.6 4 1.5 5.9L50 16.7l-5.3 3.2 1.5-5.9-4.6-4 6-.4Z" fill="#f6e2ff"/>' : ""}`;
-  return `<svg class="medal-frame" viewBox="0 0 100 100" aria-hidden="true">${defs}${ribbon}${laurel}${body}</svg>`;
+      ? `<stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="${mid}"/><stop offset=".5" stop-color="#fff"/><stop offset=".75" stop-color="#5fb6f0"/><stop offset="1" stop-color="#fff"/>`
+      : `<stop offset="0" stop-color="${light}"/><stop offset=".55" stop-color="${mid}"/><stop offset="1" stop-color="${dark}"/>`;
+  const ring = `<circle cx="50" cy="50" r="46" fill="url(#${id}r)"/>`;
+  return `<svg class="medal-frame" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="${id}r" x1="0" y1="0" x2="1" y2="1">${stops}</linearGradient><radialGradient id="${id}f" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#2b4a80"/><stop offset="1" stop-color="#0c1a36"/></radialGradient></defs>${kind === "diamond" ? `<g class="medal-shine">${ring}</g>` : ring}<circle cx="50" cy="50" r="36" fill="url(#${id}f)" stroke="rgb(255 255 255 / 35%)" stroke-width="1"/><path d="M22 34a32 32 0 0 1 56 0" fill="none" stroke="rgb(255 255 255 / 35%)" stroke-width="3" stroke-linecap="round"/>${inner}</svg>`;
 }
 
 function medalKind(entry) {
@@ -363,106 +338,105 @@ function medalKind(entry) {
 }
 function badgeMedal(entry, size = "") {
   const kind = medalKind(entry);
-  const face =
-    entry.kind === "set"
-      ? `<span class="medal-face set">${setLogo(entry.set)}</span>`
-      : `<span class="medal-face">${entry.kind === "secret" && !entry.found ? "?" : entry.icon}</span>`;
-  return `<span class="medal ${kind} ${size}${kind === "locked" ? "" : " earned"}" aria-hidden="true">${medalFrame(kind)}${face}</span>`;
+  // Extension complétée (fil de l'Espace Commu) : trophée sur anneau diamant.
+  const icon =
+    BADGE_ICONS[
+      entry.kind === "set"
+        ? "trophy"
+        : entry.family?.icon || entry.secret?.icon || entry.icon
+    ];
+  const hidden = entry.kind === "secret" && !entry.found;
+  const inner =
+    hidden || !icon
+      ? '<text x="50" y="62" text-anchor="middle" font-size="34" font-weight="900" fill="#fff">?</text>'
+      : `<svg x="26" y="26" width="48" height="48" viewBox="0 0 24 24" class="medal-icon">${icon}</svg>`;
+  return `<span class="medal ${kind} ${size}${kind === "locked" ? "" : " earned"}" aria-hidden="true">${medalFrame(kind, inner)}</span>`;
 }
 
-// Texte d'une entrée (nom, niveau, progression).
-function badgeCard(entry, { self, showcase = [] } = {}) {
+// Tuile d'un badge dans la grille (le toucher ouvre sa fiche).
+function badgeTile(entry) {
   const kind = medalKind(entry);
-  const tierLabel =
-    entry.kind === "secret"
-      ? entry.found
-        ? "Secret"
-        : ""
-      : entry.tier >= 0
-        ? BADGE_TIERS[entry.tier].label
-        : "";
-  let detail = "",
-    progress = "";
-  if (entry.kind === "family") {
+  const hidden = entry.kind === "secret" && !entry.found;
+  const name = hidden ? "???" : entry.name;
+  const level =
+    entry.kind === "family" && entry.tier >= 0
+      ? " · " + BADGE_TIERS[entry.tier].label
+      : "";
+  const pips =
+    entry.kind === "family"
+      ? `<span class="badge-pips">${BADGE_TIERS.map((t, i) => `<i class="${t.key}${i <= entry.tier ? " on" : ""}"></i>`).join("")}</span>`
+      : "";
+  return `<button type="button" class="glass badge-tile ${kind}" data-badge="${esc(entry.key)}" aria-label="${esc(name + level)}">
+    ${badgeMedal(entry)}<span class="badge-name">${esc(name)}</span>${pips}
+  </button>`;
+}
+
+const BADGE_TABS = [
+  ["family", "Ma collection"],
+  ["secret", "Secrets"],
+];
+// Grille des badges. Avec tab : un seul onglet (ma page) ; sans : les deux
+// parties l'une sous l'autre (collection d'un ami).
+function badgeGrid(metrics, { tab = null } = {}) {
+  const entries = badgeEntries(metrics);
+  const grid = (kind) =>
+    `<div class="badge-grid">${entries
+      .filter((e) => e.kind === kind)
+      .map(badgeTile)
+      .join("")}</div>`;
+  BadgeSheet.metrics = metrics;
+  if (tab) return grid(tab);
+  return BADGE_TABS.map(
+    ([kind, label]) => `<h3 class="badge-section">${label}</h3>${grid(kind)}`,
+  ).join("");
+}
+
+// Fiche d'un badge : médaille, niveau atteint et les 4 niveaux.
+const BadgeSheet = {
+  metrics: null,
+  open(key) {
+    const entry = badgeEntries(this.metrics || myBadgeMetrics()).find(
+      (e) => e.key === key,
+    );
+    if (!entry) return;
+    if (entry.kind === "secret") {
+      modal(`<div class="badge-sheet">${badgeMedal(entry, "huge")}
+        <h2>${esc(entry.found ? entry.name : "Badge secret")}</h2>
+        <p class="badge-sheet-now">${esc(entry.found ? entry.secret.hint : "???")}</p></div>`);
+      return;
+    }
     const f = entry.family,
       level = entry.level;
-    if (!level)
-      detail =
-        f.metric === "value"
-          ? self
-            ? "Valeur en cours de calcul…"
-            : "Valeur privée"
-          : "Indisponible";
-    else {
-      detail = `${f.hint ? f.hint + " · " : ""}${badgeNumber(f, level.amount)} ${badgeUnit(f, level.amount)}`;
-      progress = level.next
-        ? `<span class="badge-bar"><i style="width:${Math.round(level.progress * 100)}%"></i></span><small class="badge-next">${badgeNumber(f, level.next)} ${badgeUnit(f, level.next)} pour ${BADGE_GOALS[entry.tier + 1]}</small>`
-        : '<small class="badge-next max">Niveau maximum atteint 💎</small>';
-    }
-  } else if (entry.kind === "set") {
-    const l = entry.level;
-    detail = `${l.amount} / ${l.total} cartes · ${Math.floor((l.amount / l.total) * 100)} %`;
-    progress = l.next
-      ? `<span class="badge-bar"><i style="width:${Math.round(l.progress * 100)}%"></i></span><small class="badge-next">${l.next} cartes (${SET_STEPS[entry.tier + 1] * 100} %) pour ${BADGE_GOALS[entry.tier + 1]}</small>`
-      : '<small class="badge-next max">Extension complète 💎</small>';
-  } else {
-    detail = entry.found
-      ? entry.secret.hint
-      : "Badge secret : continue ta collection pour le découvrir";
-  }
-  const steps =
-    entry.kind === "secret"
-      ? ""
-      : `<span class="badge-steps">${BADGE_TIERS.map((t, i) => `<i class="${t.key}${i <= entry.tier ? " on" : ""}"></i>`).join("")}</span>`;
-  const pinned = showcase.includes(entry.key);
-  const canPin = self && kind !== "locked";
-  return `<div class="badge-card ${kind}${kind === "locked" ? "" : " earned"}">
-    ${badgeMedal(entry)}
-    <span class="badge-text">
-      <b>${esc(entry.kind === "secret" && !entry.found ? "???" : entry.name)}${tierLabel ? ` <em>${tierLabel}</em>` : ""}</b>
-      <small>${esc(detail)}</small>
-      ${progress}${steps}
-    </span>
-    ${canPin ? `<button type="button" class="badge-pin" data-pin="${esc(entry.key)}" aria-pressed="${pinned}" aria-label="${pinned ? "Retirer de" : "Mettre dans"} ma vitrine">${pinned ? "★" : "☆"}</button>` : ""}
-  </div>`;
-}
-
-// Grille complète (page Mes badges, ou onglet Badges d'un ami).
-function badgeGrid(metrics, { self = true, showcase = [] } = {}) {
-  const entries = badgeEntries(metrics, { self });
-  const part = (kind) => entries.filter((e) => e.kind === kind);
-  const sets = part("set");
-  const secrets = part("secret");
-  return `<h3 class="badge-section">Niveaux</h3>
-    <div class="badge-grid">${part("family")
-      .map((e) => badgeCard(e, { self, showcase }))
-      .join("")}</div>
-    ${sets.length ? `<h3 class="badge-section">Extensions <small>${sets.filter((e) => e.tier >= 0).length} / ${sets.length}</small></h3><div class="badge-grid">${sets.map((e) => badgeCard(e, { self, showcase })).join("")}</div>` : ""}
-    <h3 class="badge-section">Secrets <small>${secrets.filter((e) => e.found).length} / ${secrets.length}</small></h3>
-    <div class="badge-grid">${secrets.map((e) => badgeCard(e, { self, showcase })).join("")}</div>`;
-}
-
-// Vitrine : les badges choisis (et encore obtenus), sous le pseudo.
-function badgeShowcase(metrics, keys = [], { self = true } = {}) {
-  const byKey = new Map(badgeEntries(metrics, { self }).map((e) => [e.key, e]));
-  const shown = keys
-    .map((k) => byKey.get(k))
-    .filter((e) => e && medalKind(e) !== "locked");
-  if (!shown.length) return "";
-  return `<span class="badge-showcase" aria-label="Vitrine de badges">${shown
-    .map(
-      (e) =>
-        `<span class="badge-showcase-item" title="${esc(e.name)}">${badgeMedal(e, "small")}</span>`,
-    )
-    .join("")}</span>`;
-}
+    const now = !level
+      ? "—"
+      : `${entry.tier >= 0 ? BADGE_TIERS[entry.tier].label + " · " : ""}${badgeNumber(f, level.amount)} ${badgeUnit(f, level.amount)}`;
+    const bar =
+      level?.next != null
+        ? `<span class="badge-bar"><i style="width:${Math.round(Math.min(1, level.amount / level.next) * 100)}%"></i></span>`
+        : "";
+    const steps = f.steps
+      .map(
+        (step, i) =>
+          `<li class="${i <= entry.tier ? "done" : ""}${i === entry.tier + 1 ? " next" : ""}">${badgeMedal({ ...entry, tier: i <= entry.tier ? i : -1 }, "small")}<span>${BADGE_TIERS[i].label} · ${badgeNumber(f, step)} ${badgeUnit(f, step)}</span><b aria-label="${i <= entry.tier ? "Gagné" : ""}">${i <= entry.tier ? "✓" : ""}</b></li>`,
+      )
+      .join("");
+    modal(`<div class="badge-sheet">${badgeMedal(entry, "huge")}
+      <h2>${esc(entry.name)}</h2>
+      <p class="badge-sheet-now">${esc(now)}</p>${bar}
+      <ol class="badge-levels">${steps}</ol></div>`);
+  },
+};
+document.addEventListener("click", (event) => {
+  const tile = event.target.closest?.("[data-badge]");
+  if (tile) BadgeSheet.open(tile.dataset.badge);
+});
 
 // Rappel sur l'accueil quand un niveau est tout proche.
 function badgeNudge(metrics) {
   let best = null;
   for (const e of badgeEntries(metrics)) {
-    if (e.kind === "secret" || !e.level?.next) continue;
-    if (e.kind === "family" && e.family.metric === "value") continue;
+    if (e.kind !== "family" || !e.level?.next) continue;
+    if (e.family.metric === "value") continue;
     const left = e.level.next - e.level.amount;
     // Seulement si c'est bien commencé et vraiment tout proche.
     if (e.level.amount <= 0 || left <= 0) continue;
@@ -471,12 +445,8 @@ function badgeNudge(metrics) {
   }
   if (!best) return "";
   const { e, left } = best;
-  const what =
-    e.kind === "family"
-      ? `${left} ${badgeUnit(e.family, left)}`
-      : `${left} carte${left > 1 ? "s" : ""}`;
   const goal = BADGE_TIERS[e.tier + 1].label;
-  return `<button type="button" class="badge-nudge" id="badge-nudge">${badgeMedal({ ...e, tier: e.tier + 1 }, "small")}<span><b>Plus que ${what} !</b><small>pour ${esc(e.name)} · ${goal}</small></span><i aria-hidden="true">›</i></button>`;
+  return `<button type="button" class="badge-nudge glass" id="badge-nudge">${badgeMedal({ ...e, tier: e.tier + 1 }, "small")}<span><b>Plus que ${left} ${badgeUnit(e.family, left)} !</b><small>${esc(e.name)} · ${goal}</small></span><i aria-hidden="true">›</i></button>`;
 }
 function drawBadgeNudge(after) {
   if (!after || !ready) return;
@@ -487,54 +457,38 @@ function drawBadgeNudge(after) {
   $("#badge-nudge").onclick = () => go("Badges");
 }
 
+let badgesTab = "family";
 function badgesView() {
   const ids = state.cards.filter((r) => r.cardId).map((r) => r.cardId);
   const draw = () => {
     if (page !== "Badges") return;
     const metrics = myBadgeMetrics();
-    const showcase = PlayerProfile.data?.showcase || [];
-    const { earned, total, sets, secrets } = badgeSummary(metrics);
+    const { earned, total } = badgeSummary(metrics);
     $("#main").innerHTML = `<section class="badges-page">
-      <div class="catalog-selection-tools"><button class="back" id="back" type="button">← Mon compte</button></div>
-      <div class="badges-hero">
-        <span class="badges-hero-count"><b>${earned}</b> / ${total} niveaux</span>
-        <span>${sets} extension${sets > 1 ? "s" : ""} récompensée${sets > 1 ? "s" : ""} · ${secrets} secret${secrets > 1 ? "s" : ""} découvert${secrets > 1 ? "s" : ""}</span>
-        <span class="badges-hero-showcase">${badgeShowcase(metrics, showcase) || "<small>Touche ☆ sur un badge obtenu pour le mettre dans ta vitrine (3 au plus) : il s’affiche sous ton pseudo, aussi pour tes amis.</small>"}</span>
+      <div class="glass badges-hero">
+        <button class="back badges-back" id="back" type="button" aria-label="Retour à mon compte"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+        <span class="badges-ring" style="--p:${Math.round((earned / total) * 100)}%" role="img" aria-label="${earned} badges gagnés sur ${total}"><b>${earned}</b><small>/ ${total}</small></span>
       </div>
-      ${badgeGrid(metrics, { self: true, showcase })}
-      <p class="note">Les badges sont calculés à partir de ta collection : ils suivent tes ajouts et tes retraits. Tes amis les voient s’ils peuvent voir ta collection.</p>
+      <div class="glass badges-tabs" role="tablist">${BADGE_TABS.map(
+        ([kind, label]) =>
+          `<button type="button" role="tab" data-badges-tab="${kind}" aria-selected="${kind === badgesTab}">${label}</button>`,
+      ).join("")}</div>
+      <div role="tabpanel">${badgeGrid(metrics, { tab: badgesTab })}</div>
     </section>`;
     $("#back").onclick = () => go("Compte");
-    document.querySelectorAll("[data-pin]").forEach(
+    document.querySelectorAll("[data-badges-tab]").forEach(
       (b) =>
-        (b.onclick = async () => {
-          const key = b.dataset.pin;
-          const current = [...(PlayerProfile.data?.showcase || [])];
-          const next = current.includes(key)
-            ? current.filter((k) => k !== key)
-            : [...current, key];
-          if (next.length > SHOWCASE_SIZE)
-            return toast(
-              "Ta vitrine contient déjà 3 badges : retire-en un d’abord.",
-              "warning",
-            );
-          b.disabled = true;
-          try {
-            if (await PlayerProfile.save({ showcase: next })) draw();
-          } catch (e) {
-            toast(e.message, "warning");
-          }
-          b.disabled = false;
+        (b.onclick = () => {
+          badgesTab = b.dataset.badgesTab;
+          draw();
         }),
     );
   };
   draw();
-  if (!PlayerProfile.data) PlayerProfile.load().then(draw);
-  if (!Friends.data) Friends.load().then(draw);
   loadMarketPrices(ids).then(draw);
 }
 
-// Fête ce qu'une modification de la collection a fait gagner.
+// Annonce ce qu'une modification de la collection a fait gagner.
 const Badges = {
   celebrateNew(previous) {
     try {
@@ -554,54 +508,26 @@ const Badges = {
   },
 };
 
-const tierTitle = (entry) =>
-  entry.kind === "secret"
-    ? "Badge secret découvert !"
-    : `Badge ${BADGE_TIERS[entry.tier].label.toLowerCase()} débloqué !`;
-
+// Petite fenêtre en verre en haut de l'écran, pour tous les badges.
 function showBadgeUnlock(entry, count) {
-  document.querySelector(".badge-unlock, .badge-celebration")?.remove();
-  const big = entry.kind === "secret" || entry.tier >= 2;
-  navigator.vibrate?.(big ? [40, 60, 40, 60, 80] : [30, 50, 30]);
+  document.querySelector(".badge-unlock")?.remove();
+  navigator.vibrate?.([30, 50, 30]);
   const host =
     [...document.querySelectorAll("dialog[open]")].pop() || document.body;
-  if (big) {
-    const layer = document.createElement("div");
-    layer.className = "badge-celebration " + medalKind(entry);
-    layer.setAttribute("role", "dialog");
-    layer.setAttribute("aria-label", tierTitle(entry));
-    layer.innerHTML = `<div class="badge-celebration-rays" aria-hidden="true"></div>
-      <div class="badge-celebration-confetti" aria-hidden="true">${"<i></i>".repeat(36)}</div>
-      <div class="badge-celebration-box">
-        ${badgeMedal(entry, "huge")}
-        <small>${tierTitle(entry)}</small>
-        <b>${esc(entry.name)}</b>
-        <span>${esc(entry.kind === "secret" ? entry.secret.hint : entry.kind === "set" ? `${Math.round(SET_STEPS[entry.tier] * 100)} % de l’extension` : entry.family.name + " · " + BADGE_TIERS[entry.tier].label)}${count > 1 ? ` · et ${count - 1} autre${count > 2 ? "s" : ""}` : ""}</span>
-        <button type="button" class="primary" data-go>Voir mes badges</button>
-        <button type="button" class="secondary" data-close>Continuer</button>
-      </div>`;
-    const close = () => layer.remove();
-    layer.querySelector("[data-close]").onclick = close;
-    layer.querySelector("[data-go]").onclick = () => {
-      close();
-      closeModal?.();
-      go("Badges");
-    };
-    layer.onclick = (event) => event.target === layer && close();
-    host.append(layer);
-    layer.querySelector("[data-go]").focus();
-    return;
-  }
   const box = document.createElement("button");
   box.type = "button";
-  box.className = "badge-unlock " + medalKind(entry);
+  box.className = "badge-unlock";
   box.setAttribute("role", "status");
-  box.innerHTML = `${badgeMedal(entry, "big")}<span><small>${tierTitle(entry)}</small><b>${esc(entry.name)}${entry.kind === "family" ? " · " + BADGE_TIERS[entry.tier].label : ""}</b>${count > 1 ? `<small>et ${count - 1} autre${count > 2 ? "s" : ""}</small>` : ""}</span><span class="badge-unlock-sparks" aria-hidden="true">${"<i></i>".repeat(10)}</span>`;
+  const name =
+    entry.name +
+    (entry.kind === "family" ? " · " + BADGE_TIERS[entry.tier].label : "");
+  box.innerHTML = `${badgeMedal(entry, "small")}<span><b>Nouveau badge !</b><small>${esc(name)}${count > 1 ? ` · et ${count - 1} autre${count > 2 ? "s" : ""}` : ""}</small></span>`;
   box.onclick = () => {
     box.remove();
+    closeModal?.();
     go("Badges");
   };
   host.append(box);
-  setTimeout(() => box.classList.add("leaving"), 4200);
-  setTimeout(() => box.remove(), 4700);
+  setTimeout(() => box.classList.add("leaving"), 3000);
+  setTimeout(() => box.remove(), 3400);
 }

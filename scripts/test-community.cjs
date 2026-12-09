@@ -15,6 +15,16 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
     assert.deepEqual(actual, expected, label);
     checks++;
   };
+  // Badge « Vœux exaucés » partagé ; « Sociable » jamais.
+  const { badgeKey } = require("../server/community.cjs");
+  check(
+    [
+      badgeKey({ key: "f:wishes", tier: 0 }),
+      badgeKey({ key: "f:social", tier: 0 }),
+    ],
+    ["f:wishes:0", null],
+    "Vœux exaucés partagé, Sociable ignoré",
+  );
   try {
     for (const file of ["001_initial.sql", "002_auth.sql"])
       await db.exec(read(file));

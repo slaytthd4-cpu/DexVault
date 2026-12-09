@@ -159,30 +159,32 @@ Le [plan Explorer](COMMUNAUTE.md#brique-4--explorer) décrit l’onglet de la Co
 
 ## Badges
 
-`dist/js/collection/badges.js` (styles `css/badges.css`), **calculés à partir de la collection** (rien n'est enregistré, sauf la vitrine) : ajouter ou retirer des cartes fait suivre les badges. Trois sortes :
+`dist/js/collection/badges.js` (styles `css/badges.css`), **calculés à partir de la collection** (rien n'est enregistré) : ajouter ou retirer des cartes fait suivre les badges. Refaits de zéro le 7 décembre 2026 avec le propriétaire (maquette validée). Deux sortes, 37 points en tout :
 
-1. **Familles à niveaux** (bronze, argent, or, diamant) :
+1. **8 badges à niveaux** (Bronze, Argent, Or, Diamant). Les identifiants internes n'ont pas changé (fil de l'Espace Commu) :
 
-   | Famille             | Mesure                              | Bronze / Argent / Or / Diamant |
-   | ------------------- | ----------------------------------- | ------------------------------ |
-   | Collectionneur      | exemplaires                         | 50 / 250 / 1 000 / 5 000       |
-   | Encyclopédiste      | cartes différentes                  | 25 / 150 / 600 / 2 500         |
-   | Explorateur         | extensions commencées               | 3 / 10 / 25 / 60               |
-   | Complétiste         | extensions complètes                | 1 / 3 / 10 / 25                |
-   | Chasseur de raretés | illustrations, dorées, chromatiques | 1 / 15 / 60 / 200              |
-   | Archiviste          | cartes rangées dans un classeur     | 25 / 200 / 1 000 / 4 000       |
-   | Trésorier           | valeur estimée (€)                  | 100 / 500 / 2 500 / 10 000     |
-   | Sociable            | amis                                | 1 / 5 / 15 / 30                |
+   | Badge (id)                   | Mesure                                  | Bronze / Argent / Or / Diamant |
+   | ---------------------------- | --------------------------------------- | ------------------------------ |
+   | Collectionneur (collector)   | exemplaires                             | 50 / 250 / 1 000 / 5 000       |
+   | Pokédex (encyclopedist)      | cartes différentes                      | 25 / 150 / 600 / 2 500         |
+   | Voyageur (explorer)          | extensions commencées                   | 3 / 10 / 25 / 60               |
+   | Complétiste (completist)     | extensions complètes                    | 1 / 3 / 10 / 25                |
+   | Chasseur de raretés (hunter) | illustrations, dorées, chromatiques     | 1 / 15 / 60 / 200              |
+   | Archiviste (archivist)       | cartes rangées dans un classeur         | 25 / 200 / 1 000 / 4 000       |
+   | Trésorier (treasurer)        | valeur estimée (€)                      | 100 / 500 / 2 500 / 10 000     |
+   | Vœux exaucés (wishes)        | cartes des listes de souhaits possédées | 1 / 10 / 50 / 200              |
 
-2. **Un badge par extension commencée**, avec son logo : 25 %, 50 %, 75 %, 100 % des cartes (arrondi au-dessus).
-3. **Badges secrets** (« ??? » tant qu'ils ne sont pas découverts) : Classeur parfait (un classeur sans case vide), Obsessionnel (10 exemplaires d'une carte), Jumelles (une carte en normale et en Reverse), Vintage (une carte d'avant 2003), Pépite (une carte à 100 € ou plus).
+2. **5 badges secrets** (« ??? » tant qu'ils ne sont pas découverts) : Classeur parfait (un classeur sans case vide), Obsessionnel (10 exemplaires d'une carte), Jumelles (une carte en normale et en Reverse), Vintage (une carte d'avant 2003), Pépite (une carte à 100 € ou plus).
 
-- **Médailles dessinées** (`medalFrame`, SVG) : disque bronze ; argent avec ruban ; or avec ruban et lauriers ; diamant en pierre taillée avec étincelles ; secret violet avec étoile ; grise en pointillés si non obtenue. Un reflet passe sur les médailles obtenues.
-- **Compte** : encart « 🏅 Mes badges » → page « Mes badges » (sections Niveaux, Extensions, Secrets, progression vers le niveau suivant).
-- **Vitrine** : ☆ sur un badge obtenu pour l'épingler (3 au plus), affichée sous le pseudo sur Compte et dans la collection vue par les amis. Enregistrée dans le profil (`showcase`, migration 011) ; un badge qui n'est plus obtenu disparaît de la vitrine.
-- **Ami** : vitrine sous son pseudo et onglet « Badges » (seulement s'il a ouvert sa collection ; Trésorier et Pépite seulement s'il montre sa valeur ; jamais Sociable).
+Retirés à la demande du propriétaire : badges par extension (25 à 100 %), Sociable (amis), badges de l'Espace Commu, vitrine de badges sous le pseudo, fête en plein écran. La colonne `showcase` du profil (migration 011) et son API restent en base mais ne sont plus affichées.
+
+- **Médailles** (`badgeMedal`, SVG) : anneau métal de la couleur du niveau (le diamant est un anneau de cristal qui scintille), disque de verre bleu nuit, dessin blanc au centre (`BADGE_ICONS`, dessins maison, pas d'emoji). Grise si pas encore gagnée ; « ? » pour un secret caché.
+- **Page « Mes badges »** (Compte → Mes badges, décor salle des trophées) : tuile de verre avec retour et anneau de progression (points gagnés / 37), deux onglets **Ma collection** et **Secrets**, grille de tuiles (médaille, nom, 4 petits traits de niveau). Aucun texte d'explication.
+- **Fiche d'un badge** (`BadgeSheet`, fenêtre habituelle) : grande médaille, niveau et compte actuels, barre vers le niveau suivant, les 4 niveaux avec leur seuil (✓ si gagné, cadre jaune pour le prochain). Un clic sur n'importe quel `[data-badge]` l'ouvre.
+- **Ami** : onglet « Badges » de sa collection (les deux parties l'une sous l'autre ; Trésorier et Pépite seulement s'il montre sa valeur).
 - **Accueil** : rappel « Plus que N … ! » quand un niveau est tout proche (déjà commencé, 90 % du chemin ou 2 au plus) ; un appui ouvre « Mes badges ».
-- **Déblocage** (`CollectionSync.change` → `Badges.celebrateNew`), après la bulle d'ajout de carte : bulle dorée pour bronze et argent ; **plein écran** (rayons, confettis, médaille qui arrive en tournant, « Voir mes badges ») pour l'or, le diamant et les secrets.
+- **Badge gagné** (`CollectionSync.change` → `Badges.celebrateNew`), après la bulle d'ajout de carte : **la même petite fenêtre en verre en haut de l'écran** pour tous les niveaux et les secrets (« Nouveau badge ! », nom et niveau), qui disparaît seule après 3 s ; un appui ouvre « Mes badges ».
+- **Fil de l'Espace Commu** : nouveaux niveaux, secrets et extensions complétées (calculées à part, `metrics.sets`) sont toujours partagés.
 
 Test : `scripts/test-badges.cjs`.
 
