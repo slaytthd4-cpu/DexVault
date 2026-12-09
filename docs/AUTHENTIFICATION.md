@@ -36,7 +36,7 @@ Le rôle PostgreSQL lit et écrit les champs nécessaires aux comptes et les tab
 | ------- | ----------------------------- | ---------------------------------------------------------------- |
 | GET     | `/api/auth/session`           | Identité actuelle, token anti-CSRF et disponibilité des e-mails  |
 | POST    | `/api/auth/register`          | Inscription et ouverture d'une nouvelle session                  |
-| POST    | `/api/auth/login`             | Connexion et renouvellement de session                           |
+| POST    | `/api/auth/login`             | Connexion (e-mail ou pseudo) et renouvellement de session        |
 | POST    | `/api/auth/logout`            | Révocation de la session courante                                |
 | POST    | `/api/auth/forgot`            | Demande d'un lien de récupération, réponse générique             |
 | POST    | `/api/auth/reset`             | Changement du mot de passe avec un lien valide                   |
@@ -68,7 +68,7 @@ La configuration du panneau et les fichiers privés restent hors Git et hors `di
 
 ## E-mails et limites de cette version
 
-Les e-mails (`server/emails.cjs`) ont une version HTML aux couleurs de DexVault, avec un gros bouton, aucune image externe et une mise en page compatible Gmail, Outlook et Apple Mail, plus une version texte de secours. Test : `scripts/test-emails.cjs`. Sur la page de connexion, « Mot de passe oublié ? » est placé sous le champ du mot de passe ; il n'apparaît que si l'envoi d'e-mails est actif.
+Les e-mails (`server/emails.cjs`) ont une version HTML aux couleurs de DexVault, avec un gros bouton, aucune image externe et une mise en page compatible Gmail, Outlook et Apple Mail, plus une version texte de secours. Test : `scripts/test-emails.cjs`. Sur la page de connexion, « Mot de passe oublié ? » (en jaune) est placé sous le champ du mot de passe. Sans envoi d'e-mails (site d'essai, aperçu local), l'écran « Mot de passe oublié » l'annonce dans un bloc rouge au lieu d'envoyer.
 
 Sur le site en ligne, l'envoi d'e-mails est configuré et la récupération par e-mail est opérationnelle (confirmé par le propriétaire le 21 novembre 2026). Sans SMTP configuré (par exemple en aperçu local), l'inscription/connexion fonctionnent mais les comptes restent non vérifiés. Le profil le signale et la récupération par e-mail n'est pas proposée. Pour l'activer, compléter les variables SMTP du modèle `server/.env.example` avec une boîte autorisée et un expéditeur valide, puis tester la réception réelle avant l'ouverture à d'autres personnes.
 
@@ -76,9 +76,18 @@ Un échec de remise d'un e-mail ne révèle pas l'existence d'un compte dans le 
 
 Les collections du navigateur ne sont pas chiffrées sur le poste : la séparation par compte évite les mélanges dans l'interface, mais ne protège pas contre une personne ayant accès aux outils du navigateur ou au profil système.
 
+## Écrans de connexion (maquette DexVault)
+
+`dist/index.html` + `dist/js/core/auth-page.js` + `dist/css/connexion.css`, sur le décor du hall (`hall.webp`, `hall-nuit.webp` la nuit) : en haut un bouton rond ‹ et le titre, puis les champs dans une tuile de verre (champs clairs, texte bleu foncé), un bloc rouge pour les erreurs (les formulaires sont en `novalidate` : plus de bulles du navigateur), puis les gros boutons (blanc, rouge DexVault pour « Créer mon compte », verre pour « Renvoyer l'e-mail »). Les confirmations passent par la petite fenêtre en haut (`#toast`) : compte supprimé, compte créé, e-mail renvoyé au parent. Pas de petit texte d'explication.
+
+- **Se connecter** : « E-mail ou pseudo » (avec ou sans @, sans casse ; migration 035 `myvault.login_user_by_handle`, qui rend seulement l'identifiant du compte, sans rien lire du profil). Mêmes limites de tentatives qu'avec l'adresse ; erreur unique « E-mail, pseudo ou mot de passe incorrect. ». « Pas encore de compte ? Créer un compte » dessous.
+- **Mot de passe oublié** : « Ton e-mail » → écran ✉️ « Lien envoyé ! » avec l'adresse tapée et « Retour à la connexion ».
+- **Moins de 13 ans** : écran 🎂 « Encore un peu de patience ! ». **13–14 ans** : écran 👨‍👩‍👧 « Plus qu'une étape ! » (adresse du parent quand on vient de la taper), « Renvoyer l'e-mail », « Mon parent a accepté ✓ », « Se déconnecter ».
+- **Liens des e-mails** (nouveau mot de passe, confirmer l'adresse, accord du parent) : mêmes tuiles, puis un écran de message (🔑, ✅, 🎉).
+
 ## Âge à l'inscription (migration 021)
 
-L'inscription se fait en étapes (`dist/js/core/auth-page.js`) : date de naissance, e-mail d'un parent avant 15 ans, e-mail + mot de passe (8 caractères minimum) + accord de la politique de confidentialité, puis pseudo. Le serveur vérifie tout de nouveau :
+L'inscription se fait en trois étapes (`dist/js/core/auth-page.js`) : date de naissance ; e-mail + mot de passe (8 caractères minimum), e-mail d'un parent avant 15 ans (dans la même tuile, sous « Accord d'un parent »), « Rester connecté » et accord de la politique de confidentialité ; puis pseudo. Le serveur vérifie tout de nouveau :
 
 - moins de 13 ans : refus (403), aucun compte créé ;
 - 13 et 14 ans : l'adresse d'un parent est obligatoire (différente de celle du compte). Le compte est créé mais reste **en attente** (`parentPending`) : toutes les routes `/api/…` sauf `/api/auth/…` répondent 403 (`requireParentConsent` dans `server/http/session.cjs`) et l'appli affiche l'écran « Plus qu'une étape ! » (renvoyer l'e-mail, se déconnecter). Le parent reçoit un lien valable 7 jours (`purpose = 'parent'`) qui active le compte ;

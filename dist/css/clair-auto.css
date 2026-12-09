@@ -1599,28 +1599,84 @@ html[data-theme="clair"] .auth-invite {
 html[data-theme="clair"] #pseudo-help.bad {
   color: #a5130d;
 }
-html[data-theme="clair"][data-moment] .auth-shell {
+html[data-theme="clair"][data-moment][data-theme] .auth-shell {
   color: #141d34;
 }
-html[data-theme="clair"][data-moment] .auth-brand .auth-ball {
-  filter: drop-shadow(0 6px 10px #13204a28);
+html[data-theme="clair"][data-moment] .auth-back {
+  background: #7e8eb438;
 }
-html[data-theme="clair"][data-moment] .auth-page h1,
-html[data-theme="clair"][data-moment] .auth-page .note {
+html[data-theme="clair"][data-moment] .auth-page h1 {
   color: #141d34;
 }
-html[data-theme="clair"][data-moment] .auth-page .auth-link {
+html[data-theme="clair"][data-moment]
+  .auth-page
+  #auth-form
+  :is(.auth-field > span, .auth-field > label) {
+  color: #141d34;
+}
+html[data-theme="clair"][data-moment] .auth-card-title {
+  color: #141d34;
+}
+html[data-theme="clair"][data-moment] .auth-card-text {
+  color: #141d34;
+}
+html[data-theme="clair"][data-moment] .auth-line {
+  background: #7e8eb466;
+}
+html[data-theme="clair"][data-moment] .auth-page #auth-form input:focus-visible,
+html[data-theme="clair"][data-moment] .auth-page #auth-form .handle-field:focus-within {
+  outline: 3px solid #97720c;
+}
+html[data-theme="clair"][data-moment] .auth-page .password-toggle:hover {
+  background: #e6eaf314;
+}
+html[data-theme="clair"][data-moment] .auth-page #auth-form .auth-help {
+  color: #141d34;
+}
+html[data-theme="clair"][data-moment] .auth-page #auth-form #pseudo-help.bad {
+  color: #97720c;
+}
+html[data-theme="clair"][data-moment] .auth-page .auth-forgot {
+  color: #97720c;
+  text-shadow: 0 1px 6px #13204a2d;
+}
+html[data-theme="clair"][data-moment] .auth-page #auth-form .auth-check {
+  color: #141d34;
+}
+html[data-theme="clair"][data-moment] .auth-page .auth-check input:focus-visible + .auth-box {
+  outline: 3px solid #97720c;
+}
+html[data-theme="clair"][data-moment] .auth-page .auth-error {
+  color: #141d34;
+}
+html[data-theme="clair"][data-moment] .auth-page .auth-btn {
+  box-shadow: 0 10px 20px -10px #13204a2e;
+}
+html[data-theme="clair"][data-moment] .auth-page .auth-btn.red {
+  color: #141d34;
+}
+html[data-theme="clair"][data-moment] .auth-page .auth-btn.glass {
+  background: #7e8eb433;
+  color: #141d34;
+}
+html[data-theme="clair"][data-moment] .auth-page .auth-switch {
+  color: #141d34;
+  text-shadow: 0 1px 2px #13204a2e,
+    0 2px 10px #13204a2d;
+}
+html[data-theme="clair"][data-moment] .auth-page .auth-switch b {
+  color: #97720c;
+}
+html[data-theme="clair"][data-moment] .auth-message {
   color: #141d34;
 }
 html[data-theme="clair"] .signup-progress span {
-  background: #7e8eb440;
+  background: #7e8eb44d;
 }
-html[data-theme="clair"][data-moment] #auth-form .handle-field {
-  border-color: #7e8eb459;
-}
-html[data-theme="clair"][data-moment] #auth-form .handle-field span {
+html[data-theme="clair"][data-moment] .auth-page .auth-invite {
+  border-color: #7e8eb473;
   color: #141d34;
 }
-html[data-theme="clair"][data-moment] .auth-page .signup-back {
+html[data-theme="clair"][data-moment] .auth-page .auth-legal {
   color: #141d34;
 }
