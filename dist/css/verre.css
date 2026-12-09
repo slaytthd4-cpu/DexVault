@@ -2539,3 +2539,62 @@ html[data-moment] :is(button, input, select, textarea, summary):focus-visible {
   outline: 2px solid rgb(255 255 255 / 85%);
   outline-offset: 2px;
 }
+
+/* Geste « retour » depuis le bord gauche (js/core/gestes.js) : une bille de
+   verre avec ‹ qui suit le doigt, blanche quand on peut lâcher. */
+.geste-retour,
+.geste-retour[popover] {
+  position: fixed;
+  inset: auto;
+  top: 50%;
+  left: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  border: 1.5px solid var(--ds-glass-border);
+  border-radius: 50%;
+  background: var(--ds-glass-sheen), var(--ds-glass-tint);
+  -webkit-backdrop-filter: var(--ds-glass-blur);
+  backdrop-filter: var(--ds-glass-blur);
+  box-shadow: var(--ds-glass-shadow);
+  color: #fff;
+  pointer-events: none;
+  opacity: calc(0.35 + var(--pull, 0) * 0.65);
+  transform: translate(calc(-48px + var(--pull, 0) * 62px), -50%)
+    scale(calc(0.7 + var(--pull, 0) * 0.3));
+}
+.geste-retour[hidden] {
+  display: none;
+}
+.geste-retour svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.geste-retour.ready {
+  border-color: #fff;
+  background: #fff;
+  color: #0e1c34;
+  transform: translate(14px, -50%) scale(1.08);
+  transition:
+    transform 0.12s ease-out,
+    background 0.12s;
+}
+.geste-retour.leaving {
+  opacity: 0;
+  transition:
+    opacity 0.14s ease-out,
+    transform 0.14s ease-out;
+}
+.geste-retour.leaving:not(.ready) {
+  transform: translate(-48px, -50%) scale(0.7);
+}

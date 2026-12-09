@@ -319,6 +319,16 @@ La fiche s'affiche par-dessus la caméra : image (penche au doigt avec son holo,
 
 Quand une fenêtre (`dialog`) est ouverte, la page derrière est bloquée (`PageLock` dans `core/dom.js` : `showModal` est enveloppé, la page est figée en `position: fixed` puis remise au même endroit à la fermeture). Le défilement reste donc dans la fenêtre, y compris sur iPhone. Les fenêtres ne défilent jamais de côté (`overflow-x: hidden`) ; la croix reste en haut à droite pendant le défilement ; le focus va sur la fenêtre elle-même pour éviter le cercle bleu autour de la croix.
 
+## Gestes au doigt
+
+Sur téléphone (`dist/js/core/gestes.js`, `.geste-retour` dans `css/verre.css`) :
+
+- **Retour** : glisser depuis le bord gauche (44 px), sur une page, une fiche ou un volet. Une bille de verre avec « ‹ » suit le doigt et devient blanche quand on peut lâcher : assez loin (70 px), ou un petit coup rapide. Le retour lui-même est `backAction` de `core/navigation.js`. Depuis le bord, le geste marche aussi au-dessus d'une bande qui défile sur le côté tant qu'elle est au début. La bille passe au-dessus des fenêtres ouvertes grâce au calque du haut (`popover`).
+- **Rubriques** : un coup rapide sur le côté ailleurs dans la page passe à la rubrique voisine de la barre du bas, sauf sur ce qui a son propre glissé (`Gestes.ownSwipe` : vitrine, classeur d'un ami, courbe de valeur, fiche…).
+- **Volets du bas** (fenêtre posée en bas de l'écran, ou volet `.cm-sheet` de l'Espace Commu, `isSheet`) : on les tire vers le bas pour les fermer (ils suivent le doigt, 90 px ou un coup rapide), sauf si leur contenu est défilé (le doigt fait d'abord remonter). Un appui à côté du volet le ferme aussi. Fermer passe par `backAction`, comme le geste retour.
+
+Pendant l'enregistrement d'un changement de collection, l'appli reste bloquée (`CollectionSync.change`). Pour raccourcir ce moment, `CollectionSync.send` n'interroge plus la session avant d'envoyer tant que le jeton anti-falsification a moins d'une heure ; il la relit et réessaie une fois si ce jeton est refusé.
+
 ## Logo et introduction
 
 Le logo (`dist/assets/myvault.svg`, et ses versions PNG 180, 192 et 512 pour l'écran d'accueil du téléphone) représente trois cartes en éventail sur le bleu du thème, avec une étincelle (depuis le 27 novembre 2026 ; l'ancienne Poké Ball, dessin de Nintendo, risquait un refus sur Google Play). `myvault-maskable.svg` et `myvault-maskable-512.png` sont la version « adaptative » pour Android : même dessin réduit à 80 %, pour rester entier dans les icônes rondes. Pour modifier le logo, éditer `myvault.svg`, recopier le dessin dans `myvault-maskable.svg`, puis régénérer les quatre PNG à partir des SVG.

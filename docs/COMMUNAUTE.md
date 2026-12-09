@@ -44,7 +44,8 @@ verre (`dist/css/commu.css`, outils communs dans `dist/js/core/commu.js`).
 - « Envoyer à… » (maquette, 9 décembre 2026, migration 031) : l'avion en
   papier ➤ d'une publication ouvre un volet avec « Chercher un joueur », les
   ronds de ses contacts (conversations ouvertes et abonnés réciproques) à
-  cocher, un message facultatif et « Envoyer » / « Envoyer séparément (n) ».
+  cocher (dès 2 lettres, la recherche ajoute les joueurs trouvés dans tout
+  l'Espace Commu, comme Explorer), un message facultatif et « Envoyer » / « Envoyer séparément (n) ».
   La publication arrive dans la conversation privée de chacun (au plus 15 à
   la fois, mêmes règles qu'un message : blocage, « Qui peut m'écrire ? »,
   demandes), puis pop-up « Envoyé à … » en haut. Dans la conversation, une
