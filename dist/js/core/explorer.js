@@ -19,22 +19,14 @@ async function explorerRead(path = "", params) {
 const Explorer = {
   query: "",
   html() {
-    return `<form class="explorer-search" role="search" aria-label="Explorer la communauté">
-      <label for="explorer-query">Rechercher</label>
-      <input id="explorer-query" type="search" name="q" maxlength="70" value="${esc(this.query)}" placeholder="Une carte, un #hashtag, un @pseudo" autocomplete="off">
+    return `<form class="explorer-search" role="search" aria-label="Explorer l’Espace Commu">
+      <label class="cm-search"><span aria-hidden="true">${COMMU_ICONS.search}</span><input id="explorer-query" type="search" name="q" maxlength="70" value="${esc(this.query)}" placeholder="Joueurs, #hashtags, cartes…" aria-label="Chercher dans l’Espace Commu" autocomplete="off"></label>
     </form>
-    <details class="explorer-preferences">
-      <summary>Partage de mes doubles <small data-explorer-sharing-state aria-live="polite"></small></summary>
-      <p class="note" id="explorer-doubles-visibility">Les joueurs qui peuvent voir ton profil peuvent trouver ton nom quand ils recherchent une carte que tu as en double. Seule la présence d’un double est indiquée. Ta collection peut rester privée.</p>
-      <label for="explorer-share-doubles"><input id="explorer-share-doubles" type="checkbox" disabled aria-describedby="explorer-doubles-visibility"> <b>Partager mes doubles</b></label>
-      <div class="explorer-preference-status"></div>
-    </details>
     <div class="explorer-feedback"></div>
     <div class="explorer-results"></div>`;
   },
   bind(root) {
     bindExplorerSearch(root);
-    bindExplorerPreferences(root);
   },
 };
 
@@ -54,45 +46,50 @@ function explorerCatalogue(query) {
   return exact.length || !search.relax() ? exact : collect();
 }
 
-function explorerSection(title, items, empty) {
+function explorerSection(title, items, empty, aside = "") {
+  if (!items && !empty) return "";
   return `<section class="explorer-section">
-    <h2>${title}</h2>
-    ${items || `<p class="note">${empty}</p>`}
+    <h2 class="cm-section">${title}${aside ? `<small>${aside}</small>` : ""}</h2>
+    ${items || `<p class="cm-empty">${empty}</p>`}
   </section>`;
 }
 
+// Tendances : des pastilles qu'on fait défiler.
 function explorerTags(items) {
   if (!items.length) return "";
-  return `<ul class="explorer-tags">${items
+  return `<div class="cm-rail">${items
     .map(
-      ({ tag, count }) => `
-    <li><button type="button" class="secondary" data-explorer-tag="${esc(tag)}">#${esc(tag)}
-      <small aria-label="${count} publication${count === 1 ? "" : "s"}">${esc(count)}</small>
-    </button></li>`,
+      ({ tag, count }) =>
+        `<button type="button" class="cm-tile cm-tag" data-explorer-tag="${esc(tag)}"><b>#${esc(tag)}</b><small>${count} publication${count === 1 ? "" : "s"}</small></button>`,
     )
-    .join("")}</ul>`;
+    .join("")}</div>`;
 }
 
-function explorerCards(items) {
-  const rows = items.flatMap(({ cardId, count }) => {
+// Cartes du moment : les cartes les plus partagées, numérotées.
+function explorerCards(items, ranked = true) {
+  const cards = items.flatMap(({ cardId, count }) => {
     const card = byCard.get(cardId);
-    if (!card) return [];
-    const src = avatarSource(card);
-    return `<li class="explorer-card-row">
-      <button type="button" class="explorer-item" data-explorer-card="${esc(card.id)}">
-        ${src ? `<img class="explorer-card-thumb" src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ""}
-        <span><b>${esc(card.name)}</b><small>${esc(card.setName)} · ${cardNumber(card)}</small>
-        ${typeof count === "number" ? `<small>${count} publication${count === 1 ? "" : "s"}</small>` : ""}</span>
-      </button>
-      <button type="button" class="secondary explorer-card-doubles" data-explorer-doubles="${esc(card.id)}" aria-label="Qui a ${esc(card.name)} en double ?">Qui l’a en double&nbsp;?</button>
-    </li>`;
+    return card ? [{ card, count }] : [];
   });
-  return rows.length ? `<ul class="explorer-list">${rows.join("")}</ul>` : "";
+  if (!cards.length) return "";
+  return `<div class="cm-rail">${cards
+    .map(({ card, count }, i) => {
+      const src = avatarSource(card);
+      return `<button type="button" class="cm-tile cm-moment" data-explorer-card="${esc(card.id)}">
+        ${ranked ? `<i class="cm-rank">#${i + 1}</i>` : ""}
+        <span class="cm-moment-art">${src ? `<img src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-on-error="remove">` : ""}</span>
+        <b>${esc(card.name)}</b>
+        <small>${typeof count === "number" ? `${count} post${count === 1 ? "" : "s"}` : esc(card.setName)}</small>
+      </button>`;
+    })
+    .join("")}</div>`;
 }
 
+// Posts populaires : une mosaïque (la première en grand).
 function explorerCatches(items) {
   if (!items.length) return "";
-  return `<ul class="explorer-list">${items
+  return `<div class="cm-mosaic">${items
+    .slice(0, 7)
     .map((post) => {
       const card = byCard.get(post.highlightCardId || post.cards[0]);
       const src =
@@ -102,31 +99,35 @@ function explorerCatches(items) {
           : "");
       const title =
         card?.name ||
-        (post.kind === "booster" ? "Ouverture de booster" : "Photo de carte");
-      return `<li class="explorer-result-row"><button type="button" class="explorer-item" data-explorer-post="${esc(post.id)}">
-      ${src ? `<img class="explorer-card-thumb" src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ""}
-      <span><b>${esc(title)}</b><small>${esc(post.author.displayName)} · ${communityAgo(post.createdAt)}</small>
-      ${post.body ? `<small class="explorer-excerpt">${esc(post.body)}</small>` : ""}</span>
-    </button><button type="button" class="community-more explorer-menu" data-explorer-post-menu="${esc(post.id)}" aria-label="Options de la publication">⋯</button></li>`;
+        (post.kind === "booster" ? "Ouverture de booster" : "Publication");
+      return `<button type="button" class="cm-mosaic-item" data-explorer-post="${esc(post.id)}" aria-label="${esc(title)}, de ${esc(post.author.displayName)}">
+        ${src ? `<img src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-on-error="remove">` : `<span>${esc(title)}</span>`}
+        ${post.likes ? `<small>♥ ${post.likes}</small>` : ""}
+      </button>`;
     })
-    .join("")}</ul>`;
+    .join("")}</div>`;
 }
 
-function explorerCollectors(items, interests = true) {
+// Joueurs : une ligne de verre, « Suivre » à droite.
+function explorerCollectors(items, interests = true, follow = true) {
   if (!items.length) return "";
-  return `<ul class="explorer-list">${items
+  return `<ul class="cm-list">${items
     .map((player) => {
       const grail = interests ? byCard.get(player.grailCardId) : null;
-      return `<li class="explorer-result-row"><button type="button" class="explorer-item" data-explorer-player="${esc(player.handle)}">
-      ${profileAvatar(player.displayName, player.avatarCardId, "small")}
-      <span><b>${esc(player.displayName)}</b><small>@${esc(player.handle)}</small>
-      ${interests && player.favoritePokemon ? `<small>Pokémon préféré · ${esc(player.favoritePokemon)}</small>` : ""}
-      ${grail ? `<small>Carte Graal · ${esc(grail.name)}</small>` : ""}</span>
-    </button>${
-      player.id !== Account.user.id
-        ? `<button type="button" class="community-more explorer-menu" data-explorer-player-menu="${esc(player.id)}" aria-label="Options du profil de ${esc(player.displayName)}">⋯</button>`
-        : ""
-    }</li>`;
+      const note =
+        interests && player.favoritePokemon
+          ? "Aime " + esc(player.favoritePokemon)
+          : grail
+            ? "Cherche " + esc(grail.name)
+            : "";
+      const me = player.id === Account.user.id;
+      return `<li class="cm-row cm-player-row">
+        <button type="button" class="cm-player-link" data-explorer-player="${esc(player.handle)}" aria-label="Voir le profil de ${esc(player.displayName)}">
+          ${profileAvatar(player.displayName, player.avatarCardId, "small")}
+          <span class="cm-player-name"><b>${esc(player.displayName)}</b><small>@${esc(player.handle)}${note ? " · " + note : ""}</small></span>
+        </button>
+        ${me || !follow ? "" : `<span class="cm-player-actions"><button type="button" class="cm-button white small" data-explorer-follow="${esc(player.id)}" aria-pressed="false">Suivre</button></span>`}
+      </li>`;
     })
     .join("")}</ul>`;
 }
@@ -163,28 +164,24 @@ function bindExplorerSearch(root) {
       query && first !== "#" && first !== "@"
         ? explorerSection(
             "Cartes",
-            explorerCards(cards),
+            explorerCards(cards, false),
             "Aucune carte trouvée.",
           )
         : "";
     results.innerHTML = cardSection;
-    if (query === "#" || query === "@") {
-      message(
-        query === "#"
-          ? "Saisis le début d’un hashtag."
-          : "Saisis le début d’un pseudo.",
-      );
-      return;
-    }
+    if (query === "#" || query === "@") return status.replaceChildren();
     message("Chargement…");
     try {
-      const data = query
-        ? await explorerRead("/search", { q: query })
-        : await explorerRead();
+      const [data, trainers] = query
+        ? [await explorerRead("/search", { q: query }), null]
+        : await Promise.all([
+            explorerRead(),
+            explorerRead("/dresseurs").catch(() => ({ collectors: [] })),
+          ]);
       if (!results.isConnected || current !== request) return;
       status.replaceChildren();
       posts = data.catches || [];
-      players = data.collectors;
+      players = [...data.collectors, ...(trainers?.collectors || [])];
       results.innerHTML = query
         ? cardSection +
           (first !== "@"
@@ -202,25 +199,32 @@ function bindExplorerSearch(root) {
               )
             : "")
         : explorerSection(
-            "Hashtags du moment",
+            "🔥 Tendances",
             explorerTags(data.hashtags),
-            "Aucun hashtag récent.",
+            "",
+            "cette semaine",
           ) +
-          explorerSection(
-            "Cartes tendance",
-            explorerCards(data.cards),
-            "Aucune carte tendance pour le moment.",
-          ) +
-          explorerSection(
-            "Belles prises du jour",
-            explorerCatches(data.catches),
-            "Aucune prise à découvrir aujourd’hui.",
-          ) +
-          explorerSection(
-            "Collectionneurs comme toi",
-            explorerCollectors(data.collectors),
-            "Aucun collectionneur avec des goûts en commun pour le moment.",
-          );
+            explorerSection(
+              "✨ Cartes du moment",
+              explorerCards(data.cards),
+              "",
+              "les plus partagées",
+            ) +
+            explorerSection(
+              "❤️ Posts populaires",
+              explorerCatches(data.catches),
+              "",
+            ) +
+            explorerSection(
+              "👋 Dresseurs à suivre",
+              explorerCollectors(trainers.collectors, false),
+              "",
+            ) +
+            explorerSection(
+              "Suggestions pour toi",
+              explorerCollectors(data.collectors),
+              "",
+            ) || '<p class="cm-empty">Rien à découvrir pour l’instant.</p>';
     } catch (e) {
       if (results.isConnected && current === request) message(e.message, true);
     }
@@ -248,25 +252,32 @@ function bindExplorerSearch(root) {
     if (!button) return;
     const {
       explorerCard,
-      explorerDoubles,
       explorerPost,
       explorerPlayer,
       explorerTag,
-      explorerPostMenu,
-      explorerPlayerMenu,
+      explorerFollow,
     } = button.dataset;
     const reload = () => results.isConnected && schedule(false);
     if (explorerCard) openExplorerCard(explorerCard, reload);
-    if (explorerDoubles)
-      openExplorerDoubles(byCard.get(explorerDoubles), reload);
     if (explorerPlayer) openPlayer(explorerPlayer);
-    if (explorerPostMenu) {
-      const post = posts.find((item) => item.id === explorerPostMenu);
-      if (post) openPostMenu(post, "post", reload);
-    }
-    if (explorerPlayerMenu) {
-      const player = players.find((item) => item.id === explorerPlayerMenu);
-      if (player) playerMenu(player, reload);
+    if (explorerFollow) {
+      const following = button.getAttribute("aria-pressed") === "true";
+      const player = players.find((item) => item.id === explorerFollow);
+      button.disabled = true;
+      Players.act(following ? "unfollow" : "follow", { id: explorerFollow })
+        .then((result) => {
+          if (!result) return;
+          for (const twin of results.querySelectorAll(
+            `[data-explorer-follow="${CSS.escape(explorerFollow)}"]`,
+          )) {
+            twin.setAttribute("aria-pressed", String(result.following));
+            twin.textContent = result.following ? "Suivi ✓" : "Suivre";
+          }
+          if (result.following && player)
+            toast(`Tu suis ${player.displayName}.`);
+        })
+        .catch((e) => toast(e.message, "warning"))
+        .finally(() => (button.disabled = false));
     }
     if (explorerPost || explorerTag)
       openCommunity("fil", "all", {
@@ -275,58 +286,6 @@ function bindExplorerSearch(root) {
       });
   };
   schedule(false);
-}
-
-function bindExplorerPreferences(root) {
-  const input = root.querySelector("#explorer-share-doubles");
-  const state = root.querySelector("[data-explorer-sharing-state]");
-  const status = root.querySelector(".explorer-preference-status");
-  let saved = false;
-  const showSaved = () => {
-    input.checked = saved;
-    state.textContent = saved ? "Activé" : "Désactivé";
-  };
-  async function load() {
-    input.disabled = true;
-    status.textContent = "";
-    state.textContent = "…";
-    try {
-      const result = await explorerRead("/preferences");
-      saved = result.shareDoubles === true;
-      showSaved();
-      input.disabled = false;
-    } catch {
-      state.textContent = "Indisponible";
-      const retry = document.createElement("button");
-      retry.type = "button";
-      retry.className = "secondary";
-      retry.textContent = "Recharger le réglage de partage";
-      retry.onclick = load;
-      status.append(retry);
-    }
-  }
-  input.onchange = async () => {
-    const requested = input.checked;
-    input.disabled = true;
-    try {
-      const result = await Community.act("explore/preferences", {
-        shareDoubles: requested,
-      });
-      if (!result) return;
-      saved = result.shareDoubles === true;
-      toast(
-        saved
-          ? "Partage des doubles activé."
-          : "Partage des doubles désactivé.",
-      );
-    } catch (e) {
-      toast(e.message, "warning");
-    } finally {
-      showSaved();
-      input.disabled = false;
-    }
-  };
-  load();
 }
 
 function openExplorerCard(cardId, refresh) {
@@ -359,23 +318,12 @@ async function openExplorerDoubles(card, refresh, onBack = null) {
     const { collectors } = await explorerRead("/doubles", { card: card.id });
     if (!list.isConnected || !$("#modal").open) return;
     list.innerHTML =
-      explorerCollectors(collectors, false) ||
-      '<p class="note" role="status">Aucun joueur ne partage de double visible pour cette carte.</p>';
+      explorerCollectors(collectors, false, false) ||
+      '<p class="cm-empty" role="status">Personne pour l’instant.</p>';
     for (const player of list.querySelectorAll("[data-explorer-player]"))
       player.onclick = () => {
         closeModal();
         openPlayer(player.dataset.explorerPlayer);
-      };
-    for (const button of list.querySelectorAll("[data-explorer-player-menu]"))
-      button.onclick = () => {
-        const player = collectors.find(
-          (item) => item.id === button.dataset.explorerPlayerMenu,
-        );
-        if (player)
-          playerMenu(player, () => {
-            refresh();
-            openExplorerDoubles(card, refresh, onBack);
-          });
       };
   } catch (e) {
     if (!list.isConnected || !$("#modal").open) return;

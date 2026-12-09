@@ -30,46 +30,19 @@ async function postsRequest(path, body) {
 }
 
 const Posts = {
-  feedHtml({ id, tag, fromExplorer }) {
-    return `
-      <div class="posts-toolbar">
-        ${id || tag ? `<button type="button" class="secondary" data-posts-back>← ${fromExplorer ? "Explorer" : "Le fil"}</button>` : ""}
-        <h2>${id ? "Publication" : tag ? "#" + esc(tag) : "Publications"}</h2>
-        <button type="button" class="primary" data-posts-compose>Publier</button>
-      </div>
-      <div class="posts-results" data-posts-feed></div>`;
+  // Liste des publications (Fil, #hashtag, publication seule, profil).
+  feedHtml() {
+    return `<div class="posts-results" data-posts-feed></div>`;
   },
   bindFeed(root, filter) {
-    const host = root.querySelector("[data-posts-feed]");
-    const reload = () => mountPosts(host, filter);
-    root.querySelector("[data-posts-compose]").onclick = () =>
-      openPostComposer(() => {
-        if (page !== "Communauté" || !host.isConnected) return;
-        if (filter.scope !== "all" || filter.tag || filter.id)
-          return openCommunity();
-        reload();
-      });
-    const back = root.querySelector("[data-posts-back]");
-    if (back)
-      back.onclick = () =>
-        openCommunity(filter.fromExplorer ? "explorer" : "fil");
-    reload();
+    mountPosts(root.querySelector("[data-posts-feed]"), filter);
   },
   profileHtml(id) {
-    return `<details class="posts-profile" data-posts-profile="${esc(id)}">
-      <summary>Publications</summary><div class="posts-results" data-posts-profile-feed></div>
-    </details>`;
+    return `<div class="posts-results" data-posts-profile="${esc(id)}"></div>`;
   },
   bindProfile(id, root) {
-    const section = root.querySelector("[data-posts-profile]");
-    if (!section || section.dataset.postsProfile !== id) return;
-    section.ontoggle = () => {
-      if (section.open)
-        mountPosts(section.querySelector("[data-posts-profile-feed]"), {
-          scope: "author",
-          author: id,
-        });
-    };
+    const host = root.querySelector(`[data-posts-profile="${CSS.escape(id)}"]`);
+    if (host) mountPosts(host, { scope: "author", author: id });
   },
   openReport(target, refresh) {
     openPostReport(target, refresh);
@@ -159,31 +132,6 @@ function postBody(body, hashtags) {
   return html + esc(body.slice(index));
 }
 
-function postCards(post) {
-  const ordered = post.highlightCardId
-    ? [
-        post.highlightCardId,
-        ...post.cards.filter((id) => id !== post.highlightCardId),
-      ]
-    : post.cards;
-  const cards = ordered.map((id) => byCard.get(id)).filter(Boolean);
-  if (!cards.length) return "";
-  return `<div class="posts-cards">${cards
-    .map((card) => {
-      const src = avatarSource(card);
-      const highlight = card.id === post.highlightCardId;
-      return `<div class="posts-card${highlight ? " posts-card-highlight" : ""}">
-      ${highlight ? '<span class="posts-highlight">★ Meilleure prise</span>' : ""}
-      <button type="button" class="posts-card-view" data-post-card="${esc(card.id)}">
-        ${src ? `<img src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ""}
-        <b>${esc(card.name)}</b><small>${esc(card.setName || "")} · ${cardNumber(card)}</small>
-      </button>
-      <button type="button" class="secondary posts-wish" data-post-wish="${esc(card.id)}"${wished(card.id) ? " disabled" : ""}>${wished(card.id) ? "Dans tes souhaits" : "+ Souhaits"}</button>
-    </div>`;
-    })
-    .join("")}</div>`;
-}
-
 function postPhotos(post) {
   if (!post.photoCount) return "";
   return `<div class="posts-photos">${Array.from(
@@ -238,26 +186,63 @@ function postAction(button, run, success) {
   };
 }
 
+// Les cartes d'une publication en éventail (la meilleure prise devant).
+function postFan(post) {
+  const ordered = post.highlightCardId
+    ? [
+        post.highlightCardId,
+        ...post.cards.filter((id) => id !== post.highlightCardId),
+      ]
+    : post.cards;
+  const cards = ordered.map((id) => byCard.get(id)).filter(Boolean);
+  if (!cards.length) return "";
+  // Ordre d'affichage : gauche, droite, puis la carte du milieu par-dessus.
+  const spots =
+    cards.length === 1
+      ? ["mid"]
+      : cards.length === 2
+        ? ["mid", "right"]
+        : ["mid", "left", "right"];
+  const shown = cards.slice(0, spots.length);
+  return `<div class="cm-fan cm-fan-${shown.length}">${shown
+    .map((card, i) => {
+      const src = avatarSource(card);
+      return `<button type="button" class="cm-fan-card cm-fan-${spots[i]}" data-post-card="${esc(card.id)}" aria-label="${esc(card.name)}, ${esc(card.setName || "")}">${src ? `<img src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-on-error="remove">` : `<span>${esc(card.name)}</span>`}</button>`;
+    })
+    .reverse()
+    .join("")}</div>`;
+}
+
 function drawPost(post, reload) {
   const article = document.createElement("article");
-  article.className = "post";
-  const kind = POST_KINDS.find(([key]) => key === post.kind)?.[1];
+  article.className = "post cm-post";
+  const kind =
+    post.kind === "text"
+      ? ""
+      : POST_KINDS.find(([key]) => key === post.kind)?.[1] || "";
+  const media = postFan(post) + postPhotos(post);
+  const textOnly = !media && !post.poll;
+  const body = post.body ? postBody(post.body, post.hashtags || []) : "";
+  const name = esc(post.author.displayName);
   article.innerHTML = `
-    <div class="posts-head">
-      ${postAuthor(post)}
-      ${post.mine ? "" : `<button class="secondary posts-follow" type="button" data-post-follow aria-pressed="${post.author.iFollow}">${post.author.iFollow ? "Abonné ✓" : "Suivre"}</button>`}
-      <button class="community-more posts-menu" type="button" data-post-menu aria-label="Options de la publication">⋯</button>
+    <div class="cm-post-head">
+      <button class="cm-post-author" type="button" data-post-player="${esc(post.mine ? "me" : post.author.handle)}" aria-label="${esc(post.mine ? "Voir mon profil" : "Voir le profil de " + post.author.displayName)}">
+        ${profileAvatar(post.author.displayName, post.author.avatarCardId, "small")}
+        <span><b>${name}</b><small>${kind ? esc(kind) + " · " : ""}<time datetime="${esc(post.createdAt)}">${communityAgo(post.createdAt)}</time></small></span>
+      </button>
+      <button class="cm-icon-button" type="button" data-post-menu aria-label="Options de la publication">${COMMU_ICONS.more}</button>
     </div>
-    ${kind && post.kind !== "text" ? `<p class="posts-kind">${kind}</p>` : ""}
-    ${post.body ? `<p class="posts-body">${postBody(post.body, post.hashtags || [])}</p>` : ""}
-    ${postCards(post)}
-    ${postPhotos(post)}
-    ${postPoll(post.poll)}
-    <div class="posts-actions">
-      <button class="secondary" type="button" aria-pressed="${post.liked}" data-post-like>${post.liked ? "♥" : "♡"} J’aime${post.likes ? ` · ${post.likes}` : ""}</button>
-      <button class="secondary" type="button" data-post-replies>Répondre${post.replies ? ` · ${post.replies}` : ""}</button>
-      <button class="secondary" type="button" data-post-share>Partager</button>
-    </div>`;
+    ${textOnly && body ? `<p class="cm-post-big">${body}</p>` : ""}
+    ${media ? `<div class="cm-post-media">${media}</div>` : ""}
+    ${post.poll ? `${body ? `<p class="cm-post-big">${body}</p>` : ""}${postPoll(post.poll)}` : ""}
+    <div class="cm-post-actions">
+      <button type="button" class="cm-post-like" aria-pressed="${post.liked}" data-post-like aria-label="${post.liked ? "Je n’aime plus" : "J’aime"}">${COMMU_ICONS.heart}</button>
+      <button type="button" data-post-replies aria-label="Commentaires">${COMMU_ICONS.comment}</button>
+      <button type="button" data-post-share aria-label="Partager">${COMMU_ICONS.send}</button>
+    </div>
+    ${post.likes ? `<p class="cm-post-likes">${post.likes.toLocaleString("fr-FR")} j’aime</p>` : ""}
+    ${!textOnly && !post.poll && body ? `<p class="cm-post-text"><b>${name}</b> ${body}</p>` : ""}
+    ${post.replies ? `<button type="button" class="cm-post-comments" data-post-replies>${post.replies === 1 ? "Voir le commentaire" : `Voir les ${post.replies} commentaires`}</button>` : ""}`;
   const select = (s) => article.querySelector(s);
   const refresh = async () => {
     if (!article.isConnected) return;
@@ -265,23 +250,17 @@ function drawPost(post, reload) {
     if (article.isConnected) article.replaceWith(drawPost(latest.post, reload));
   };
   bindPostAuthor(article);
-  if (!post.mine)
-    postAction(
-      select("[data-post-follow]"),
-      () =>
-        Players.act(post.author.iFollow ? "unfollow" : "follow", {
-          id: post.author.id,
-        }),
-      reload,
-    );
   select("[data-post-menu]").onclick = () => openPostMenu(post, "post", reload);
-  select("[data-post-replies]").onclick = () =>
-    openPostReplies(post, refresh, reload);
+  for (const button of article.querySelectorAll("[data-post-replies]"))
+    button.onclick = () => openPostReplies(post, refresh, reload);
   select("[data-post-share]").onclick = () => sharePost(post.id);
   postAction(
     select("[data-post-like]"),
     () => postsRequest("/like", { id: post.id, liked: !post.liked }),
-    refresh,
+    () => {
+      if (!post.liked) navigator.vibrate?.(15);
+      return refresh();
+    },
   );
   for (const button of article.querySelectorAll("[data-post-vote]"))
     postAction(
@@ -295,21 +274,6 @@ function drawPost(post, reload) {
     );
   for (const button of article.querySelectorAll("[data-post-card]"))
     button.onclick = () => cardDetail(button.dataset.postCard);
-  for (const button of article.querySelectorAll("[data-post-wish]")) {
-    if (button.disabled) continue;
-    button.onclick = async () => {
-      button.disabled = true;
-      try {
-        if (await putWish(byCard.get(button.dataset.postWish))) {
-          button.textContent = "Dans tes souhaits";
-          return;
-        }
-      } catch (e) {
-        toast(e.message, "warning");
-      }
-      button.disabled = false;
-    };
-  }
   for (const button of article.querySelectorAll("[data-post-tag]"))
     button.onclick = () =>
       openCommunity("fil", "all", { tag: button.dataset.postTag });
@@ -346,17 +310,15 @@ async function sharePost(id) {
 }
 
 function openPostReplies(post, refreshPost, reload) {
-  modal(`<div class="auth-panel posts-replies">
-    <h2>Réponses</h2>
+  modal(`<div class="auth-panel posts-replies cm-comments">
+    <h2>Commentaires</h2>
     <div class="posts-reply-list" data-post-reply-list></div>
     <p class="note" role="status" data-post-reply-status>Chargement…</p>
     <button class="secondary posts-more" type="button" data-post-reply-more hidden>Voir plus</button>
-    <form class="posts-reply-form">
-      <label for="post-reply-text">Ta réponse</label>
-      <textarea id="post-reply-text" name="body" maxlength="500" required rows="3" aria-describedby="post-reply-visibility"></textarea>
-      <p class="note" id="post-reply-visibility">Tes réponses suivent la visibilité de ton profil.</p>
+    <form class="posts-reply-form cm-composer">
+      <textarea id="post-reply-text" name="body" maxlength="500" required rows="1" aria-label="Ton commentaire" placeholder="Ton commentaire…"></textarea>
+      <button class="cm-send" type="submit" aria-label="Publier le commentaire">${COMMU_ICONS.send}</button>
       <p class="auth-error" role="alert"></p>
-      <button class="primary" type="submit">Envoyer</button>
     </form>
   </div>`);
   const root = $(".posts-replies");
@@ -380,10 +342,10 @@ function openPostReplies(post, refreshPost, reload) {
       const fragment = document.createDocumentFragment();
       for (const reply of result.items) {
         const node = document.createElement("article");
-        node.className = "posts-reply";
-        node.innerHTML = `<div class="posts-head">${postAuthor(reply)}
-          <button type="button" class="community-more posts-menu" aria-label="Options de la réponse">⋯</button></div>
-          <p class="posts-body">${esc(reply.body)}</p>`;
+        node.className = "posts-reply cm-comment";
+        node.innerHTML = `${postAuthor(reply)}
+          <p class="posts-body">${esc(reply.body)}</p>
+          <button type="button" class="cm-icon-button posts-menu" aria-label="Options du commentaire">${COMMU_ICONS.more}</button>`;
         bindPostAuthor(node);
         node.querySelector(".posts-menu").onclick = () =>
           openPostMenu(reply, "reply", reloadReplies);
@@ -436,49 +398,79 @@ function openPostReplies(post, refreshPost, reload) {
   };
 }
 
+// ⋯ d'une publication ou d'une réponse : un volet en bas (maquette).
 function openPostMenu(item, kind, reload) {
-  const name = esc(item.author.displayName);
-  const label = kind === "post" ? "cette publication" : "cette réponse";
+  const name = item.author.displayName;
+  const label = kind === "post" ? "la publication" : "le commentaire";
   if (item.mine) {
-    modal(`<div class="auth-panel community-menu"><h2>Retirer ${label} ?</h2>
-      <div class="profile-actions">
-        <button type="button" class="secondary" data-post-cancel>Annuler</button>
-        <button type="button" class="primary" data-post-remove>Retirer</button>
-      </div></div>`);
-    $("[data-post-cancel]").onclick = closeModal;
-    postAction(
-      $("[data-post-remove]"),
-      () =>
-        postsRequest(kind === "post" ? "/remove" : "/remove-reply", {
-          id: item.id,
-        }),
-      () => {
-        closeModal();
-        reload();
+    commuSheet(kind === "post" ? "Ta publication" : "Ton commentaire", [
+      {
+        icon: "🗑",
+        label: "Retirer " + label,
+        danger: true,
+        run: () =>
+          commuConfirm(`Retirer ${label} ?`, "Retirer", async () => {
+            const done = await postsRequest(
+              kind === "post" ? "/remove" : "/remove-reply",
+              { id: item.id },
+            );
+            if (!done) return false;
+            toast(
+              kind === "post" ? "Publication retirée." : "Commentaire retiré.",
+            );
+            reload();
+          }),
       },
-    );
+    ]);
     return;
   }
-  modal(`<div class="auth-panel community-menu"><h2>${name}</h2>
-    <div class="community-menu-actions">
-      <button type="button" class="secondary" data-post-report>Signaler ${label}</button>
-      <button type="button" class="secondary community-menu-block" data-post-block>Bloquer ${name}</button>
-    </div></div>`);
-  $("[data-post-report]").onclick = () =>
-    openPostReport(
-      { kind, id: item.id, name: item.author.displayName },
-      reload,
-    );
-  postAction(
-    $("[data-post-block]"),
-    () => Players.act("block", { id: item.author.id }),
-    () => {
-      closeModal();
-      toast(`${item.author.displayName} est bloqué.`);
-      Friends.load();
-      reload();
+  const follow =
+    kind === "post" && typeof item.author.iFollow === "boolean"
+      ? [
+          {
+            icon: item.author.iFollow ? "－" : "＋",
+            label: (item.author.iFollow ? "Ne plus suivre " : "Suivre ") + name,
+            run: async () => {
+              const result = await Players.act(
+                item.author.iFollow ? "unfollow" : "follow",
+                { id: item.author.id },
+              );
+              if (!result) return;
+              toast(
+                result.following
+                  ? `Tu suis ${name}.`
+                  : `Tu ne suis plus ${name}.`,
+              );
+              reload();
+            },
+          },
+        ]
+      : [];
+  commuSheet(name, [
+    ...follow,
+    {
+      icon: "⚑",
+      label: "Signaler",
+      danger: true,
+      run: () =>
+        openPostReport(
+          { kind, id: item.id, name: item.author.displayName },
+          reload,
+        ),
     },
-  );
+    {
+      icon: "⛔",
+      label: "Bloquer " + name,
+      run: () =>
+        commuConfirm(`Bloquer ${name} ?`, "Bloquer", async () => {
+          const done = await Players.act("block", { id: item.author.id });
+          if (!done) return false;
+          toast(`${name} est bloqué.`);
+          Friends.load();
+          reload();
+        }),
+    },
+  ]);
 }
 
 function openPostReport({ kind, id, name }, refresh) {
@@ -495,7 +487,7 @@ function openPostReport({ kind, id, name }, refresh) {
           `<label class="privacy-option"><input type="radio" name="reason" value="${key}" required><span><b>${text}</b></span></label>`,
       ).join("")}
     </div>
-    <label class="privacy-value"><input type="checkbox" name="block" checked><span><b>Bloquer aussi ${esc(name)}</b><small>Ce joueur ne sera pas prévenu.</small></span></label>
+    <label class="privacy-value"><input type="checkbox" name="block" checked><span><b>Bloquer aussi ${esc(name)}</b></span></label>
     <p class="auth-error" role="alert"></p>
     <div class="profile-actions">
       <button type="button" class="secondary" data-post-cancel>Annuler</button>

@@ -1,6 +1,6 @@
 /**
  * Modération (docs/COMMUNAUTE.md, « Brique Modération ») : page réservée aux
- * modérateurs, ouverte depuis Mon compte → 🛡️ Modération. Serveur :
+ * modérateurs, ouverte depuis ☰ Paramètres → 🛡️ Modération. Serveur :
  * /api/moderation (server/moderation.cjs) ; la base vérifie elle-même que le
  * compte est modérateur.
  * - « À traiter » : signalements des messages, nouveautés, profils et posts, avec
@@ -10,11 +10,11 @@
  */
 const MODERATION_SUSPEND_MAX = 300;
 const MODERATION_KINDS = {
-  message: "💬 Message",
-  activity: "📰 Nouveauté du fil",
-  post: "📰 Publication",
-  reply: "💬 Réponse",
-  profile: "👤 Profil",
+  message: "Message",
+  activity: "Nouveauté du fil",
+  post: "Publication",
+  reply: "Commentaire",
+  profile: "Profil",
 };
 
 const Moderation = {
@@ -73,7 +73,7 @@ function moderationReport(r, i) {
     r.reportedSuspended ? "déjà suspendu" : "",
     r.hidden ? "contenu déjà masqué" : "",
   ].filter(Boolean);
-  return `<li class="moderation-item">
+  return `<li class="cm-tile moderation-item">
     <div class="moderation-head">
       <span class="moderation-kind">${MODERATION_KINDS[r.kind] || "Signalement"}</span>
       <b class="moderation-reason">${esc(r.reason)}</b>
@@ -84,22 +84,27 @@ function moderationReport(r, i) {
     <p class="moderation-who">Auteur : ${moderationPlayer(r.reported)}<br>Signalé par : ${moderationPlayer(r.reporter)}</p>
     ${notes.length ? `<p class="moderation-notes">${notes.join(" · ")}</p>` : ""}
     <div class="moderation-actions">
-      <button type="button" class="secondary" data-decide="dismiss" data-i="${i}">Classer</button>
-      <button type="button" class="secondary" data-decide="hide" data-i="${i}">Masquer</button>
-      <button type="button" class="primary moderation-suspend" data-decide="suspend" data-i="${i}"${!r.reported || r.reportedSuspended ? " disabled" : ""}>Suspendre</button>
+      <button type="button" class="cm-button small" data-decide="dismiss" data-i="${i}">Classer</button>
+      <button type="button" class="cm-button small white" data-decide="hide" data-i="${i}">Masquer</button>
+      <button type="button" class="cm-button small red" data-decide="suspend" data-i="${i}"${!r.reported || r.reportedSuspended ? " disabled" : ""}>Suspendre</button>
     </div>
   </li>`;
 }
 
 function moderationView() {
   const main = $("#main");
+  commuSubPage("Modération", () =>
+    Espace.current === "collection" ? go("Compte") : openPlayer("me"),
+  );
   if (!Moderation.data && !Moderation.failed) {
-    main.innerHTML = `<section class="moderation-page"><span class="skeleton skeleton-row"></span><span class="skeleton skeleton-row"></span></section>`;
+    main.innerHTML = `<section class="cm-page moderation-page"><span class="skeleton skeleton-row"></span><span class="skeleton skeleton-row"></span></section>`;
+    commuBackButton(main);
     Moderation.load().then(() => page === "Modération" && moderationView());
     return;
   }
   if (!Moderation.data) {
-    main.innerHTML = `<section class="moderation-page"><p class="note">La page Modération est momentanément indisponible.</p><button type="button" class="secondary" id="moderation-retry">Réessayer</button></section>`;
+    main.innerHTML = `<section class="cm-page moderation-page"><p class="cm-empty">La page Modération est momentanément indisponible.</p><button type="button" class="cm-button red" id="moderation-retry">Réessayer</button></section>`;
+    commuBackButton(main);
     $("#moderation-retry").onclick = () => {
       Moderation.failed = false;
       moderationView();
@@ -115,28 +120,28 @@ function moderationView() {
     Moderation.tab === "reports"
       ? reports.length
         ? `<ul class="moderation-list">${reports.map(moderationReport).join("")}</ul>`
-        : `<p class="moderation-empty">Rien à traiter pour l’instant 🎉</p>`
+        : `<p class="cm-empty">Rien à traiter 🎉</p>`
       : suspended.length
         ? `<ul class="moderation-list">${suspended
             .map(
-              (s, i) => `<li class="moderation-item">
+              (s, i) => `<li class="cm-tile moderation-item">
           <p class="moderation-who">${moderationPlayer(s)}<br><small>Suspendu ${esc(communityAgo(s.at))}</small></p>
           <blockquote class="moderation-excerpt">${esc(s.reason)}</blockquote>
-          <div class="moderation-actions"><button type="button" class="secondary" data-lift="${i}">Lever la suspension</button></div>
+          <div class="moderation-actions"><button type="button" class="cm-button small white" data-lift="${i}">Lever la suspension</button></div>
         </li>`,
             )
             .join("")}</ul>`
-        : `<p class="moderation-empty">Aucun compte suspendu.</p>`;
-  main.innerHTML = `<section class="moderation-page">
-    <div class="moderation-tabs" role="tablist" aria-label="Modération">${tabs
+        : `<p class="cm-empty">Aucun compte suspendu.</p>`;
+  main.innerHTML = `<section class="cm-page moderation-page">
+    <div class="cm-pills cm-pills-fill" role="tablist" aria-label="Modération">${tabs
       .map(
         ([key, label, n]) =>
-          `<button type="button" role="tab" class="moderation-tab" data-tab="${key}" aria-selected="${Moderation.tab === key}">${label}${n ? ` <span class="moderation-count">${n}</span>` : ""}</button>`,
+          `<button type="button" role="tab" data-tab="${key}" aria-selected="${Moderation.tab === key}">${label}${n ? ` <i class="cm-count">${n}</i>` : ""}</button>`,
       )
       .join("")}</div>
-    <p class="note">Masquer fait disparaître le contenu pour tout le monde. Suspendre masque aussi le contenu et empêche le joueur de publier, réagir et écrire ; il peut toujours voir sa collection.</p>
     ${list}
   </section>`;
+  commuBackButton(main);
   main.querySelectorAll("[data-tab]").forEach(
     (b) =>
       (b.onclick = () => {
@@ -197,15 +202,13 @@ async function moderationRun(button, action, body) {
 
 // Suspendre : le motif est obligatoire (il reste dans la base).
 function moderationSuspend(r) {
-  modal(`<form class="auth-panel moderation-form" id="moderation-suspend-form">
-    <h2>Suspendre ${esc(r.reported.displayName)} ?</h2>
-    <p class="note">Le contenu signalé est masqué. Ce joueur ne pourra plus publier, réagir, faire coucou, écrire ni demander quelqu’un en ami, jusqu’à ce que tu lèves la suspension.</p>
-    <label for="moderation-reason">Motif</label>
-    <textarea id="moderation-reason" maxlength="${MODERATION_SUSPEND_MAX}" rows="3" required placeholder="Ex. : insultes répétées dans les messages">${esc(r.reason)}</textarea>
+  commuSheet(`Suspendre ${r.reported.displayName} ?`, [], {
+    html: `<form class="cm-form" id="moderation-suspend-form" novalidate>
+    <label class="cm-field"><span>Motif</span><textarea id="moderation-reason" maxlength="${MODERATION_SUSPEND_MAX}" rows="3" required>${esc(r.reason)}</textarea></label>
     <p class="auth-error" id="moderation-error" role="alert"></p>
-    <div class="profile-actions"><button type="button" class="secondary" id="moderation-cancel">Annuler</button><button type="submit" class="primary moderation-suspend" id="moderation-ok">Suspendre</button></div>
-  </form>`);
-  $("#moderation-cancel").onclick = closeModal;
+    <button type="submit" class="cm-button red wide" id="moderation-ok">Suspendre</button>
+  </form>`,
+  });
   $("#moderation-suspend-form").onsubmit = async (event) => {
     event.preventDefault();
     const reason = $("#moderation-reason").value.trim();

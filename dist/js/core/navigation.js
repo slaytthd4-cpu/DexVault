@@ -64,7 +64,14 @@ function bindKeyboardNavigation() {
 }
 bindKeyboardNavigation();
 for (const button of navButtons)
-  button.onclick = () => visitSection(button.dataset.nav);
+  button.onclick = () => {
+    // Onglet Profil de l'Espace Commu : toujours son propre profil.
+    if (button.dataset.nav === "Profil") {
+      Players.target = "me";
+      Players.sub = null;
+    }
+    visitSection(button.dataset.nav);
+  };
 
 function visitSection(next) {
   if (next === "Compte" && !Account.user) return;
@@ -132,6 +139,11 @@ function render() {
   document.body.classList.toggle("binder-view", page === "Classeur");
   // Conversation : la zone de saisie remplace la barre du bas (téléphone).
   document.body.classList.toggle("chat-view", page === "Conversation");
+  // Espace Commu (core/commu.js) : page intérieure, son profil, décor.
+  document.body.dataset.page = page;
+  delete document.body.dataset.sub;
+  delete document.body.dataset.own;
+  delete document.body.dataset.decor;
   // Illustration d'en-tête déclinée en jour et en nuit dans css/theme.css.
   const art = {
     Accueil: "accueil",
@@ -148,13 +160,13 @@ function render() {
     Illustrateur: "illustrateurs",
     Doubles: "doubles",
     Amis: "compte",
-    Communauté: "compte",
-    Marché: "catalogue",
-    Messages: "compte",
+    Communauté: "commu",
+    Marché: "commu",
+    Messages: "commu",
     Notifications: "compte",
-    Conversation: "compte",
-    Modération: "compte",
-    Profil: "compte",
+    Conversation: "commu",
+    Modération: "commu",
+    Profil: "commu",
     Illustrateurs: "illustrateurs",
   }[page];
   if (art && context?.key !== "wishes") document.body.dataset.art = art;
@@ -177,13 +189,14 @@ function render() {
           ? page
           : page === "Conversation"
             ? "Messages"
-            : page === "Amis" ||
-                page === "Ami" ||
-                page === "Badges" ||
-                page === "Modération" ||
-                page === "Profil"
-              ? "Compte"
-              : catalogHome;
+            : page === "Modération" ||
+                (page === "Profil" && Players.target === "me")
+              ? "Profil"
+              : page === "Profil"
+                ? "Communauté"
+                : page === "Amis" || page === "Ami" || page === "Badges"
+                  ? "Compte"
+                  : catalogHome;
   navSection = section;
   for (const button of navButtons) {
     if (button.dataset.nav === section)
@@ -200,8 +213,8 @@ function render() {
     Scan: "Scanner",
     Compte: "Mon compte",
     Doubles: "Mes doubles",
-    Amis: "Mes amis",
-    Ami: "Collection d’un ami",
+    Amis: "Abonnés",
+    Ami: "Sa collection",
     Badges: "Mes badges",
     Communauté: "Espace Commu",
     Marché: "Marché",
