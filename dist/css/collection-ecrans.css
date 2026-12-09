@@ -424,7 +424,8 @@ html[data-moment] #scanner::backdrop {
 }
 html[data-moment] #scanner .scanner-guide {
   border-radius: 18px;
-  box-shadow: 0 0 0 100vmax rgb(4 10 24 / 42%);
+  /* Pas de voile autour : la caméra reste bien visible. */
+  box-shadow: none;
 }
 html[data-moment] #scanner .scanner-guide i {
   width: 40px;
@@ -442,11 +443,6 @@ html[data-moment] #scanner .scanner-guide i:nth-child(3) {
 }
 html[data-moment] #scanner .scanner-guide i:nth-child(4) {
   border-bottom-right-radius: 18px;
-}
-html[data-moment] #scanner .scanner-beam {
-  height: 3px;
-  background: #ff5a5f;
-  box-shadow: 0 0 14px #ff5a5f;
 }
 html[data-moment] #scanner :is(.scanner-top, .scanner-side, .scanner-hint) {
   border: 1.5px solid var(--ds-glass-border);
