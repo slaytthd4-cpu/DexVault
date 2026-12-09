@@ -90,6 +90,7 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
     await db.exec(read("024_abonnes_vitrine.sql"));
     await db.exec(read("027_messages_en_ligne.sql"));
     await db.exec(read("028_reactions_messages.sql"));
+    await db.exec(read("031_envoyer_post.sql"));
     const converted = (
       await db.query(
         `SELECT a.display_name || '>' || b.display_name AS link

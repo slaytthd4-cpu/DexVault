@@ -154,6 +154,7 @@ function createApp(db, config) {
     messagesRoutes(db, auth, session, push, {
       allowed: (id) => devAccess.allowed(id),
       report: reportMail,
+      testers: config.devTesters ?? null,
     }),
   );
   // Modération : réservée aux modérateurs (vérifié dans la base).

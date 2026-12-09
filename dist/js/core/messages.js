@@ -8,6 +8,9 @@
  *   « Nouveau message » dans la barre du haut.
  * - Page « Conversation » : barre ‹ nom ⋯, bulles, zone de saisie en
  *   pilule ; ⋯ ouvre un volet (signaler, bloquer, supprimer).
+ * - « Envoyer à… » (➤ d'une publication du Fil) : volet avec recherche,
+ *   ronds des contacts à cocher, message facultatif ; la publication arrive
+ *   dans chaque conversation privée (bulle avec son aperçu).
  * - « Qui peut m'écrire ? » dans ☰ Paramètres du profil.
  * - Réservée pour l'instant aux comptes de test (newNavigation,
  *   core/navigation.js ; server/dev-access.cjs).
@@ -270,8 +273,10 @@ function messageAvatar(p, online = false) {
 
 function messagePreview(last) {
   const card = last.cardId ? byCard.get(last.cardId) : null;
+  // Ni texte ni carte : une publication envoyée par « Envoyer à… ».
   const text =
-    last.text || (last.cardId ? "🃏 " + (card ? card.name : "Une carte") : "");
+    last.text ||
+    (last.cardId ? "🃏 " + (card ? card.name : "Une carte") : "📮 Publication");
   return (last.mine ? "Toi : " : "") + text;
 }
 
@@ -520,6 +525,26 @@ function messageCard(cardId) {
   return `<button type="button" class="chat-card" data-card="${esc(card.id)}" aria-label="Voir la carte ${esc(card.name)}">${src ? `<img src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-on-error="remove">` : ""}<span><b>${esc(card.name)}</b><small>${esc(card.setName || "")}</small></span></button>`;
 }
 
+// Publication envoyée dans la conversation : auteur, photo (ou carte) et
+// début du texte ; un appui l'ouvre dans le Fil. `preview` est null si elle
+// n'est plus visible pour ce joueur (retirée, profil privé, blocage).
+function messagePost(id, preview) {
+  if (!preview)
+    return `<span class="chat-post gone"><span aria-hidden="true">📮</span> Publication plus disponible</span>`;
+  const name = preview.author.displayName;
+  const card = byCard.get(preview.highlightCardId || preview.cards?.[0]);
+  const src = preview.photoCount
+    ? `${POSTS_API}/${encodeURIComponent(id)}/photo/1`
+    : card
+      ? avatarSource(card)
+      : "";
+  return `<button type="button" class="chat-post${src ? "" : " text-only"}" data-chat-post="${esc(id)}" aria-label="Voir la publication de ${esc(name)}">
+    <span class="chat-post-head">${messageAvatar(preview.author)}<b>${esc(name)}</b></span>
+    ${src ? `<span class="chat-post-media${preview.photoCount ? " photo" : ""}"><img src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-on-error="remove"></span>` : ""}
+    ${preview.body ? `<span class="chat-post-text">${esc(preview.body)}</span>` : ""}
+  </button>`;
+}
+
 // Bulles (maquette) : les siennes blanches à droite, celles de l'autre en
 // verre à gauche ; la date en pastille ; un appui montre l'heure, un appui
 // long ouvre les réactions ; « Vu » sous son dernier message lu.
@@ -552,7 +577,8 @@ function messageBubbles(list, cur = Messages.current) {
         day = thisDay;
         const react = reactions[m.id] || [];
         return `${separator}<li class="chat-bubble ${m.mine ? "mine" : "theirs"}${react.length ? " has-react" : ""}" data-message="${esc(m.id)}">
-        <div class="chat-body">
+        <div class="chat-body${m.postId ? " has-post" : ""}">
+          ${m.postId ? messagePost(m.postId, cur?.posts?.[m.postId]) : ""}
           ${m.text ? `<p>${esc(m.text)}</p>` : ""}
           ${m.cardId ? messageCard(m.cardId) : ""}
           ${messageReactions(react)}
@@ -666,6 +692,7 @@ async function loadConversation() {
     cur.messages = result.messages;
     cur.more = result.more;
     cur.reactions = result.reactions || {};
+    cur.posts = result.posts || {};
     cur.seenAt = result.seenAt || null;
     cur.failed = false;
     markConversationRead(cur);
@@ -732,6 +759,7 @@ function watchConversation() {
         (result.seenAt || null) !== (cur.seenAt || null);
       cur.conversation = result.conversation;
       cur.reactions = result.reactions || {};
+      cur.posts = { ...cur.posts, ...result.posts };
       cur.seenAt = result.seenAt || null;
       if (!fresh.length && !changed && !details) return;
       if (!fresh.length && !changed && document.querySelector(".chat-picker"))
@@ -837,6 +865,13 @@ function bindConversation(cur) {
   main
     .querySelectorAll("[data-card]")
     .forEach((b) => (b.onclick = () => cardDetail(b.dataset.card)));
+  main
+    .querySelectorAll("[data-chat-post]")
+    .forEach(
+      (b) =>
+        (b.onclick = () =>
+          openCommunity("fil", "all", { id: b.dataset.chatPost })),
+    );
   // Un appui : l'heure. Un appui long (ou clic droit) : les réactions.
   main.querySelectorAll(".chat-bubble").forEach((li) => {
     let timer = 0,
@@ -883,6 +918,7 @@ function bindConversation(cur) {
             encodeURIComponent(first.at),
         );
         cur.messages.unshift(...result.messages);
+        cur.posts = { ...cur.posts, ...result.posts };
         cur.more = result.more;
       } catch (e) {
         toast(e.message, "warning");
@@ -995,6 +1031,7 @@ function bindConversation(cur) {
         if (fresh) {
           cur.conversation = fresh.conversation;
           cur.reactions = fresh.reactions || {};
+          cur.posts = { ...cur.posts, ...fresh.posts };
           cur.seenAt = fresh.seenAt || null;
           const known = new Set(cur.messages.map((m) => m.id));
           cur.messages.push(...fresh.messages.filter((m) => !known.has(m.id)));
@@ -1155,7 +1192,11 @@ function reportMessage(messageId, pick = false) {
     .reverse();
   const shown = (m) =>
     m.text ||
-    (m.cardId ? "🃏 " + (byCard.get(m.cardId)?.name || "Une carte") : "");
+    (m.cardId
+      ? "🃏 " + (byCard.get(m.cardId)?.name || "Une carte")
+      : m.postId
+        ? "📮 Publication"
+        : "");
   commuSheet("Signaler", [], {
     html: `<form class="cm-form" id="chat-report-form" novalidate>
     ${
@@ -1234,4 +1275,128 @@ async function openMessageSettings() {
       },
     })),
   );
+}
+
+// « Envoyer à… » (➤ d'une publication, maquette) : recherche, ronds des
+// contacts à cocher (conversations ouvertes et abonnés réciproques), message
+// facultatif, « Envoyer séparément (n) ». La publication arrive dans la
+// conversation privée de chacun, puis une pop-up « Envoyé à … » en haut.
+const SendTo = { post: null, chosen: new Set(), query: "" };
+
+function sendToContacts() {
+  const people = new Map();
+  for (const c of Messages.data?.conversations || [])
+    if (c.status === "open" && c.canSend && !people.has(c.player.id))
+      people.set(c.player.id, c.player);
+  for (const p of Friends.data?.friends || [])
+    if (!people.has(p.id)) people.set(p.id, p);
+  return people;
+}
+
+function sendToNames(ids, people) {
+  const names = ids.map((id) => people.get(id)?.displayName || "?");
+  if (names.length <= 2) return names.join(" et ");
+  const rest = names.length - 2;
+  return `${names.slice(0, 2).join(", ")} et ${rest} autre${rest > 1 ? "s" : ""}`;
+}
+
+async function sendPostTo(post) {
+  SendTo.post = post;
+  SendTo.chosen = new Set();
+  SendTo.query = "";
+  const root = commuSheet("Envoyer à…", [], {
+    cancel: "",
+    html: `<label class="cm-search"><span aria-hidden="true">${COMMU_ICONS.search}</span><input type="search" id="sendto-search" placeholder="Chercher un joueur" aria-label="Chercher un joueur" autocomplete="off"></label>
+    <div class="sendto-grid" id="sendto-grid" role="group" aria-label="Joueurs"></div>
+    <textarea class="sendto-text" id="sendto-text" rows="1" maxlength="${MESSAGE_MAX}" placeholder="Écris un message…" aria-label="Écris un message" hidden></textarea>
+    <p class="auth-error" id="sendto-error" role="alert"></p>
+    <button type="button" class="cm-button white sendto-go" id="sendto-go" disabled>Envoyer</button>`,
+  });
+  root.classList.add("sendto");
+  $("#sendto-search").oninput = (event) => {
+    SendTo.query = event.target.value;
+    drawSendToPeople();
+  };
+  $("#sendto-go").onclick = () => sendToGo();
+  const loading = [];
+  if (!Messages.data) loading.push(Messages.load());
+  if (!Friends.data) loading.push(Friends.load());
+  drawSendToPeople(loading.length > 0);
+  if (loading.length) {
+    await Promise.all(loading);
+    drawSendToPeople();
+  }
+}
+
+function drawSendToPeople(loading = false) {
+  const grid = $("#sendto-grid");
+  if (!grid) return;
+  const query = SendTo.query.trim().toLowerCase().replace(/^@/, "");
+  const people = [...sendToContacts().values()].filter(
+    (p) =>
+      !query ||
+      p.displayName.toLowerCase().includes(query) ||
+      (p.handle || "").includes(query),
+  );
+  grid.innerHTML = people.length
+    ? people
+        .map(
+          (p) =>
+            `<button type="button" class="sendto-person" data-sendto="${esc(p.id)}" aria-pressed="${SendTo.chosen.has(p.id)}"><span class="sendto-ring">${messageAvatar(p)}<i class="sendto-check" aria-hidden="true">✓</i></span><b>${esc(p.displayName)}</b></button>`,
+        )
+        .join("")
+    : `<p class="cm-sheet-empty">${loading ? "Chargement…" : query ? "Aucun joueur trouvé." : "Personne à qui l’envoyer pour l’instant."}</p>`;
+  grid.querySelectorAll("[data-sendto]").forEach(
+    (b) =>
+      (b.onclick = () => {
+        const id = b.dataset.sendto;
+        if (SendTo.chosen.has(id)) SendTo.chosen.delete(id);
+        else SendTo.chosen.add(id);
+        b.setAttribute("aria-pressed", String(SendTo.chosen.has(id)));
+        drawSendToButton();
+      }),
+  );
+  drawSendToButton();
+}
+
+function drawSendToButton() {
+  const button = $("#sendto-go");
+  if (!button) return;
+  const count = SendTo.chosen.size;
+  button.disabled = !count;
+  button.textContent = count > 1 ? `Envoyer séparément (${count})` : "Envoyer";
+  $("#sendto-text").hidden = !count;
+}
+
+async function sendToGo() {
+  const button = $("#sendto-go");
+  const to = [...SendTo.chosen];
+  if (!to.length || !SendTo.post) return;
+  const people = sendToContacts();
+  button.disabled = true;
+  $("#sendto-error").textContent = "";
+  try {
+    const result = await Messages.act("share", {
+      postId: SendTo.post.id,
+      to,
+      text: $("#sendto-text").value.trim(),
+    });
+    if (!result) return drawSendToButton();
+    Messages.loadedAt = 0;
+    const sent = result.sent.map((x) => x.id);
+    if (sent.length) {
+      navigator.vibrate?.(10);
+      toast("Envoyé à " + sendToNames(sent, people));
+    }
+    if (!result.failed.length) return closeModal();
+    // Ceux qui n'ont pas pu le recevoir restent cochés, avec la raison.
+    for (const id of sent) SendTo.chosen.delete(id);
+    drawSendToPeople();
+    $("#sendto-error").textContent = result.failed
+      .map((f) => `${people.get(f.id)?.displayName || "?"} : ${f.error}`)
+      .join(" ");
+  } catch (e) {
+    $("#sendto-error").textContent = e.message;
+    drawSendToButton();
+  }
 }
