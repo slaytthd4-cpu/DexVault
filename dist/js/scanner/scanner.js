@@ -61,10 +61,7 @@ const Scanner = {
     dialog.setAttribute("aria-label", "Scanner une carte");
     dialog.innerHTML = `
       <video id="scanner-video" playsinline muted autoplay></video>
-      <div class="scanner-guide" aria-hidden="true"><i></i><i></i><i></i><i></i><span class="scanner-beam"></span></div>
-      <div class="scanner-lock" aria-hidden="true" hidden></div>
-      <div class="scanner-deco" aria-hidden="true"><i class="tl"></i><i class="tr"></i><i class="bl"></i><i class="br"></i></div>
-      <div class="scanner-flash" aria-hidden="true"></div>
+      <div class="scanner-guide" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
       <div class="scanner-top">
         <button type="button" class="scanner-round" id="scanner-close" aria-label="Fermer le scanner"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
         <h2 class="scanner-title">Scanner</h2>
@@ -113,10 +110,6 @@ const Scanner = {
       return;
     navigator.vibrate?.(15);
     this.forced = performance.now();
-    const flash = this.dialog.querySelector(".scanner-flash");
-    flash.classList.remove("on");
-    void flash.offsetWidth;
-    flash.classList.add("on");
     clearTimeout(this.timer);
     this.timer = setTimeout(() => this.tick(), 0);
   },
@@ -299,6 +292,7 @@ const Scanner = {
   // Contour lumineux posé sur la carte repérée (ou caché).
   showLock(box) {
     const lock = this.dialog.querySelector(".scanner-lock");
+    if (!lock) return; // plus de contour à l'écran (scanner simplifié)
     if (!box) {
       lock.hidden = true;
       return;
@@ -428,11 +422,7 @@ const Scanner = {
           "Aucune carte reconnue : rapproche-la, bien à plat",
         );
     }
-    if (key === "none") {
-      if (!this.forced && performance.now() - this.since > 6000)
-        this.setHint("Rapproche la carte, bien à plat et sans reflet");
-      return;
-    }
+    if (key === "none") return;
     if (forced) {
       this.forced = 0;
       return this.show(result);
@@ -453,8 +443,6 @@ const Scanner = {
     this.dialog.classList.remove("locked");
     this.dialog.classList.remove("scanning");
     navigator.vibrate?.(35);
-    this.dialog.classList.add("found");
-    setTimeout(() => this.dialog?.classList.remove("found"), 500);
     if (result.status === "sure")
       this.showCard(result.card, result.alternatives);
     else this.showChoice(result.cards);
@@ -494,7 +482,7 @@ const Scanner = {
     sheet.hidden = false;
     sheet.innerHTML = `<span class="scanner-handle" aria-hidden="true"></span>
       <div class="scanner-card">
-        <button type="button" class="scanner-card-art holo-card holo-intro${holoClass(card)}" id="scan-art" aria-label="Voir ${esc(card.name)} en grand">${art(card, true).replace(/<\/div>$/, '<span class="holo-shine" aria-hidden="true"></span></div>')}</button>
+        <button type="button" class="scanner-card-art" id="scan-art" aria-label="Voir ${esc(card.name)} en grand">${art(card, true)}</button>
         <div class="scanner-card-info">
           <p class="scanner-found">✓ Carte reconnue</p>
           <h2>${esc(card.name)}</h2>
@@ -572,7 +560,6 @@ const Scanner = {
       drawAdd();
     };
     drawAdd();
-    bindHoloTilt($("#scan-art"));
     $("#scan-art").onclick = () => openCardZoom(card);
     // Cote introuvable (pas de connexion, carte sans cote) : « Pas de cote »
     // au lieu d'un chargement sans fin.
