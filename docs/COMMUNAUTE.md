@@ -39,6 +39,17 @@ verre (`dist/css/commu.css`, outils communs dans `dist/js/core/commu.js`).
   pastille, retoucher la même l'enlève. Barre d'écriture collée en bas
   (au-dessus du clavier sur iPhone) : ＋ carte, « Écris un message… », 😊
   rangée d'émojis, flèche rouge d'envoi.
+- « Envoyer à… » (maquette, 9 décembre 2026, migration 031) : l'avion en
+  papier ➤ d'une publication ouvre un volet avec « Chercher un joueur », les
+  ronds de ses contacts (conversations ouvertes et abonnés réciproques) à
+  cocher, un message facultatif et « Envoyer » / « Envoyer séparément (n) ».
+  La publication arrive dans la conversation privée de chacun (au plus 15 à
+  la fois, mêmes règles qu'un message : blocage, « Qui peut m'écrire ? »,
+  demandes), puis pop-up « Envoyé à … » en haut. Dans la conversation, une
+  bulle montre l'auteur, la photo ou la carte et le début du texte ; un
+  toucher ouvre la publication. Elle n'est jamais copiée : le site la relit
+  avec les droits de celui qui lit (`post_detail`), sinon « Publication plus
+  disponible ». « Partager le lien » passe dans le ⋯ de la publication.
 - Profil : avatar, Abonnés / Abonnements, bio, chiffres de la collection,
   onglets Posts · Vitrine (présentoir, 6 cartes) · Souhaits · Classeurs.
   ☰ Paramètres : visibilité, mode nuit, messages, partage des doubles,
