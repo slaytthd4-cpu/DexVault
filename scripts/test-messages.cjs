@@ -66,6 +66,7 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
       "024_abonnes_vitrine.sql",
       "027_messages_en_ligne.sql",
       "028_reactions_messages.sql",
+      "031_envoyer_post.sql",
     ])
       await db.exec(read(file));
     await db.exec("RESET ROLE");
@@ -399,6 +400,111 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
       "SELECT myvault.seen_at($1)",
       [alice.id],
       "SQL : présence d'un autre joueur refusée hors du site",
+    );
+
+    // « Envoyer à… » une publication (migration 031).
+    const created = await alice.call("community/posts/create", {
+      kind: "text",
+      body: "Ma nouvelle carte préférée",
+    });
+    check(created.status, 201, "Alice publie dans le Fil");
+    const postId = created.data.id;
+    const gus = await new Player().join("Gus", "gus");
+    const hal = await new Player().join("Hal", "hal");
+    await alice.call("players/follow", { handle: "gus" });
+    await gus.call("players/follow", { handle: "alice" });
+    const shared = await alice.call("messages/share", {
+      postId,
+      to: [gus.id, hal.id],
+      text: "Regarde !",
+    });
+    check(shared.status, 200, "Alice envoie sa publication à Gus et Hal");
+    check(
+      shared.data.sent.map((x) => x.id).sort(),
+      [gus.id, hal.id].sort(),
+      "Envoyée séparément à chacun " + JSON.stringify(shared.data.failed),
+    );
+    const ag = shared.data.sent.find((x) => x.id === gus.id).conversationId;
+    check("notify" in shared.data, false, "Pas de détails internes renvoyés");
+    const gusSees = (await thread(gus, ag)).data;
+    const got = gusSees.messages[gusSees.messages.length - 1];
+    check(
+      [got.postId, got.text, got.mine],
+      [postId, "Regarde !", false],
+      "Gus reçoit la publication avec le message",
+    );
+    check(
+      [
+        gusSees.posts[postId].author.handle,
+        gusSees.posts[postId].body,
+        gusSees.posts[postId].kind,
+      ],
+      ["alice", "Ma nouvelle carte préférée", "text"],
+      "Gus voit l'aperçu de la publication",
+    );
+    const halConversation = shared.data.sent.find(
+      (x) => x.id === hal.id,
+    ).conversationId;
+    check(
+      (await thread(hal, halConversation)).data.posts,
+      { [postId]: null },
+      "Hal ne voit pas la publication d'un profil privé (pas abonnée)",
+    );
+    check(
+      (await thread(alice, halConversation)).data.posts[postId].body,
+      "Ma nouvelle carte préférée",
+      "Alice voit sa propre publication envoyée",
+    );
+    check(
+      (await inbox(gus)).conversations.find((c) => c.id === ag).last.text,
+      "Regarde !",
+      "Dernier message dans la liste de Gus",
+    );
+    const bare = await alice.call("messages/share", { postId, to: [gus.id] });
+    check(bare.status, 200, "Message facultatif");
+    check(
+      (await thread(gus, ag)).data.messages.pop().text,
+      "",
+      "Publication seule, sans texte",
+    );
+    for (const [body, status, label] of [
+      [{ postId: "x", to: [gus.id] }, 400, "Publication non valide refusée"],
+      [{ postId, to: [] }, 400, "Personne de choisi"],
+      [{ postId, to: [alice.id] }, 400, "Pas à soi-même"],
+      [{ postId, to: ["pas-un-id"] }, 400, "Joueur non valide refusé"],
+      [
+        { postId, to: Array.from({ length: 16 }, () => crypto.randomUUID()) },
+        400,
+        "15 joueurs au plus",
+      ],
+      [
+        { postId: crypto.randomUUID(), to: [gus.id] },
+        404,
+        "Publication inexistante refusée",
+      ],
+      [{ postId, to: [gus.id], text: "www.arnaque.com" }, 400, "Lien refusé"],
+    ])
+      check((await alice.call("messages/share", body)).status, status, label);
+    check(
+      (await hal.call("messages/share", { postId, to: [gus.id] })).status,
+      404,
+      "On n'envoie pas une publication qu'on ne voit pas",
+    );
+    await alice.call("messages/send", { id: ag, text: "Et ça ?", postId });
+    check(
+      (await thread(gus, ag)).data.messages.pop().postId,
+      null,
+      "Un message ordinaire ne peut pas porter de publication",
+    );
+    check(
+      (await alice.call("community/posts/remove", { id: postId })).status,
+      200,
+      "Alice retire sa publication",
+    );
+    check(
+      (await thread(gus, ag)).data.posts[postId],
+      null,
+      "Publication retirée : plus disponible dans la conversation",
     );
 
     // Forme des messages.
