@@ -7,6 +7,7 @@
 //   node scripts/beta-database.cjs installation   (schéma + catalogue + droits)
 //   node scripts/beta-database.cjs faux-joueurs   (comptes fictifs)
 //   node scripts/beta-database.cjs compte-demo NOM (remplit un compte existant)
+//   node scripts/beta-database.cjs mot-de-passe NOM EMPREINTE (nouveau mot de passe)
 //
 // - La base d'essai s'appelle myvault_beta et son site se connecte avec
 //   myvault_betaapp : les noms de la production (myvault_v2,
@@ -1109,9 +1110,58 @@ $compte$;`,
   return lines.join("\n");
 }
 
+// Remet un mot de passe à un compte de l'essai qui a perdu le sien (pas
+// d'e-mail sur l'essai). Reçoit seulement l'empreinte scrypt, calculée hors
+// du serveur : le mot de passe lui-même n'apparaît nulle part. Ferme les
+// sessions du compte, efface les compteurs de tentatives de connexion, puis
+// affiche l'adresse e-mail du compte.
+function motDePasse(nom, empreinte) {
+  if (typeof nom !== "string" || !/^[\p{L}\p{N} _.-]{1,70}$/u.test(nom.trim()))
+    throw Error("Nom de compte non valide.");
+  if (
+    typeof empreinte !== "string" ||
+    !/^scrypt\$32768\$8\$3\$[0-9a-f]{32}\$[0-9a-f]{64}$/.test(empreinte)
+  )
+    throw Error("Empreinte de mot de passe non valide.");
+  nom = nom.trim();
+  return [
+    "\\set ON_ERROR_STOP on",
+    "BEGIN;",
+    `DO $garde$
+BEGIN
+  IF current_database() <> '${BASE}' THEN
+    RAISE EXCEPTION 'Refusé : réservé à la base ${BASE}.';
+  END IF;
+END
+$garde$;`,
+    "CREATE TEMP TABLE cible(id uuid) ON COMMIT DROP;",
+    `INSERT INTO cible SELECT u.id FROM myvault.users u
+  LEFT JOIN myvault.profiles p ON p.user_id = u.id
+  WHERE (lower(btrim(u.display_name)) = lower(${q(nom)}) OR p.handle = lower(${q(nom)}))
+    AND u.email NOT LIKE '%@faux-joueur.invalid';`,
+    `DO $compte$
+DECLARE n integer := (SELECT count(*) FROM cible);
+BEGIN
+  IF n <> 1 THEN
+    RAISE EXCEPTION 'Refusé : % compte(s) trouvé(s) à ce nom, il en faut exactement un.', n;
+  END IF;
+END
+$compte$;`,
+    `UPDATE myvault.users SET password_hash = ${q(empreinte)} WHERE id = (SELECT id FROM cible);`,
+    "DELETE FROM myvault_auth.sessions WHERE user_id = (SELECT id FROM cible);",
+    "DELETE FROM myvault_auth.rate_limits WHERE bucket LIKE 'login-%';",
+    `SELECT u.email AS adresse, u.display_name AS nom, p.handle AS pseudo
+  FROM myvault.users u LEFT JOIN myvault.profiles p ON p.user_id = u.id
+  WHERE u.id = (SELECT id FROM cible);`,
+    "COMMIT;",
+    "",
+  ].join("\n");
+}
+
 module.exports = {
   installation,
   compteDemo,
+  motDePasse,
   collectionDemo,
   nouvellesMigrations,
   fauxJoueurs,
@@ -1129,9 +1179,11 @@ if (require.main === module) {
   else if (what === "migrations") process.stdout.write(nouvellesMigrations());
   else if (what === "compte-demo")
     process.stdout.write(compteDemo(process.argv[3]));
+  else if (what === "mot-de-passe")
+    process.stdout.write(motDePasse(process.argv[3], process.argv[4]));
   else {
     console.error(
-      "Usage : node scripts/beta-database.cjs installation|migrations|faux-joueurs|droits|compte-demo NOM",
+      "Usage : node scripts/beta-database.cjs installation|migrations|faux-joueurs|droits|compte-demo NOM|mot-de-passe NOM EMPREINTE",
     );
     process.exit(2);
   }

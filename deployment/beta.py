@@ -15,6 +15,8 @@ Commandes, dans l'ordre de la première installation :
   base          installe schéma + catalogue (une seule fois)
   faux-joueurs  ajoute ou remet les comptes fictifs
   compte-demo   remplit un compte existant avec une collection fictive
+  mot-de-passe  remet un mot de passe (empreinte seulement) à un compte et
+                affiche son adresse e-mail
   droits        rétablit les droits précis du site sur la base (alwaysdata
                 les remplace quand il ouvre la connexion)
   publier       envoie le code (dist/, server/, node_modules) et redémarre
@@ -503,9 +505,11 @@ if __name__ == "__main__":
         lancer_sql(sys.argv[2], verifier_installee=True)
     elif action in ("faux-joueurs", "droits", "migrations", "compte-demo"):
         lancer_sql(sys.argv[2])
+    elif action == "mot-de-passe":
+        lancer_sql_texte(pathlib.Path(sys.argv[2]).read_bytes(), afficher=True)
     elif action == "publier":
         publier(sys.argv[2])
     elif action == "diagnostic":
         diagnostic()
     else:
-        raise SystemExit("Usage : beta.py site|comptes|base FICHIER|migrations FICHIER|faux-joueurs FICHIER|compte-demo FICHIER|droits FICHIER|publier ARCHIVE|diagnostic")
+        raise SystemExit("Usage : beta.py site|comptes|base FICHIER|migrations FICHIER|faux-joueurs FICHIER|compte-demo FICHIER|mot-de-passe FICHIER|droits FICHIER|publier ARCHIVE|diagnostic")
