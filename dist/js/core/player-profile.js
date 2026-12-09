@@ -277,11 +277,6 @@ const PLAYER_TABS = [
     '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>',
   ],
   [
-    "echanges",
-    "Échanges",
-    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>',
-  ],
-  [
     "souhaits",
     "Souhaits",
     '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.4-9.2-9.3C1.7 7.9 3.9 4.5 7.3 4.5c2 0 3.5 1.1 4.7 2.8 1.2-1.7 2.7-2.8 4.7-2.8 3.4 0 5.6 3.4 4.5 6.7-1.7 4.9-9.2 9.3-9.2 9.3z"/></svg>',
@@ -432,7 +427,6 @@ function playerView() {
       mine ||
       key === "posts" ||
       key === "vitrine" ||
-      key === "echanges" ||
       key === "avis" ||
       (p.friends && p.collection),
   );
@@ -523,7 +517,6 @@ function drawPlayerTab(p, mine) {
     return;
   }
   if (tab === "vitrine") return drawShowcase(panel, p, mine);
-  if (tab === "echanges") return drawPlayerTrades(panel, p, mine);
   if (tab === "avis") return drawPlayerReviews(panel, p);
   if (mine) {
     if (tab === "souhaits") panel.innerHTML = playerWishes(myWishCards());
