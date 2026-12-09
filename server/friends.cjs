@@ -73,7 +73,7 @@ async function requestFriend(db, me, body) {
       ? body.handle.trim().replace(/^@/, "").toLowerCase()
       : "";
   if (!/^[a-z0-9_]{3,20}$/.test(wanted))
-    throw new HttpError(400, "Indique le pseudo exact de ton ami.");
+    throw new HttpError(400, "Indique le pseudo exact du joueur.");
   try {
     return await collectionTransaction(db, me, async (tx) => {
       const {
@@ -85,7 +85,7 @@ async function requestFriend(db, me, body) {
       if (!mine?.handle)
         throw new HttpError(
           400,
-          "Choisis d’abord ton pseudo (⚙ → Modifier mon profil) : c’est lui que ton ami verra.",
+          "Choisis d’abord ton pseudo (⚙ → Modifier mon profil) : c’est lui que les autres joueurs verront.",
         );
       if (mine.handle === wanted)
         throw new HttpError(400, "C’est ton propre pseudo.");
@@ -104,7 +104,7 @@ async function requestFriend(db, me, body) {
         [me, other],
       );
       if (link?.status === "accepted")
-        throw new HttpError(409, "Vous êtes déjà amis.");
+        throw new HttpError(409, "Vous vous suivez déjà.");
       if (link && link.requester_id === me)
         throw new HttpError(409, "Ta demande est déjà envoyée.");
       if (link) {
@@ -124,7 +124,7 @@ async function requestFriend(db, me, body) {
         [me],
       );
       if (counts.total >= MAX_FRIENDS)
-        throw new HttpError(409, "Tu as atteint le nombre maximum d’amis.");
+        throw new HttpError(409, "Tu as atteint le nombre maximum d’abonnés.");
       if (counts.sent >= MAX_PENDING_SENT)
         throw new HttpError(
           409,
@@ -283,7 +283,7 @@ async function friendCollection(db, me, friendId) {
         AND ((f.requester_id=$1 AND f.addressee_id=$2) OR (f.requester_id=$2 AND f.addressee_id=$1))`,
       [me, other],
     );
-    if (!row) throw new HttpError(404, "Vous n’êtes pas (ou plus) amis.");
+    if (!row) throw new HttpError(404, "Vous ne vous suivez pas (ou plus).");
     const {
       rows: [shared],
     } = await tx.query(
@@ -293,7 +293,7 @@ async function friendCollection(db, me, friendId) {
     if (!shared)
       throw new HttpError(
         403,
-        `${row.display_name} n’a pas encore ouvert sa collection à ses amis.`,
+        `${row.display_name} n’a pas encore ouvert sa collection à ses abonnés.`,
       );
     return {
       player: {

@@ -55,7 +55,7 @@ const TUTORIAL_NEW_NAV = [
     nav: "Communauté",
     icon: "👥",
     title: "La communauté",
-    text: "Les nouveautés de tes amis : leurs nouvelles cartes et leurs badges. Réagis d’un appui et fais-leur <b>coucou 👋</b>. Le bouton rouge <b>＋</b> sert à créer.",
+    text: "Les nouveautés de tes abonnés : leurs nouvelles cartes et leurs badges. Réagis d’un appui et fais-leur <b>coucou 👋</b>. Le bouton rouge <b>＋</b> sert à créer.",
   },
   {
     nav: "Compte",

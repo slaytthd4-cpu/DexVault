@@ -157,7 +157,7 @@ Tests : `scripts/test-friends.cjs` (59 contrôles ; migrations 4 à 9 appliquée
 
 ## Notifications sur le téléphone
 
-Notification quand quelqu'un te demande en ami ou accepte ta demande, même appli fermée. Activées par le joueur, appareil par appareil (⚙ → Notifications). Sur iPhone/iPad, Apple ne les permet que si DexVault est installé sur l'écran d'accueil (iOS 16.4 ou plus récent) : l'appli l'explique.
+Notification quand quelqu'un veut te suivre (« Nouvelle demande d’abonnement ») ou accepte ta demande, même appli fermée. Activées par le joueur, appareil par appareil (⚙ → Notifications). Sur iPhone/iPad, Apple ne les permet que si DexVault est installé sur l'écran d'accueil (iOS 16.4 ou plus récent) : l'appli l'explique.
 
 - **Sans bibliothèque externe** (`server/push.cjs`) : chiffrement du message pour un seul appareil (RFC 8291, `aes128gcm`) et signature VAPID (RFC 8292, ES256) avec le module `crypto` de Node.js. Le service de notification du navigateur (Google, Mozilla, Apple, Microsoft) ne voit qu'un message chiffré.
 - **Adresses autorisées** : le serveur n'envoie qu'aux services de notification connus (`fcm.googleapis.com`, `push.services.mozilla.com`, `push.apple.com`, `notify.windows.com`, en HTTPS), jamais à une adresse quelconque.

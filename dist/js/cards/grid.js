@@ -116,7 +116,6 @@ async function handleCardGridClick(event) {
       galleryCards(card, button),
       "Collection",
       listId ? () => openList("wishes", listId) : null,
-      listId ? (shown) => wishPlace(listId, shown) : null,
     );
   if (context?.key === "wishes") {
     if (await putWish(card, context.id)) drawCards();

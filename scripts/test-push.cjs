@@ -388,12 +388,12 @@ function device() {
   check(
     bob.device.decrypt(delivery.options.body),
     {
-      title: "Nouvelle demande d’ami",
-      body: "Alice veut t’ajouter en ami sur DexVault.",
+      title: "Nouvelle demande d’abonnement",
+      body: "Alice veut te suivre sur DexVault.",
       url: "/?vue=compte",
       tag: "amis",
     },
-    "Bob lit : « Alice veut t'ajouter en ami »",
+    "Bob lit : « Alice veut te suivre »",
   );
   assert.throws(() => alice.device.decrypt(delivery.options.body));
   checks++;

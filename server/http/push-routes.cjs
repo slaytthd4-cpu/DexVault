@@ -161,14 +161,14 @@ function friendMessage(kind, sender) {
   const name = sender.displayName || "Un joueur";
   return kind === "request"
     ? {
-        title: "Nouvelle demande d’ami",
-        body: `${name} veut t’ajouter en ami sur DexVault.`,
+        title: "Nouvelle demande d’abonnement",
+        body: `${name} veut te suivre sur DexVault.`,
         url: "/?vue=compte",
         tag: "amis",
       }
     : {
         title: "Demande acceptée",
-        body: `${name} et toi êtes maintenant amis sur DexVault.`,
+        body: `${name} et toi, vous vous suivez maintenant sur DexVault.`,
         url: "/?vue=compte",
         tag: "amis",
       };
