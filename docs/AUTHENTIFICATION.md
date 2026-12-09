@@ -117,7 +117,7 @@ Migration `007_profiles.sql`, à appliquer **avant** de publier le code qui l'ut
 
 **Pseudo à l'inscription** : le champ « Pseudo » de l'inscription est le @pseudo unique (mêmes règles : 3 à 20 caractères, lettres sans accent, chiffres ou _, pseudos réservés refusés). Le nom affiché garde les majuscules tapées (« SlayTthd »), le pseudo est enregistré en minuscules (`slaytthd`) ; le profil est créé dans la même transaction que le compte, et un pseudo déjà pris renvoie 409 « Ce pseudo est déjà pris » sans créer de compte. Les comptes créés avant n'ont pas de pseudo : l'appli leur propose « Choisis ton pseudo » à l'ouverture (`askForHandle`, suggestion tirée du nom, « Plus tard » possible).
 
-Vitrine de badges (migration `011_badge_showcase.sql`) : colonne `showcase` (3 clés au plus, `f:…`, `s:…`, `x:…`, sans doublon), gardée si elle n'est pas envoyée ; rendue aussi dans la collection d'un ami.
+Vitrine de badges (migration `011_badge_showcase.sql`) : colonne `showcase` (3 clés au plus, `f:…`, `s:…`, `x:…`, sans doublon), gardée si elle n'est pas envoyée. Plus affichée depuis la refonte des badges (7 décembre 2026).
 
 Serveur (`server/profile.cjs`, `server/http/profile-routes.cjs`) : visibilité `private` ou `friends` ; nom de 2 à 70 caractères ; pseudo saisi avec ou sans « @ », mis en minuscules ; pseudos réservés refusés (admin, support, modérateur, officiel, pokemon, tout ce qui commence par « myvault »…) ; un pseudo choisi peut être changé mais pas retiré ; pseudo déjà pris → 409 « Ce pseudo est déjà pris » (sans révéler à qui) ; avatar validé comme un identifiant du catalogue ; réponse jamais mise en cache par le navigateur. L'adresse e-mail n'est jamais dans le profil.
 
@@ -157,7 +157,7 @@ Tests : `scripts/test-friends.cjs` (59 contrôles ; migrations 4 à 9 appliquée
 
 ## Notifications sur le téléphone
 
-Notification quand quelqu'un te demande en ami ou accepte ta demande, même appli fermée. Activées par le joueur, appareil par appareil (⚙ → Notifications). Sur iPhone/iPad, Apple ne les permet que si DexVault est installé sur l'écran d'accueil (iOS 16.4 ou plus récent) : l'appli l'explique.
+Notification quand quelqu'un veut te suivre (« Nouvelle demande d’abonnement ») ou accepte ta demande, même appli fermée. Activées par le joueur, appareil par appareil (⚙ → Notifications). Sur iPhone/iPad, Apple ne les permet que si DexVault est installé sur l'écran d'accueil (iOS 16.4 ou plus récent) : l'appli l'explique.
 
 - **Sans bibliothèque externe** (`server/push.cjs`) : chiffrement du message pour un seul appareil (RFC 8291, `aes128gcm`) et signature VAPID (RFC 8292, ES256) avec le module `crypto` de Node.js. Le service de notification du navigateur (Google, Mozilla, Apple, Microsoft) ne voit qu'un message chiffré.
 - **Adresses autorisées** : le serveur n'envoie qu'aux services de notification connus (`fcm.googleapis.com`, `push.services.mozilla.com`, `push.apple.com`, `notify.windows.com`, en HTTPS), jamais à une adresse quelconque.

@@ -79,7 +79,7 @@ Fichiers : `dist/js/core/market.js`, `dist/css/marche.css`,
 
 ## Ce qui existe déjà (à conserver)
 
-Profil (@pseudo, avatar, vitrine de 3 badges), amis (demandes, invitation par lien, blocage), notifications sur le téléphone, collection d'un ami en lecture seule (seulement s'il l'a ouverte), badges. L'onglet Échanges a été retiré à la demande du propriétaire en novembre 2026 ; il revient dans la Communauté (décision du 4 décembre, plus bas).
+Profil (@pseudo, avatar), amis (demandes, invitation par lien, blocage), notifications sur le téléphone, collection d'un ami en lecture seule (seulement s'il l'a ouverte), badges. L'onglet Échanges a été retiré à la demande du propriétaire en novembre 2026 ; il revient dans la Communauté (décision du 4 décembre, plus bas).
 
 ## Principes communs
 

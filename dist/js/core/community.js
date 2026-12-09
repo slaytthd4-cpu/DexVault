@@ -180,11 +180,25 @@ function communityNews(before, after) {
     const was = new Map(
       badgeEntries(myBadgeMetrics(before)).map((e) => [e.key, rank(e)]),
     );
-    body.badges = badgeEntries(myBadgeMetrics(after))
-      .filter((e) => e.key !== "f:social" && rank(e) > (was.get(e.key) ?? -1))
-      .filter((e) => e.kind !== "set" || e.tier === 3)
+    const metricsAfter = myBadgeMetrics(after);
+    // Extensions complétées : plus des badges, mais toujours dans le fil.
+    const completed = (m) =>
+      [...m.sets]
+        .filter(([id, have]) => {
+          const set = bySet.get(id);
+          return set?.available && have >= set.available;
+        })
+        .map(([id]) => id);
+    const doneBefore = new Set(completed(myBadgeMetrics(before)));
+    body.badges = badgeEntries(metricsAfter)
+      .filter((e) => rank(e) > (was.get(e.key) ?? -1))
       .map((e) =>
         e.kind === "secret" ? { key: e.key } : { key: e.key, tier: e.tier },
+      )
+      .concat(
+        completed(metricsAfter)
+          .filter((id) => !doneBefore.has(id))
+          .map((id) => ({ key: "s:" + id, tier: 3 })),
       )
       .slice(0, 20);
     if (!body.badges.length) delete body.badges;

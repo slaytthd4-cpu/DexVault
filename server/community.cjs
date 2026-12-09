@@ -19,6 +19,7 @@ const FAMILIES = [
   "hunter",
   "archivist",
   "treasurer",
+  "wishes",
 ];
 const SECRETS = ["perfect", "obsessed", "twins", "vintage", "nugget"];
 const VALUE_BADGES = /^(f:treasurer:\d|x:nugget)$/;
@@ -298,7 +299,7 @@ async function poke(db, me, body) {
       body.id,
     ]);
     if (!friend?.ok)
-      throw new HttpError(404, "Vous n’êtes pas (ou plus) amis.");
+      throw new HttpError(404, "Vous ne vous suivez pas (ou plus).");
     const { rows: recent } = await tx.query(
       `SELECT 1 FROM myvault.pokes WHERE from_id=$1 AND to_id=$2
       AND created_at > now() - make_interval(hours => $3)`,
@@ -324,7 +325,7 @@ async function poke(db, me, body) {
 function pokeMessage(sender) {
   return {
     title: "Coucou ! 👋",
-    body: `${sender.displayName || "Un ami"} te fait coucou sur DexVault.`,
+    body: `${sender.displayName || "Un abonné"} te fait coucou sur DexVault.`,
     url: "/?vue=communaute",
     tag: "coucou",
   };
