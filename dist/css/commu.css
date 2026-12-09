@@ -12,13 +12,6 @@
   --cm-line: var(--ds-glass-line);
   --cm-chip: rgb(255 255 255 / 16%);
   --cm-green: #2ecc71;
-  /* Couleurs des ronds des joueurs sans carte (maquette). */
-  --cm-tint-0: #d51821;
-  --cm-tint-1: #7d5bb0;
-  --cm-tint-2: #2f7a9a;
-  --cm-tint-3: #157c53;
-  --cm-tint-4: #3b5b98;
-  --cm-tint-5: #c27a2a;
 }
 
 /* ---------- Décors ---------- */
@@ -2309,7 +2302,7 @@ html[data-moment] .cm-chips > button[aria-pressed="true"] {
   text-shadow: none;
 }
 
-/* Ronds des joueurs : carte, ou initiale sur sa couleur ; point vert. */
+/* Ronds des joueurs : carte, ou initiale (letter-avatar, verre.css) ; point vert. */
 .cm-avatar {
   position: relative;
   display: inline-grid;
@@ -2324,27 +2317,6 @@ html[data-moment] .cm-avatar .account-avatar {
   font-size: 21px;
   font-weight: 900;
   text-shadow: none;
-}
-html[data-moment] .cm-avatar .account-avatar:not(.card-avatar) {
-  background: var(--cm-tint);
-}
-.cm-avatar[data-tint="0"] {
-  --cm-tint: var(--cm-tint-0);
-}
-.cm-avatar[data-tint="1"] {
-  --cm-tint: var(--cm-tint-1);
-}
-.cm-avatar[data-tint="2"] {
-  --cm-tint: var(--cm-tint-2);
-}
-.cm-avatar[data-tint="3"] {
-  --cm-tint: var(--cm-tint-3);
-}
-.cm-avatar[data-tint="4"] {
-  --cm-tint: var(--cm-tint-4);
-}
-.cm-avatar[data-tint="5"] {
-  --cm-tint: var(--cm-tint-5);
 }
 .cm-online {
   position: absolute;
