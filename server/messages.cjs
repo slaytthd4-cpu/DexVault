@@ -391,11 +391,64 @@ async function thread(db, me, id, { before, after } = {}) {
     );
     const messages = rows.map((row) => message(row, me));
     if (!newer) messages.reverse();
+    // Réactions des derniers messages, et heure de lecture de l'autre joueur
+    // (« Vu »), à chaque lecture : le rafraîchissement les tient à jour.
+    const { rows: reacted } = await tx.query(
+      `SELECT r.message_id, r.emoji, r.user_id = $2 AS mine
+      FROM myvault.message_reactions r
+      JOIN myvault.messages m ON m.id = r.message_id
+      WHERE m.conversation_id = $1
+      ORDER BY m.created_at DESC
+      LIMIT 400`,
+      [id, me],
+    );
+    const reactions = {};
+    for (const r of reacted)
+      (reactions[r.message_id] ||= []).push({ emoji: r.emoji, mine: r.mine });
+    const {
+      rows: [seen],
+    } = await tx.query("SELECT myvault.conversation_seen($1) AS at", [id]);
     return {
       conversation,
       messages,
       more: !newer && rows.length === PAGE_SIZE,
+      reactions,
+      seenAt: seen?.at || null,
     };
+  });
+}
+
+// Réaction à un message (appui long) : un emoji, ou null pour la retirer.
+const REACTIONS = ["❤️", "😂", "😮", "😢", "🔥", "👍"];
+async function react(db, me, body) {
+  if (!uuid(body.id)) throw new HttpError(400, "Message inconnu.");
+  const emoji = body.emoji ?? null;
+  if (emoji !== null && !REACTIONS.includes(emoji))
+    throw new HttpError(400, "Réaction non valide.");
+  return collectionTransaction(db, me, async (tx) => {
+    if (emoji === null) {
+      await tx.query(
+        "DELETE FROM myvault.message_reactions WHERE message_id=$1 AND user_id=$2",
+        [body.id, me],
+      );
+      return { emoji: null };
+    }
+    try {
+      await tx.query("SAVEPOINT message_react");
+      await tx.query(
+        `INSERT INTO myvault.message_reactions(message_id,user_id,emoji)
+        VALUES ($1,$2,$3)
+        ON CONFLICT (message_id,user_id) DO UPDATE SET emoji=EXCLUDED.emoji, created_at=now()`,
+        [body.id, me, emoji],
+      );
+      await tx.query("RELEASE SAVEPOINT message_react");
+    } catch (e) {
+      await tx.query("ROLLBACK TO SAVEPOINT message_react");
+      if (e.code === "42501" || e.code === "23503")
+        throw new HttpError(403, "Tu ne peux pas réagir à ce message.");
+      throw e;
+    }
+    return { emoji };
   });
 }
 
@@ -580,6 +633,8 @@ module.exports = {
   send,
   thread,
   markRead,
+  react,
+  REACTIONS,
   accept,
   remove,
   block,

@@ -30,6 +30,14 @@ verre (`dist/css/commu.css`, outils communs dans `dist/js/core/commu.js`).
   (téléphone) ou à côté de la recherche (ordinateur). Conversation avec barre
   ‹ nom ⋯, « En ligne » ou « Vu(e) il y a 2 h » sous le nom, et bulles ; tous
   les choix (signaler, bloquer, supprimer, « Qui peut m'écrire ? ») en volets.
+- Intérieur d'une conversation (maquette, 9 décembre 2026) : bulles blanches à
+  droite pour soi, en verre à gauche pour l'autre, pastilles « Hier /
+  Aujourd'hui », « Vu » sous son dernier message lu ; un toucher affiche
+  l'heure. **Appui long** (ou clic droit) sur une bulle : ❤️ 😂 😮 😢 🔥 👍 (et
+  ⚑ pour signaler un message de l'autre) ; la réaction s'affiche en petite
+  pastille, retoucher la même l'enlève. Barre d'écriture collée en bas
+  (au-dessus du clavier sur iPhone) : ＋ carte, « Écris un message… », 😊
+  rangée d'émojis, flèche rouge d'envoi.
 - Profil : avatar, Abonnés / Abonnements, bio, chiffres de la collection,
   onglets Posts · Vitrine (présentoir, 6 cartes) · Souhaits · Classeurs.
   ☰ Paramètres : visibilité, mode nuit, messages, partage des doubles,
@@ -291,6 +299,16 @@ Demandée par le propriétaire le 4 décembre 2026. Ses trois choix :
   lire la présence d'un autre joueur directement.
 - `my_conversations()` donne en plus la dernière visite de l'autre et « une
   carte a été envoyée » (pastille Échanges).
+
+### Réactions et « Vu » (migration 028, 9 décembre 2026)
+
+- `message_reactions` : une réaction par joueur et par message (❤️ 😂 😮 😢 🔥
+  👍 seulement). Lisible par les deux joueurs de la conversation ; on ne peut
+  réagir que si on peut encore écrire (pas de blocage, demande acceptée) et
+  jamais sur un message masqué par la modération (`can_react`).
+- `conversation_seen` donne l'heure de lecture de l'autre (« Vu »), jamais en
+  cas de blocage. Route `POST /api/messages/react`
+  `{ id, emoji }` (`emoji: null` retire la réaction).
 
 ### Ce qui est enregistré (migration 015)
 
