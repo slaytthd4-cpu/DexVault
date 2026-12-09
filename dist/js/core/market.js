@@ -137,9 +137,15 @@ function marketStateLine(item) {
     .join(" · ");
 }
 
+// Photo d'une annonce : en entier (jamais coupée), sur la même photo
+// agrandie et floutée qui remplit le cadre.
+function marketPhoto(src, alt, loading = "eager") {
+  return `<img class="mk-photo-bg" src="${src}" alt="" loading="${loading}" aria-hidden="true" data-on-error="remove"><img class="mk-photo" src="${src}" alt="${alt}" loading="${loading}" data-on-error="remove">`;
+}
+
 function marketImage(item) {
   if (item.photoCount)
-    return `<img class="mk-photo" src="${MARKET_API}/${esc(item.id)}/photo/1" alt="" loading="lazy" data-on-error="remove">`;
+    return marketPhoto(`${MARKET_API}/${esc(item.id)}/photo/1`, "", "lazy");
   const src = avatarSource(byCard.get(item.cardId));
   return src
     ? `<img class="mk-card" src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-on-error="remove">`
@@ -331,7 +337,7 @@ function openListing(item) {
     ? `<div class="mk-photos">${["Recto", "Verso"]
         .map(
           (label, i) =>
-            `<figure><img src="${MARKET_API}/${esc(item.id)}/photo/${i + 1}" alt="${label}" data-on-error="remove"><figcaption>${label}</figcaption></figure>`,
+            `<figure>${marketPhoto(`${MARKET_API}/${esc(item.id)}/photo/${i + 1}`, label)}<figcaption>${label}</figcaption></figure>`,
         )
         .join("")}</div>`
     : src

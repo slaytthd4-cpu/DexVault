@@ -137,10 +137,23 @@ html[data-moment][data-theme] .mk-art {
   width: 58%;
   box-shadow: 0 10px 18px -8px rgb(0 0 0 / 60%);
 }
-.mk-art img.mk-photo {
+/* Photo d'une annonce : en entier, sur un fond flouté de la même photo. */
+:is(.mk-art, .mk-photos figure) img.mk-photo-bg {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  filter: blur(16px) brightness(0.75) saturate(1.2);
+  transform: scale(1.2);
+}
+:is(.mk-art, .mk-photos figure) img.mk-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 14px rgb(0 0 0 / 45%));
 }
 .mk-site {
   position: absolute;
@@ -373,11 +386,6 @@ html[data-moment][data-theme] .mk-fab {
   border: 1.5px solid var(--ds-glass-border);
   border-radius: 22px;
   box-shadow: var(--ds-glass-shadow);
-}
-.mk-photos img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
 }
 .mk-photos figcaption {
   position: absolute;
