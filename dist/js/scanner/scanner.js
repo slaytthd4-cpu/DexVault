@@ -24,6 +24,7 @@ const Scanner = {
     this.count = 0;
     this.lastShown = { id: null, at: 0 };
     this.build();
+    this.dialog.classList.remove("no-camera");
     this.dialog.showModal();
     // Le focus va sur le scanner lui-même : pas d'anneau autour de ✕.
     this.dialog.focus({ preventScroll: true });
@@ -62,13 +63,19 @@ const Scanner = {
       <video id="scanner-video" playsinline muted autoplay></video>
       <div class="scanner-guide" aria-hidden="true"><i></i><i></i><i></i><i></i><span class="scanner-beam"></span></div>
       <div class="scanner-lock" aria-hidden="true" hidden></div>
+      <div class="scanner-deco" aria-hidden="true"><i class="tl"></i><i class="tr"></i><i class="bl"></i><i class="br"></i></div>
+      <div class="scanner-flash" aria-hidden="true"></div>
       <div class="scanner-top">
-        <button type="button" class="scanner-round" id="scanner-close" aria-label="Fermer le scanner">×</button>
+        <button type="button" class="scanner-round" id="scanner-close" aria-label="Fermer le scanner"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        <h2 class="scanner-title">Scanner</h2>
         <span class="scanner-count" id="scanner-count" hidden></span>
-        <button type="button" class="scanner-round" id="scanner-torch" aria-label="Lampe" aria-pressed="false" hidden>⚡︎</button>
       </div>
       <p class="scanner-hint" id="scanner-hint" role="status"></p>
-      <button type="button" class="scanner-manual" id="scanner-manual">Rechercher à la main</button>
+      <div class="scanner-bottom">
+        <button type="button" class="scanner-round scanner-side" id="scanner-manual" aria-label="Rechercher à la main"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
+        <button type="button" class="scanner-shutter" id="scanner-shutter" aria-label="Scanner la carte"><span></span></button>
+        <button type="button" class="scanner-round scanner-side" id="scanner-torch" aria-label="Lampe" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L5 14h6l-1 8 8-12h-6z"/></svg></button>
+      </div>
       <section class="scanner-sheet" id="scanner-sheet" hidden aria-live="polite"></section>
       <canvas id="scanner-canvas" hidden></canvas>
       <canvas id="scanner-ocr-canvas" hidden></canvas>`;
@@ -96,6 +103,22 @@ const Scanner = {
       openCatalog("", null, "Cartes");
     };
     $("#scanner-torch").onclick = () => this.toggleTorch();
+    $("#scanner-shutter").onclick = () => this.capture();
+  },
+
+  // Gros bouton rond : montre tout de suite ce que la caméra voit, sans
+  // attendre que le résultat se répète (la recherche continue sinon seule).
+  capture() {
+    if (!this.dialog?.open || this.paused || !this.stream || !this.matcher)
+      return;
+    navigator.vibrate?.(15);
+    this.forced = performance.now();
+    const flash = this.dialog.querySelector(".scanner-flash");
+    flash.classList.remove("on");
+    void flash.offsetWidth;
+    flash.classList.add("on");
+    clearTimeout(this.timer);
+    this.timer = setTimeout(() => this.tick(), 0);
   },
 
   async startCamera() {
@@ -154,6 +177,7 @@ const Scanner = {
           ? "Ce navigateur ne permet pas d’utiliser l’appareil photo. Ouvre DexVault dans Safari ou Chrome à jour."
           : "L’appareil photo n’a pas pu démarrer. Ferme les autres applis qui l’utilisent, puis réessaie.";
     this.setHint(message, true);
+    this.dialog.classList.add("no-camera");
   },
 
   async loadMatcher() {
@@ -216,7 +240,8 @@ const Scanner = {
     this.paused = false;
     this.history = [];
     this.since = performance.now();
-    this.setHint("Montre une carte, pas besoin de viser juste");
+    this.forced = 0;
+    this.setHint("");
     this.dialog.classList.add("scanning");
     clearTimeout(this.timer);
     this.timer = setTimeout(() => this.tick(), 120);
@@ -265,10 +290,9 @@ const Scanner = {
       this.setHint(
         torch.hidden
           ? "Il fait un peu sombre : rapproche la carte d’une lumière"
-          : "Il fait un peu sombre : touche ⚡ pour allumer la lampe",
+          : "Il fait un peu sombre : allume la lampe ⚡",
       );
-    else if (this.darkHint && !show)
-      this.setHint("Montre une carte, pas besoin de viser juste");
+    else if (this.darkHint && !show) this.setHint("");
     this.darkHint = show && !lit;
   },
 
@@ -396,10 +420,22 @@ const Scanner = {
       key,
       result.status === "sure" ? (result.instant ? 1 : 2) : 3,
     );
+    const forced = this.forced && performance.now() - this.forced < 2500;
+    if (this.forced && !forced) {
+      this.forced = 0;
+      if (key === "none")
+        return this.setHint(
+          "Aucune carte reconnue : rapproche-la, bien à plat",
+        );
+    }
     if (key === "none") {
-      if (performance.now() - this.since > 6000)
+      if (!this.forced && performance.now() - this.since > 6000)
         this.setHint("Rapproche la carte, bien à plat et sans reflet");
       return;
+    }
+    if (forced) {
+      this.forced = 0;
+      return this.show(result);
     }
     // Même carte que celle qu'on vient d'ajouter : on attend qu'elle change.
     if (
