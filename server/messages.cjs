@@ -1,6 +1,7 @@
 // Messagerie (docs/COMMUNAUTE.md, « Brique Messagerie ») : conversations
-// privées entre deux joueurs, texte et cartes du catalogue, demandes de
-// message pour les inconnus, blocage et signalement.
+// privées entre deux joueurs, texte, cartes du catalogue et publications du
+// Fil (« Envoyer à… »), demandes de message pour les inconnus, blocage et
+// signalement.
 //
 // La sécurité par ligne de PostgreSQL (migration 015) limite chaque compte à
 // ses conversations et vérifie chaque envoi (myvault.can_send : blocage,
@@ -14,6 +15,8 @@ const { blockPlayer } = require("./players.cjs");
 
 const MAX_LENGTH = 1000;
 const MAX_PENDING_REQUESTS = 20;
+// « Envoyer à… » : une publication à plusieurs joueurs à la fois.
+const MAX_SHARE = 15;
 const PAGE_SIZE = 50;
 // « En ligne » : venu il y a moins de 3 minutes (le site se signale chaque
 // minute quand il est à l'écran).
@@ -45,8 +48,10 @@ function conversationId(value) {
   return value;
 }
 
-// Texte et carte d'un message : au moins l'un des deux.
-function content(body) {
+// Texte, carte et publication d'un message : au moins l'un des trois. Une
+// publication n'arrive que par « Envoyer à… » (share), qui vérifie avant
+// que l'expéditeur la voit.
+function content(body, withPost = false) {
   let text = body.text ?? "";
   if (typeof text !== "string") throw new HttpError(400, "Message non valide.");
   text = text
@@ -68,8 +73,12 @@ function content(body) {
   const card = body.cardId ?? null;
   if (card !== null && !catalogId(card))
     throw new HttpError(400, "Carte non valide.");
-  if (!text && !card) throw new HttpError(400, "Ton message est vide.");
-  return { text, card };
+  const post = withPost ? (body.postId ?? null) : null;
+  if (post !== null && !uuid(post))
+    throw new HttpError(400, "Publication inconnue.");
+  if (!text && !card && !post)
+    throw new HttpError(400, "Ton message est vide.");
+  return { text, card, post };
 }
 
 const player = (row) => ({
@@ -114,6 +123,7 @@ const message = (row, me) => ({
   mine: row.sender_id === me,
   text: row.body || "",
   cardId: row.card_id || null,
+  postId: row.post_id || null,
   at: row.created_at,
 });
 
@@ -233,16 +243,16 @@ async function target(db, me, body, allowed = async () => true) {
 
 // Insère un message (la base refuse s'il n'est pas permis) et note que
 // l'expéditeur a lu la conversation et accepté de l'avoir.
-async function insertMessage(tx, me, id, { text, card }) {
+async function insertMessage(tx, me, id, { text, card, post = null }) {
   let row;
   try {
     await tx.query("SAVEPOINT message_send");
     ({
       rows: [row],
     } = await tx.query(
-      `INSERT INTO myvault.messages(conversation_id,sender_id,body,card_id)
-      VALUES ($1,$2,$3,$4) RETURNING id,sender_id,body,card_id,created_at`,
-      [id, me, text, card],
+      `INSERT INTO myvault.messages(conversation_id,sender_id,body,card_id,post_id)
+      VALUES ($1,$2,$3,$4,$5) RETURNING id,sender_id,body,card_id,post_id,created_at`,
+      [id, me, text, card, post],
     ));
     await tx.query("RELEASE SAVEPOINT message_send");
   } catch (e) {
@@ -279,13 +289,20 @@ async function sendIn(tx, me, id, parsed) {
       request: conversation.status === "sent",
       text: parsed.text,
       card: parsed.card,
+      post: parsed.post,
     },
   };
 }
 
 // Premier message à un joueur (ou message dans la conversation existante).
-async function start(db, me, body, allowed = async () => true) {
-  const parsed = content(body);
+async function start(
+  db,
+  me,
+  body,
+  allowed = async () => true,
+  withPost = false,
+) {
+  const parsed = content(body, withPost);
   return collectionTransaction(db, me, (tx) =>
     startIn(tx, me, body, parsed, allowed),
   );
@@ -314,6 +331,7 @@ async function startIn(tx, me, body, parsed, allowed = async () => true) {
         request: now?.status === "sent",
         text: parsed.text,
         card: parsed.card,
+        post: parsed.post,
       },
     };
   }
@@ -352,6 +370,7 @@ async function startIn(tx, me, body, parsed, allowed = async () => true) {
       request: other.access === "request",
       text: parsed.text,
       card: parsed.card,
+      post: parsed.post,
     },
   };
 }
@@ -364,7 +383,7 @@ async function send(db, me, body) {
 
 // Messages d'une conversation : les plus récents (50), ou plus anciens que
 // `before`, ou plus récents que `after` (rafraîchissement).
-async function thread(db, me, id, { before, after } = {}) {
+async function thread(db, me, id, { before, after } = {}, testers = null) {
   conversationId(id);
   const limit = (value) => {
     if (value === undefined) return null;
@@ -381,7 +400,7 @@ async function thread(db, me, id, { before, after } = {}) {
     if (!conversation)
       throw new HttpError(404, "Cette conversation n’existe plus.");
     const { rows } = await tx.query(
-      `SELECT m.id, m.sender_id, m.body, m.card_id, m.created_at
+      `SELECT m.id, m.sender_id, m.body, m.card_id, m.post_id, m.created_at
       FROM myvault.messages m
       LEFT JOIN myvault.conversation_members me
         ON me.conversation_id = m.conversation_id AND me.user_id = $2
@@ -419,9 +438,93 @@ async function thread(db, me, id, { before, after } = {}) {
       messages,
       more: !newer && rows.length === PAGE_SIZE,
       reactions,
+      posts: await sharedPosts(tx, messages, testers),
       seenAt: seen?.at || null,
     };
   });
+}
+
+// Publications envoyées dans la conversation, relues avec les droits du
+// joueur qui lit (post_detail : profil visible, blocage, modération) : un
+// aperçu, ou null si elle n'est plus visible pour lui.
+async function sharedPosts(tx, messages, testers) {
+  const posts = {};
+  for (const id of new Set(messages.map((m) => m.postId).filter(Boolean))) {
+    const {
+      rows: [row],
+    } = await tx.query("SELECT myvault.post_detail($1,$2) AS post", [
+      id,
+      testers,
+    ]);
+    posts[id] = row?.post ? postPreview(row.post) : null;
+  }
+  return posts;
+}
+
+function postPreview(post) {
+  const body = post.body || "";
+  return {
+    id: post.id,
+    kind: post.kind,
+    body: body.length > 160 ? body.slice(0, 159) + "…" : body,
+    author: {
+      displayName: post.author?.displayName || "",
+      handle: post.author?.handle || null,
+      avatarCardId: post.author?.avatarCardId || null,
+    },
+    cards: (post.cards || []).slice(0, 3),
+    highlightCardId: post.highlightCardId || null,
+    photoCount: Number(post.photoCount) || 0,
+  };
+}
+
+// « Envoyer à… » : la publication part dans la conversation privée de chaque
+// joueur choisi, avec le message facultatif. Chaque envoi suit les règles
+// d'un message ordinaire (blocage, « Qui peut m'écrire ? », demandes) ; un
+// refus pour un joueur n'empêche pas les autres.
+async function share(db, me, body, allowed = async () => true, testers = null) {
+  const parsed = content(
+    { text: body.text ?? "", postId: body.postId ?? null },
+    true,
+  );
+  if (!parsed.post) throw new HttpError(400, "Publication inconnue.");
+  const to = Array.isArray(body.to) ? [...new Set(body.to)] : [];
+  if (!to.length) throw new HttpError(400, "Choisis au moins un joueur.");
+  if (to.length > MAX_SHARE)
+    throw new HttpError(400, `${MAX_SHARE} joueurs au plus à la fois.`);
+  if (!to.every((id) => uuid(id) && id !== me))
+    throw new HttpError(400, "Joueur inconnu.");
+  // On n'envoie que ce que l'on voit soi-même.
+  await collectionTransaction(db, me, async (tx) => {
+    const {
+      rows: [row],
+    } = await tx.query("SELECT myvault.post_detail($1,$2) AS post", [
+      parsed.post,
+      testers,
+    ]);
+    if (!row?.post)
+      throw new HttpError(404, "Cette publication n’est plus visible.");
+  });
+  const sent = [],
+    failed = [],
+    notify = [];
+  for (const id of to) {
+    try {
+      const result = await start(
+        db,
+        me,
+        { id, text: parsed.text, postId: parsed.post },
+        allowed,
+        true,
+      );
+      sent.push({ id, conversationId: result.conversationId });
+      notify.push(result.notify);
+    } catch (e) {
+      if (!(e instanceof HttpError)) throw e;
+      failed.push({ id, error: e.message });
+    }
+  }
+  return { sent, failed, notify };
 }
 
 // Réaction à un message (appui long) : un emoji, ou null pour la retirer.
@@ -546,13 +649,15 @@ async function report(db, me, body) {
     const {
       rows: [m],
     } = await tx.query(
-      "SELECT id, conversation_id, sender_id, body, card_id, created_at FROM myvault.messages WHERE id=$1",
+      "SELECT id, conversation_id, sender_id, body, card_id, post_id, created_at FROM myvault.messages WHERE id=$1",
       [body.messageId],
     );
     if (!m || m.sender_id === me)
       throw new HttpError(404, "Ce message n’existe plus.");
     const excerpt = (
-      m.body + (m.card_id ? `\n[carte ${m.card_id}]` : "")
+      m.body +
+      (m.card_id ? `\n[carte ${m.card_id}]` : "") +
+      (m.post_id ? `\n[publication ${m.post_id}]` : "")
     ).slice(0, 1200);
     const { rows: saved } = await tx.query(
       `INSERT INTO myvault.message_reports(reporter_id,reported_id,message_id,reason,excerpt)
@@ -614,7 +719,9 @@ function pushMessage(sender, notify) {
     ? notify.text.length > 120
       ? notify.text.slice(0, 119) + "…"
       : notify.text
-    : "🃏 t’a envoyé une carte";
+    : notify.post
+      ? "📮 t’a envoyé une publication"
+      : "🃏 t’a envoyé une carte";
   return notify.request
     ? {
         title: "💬 Nouvelle demande de message",
@@ -639,6 +746,8 @@ module.exports = {
   startIn,
   sendIn,
   send,
+  share,
+  MAX_SHARE,
   thread,
   markRead,
   react,

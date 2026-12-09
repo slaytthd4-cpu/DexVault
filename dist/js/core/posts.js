@@ -238,7 +238,7 @@ function drawPost(post, reload) {
     <div class="cm-post-actions">
       <button type="button" class="cm-post-like" aria-pressed="${post.liked}" data-post-like aria-label="${post.liked ? "Je n’aime plus" : "J’aime"}">${COMMU_ICONS.heart}</button>
       <button type="button" data-post-replies aria-label="Commentaires">${COMMU_ICONS.comment}</button>
-      <button type="button" data-post-share aria-label="Partager">${COMMU_ICONS.send}</button>
+      <button type="button" data-post-share aria-label="Envoyer à…">${COMMU_ICONS.send}</button>
     </div>
     ${post.likes ? `<p class="cm-post-likes">${post.likes.toLocaleString("fr-FR")} j’aime</p>` : ""}
     ${!textOnly && !post.poll && body ? `<p class="cm-post-text"><b>${name}</b> ${body}</p>` : ""}
@@ -253,7 +253,7 @@ function drawPost(post, reload) {
   select("[data-post-menu]").onclick = () => openPostMenu(post, "post", reload);
   for (const button of article.querySelectorAll("[data-post-replies]"))
     button.onclick = () => openPostReplies(post, refresh, reload);
-  select("[data-post-share]").onclick = () => sharePost(post.id);
+  select("[data-post-share]").onclick = () => sendPostTo(post);
   postAction(
     select("[data-post-like]"),
     () => postsRequest("/like", { id: post.id, liked: !post.liked }),
@@ -287,6 +287,8 @@ function drawPost(post, reload) {
   return article;
 }
 
+// Lien de la publication (⋯ → Partager le lien) : feuille de partage du
+// téléphone, sinon copié.
 async function sharePost(id) {
   const url = new URL("/", location.origin);
   url.search = new URLSearchParams({ vue: "communaute", post: id });
@@ -402,8 +404,19 @@ function openPostReplies(post, refreshPost, reload) {
 function openPostMenu(item, kind, reload) {
   const name = item.author.displayName;
   const label = kind === "post" ? "la publication" : "le commentaire";
+  const link =
+    kind === "post"
+      ? [
+          {
+            icon: "🔗",
+            label: "Partager le lien",
+            run: () => sharePost(item.id),
+          },
+        ]
+      : [];
   if (item.mine) {
     commuSheet(kind === "post" ? "Ta publication" : "Ton commentaire", [
+      ...link,
       {
         icon: "🗑",
         label: "Retirer " + label,
@@ -448,6 +461,7 @@ function openPostMenu(item, kind, reload) {
       : [];
   commuSheet(name, [
     ...follow,
+    ...link,
     {
       icon: "⚑",
       label: "Signaler",

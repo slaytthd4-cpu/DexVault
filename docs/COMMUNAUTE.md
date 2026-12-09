@@ -15,8 +15,8 @@ verre (`dist/css/commu.css`, outils communs dans `dist/js/core/commu.js`).
   autre joueur, Demandes, Abonnés, Modération) ; loupe sur le Fil (Explorer) ;
   ☰ Paramètres sur son propre profil.
 - Fil : pastilles « Pour toi / Authentification de cartes / Échanges » (plus de
-  sous-onglets Abonnements/Amis ni de Quêtes). Authentification et Échanges
-  sont des pages « Bientôt » tant que le serveur ne les gère pas.
+  sous-onglets Abonnements/Amis ni de Quêtes). Échanges : voir la section
+  « Échanges et avis » plus bas.
 - Marché : voir la section « Marché » plus bas.
 - Publications façon Instagram : ♡ 💬 ➤, « N j'aime », « Voir les N
   commentaires » ; ⋯ ouvre un volet (Retirer / Suivre, Signaler, Bloquer).
@@ -38,6 +38,17 @@ verre (`dist/css/commu.css`, outils communs dans `dist/js/core/commu.js`).
   pastille, retoucher la même l'enlève. Barre d'écriture collée en bas
   (au-dessus du clavier sur iPhone) : ＋ carte, « Écris un message… », 😊
   rangée d'émojis, flèche rouge d'envoi.
+- « Envoyer à… » (maquette, 9 décembre 2026, migration 031) : l'avion en
+  papier ➤ d'une publication ouvre un volet avec « Chercher un joueur », les
+  ronds de ses contacts (conversations ouvertes et abonnés réciproques) à
+  cocher, un message facultatif et « Envoyer » / « Envoyer séparément (n) ».
+  La publication arrive dans la conversation privée de chacun (au plus 15 à
+  la fois, mêmes règles qu'un message : blocage, « Qui peut m'écrire ? »,
+  demandes), puis pop-up « Envoyé à … » en haut. Dans la conversation, une
+  bulle montre l'auteur, la photo ou la carte et le début du texte ; un
+  toucher ouvre la publication. Elle n'est jamais copiée : le site la relit
+  avec les droits de celui qui lit (`post_detail`), sinon « Publication plus
+  disponible ». « Partager le lien » passe dans le ⋯ de la publication.
 - Profil : avatar, Abonnés / Abonnements, bio, chiffres de la collection,
   onglets Posts · Vitrine (présentoir, 6 cartes) · Souhaits · Classeurs.
   ☰ Paramètres : visibilité, mode nuit, messages, partage des doubles,
@@ -156,6 +167,44 @@ Fichiers : `dist/js/core/market.js`, `dist/css/marche.css`,
   un modérateur peut masquer l'annonce. Tout part avec le compte.
 - Site d'essai : l'action « faux-joueurs » ajoute six annonces fictives
   (leurs liens mènent à une recherche sur le site, pas à une vraie annonce).
+
+## Échanges et avis (migration 030, 9 décembre 2026)
+
+Construit d'après la maquette (Fil → Échanges, bulle dans la conversation,
+volet « Ton échange avec … », onglet Avis du profil). Fichiers :
+`dist/js/core/echanges.js`, `dist/css/echanges.css`, `server/trades.cjs`,
+`server/http/trades-routes.cjs` (`/api/community/trades`), migration
+`030_echanges.sql`, tests `scripts/test-trades.cjs`.
+
+- **Pas d'envoi ni de paiement sur DexVault** : les joueurs s'arrangent dans
+  leur conversation.
+- **Proposition publique** (＋ Publier → outil « Échange ») : texte facultatif,
+  de 1 à 3 cartes « Je propose » et de 1 à 3 « Je cherche », choisies dans
+  tout le catalogue (mes cartes ou mes souhaits proposés en premier). Elle
+  arrive dans Fil → Échanges. 20 en ligne au plus, 10 nouvelles par heure.
+- **Fil → Échanges** : pastilles Pour toi (propositions qui contiennent une
+  carte de mes souhaits), Tous, Mes échanges (mes propositions avec
+  « Retirer », et les échanges en cours ou terminés). « ★ Dans tes souhaits »
+  sur une carte que je cherche.
+- **Proposer un échange** (bouton d'une proposition, bouton rouge
+  « ⇄ Échange » d'un profil, ou ＋ de la conversation) : fenêtre « Je propose
+  / Je cherche ». L'envoi écrit un message dans la conversation (ou une
+  demande de message si on ne se suit pas), affiché comme une carte
+  « Proposition d'échange ». 30 échanges sans réponse au plus, 20 par heure.
+- **Réponses** : le destinataire **Accepte** ou **Refuse** ; l'auteur peut
+  **Annuler** tant qu'il n'y a pas de réponse ; une fois accepté, l'un ou
+  l'autre **Clôture** l'échange. Chaque réponse ajoute un petit message dans
+  la conversation (qui sert d'alerte, sans entrée dans la cloche).
+- **Avis** : après la clôture, chacun peut laisser 1 à 5 étoiles et un avis
+  facultatif (300 caractères), modifiable. Le profil montre la pastille
+  « ★ 4,5 · 2 avis » sous la bio et l'onglet **Avis** (note moyenne, barres
+  5 → 1, liste), visible même si le reste du profil est privé, mais jamais en
+  cas de blocage. Onglet **Échanges** du profil : ses propositions en ligne.
+- Visibilité, blocages, suspensions et comptes d'essai comme les
+  publications. Les propositions et les avis ne se signalent pas encore. Tout
+  part avec le compte.
+- Site d'essai : « faux-joueurs » ajoute quatre propositions ; « compte-demo »
+  ajoute des échanges (en attente, accepté, terminé) et des avis.
 
 ## Ce qui existe déjà (à conserver)
 
