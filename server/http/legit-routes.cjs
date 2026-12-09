@@ -3,11 +3,17 @@ const { HttpError } = require("../security.cjs");
 const legit = require("../legit.cjs");
 const { reportContent } = require("../moderation.cjs");
 const { photoPosition, sendPhoto } = require("../post-photos.cjs");
+const { pushEvent } = require("../notifications.cjs");
 
 // Authentification de cartes (server/legit.cjs). Ce routeur est monté sous
 // /api/community/legit, après la protection contre les envois d'un autre site
 // et le contrôle d'accès aux comptes de test.
-function legitRoutes(db, auth, session, { testers = null, report } = {}) {
+function legitRoutes(
+  db,
+  auth,
+  session,
+  { testers = null, report, push = null } = {},
+) {
   const router = Router();
   router.use((req, res, next) => {
     res.set("Cache-Control", "private, no-store");
@@ -67,6 +73,20 @@ function legitRoutes(db, auth, session, { testers = null, report } = {}) {
         );
         res.status(status).json(result);
         if (alert && report) report(alert).catch(() => {});
+        // Avis sur une demande : son auteur est prévenu sur son téléphone.
+        if (name === "review" && push && result.id)
+          push
+            .notifyEvent(
+              req.user.id,
+              "legit_review",
+              result.id,
+              testers,
+              pushEvent("legit_review", req.user, {
+                text: req.body.body,
+                checkId: req.body.id,
+              }),
+            )
+            .catch(() => {});
       },
     );
   return router;

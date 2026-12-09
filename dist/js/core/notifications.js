@@ -1,9 +1,11 @@
 /**
  * Notifications de l'Espace Commu : cloche en haut à côté des messages
  * (téléphone) ou « Notifications » dans le menu (ordinateur). J'aime et
- * réponses sur mes publications, nouveaux abonnés, @mentions des 30 derniers
- * jours (server/notifications.cjs, migration 023). Une pastille rouge compte
- * ce qui est arrivé depuis la dernière visite de la page.
+ * réponses sur mes publications, nouveaux abonnés, @mentions, échanges
+ * (proposition, réponse, clôture, avis) et Authentification (avis sur ma
+ * demande, fin du vote) des 30 derniers jours (server/notifications.cjs,
+ * migrations 023 et 036). Une pastille rouge compte ce qui est arrivé depuis
+ * la dernière visite de la page.
  */
 const NOTIFICATIONS_API = "/api/community/notifications";
 const NOTIFICATION_TEXT = {
@@ -11,12 +13,30 @@ const NOTIFICATION_TEXT = {
   reply: "a répondu à ta publication",
   follow: "s’est abonné à toi",
   mention: "t’a mentionné dans une publication",
+  trade: "te propose un échange",
+  trade_accepted: "a accepté ton échange",
+  trade_refused: "a refusé ton échange",
+  trade_closed: "a clôturé votre échange",
+  trade_review: "t’a laissé un avis",
+  legit_review: "a donné son avis sur ta demande",
 };
 const NOTIFICATION_ICON = {
   like: "♥",
   reply: "💬",
   follow: "＋",
   mention: "@",
+  trade: "⇄",
+  trade_accepted: "✓",
+  trade_refused: "✕",
+  trade_closed: "✓",
+  trade_review: "★",
+  legit_review: "🔍",
+  legit_done: "🔍",
+};
+const NOTIFICATION_VERDICT = {
+  ok: "Authentique ✅",
+  fake: "Contrefaçon ❌",
+  none: "aucun vote",
 };
 
 const Notifications = {
@@ -92,6 +112,28 @@ const Notifications = {
       );
     }
   },
+  // Lien « ?vue=notifications » (notification sur le téléphone) : la page.
+  readLink(url = window.location.href) {
+    const target = new URL(url);
+    if (target.searchParams.get("vue") !== "notifications") return false;
+    if (url === window.location.href) {
+      const params = new URLSearchParams(window.location.search);
+      params.delete("vue");
+      const rest = params.toString();
+      history.replaceState(
+        history.state,
+        "",
+        window.location.pathname +
+          (rest ? "?" + rest : "") +
+          window.location.hash,
+      );
+    }
+    if (Account.user && newNavigation()) {
+      this.data = null;
+      go("Notifications");
+    }
+    return true;
+  },
   // Au démarrage, au retour sur l'appli et chaque minute.
   watch() {
     let last = 0;
@@ -116,13 +158,50 @@ function notificationGroup(item) {
   return days < 7 ? "Cette semaine" : "Plus ancien";
 }
 
+// Fin du vote : la photo recto de la demande à la place d'un avatar.
+function notificationPicture(item) {
+  if (item.kind !== "legit_done")
+    return profileAvatar(
+      item.actor.displayName,
+      item.actor.avatarCardId,
+      "small",
+    );
+  return `<span class="notif-photo"><img src="/api/community/legit/${encodeURIComponent(item.ref)}/photo/1" alt="" loading="lazy" data-on-error="remove"></span>`;
+}
+
+function notificationSentence(item) {
+  if (item.kind === "legit_done")
+    return `Vote terminé pour <b>${esc(item.excerpt)}</b> : ${NOTIFICATION_VERDICT[item.verdict] || NOTIFICATION_VERDICT.none}`;
+  return `<b>${esc(item.actor.displayName)}</b> ${NOTIFICATION_TEXT[item.kind]}`;
+}
+
+function notificationDetail(item) {
+  if (item.kind === "legit_done") return "";
+  const stars = item.stars
+    ? `<span class="notif-stars" aria-label="${item.stars} sur 5">${"★".repeat(item.stars)}${"☆".repeat(5 - item.stars)}</span> `
+    : "";
+  const quote = item.excerpt ? `« ${esc(item.excerpt)} »` : "";
+  return stars || quote ? `<small>${stars}${quote}</small>` : "";
+}
+
 function notificationRow(item, index) {
-  const { actor } = item;
   return `<button type="button" class="notif-row${item.fresh ? " fresh" : ""}" data-notif="${index}">
-    <span class="notif-avatar">${profileAvatar(actor.displayName, actor.avatarCardId, "small")}<i class="notif-kind ${item.kind}" aria-hidden="true">${NOTIFICATION_ICON[item.kind]}</i></span>
-    <span class="notif-text"><span><b>${esc(actor.displayName)}</b> ${NOTIFICATION_TEXT[item.kind]}</span>${item.excerpt ? `<small>« ${esc(item.excerpt)} »</small>` : ""}</span>
+    <span class="notif-avatar">${notificationPicture(item)}<i class="notif-kind ${item.kind}${item.verdict ? " " + item.verdict : ""}" aria-hidden="true">${NOTIFICATION_ICON[item.kind] || "•"}</i></span>
+    <span class="notif-text"><span>${notificationSentence(item)}</span>${notificationDetail(item)}</span>
     <time datetime="${esc(item.at)}">${communityAgo(item.at)}</time>
   </button>`;
+}
+
+// Toucher une notification : la publication, la conversation de l'échange,
+// la demande d'authentification, mes avis, ou le profil du joueur.
+function openNotification(item) {
+  if (item.postId) return openCommunity("fil", "all", { id: item.postId });
+  if (item.kind === "legit_review" || item.kind === "legit_done")
+    return openLegit(item.ref);
+  if (item.kind === "trade_review") return openPlayer("me", "avis");
+  if (item.kind.startsWith("trade"))
+    return item.ref ? openConversation(item.ref) : openMessages();
+  openPlayer(item.actor.handle);
 }
 
 function notificationsView() {
@@ -164,9 +243,7 @@ function notificationsView() {
   main.querySelector(".notif-page").onclick = (event) => {
     const row = event.target.closest("[data-notif]");
     const item = row && d.items[Number(row.dataset.notif)];
-    if (!item) return;
-    if (item.postId) openCommunity("fil", "all", { id: item.postId });
-    else openPlayer(item.actor.handle);
+    if (item) openNotification(item);
   };
   Notifications.markSeen();
 }

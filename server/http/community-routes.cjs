@@ -15,10 +15,10 @@ const { notificationsRoutes } = require("./notifications-routes.cjs");
 // (e-mail), s'il est configuré.
 function communityRoutes(db, auth, session, push = null, options = {}) {
   const router = Router();
-  router.use("/posts", postsRoutes(db, auth, session, options));
+  router.use("/posts", postsRoutes(db, auth, session, { ...options, push }));
   router.use("/market", marketRoutes(db, auth, session, options));
   router.use("/trades", tradesRoutes(db, auth, session, push, options));
-  router.use("/legit", legitRoutes(db, auth, session, options));
+  router.use("/legit", legitRoutes(db, auth, session, { ...options, push }));
   router.use("/explore", explorerRoutes(db, auth, session, options));
   router.use("/notifications", notificationsRoutes(db, auth, session, options));
   router.get("/feed", session.requireAccount, async (req, res) => {
