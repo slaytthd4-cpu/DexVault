@@ -565,6 +565,8 @@ html[data-moment][data-theme] .mk-price-field input {
 }
 
 /* ---------- Fenêtre « Nouvelle annonce » ---------- */
+/* « Voir plus » caché quand il n'y a pas d'autre page. */
+#mk-more[hidden],
 .mk-compose [hidden] {
   display: none !important;
 }

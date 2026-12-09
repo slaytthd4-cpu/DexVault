@@ -228,6 +228,7 @@ function marketView() {
 }
 
 async function loadMarket(more = false) {
+  if (more && (!Market.next || Market.loading)) return;
   const ticket = ++Market.ticket;
   const params = new URLSearchParams();
   if (Market.scope !== "all") params.set("scope", Market.scope);
@@ -239,7 +240,13 @@ async function loadMarket(more = false) {
     const query = params.toString();
     const result = await marketRequest(query ? "?" + query : "");
     if (ticket !== Market.ticket) return;
-    Market.items = more ? [...Market.items, ...result.items] : result.items;
+    if (more) {
+      const seen = new Set(Market.items.map((item) => item.id));
+      Market.items = [
+        ...Market.items,
+        ...result.items.filter((item) => !seen.has(item.id)),
+      ];
+    } else Market.items = result.items;
     Market.next = result.next;
     Market.counts = result.counts || null;
     Market.failed = false;
