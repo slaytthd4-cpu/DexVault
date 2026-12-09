@@ -60,6 +60,8 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
       "015_messages.sql",
       "016_moderation.sql",
       "017_public_profiles.sql",
+      "018_posts.sql",
+      "024_abonnes_vitrine.sql",
     ])
       await db.exec(read(file));
     await db.exec("RESET ROLE");
@@ -167,8 +169,8 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
       check(!!error, true, label);
     };
     const befriend = async (a, b) => {
-      await a.call("friends/request", { handle: b.handle });
-      await b.call("friends/respond", { id: a.id, accept: true });
+      await a.call("players/follow", { handle: b.handle });
+      await b.call("players/follow", { handle: a.handle });
     };
 
     const alice = await new Player().join("Alice", "alice");
@@ -195,7 +197,7 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
       ],
     );
 
-    // Son profil, puis « Mes amis » par défaut.
+    // Son profil, puis « Abonnés » (abonnés réciproques) par défaut.
     let r = await bob.call("players/me");
     check(
       [r.status, r.data.mine, r.data.visibility, r.data.collection?.copies],
@@ -206,7 +208,7 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
     check(
       [r.status, r.data.friends, r.data.collection?.doubles, r.data.visibility],
       [200, true, 2, undefined],
-      "Une amie voit le profil et ses chiffres",
+      "Une abonnée réciproque voit le profil et ses chiffres",
     );
     check(
       [
@@ -219,10 +221,16 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
     );
     check((await chloe.call("players/bob")).status, 404, "Inconnue : refus");
     check(
-      (await chloe.call("players/follow", { id: bob.id })).status,
-      404,
-      "On ne suit pas un profil invisible",
+      (await chloe.call("players/follow", { id: bob.id })).data,
+      { following: true, mutual: false, id: bob.id },
+      "On peut suivre un profil réservé à ses abonnés (comme une demande)",
     );
+    check(
+      (await chloe.call("players/bob")).status,
+      404,
+      "Le suivre ne suffit pas pour voir son profil",
+    );
+    await chloe.call("players/unfollow", { id: bob.id });
     check((await new Player().call("players/bob")).status, 401, "Sans compte");
 
     // Réglages.
@@ -256,16 +264,47 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
       [200, "Fan de Dracaufeu", "hall", ["sv03.5-199", "me05-001"]],
       "Réglages enregistrés",
     );
+    const six = [
+      "sv03.5-199",
+      "me05-001",
+      "sv01-001",
+      "sv03.5-006",
+      "sv01-002",
+      "sv01-003",
+    ];
+    r = await bob.call("players/settings", { ...settings, showcaseCards: six });
+    check([r.status, r.data.showcaseCards], [200, six], "Vitrine de 6 cartes");
+    check(
+      (
+        await bob.call("players/settings", {
+          ...settings,
+          showcaseCards: [...six, "sv01-004"],
+        })
+      ).status,
+      400,
+      "Pas plus de 6 cartes en vitrine",
+    );
+    await sqlRefused(
+      bob,
+      "UPDATE myvault.profiles SET showcase_cards=$2::text[] WHERE user_id=$1",
+      [bob.id, [...six, "sv01-004"]],
+      "SQL : la base refuse aussi une 7e carte",
+    );
+    await bob.call("players/settings", settings);
 
     // Tous les joueurs : Chloé voit et suit.
     r = await chloe.call("players/bob");
     check([r.status, r.data.iFollow], [200, false], "Visible de tous");
     check(
       (await chloe.call("players/follow", { id: bob.id })).data,
-      { following: true },
+      { following: true, mutual: false, id: bob.id },
       "Chloé suit Bob",
     );
-    check((await bob.call("players/me")).data.followers, 1, "Un abonné");
+    check(
+      (await bob.call("players/me")).data.followers,
+      2,
+      "Deux abonnés (Alice et Chloé)",
+    );
     check((await chloe.call("players/me")).data.following, 1, "Un abonnement");
     await sqlRefused(
       chloe,
@@ -302,8 +341,8 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
     check((await bob.call("players/chloe")).status, 404, "Dans les deux sens");
     check(
       (await bob.call("players/me")).data.followers,
-      0,
-      "Abonnement retiré",
+      1,
+      "Abonnement de Chloé retiré",
     );
 
     // Le même formulaire enregistre le compte et le profil dans une transaction.

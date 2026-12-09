@@ -1,11 +1,14 @@
 /**
- * Abonnés de l'Espace Commu (page « Abonnés », depuis les chiffres du profil
- * ou ☰ Paramètres) : ajouter quelqu'un par son @pseudo exact ou par un lien
- * d'invitation, répondre aux demandes, retirer, bloquer, voir sa collection.
- * Serveur : /api/friends (server/friends.cjs) ; côté serveur ce sont encore
- * les « amis » (abonnés réciproques).
+ * Abonnés de l'Espace Commu (maquette) : page « @pseudo » avec deux
+ * pastilles « N abonnés » / « N abonnements », recherche, et une rangée par
+ * joueur (« ⇄ Vous vous suivez », Suivre / Suivre en retour / Abonné ✓, ⋯
+ * pour retirer un de ses abonnés). On l'ouvre depuis les chiffres d'un
+ * profil, ☰ Paramètres ou une notification.
+ * Serveur : /api/players/:pseudo/abonnes|abonnements, /api/players/follow et
+ * unfollow ; /api/friends donne ses abonnés réciproques et ses blocages.
  */
 const Friends = {
+  // { friends: abonnés réciproques, blocked: comptes bloqués }
   data: null,
   async load() {
     try {
@@ -16,35 +19,20 @@ const Friends = {
       if (!response.ok) throw Error();
       this.data = await response.json();
     } catch {
-      /* La page affiche « momentanément indisponible ». */
+      /* Les pages qui s'en servent restent sur leur dernier état. */
     }
     this.showBadge();
     return this.data;
   },
-  // Pastille rose sur l’onglet Profil de l’Espace Commu : nombre de
-  // demandes d’abonnement reçues.
+  // Plus de demandes à accepter : on retire l'ancienne pastille du Profil.
   showBadge() {
     Account.refreshCounts();
-    const n = this.data?.incoming.length || 0;
-    for (const button of document.querySelectorAll('[data-nav="Profil"]')) {
-      let badge = button.querySelector(".nav-badge");
-      if (!n) {
-        badge?.remove();
-        continue;
-      }
-      if (!badge) {
-        badge = document.createElement("i");
-        badge.className = "nav-badge";
-        (button.querySelector(".dock-icon") || button).append(badge);
-      }
-      badge.textContent = n > 9 ? "9+" : String(n);
-      badge.setAttribute(
-        "aria-label",
-        `${n} demande${n > 1 ? "s" : ""} d’abonnement`,
-      );
-    }
+    for (const badge of document.querySelectorAll(
+      '[data-nav="Profil"] .nav-badge',
+    ))
+      badge.remove();
   },
-  // Vérifie les nouvelles demandes : au démarrage, au retour sur l'appli et
+  // Relit les abonnés réciproques au démarrage, au retour sur l'appli et
   // toutes les 2 minutes tant qu'elle est ouverte.
   watch() {
     let last = 0;
@@ -52,15 +40,14 @@ const Friends = {
       if (document.visibilityState !== "visible" || !navigator.onLine) return;
       if (Date.now() - last < 30000) return;
       last = Date.now();
-      this.load().then(() => {
-        if (page === "Profil" && Players.sub === "abonnes") drawFriends();
-      });
+      this.load();
     };
     check();
     document.addEventListener("visibilitychange", check);
     window.addEventListener("focus", check);
     window.setInterval(check, 120000);
   },
+  // Bloquer / débloquer (comptes bloqués, rangées de la page Abonnés).
   async act(action, body) {
     if (!Offline.canWrite()) return null;
     const response = await fetch("/api/friends/" + action, {
@@ -78,11 +65,29 @@ const Friends = {
     await this.load();
     return result;
   },
-  // Lien d’invitation « …/?ami=pseudo » : ouvre Abonnés avec le pseudo rempli.
+  // Listes déjà lues, par « pseudo|abonnes ».
+  lists: new Map(),
+  async list(of, which, fresh = false) {
+    const key = of + "|" + which;
+    if (!fresh && this.lists.has(key)) return this.lists.get(key);
+    const response = await fetch(
+      `/api/players/${encodeURIComponent(of)}/${which}`,
+      { credentials: "same-origin", signal: AbortSignal.timeout(15000) },
+    );
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok)
+      throw Error(
+        result.error || "Cette liste est momentanément indisponible.",
+      );
+    this.lists.set(key, result.players);
+    return result.players;
+  },
+  // Lien d'invitation « …/?ami=pseudo » : ouvre ses abonnements avec ce
+  // pseudo dans la recherche (« Suivre @pseudo »).
   invite: null,
   readInvite() {
     const params = new URLSearchParams(window.location.search);
-    // Ouverture depuis une notification (« ?vue=compte ») : page Abonnés.
+    // Ouverture depuis une notification (« ?vue=compte ») : ses abonnés.
     if (params.get("vue") === "compte" && !params.has("ami")) {
       params.delete("vue");
       const rest = params.toString();
@@ -110,12 +115,13 @@ const Friends = {
     );
     if (/^[a-z0-9_]{3,20}$/.test(handle)) {
       this.invite = handle;
-      friendsView();
+      friendsView("abonnements");
     }
   },
 };
 
-// Une ligne « joueur » : avatar, nom, @pseudo, puis les boutons.
+// Une ligne « joueur » : avatar, nom, @pseudo, puis les boutons (aussi
+// pour « Nouveau message », core/messages.js).
 function friendRow(p, actions, note = "") {
   return `<li class="cm-row cm-player-row">
     <button type="button" class="cm-player-link" data-profile="${esc(p.handle || "")}"${p.handle ? "" : " disabled"} aria-label="Voir le profil de ${esc(p.displayName)}">
@@ -126,249 +132,223 @@ function friendRow(p, actions, note = "") {
   </li>`;
 }
 
-// Page Abonnés (Espace Commu), depuis le profil, ☰ ou une notification.
-function friendsView() {
+// Page Abonnés (Espace Commu) : `which` = « abonnes » ou « abonnements »,
+// `of` = « me » ou le pseudo du profil ouvert.
+function friendsView(which = "abonnes", of = "me") {
   Espace.set("commu");
-  Players.target = "me";
+  if (of === "me") Players.target = "me";
   Players.sub = "abonnes";
+  Players.list = which;
+  Players.listOf = of;
+  Players.listQuery = Friends.invite ? "@" + Friends.invite : "";
+  Friends.invite = null;
   if (page === "Profil") render();
   else visitSection("Profil");
 }
 
 function followersView() {
-  const me = Players.mine;
-  commuSubPage(me?.handle ? "@" + me.handle : "Abonnés", () => {
+  const of = Players.listOf || "me";
+  const mine = of === "me";
+  const p = mine ? Players.mine : Players.data;
+  const which = Players.list === "abonnements" ? "abonnements" : "abonnes";
+  const handle = mine ? p?.handle : of;
+  commuSubPage(handle ? "@" + handle : "Abonnés", () => {
     Players.sub = null;
     render();
   });
+  const n = (v) => (v == null ? "…" : Number(v).toLocaleString("fr-FR"));
+  const tabs = [
+    ["abonnes", p?.followers, "abonné", "abonnés"],
+    ["abonnements", p?.following, "abonnement", "abonnements"],
+  ];
   $("#main").innerHTML =
-    `<section class="cm-page" aria-label="Abonnés"><div id="friends-host"></div></section>`;
+    `<section class="cm-page cm-follow" aria-label="Abonnés et abonnements">
+    <div class="cm-pills cm-pills-fill" role="tablist" aria-label="Listes">${tabs
+      .map(
+        ([key, count, one, many]) =>
+          `<button type="button" role="tab" data-follow-list="${key}" aria-selected="${which === key}">${n(count)} ${Number(count) > 1 ? many : one}</button>`,
+      )
+      .join("")}</div>
+    <label class="cm-search"><span aria-hidden="true">${COMMU_ICONS.search}</span><input type="search" id="follow-search" placeholder="Chercher" aria-label="Rechercher dans la liste" autocomplete="off" autocapitalize="none" spellcheck="false" value="${esc(Players.listQuery || "")}"></label>
+    <p class="auth-error" id="follow-error" role="alert"></p>
+    <ul class="cm-list" id="follow-list"><li><span class="skeleton skeleton-row"></span></li><li><span class="skeleton skeleton-row"></span></li></ul>
+  </section>`;
   commuBackButton($("#main"));
-  drawFriends();
-  if (!Friends.data) Friends.load().then(() => drawFriends());
+  if (!p) (mine ? Players.loadMine() : Players.load(of)).then(redrawFollowTabs);
+  $("#main")
+    .querySelectorAll("[data-follow-list]")
+    .forEach(
+      (b) =>
+        (b.onclick = () => {
+          Players.list = b.dataset.followList;
+          followersView();
+        }),
+    );
+  $("#follow-search").oninput = (e) => {
+    Players.listQuery = e.target.value;
+    drawFollowRows();
+  };
+  Friends.list(of, which)
+    .then(() => drawFollowRows())
+    .catch((e) => {
+      const list = $("#follow-list");
+      if (list) list.innerHTML = `<li class="cm-empty">${esc(e.message)}</li>`;
+    });
 }
 
-// Contenu de la page Abonnés (dans #friends-host).
-function drawFriends(message = "") {
-  const main = $("#friends-host");
-  if (!main) return;
-  const d = Friends.data;
-  const mine = PlayerProfile.data?.handle || Players.mine?.handle;
-  if (!d) {
-    main.innerHTML = `<span class="skeleton skeleton-row"></span><span class="skeleton skeleton-row"></span>`;
-    return;
+// Chiffres des pastilles, une fois le profil relu.
+function redrawFollowTabs() {
+  const of = Players.listOf || "me";
+  const p = of === "me" ? Players.mine : Players.data;
+  if (!p || page !== "Profil" || Players.sub !== "abonnes") return;
+  for (const b of document.querySelectorAll("[data-follow-list]")) {
+    const count =
+      b.dataset.followList === "abonnes" ? p.followers : p.following;
+    const [one, many] =
+      b.dataset.followList === "abonnes"
+        ? ["abonné", "abonnés"]
+        : ["abonnement", "abonnements"];
+    b.textContent = `${Number(count).toLocaleString("fr-FR")} ${count > 1 ? many : one}`;
   }
-  const handleValue = $("#friend-handle")?.value ?? Friends.invite ?? "";
-  if (mine) Friends.invite = null;
-  const id = (p) => `data-id="${esc(p.id)}"`;
-  const more = (p, kind) =>
-    `<button type="button" class="cm-round small" data-more="${kind}" ${id(p)} aria-label="Choix pour ${esc(p.displayName)}">${COMMU_ICONS.more}</button>`;
-  main.innerHTML = `
-    ${
-      mine
-        ? `<form class="cm-add" id="friends-add" novalidate>
-      <label class="cm-search"><span aria-hidden="true">@</span><input id="friend-handle" aria-label="Pseudo d’un joueur" placeholder="Pseudo d’un joueur" maxlength="21" autocapitalize="none" autocomplete="off" spellcheck="false" enterkeyhint="send" value="${esc(handleValue)}"></label>
-      <button class="cm-button red" type="submit" id="friend-send">Ajouter</button>
-      <button type="button" class="cm-round" id="friends-invite" aria-label="Partager mon pseudo">${COMMU_ICONS.send}</button>
-      <p class="auth-error" id="friend-error" role="alert">${esc(message)}</p>
-    </form>`
-        : `<div class="cm-tile cm-need-handle"><b>Choisis d’abord ton pseudo.</b><button class="cm-button red" type="button" id="friends-handle">Choisir mon pseudo</button></div>`
-    }
-    ${
-      d.incoming.length
-        ? `<h2 class="cm-section">Demandes reçues <small>${d.incoming.length}</small></h2>
-      <ul class="cm-list">${d.incoming
-        .map((p) =>
-          friendRow(
-            p,
-            `<button type="button" class="cm-button white small" data-accept ${id(p)}>Accepter</button>${more(p, "incoming")}`,
-          ),
-        )
-        .join("")}</ul>`
-        : ""
-    }
-    <h2 class="cm-section">Vous vous suivez <small>${d.friends.length}</small></h2>
-    ${
-      d.friends.length
-        ? `<ul class="cm-list">${d.friends
-            .map((p) =>
-              friendRow(
-                p,
-                `<span class="cm-chip">Abonné ✓</span>${more(p, "friend")}`,
-                p.shared ? "⇄ Collection ouverte" : "",
-              ),
-            )
-            .join("")}</ul>`
-        : '<p class="cm-empty">Personne pour l’instant.</p>'
-    }
-    ${
-      d.outgoing.length
-        ? `<h2 class="cm-section">Demandes envoyées <small>${d.outgoing.length}</small></h2>
-      <ul class="cm-list">${d.outgoing
-        .map((p) =>
-          friendRow(
-            p,
-            `<button type="button" class="cm-button small" data-cancel ${id(p)}>Annuler</button>`,
-            "En attente",
-          ),
-        )
-        .join("")}</ul>`
-        : ""
-    }`;
-  if ($("#friends-handle"))
-    $("#friends-handle").onclick = () => openProfileEditor("handle");
-  const byId = (list, value) => list.find((p) => p.id === value);
-  const run = async (button, action, body, done) => {
-    button.disabled = true;
-    try {
-      await Friends.act(action, body);
-      if (done) toast(done);
-      drawFriends();
-    } catch (e) {
-      toast(e.message, "warning");
-      button.disabled = false;
-    }
+  if (of === "me" && p.handle) $("#title").textContent = "@" + p.handle;
+}
+
+function drawFollowRows() {
+  const host = $("#follow-list");
+  if (!host) return;
+  const of = Players.listOf || "me";
+  const mine = of === "me";
+  const which = Players.list === "abonnements" ? "abonnements" : "abonnes";
+  const people = Friends.lists.get(of + "|" + which);
+  if (!people) return;
+  const raw = (Players.listQuery || "").trim();
+  const q = norm(raw.replace(/^@/, ""));
+  const shown = people.filter(
+    (x) => !q || norm(x.displayName).includes(q) || x.handle.includes(q),
+  );
+  const handle = raw.replace(/^@/, "").toLowerCase();
+  const canFollowHandle =
+    mine &&
+    /^[a-z0-9_]{3,20}$/.test(handle) &&
+    handle !== Players.mine?.handle &&
+    !shown.some((x) => x.handle === handle);
+  const row = (x) => {
+    const mutual = !x.mine && x.iFollow && x.followsMe;
+    const label = x.iFollow
+      ? "Abonné ✓"
+      : mine && which === "abonnes"
+        ? "Suivre en retour"
+        : "Suivre";
+    return `<li class="cm-row cm-player-row">
+      <button type="button" class="cm-player-link" data-profile="${esc(x.handle)}" aria-label="Voir le profil de ${esc(x.displayName)}">
+        ${profileAvatar(x.displayName, x.avatarCardId, "small")}
+        <span class="cm-player-name"><b>${x.mine ? "Toi" : esc(x.displayName)}</b><small>@${esc(x.handle)}</small>${mutual ? '<small class="cm-mutual">⇄ Vous vous suivez</small>' : ""}</span>
+      </button>
+      <span class="cm-player-actions">${
+        x.mine
+          ? ""
+          : `<button type="button" class="cm-button small${x.iFollow ? "" : " white"}" data-follow-toggle="${esc(x.id)}" aria-pressed="${x.iFollow}">${label}</button>`
+      }${
+        mine && which === "abonnes"
+          ? `<button type="button" class="cm-round small" data-follow-remove="${esc(x.id)}" aria-label="Retirer ${esc(x.displayName)}">${COMMU_ICONS.more}</button>`
+          : ""
+      }</span>
+    </li>`;
   };
-  main
+  host.innerHTML =
+    shown.map(row).join("") +
+      (canFollowHandle
+        ? `<li class="cm-row cm-player-row"><span class="cm-player-link">${profileAvatar(handle, null, "small")}<span class="cm-player-name"><b>@${esc(handle)}</b></span></span><span class="cm-player-actions"><button type="button" class="cm-button small white" data-follow-handle="${esc(handle)}">Suivre</button></span></li>`
+        : "") || '<li class="cm-tile cm-empty">Personne ici.</li>';
+  const byId = (id) => people.find((x) => x.id === id);
+  host
     .querySelectorAll("[data-profile]")
     .forEach((b) => (b.onclick = () => openPlayer(b.dataset.profile)));
-  main
-    .querySelectorAll("[data-accept]")
-    .forEach(
-      (b) =>
-        (b.onclick = () =>
-          run(
-            b,
-            "respond",
-            { id: b.dataset.id, accept: true },
-            `Toi et ${byId(d.incoming, b.dataset.id)?.displayName || "ce joueur"}, vous vous suivez !`,
-          )),
-    );
-  main
-    .querySelectorAll("[data-cancel]")
-    .forEach(
-      (b) =>
-        (b.onclick = () =>
-          run(b, "remove", { id: b.dataset.id }, "Demande annulée.")),
-    );
-  main.querySelectorAll("[data-more]").forEach(
+  host.querySelectorAll("[data-follow-toggle]").forEach(
     (b) =>
       (b.onclick = () => {
-        const list = b.dataset.more === "friend" ? d.friends : d.incoming;
-        const p = byId(list, b.dataset.id);
-        if (p) friendOptions(p, b.dataset.more);
+        const x = byId(b.dataset.followToggle);
+        if (x) toggleFollow(b, x);
       }),
   );
-  const form = $("#friends-add");
-  if (!form) return;
-  $("#friends-invite").onclick = () => shareFriendInvite(mine);
-  form.onsubmit = async (event) => {
-    event.preventDefault();
-    const input = $("#friend-handle"),
-      send = $("#friend-send");
-    $("#friend-error").textContent = "";
-    if (!input.value.trim()) return input.focus();
-    send.disabled = true;
-    try {
-      const result = await Friends.act("request", { handle: input.value });
-      input.value = "";
-      toast(
-        result.status === "accepted"
-          ? "Vous vous suivez maintenant !"
-          : "Demande envoyée.",
-      );
-      drawFriends();
-    } catch (e) {
-      $("#friend-error").textContent = e.message;
-      send.disabled = false;
-      input.focus();
-    }
-  };
+  host.querySelectorAll("[data-follow-remove]").forEach(
+    (b) =>
+      (b.onclick = () => {
+        const x = byId(b.dataset.followRemove);
+        if (x) removeFollower(x);
+      }),
+  );
+  const byHandle = host.querySelector("[data-follow-handle]");
+  if (byHandle) byHandle.onclick = () => followHandle(byHandle);
 }
 
-// ⋯ d'un abonné ou d'une demande reçue : un volet en bas.
-function friendOptions(p, kind) {
-  const incoming = kind === "incoming";
-  const actions = incoming
-    ? [
-        {
-          icon: "✕",
-          label: "Refuser la demande",
-          run: async () => {
-            await Friends.act("respond", { id: p.id, accept: false });
-            toast("Demande refusée.");
-            drawFriends();
-          },
-        },
-      ]
-    : [
-        ...(p.handle
-          ? [
-              {
-                icon: "👤",
-                label: "Voir son profil",
-                run: () => openPlayer(p.handle),
-              },
-            ]
-          : []),
-        ...(p.shared
-          ? [
-              {
-                icon: "📚",
-                label: "Voir sa collection",
-                run: () => openFriend(p.id),
-              },
-            ]
-          : []),
-        {
-          icon: "✉",
-          label: "Écrire un message",
-          run: () => writeTo({ id: p.id }),
-        },
-        {
-          icon: "－",
-          label: "Retirer de mes abonnés",
-          danger: true,
-          run: () =>
-            commuConfirm(`Retirer ${p.displayName} ?`, "Retirer", async () => {
-              await Friends.act("remove", { id: p.id });
-              toast(`${p.displayName} est retiré.`);
-              drawFriends();
-            }),
-        },
-      ];
-  commuSheet(p.displayName, [
-    ...actions,
-    {
-      icon: "⛔",
-      label: "Bloquer " + p.displayName,
-      run: () =>
-        commuConfirm(`Bloquer ${p.displayName} ?`, "Bloquer", async () => {
-          await Friends.act("block", { id: p.id });
-          toast(`${p.displayName} est bloqué.`);
-          drawFriends();
-        }),
-    },
-  ]);
+// Après un changement : listes à relire, chiffres et abonnés réciproques.
+function followChanged() {
+  Friends.lists.clear();
+  if (typeof playerCollections !== "undefined") playerCollections.clear();
+  Players.loadMine().then(redrawFollowTabs);
+  if (Players.listOf && Players.listOf !== "me")
+    Players.load(Players.listOf).then(redrawFollowTabs);
+  Friends.load();
 }
 
-// Partage du pseudo avec un lien qui ouvre directement la page Abonnés.
-async function shareFriendInvite(handle) {
-  const url = `${window.location.origin}/?ami=${encodeURIComponent(handle)}`;
-  const text = `Suis-moi sur DexVault : @${handle}`;
-  if (navigator.share)
-    try {
-      await navigator.share({ title: "DexVault", text, url });
-      return;
-    } catch (e) {
-      if (e?.name === "AbortError") return;
-    }
+async function toggleFollow(button, x) {
+  button.disabled = true;
+  $("#follow-error").textContent = "";
   try {
-    await navigator.clipboard.writeText(`${text}\n${url}`);
-    toast("Lien d’invitation copié.");
-  } catch {
-    modal(
-      `<div class="auth-panel"><h2>Partager mon pseudo</h2><textarea class="doubles-text" rows="3" readonly>${esc(text)}\n${esc(url)}</textarea></div>`,
+    const result = await Players.act(x.iFollow ? "unfollow" : "follow", {
+      id: x.id,
+    });
+    if (!result) return (button.disabled = false);
+    x.iFollow = result.following;
+    toast(
+      result.following
+        ? `Tu suis ${x.displayName}`
+        : `Tu ne suis plus ${x.displayName}`,
     );
+    const key = (Players.listOf || "me") + "|" + Players.list;
+    const people = Friends.lists.get(key);
+    followChanged();
+    if (people) Friends.lists.set(key, people);
+    drawFollowRows();
+  } catch (e) {
+    button.disabled = false;
+    $("#follow-error").textContent = e.message;
+  }
+}
+
+function removeFollower(x) {
+  commuConfirm(
+    `Retirer ${x.displayName} de tes abonnés ?`,
+    "Retirer",
+    async () => {
+      const result = await Players.act("unfollow", { id: x.id, remove: true });
+      if (!result) return false;
+      toast(`${x.displayName} ne fait plus partie de tes abonnés`);
+      followChanged();
+      if (page === "Profil" && Players.sub === "abonnes") followersView();
+    },
+  );
+}
+
+// « Suivre @pseudo » : son pseudo exact, même si son profil est réservé à
+// ses abonnés (il pourra te suivre en retour).
+async function followHandle(button) {
+  const handle = button.dataset.followHandle;
+  button.disabled = true;
+  $("#follow-error").textContent = "";
+  try {
+    const result = await Players.act("follow", { handle });
+    if (!result) return (button.disabled = false);
+    toast(
+      result.mutual ? `Vous vous suivez avec @${handle}` : `Tu suis @${handle}`,
+    );
+    Players.list = "abonnements";
+    Players.listQuery = "";
+    followChanged();
+    followersView();
+  } catch (e) {
+    button.disabled = false;
+    $("#follow-error").textContent = e.message;
   }
 }

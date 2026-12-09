@@ -1,13 +1,13 @@
-// Amis : demandes par pseudo exact, réponses, retrait, blocage.
-// La sécurité par ligne de PostgreSQL (migration 008) limite chaque compte à
-// ses propres demandes et blocages ; ce module ne fait qu'appliquer les règles
-// du parcours (pas de doublon, limites, demande croisée acceptée d'office).
+// Abonnés réciproques (deux joueurs qui se suivent, docs/COMMUNAUTE.md) :
+// leur liste, le blocage et la collection en lecture seule. Suivre, ne plus
+// suivre et les listes complètes d'abonnés sont dans server/players.cjs ; la
+// sécurité par ligne de PostgreSQL limite chaque compte à ses propres
+// abonnements et blocages.
 const { HttpError } = require("./security.cjs");
 const { collectionTransaction } = require("./collection.cjs");
 const { catalogId } = require("./collection-validation.cjs");
+const { blockPlayer: blockLinked } = require("./players.cjs");
 
-const MAX_FRIENDS = 300; // amitiés et demandes, tous sens confondus
-const MAX_PENDING_SENT = 50;
 const uuid = (value) =>
   typeof value === "string" &&
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(value);
@@ -25,18 +25,19 @@ const player = (row) => ({
   avatarCardId: row.avatar_card_id || null,
 });
 
+// Abonnés réciproques (« Vous vous suivez ») et comptes bloqués.
 async function listFriends(db, me) {
   return collectionTransaction(db, me, async (tx) => {
     const { rows } = await tx.query(
-      `SELECT o.other_id, f.status, f.requester_id = $1 AS sent,
-        f.created_at, f.accepted_at, u.display_name, p.handle, p.avatar_card_id,
+      `SELECT f.followed_id AS other_id, greatest(f.created_at, back.created_at) AS since,
+        u.display_name, p.handle, p.avatar_card_id,
         p.collection_visibility IN ('friends', 'link') AS shared
-      FROM myvault.friendships f
-      CROSS JOIN LATERAL (SELECT CASE WHEN f.requester_id = $1 THEN f.addressee_id ELSE f.requester_id END AS other_id) o
-      JOIN myvault.users u ON u.id = o.other_id
-      LEFT JOIN myvault.profiles p ON p.user_id = o.other_id
-      WHERE $1 IN (f.requester_id, f.addressee_id)
-      ORDER BY lower(u.display_name), o.other_id`,
+      FROM myvault.follows f
+      JOIN myvault.follows back ON back.follower_id = f.followed_id AND back.followed_id = $1
+      JOIN myvault.users u ON u.id = f.followed_id
+      LEFT JOIN myvault.profiles p ON p.user_id = f.followed_id
+      WHERE f.follower_id = $1
+      ORDER BY lower(u.display_name), f.followed_id`,
       [me],
     );
     const { rows: blocked } = await tx.query(
@@ -49,154 +50,30 @@ async function listFriends(db, me) {
       [me],
     );
     return {
-      friends: rows
-        .filter((r) => r.status === "accepted")
-        .map((r) => ({
-          ...player(r),
-          since: r.accepted_at,
-          shared: r.shared === true,
-        })),
-      incoming: rows
-        .filter((r) => r.status === "pending" && !r.sent)
-        .map((r) => ({ ...player(r), at: r.created_at })),
-      outgoing: rows
-        .filter((r) => r.status === "pending" && r.sent)
-        .map((r) => ({ ...player(r), at: r.created_at })),
+      friends: rows.map((r) => ({
+        ...player(r),
+        since: r.since,
+        shared: r.shared === true,
+      })),
       blocked: blocked.map(player),
     };
   });
 }
 
-async function requestFriend(db, me, body) {
-  const wanted =
-    typeof body.handle === "string"
-      ? body.handle.trim().replace(/^@/, "").toLowerCase()
-      : "";
-  if (!/^[a-z0-9_]{3,20}$/.test(wanted))
-    throw new HttpError(400, "Indique le pseudo exact du joueur.");
-  try {
-    return await collectionTransaction(db, me, async (tx) => {
-      const {
-        rows: [mine],
-      } = await tx.query(
-        "SELECT handle FROM myvault.profiles WHERE user_id=$1",
-        [me],
-      );
-      if (!mine?.handle)
-        throw new HttpError(
-          400,
-          "Choisis d’abord ton pseudo (⚙ → Modifier mon profil) : c’est lui que les autres joueurs verront.",
-        );
-      if (mine.handle === wanted)
-        throw new HttpError(400, "C’est ton propre pseudo.");
-      const {
-        rows: [found],
-      } = await tx.query("SELECT user_id FROM myvault.find_player($1)", [
-        wanted,
-      ]);
-      if (!found) throw new HttpError(404, "Aucun joueur n’a ce pseudo.");
-      const other = found.user_id;
-      const {
-        rows: [link],
-      } = await tx.query(
-        `SELECT requester_id, status FROM myvault.friendships
-        WHERE (requester_id=$1 AND addressee_id=$2) OR (requester_id=$2 AND addressee_id=$1)`,
-        [me, other],
-      );
-      if (link?.status === "accepted")
-        throw new HttpError(409, "Vous vous suivez déjà.");
-      if (link && link.requester_id === me)
-        throw new HttpError(409, "Ta demande est déjà envoyée.");
-      if (link) {
-        // Il t'avait déjà demandé : les deux sont d'accord, vous êtes amis.
-        await tx.query(
-          "UPDATE myvault.friendships SET status='accepted', accepted_at=now() WHERE requester_id=$2 AND addressee_id=$1",
-          [me, other],
-        );
-        return { status: "accepted", notify: { to: other, kind: "accepted" } };
-      }
-      const {
-        rows: [counts],
-      } = await tx.query(
-        `SELECT count(*)::int AS total,
-          count(*) FILTER (WHERE requester_id=$1 AND status='pending')::int AS sent
-        FROM myvault.friendships WHERE $1 IN (requester_id, addressee_id)`,
-        [me],
-      );
-      if (counts.total >= MAX_FRIENDS)
-        throw new HttpError(409, "Tu as atteint le nombre maximum d’abonnés.");
-      if (counts.sent >= MAX_PENDING_SENT)
-        throw new HttpError(
-          409,
-          "Trop de demandes en attente. Attends qu’on te réponde.",
-        );
-      await tx.query(
-        "INSERT INTO myvault.friendships(requester_id,addressee_id) VALUES ($1,$2)",
-        [me, other],
-      );
-      return { status: "pending", notify: { to: other, kind: "request" } };
-    });
-  } catch (e) {
-    if (e.code === "23505")
-      throw new HttpError(409, "Une demande existe déjà avec ce joueur.");
-    throw e;
-  }
-}
-
-async function respondFriend(db, me, body) {
-  const other = playerId(body.id);
-  if (typeof body.accept !== "boolean")
-    throw new HttpError(400, "Réponse non valide.");
-  return collectionTransaction(db, me, async (tx) => {
-    const { rows } = body.accept
-      ? await tx.query(
-          "UPDATE myvault.friendships SET status='accepted', accepted_at=now() WHERE requester_id=$2 AND addressee_id=$1 AND status='pending' RETURNING 1",
-          [me, other],
-        )
-      : await tx.query(
-          "DELETE FROM myvault.friendships WHERE requester_id=$2 AND addressee_id=$1 AND status='pending' RETURNING 1",
-          [me, other],
-        );
-    if (!rows.length) throw new HttpError(404, "Cette demande n’existe plus.");
-    return body.accept
-      ? { status: "accepted", notify: { to: other, kind: "accepted" } }
-      : { status: "declined" };
-  });
-}
-
-// Retirer un ami, ou annuler une demande envoyée.
-async function removeFriend(db, me, body) {
-  const other = playerId(body.id);
-  return collectionTransaction(db, me, async (tx) => {
-    const { rows } = await tx.query(
-      `DELETE FROM myvault.friendships
-      WHERE (requester_id=$1 AND addressee_id=$2) OR (requester_id=$2 AND addressee_id=$1)
-      RETURNING 1`,
-      [me, other],
-    );
-    if (!rows.length) throw new HttpError(404, "Ce lien n’existe plus.");
-    return { status: "removed" };
-  });
-}
-
-// Bloquer : retire le lien éventuel ; il ne pourra plus te trouver ni te
-// demander en ami, et tu ne le verras plus dans tes recherches.
+// Bloquer un abonné ou un abonnement : plus aucun lien entre vous ; il ne
+// pourra plus te trouver ni te suivre, et tu ne le verras plus.
 async function blockPlayer(db, me, body) {
   const other = playerId(body.id);
   if (other === me) throw new HttpError(400, "Joueur inconnu.");
   return collectionTransaction(db, me, async (tx) => {
     const { rows: link } = await tx.query(
-      `DELETE FROM myvault.friendships
-      WHERE (requester_id=$1 AND addressee_id=$2) OR (requester_id=$2 AND addressee_id=$1)
-      RETURNING 1`,
+      `SELECT 1 FROM myvault.follows
+      WHERE (follower_id=$1 AND followed_id=$2) OR (follower_id=$2 AND followed_id=$1)`,
       [me, other],
     );
-    // On ne peut bloquer qu'un joueur avec qui on avait un lien.
+    // Sans lien, on bloque depuis son profil (/api/players/block).
     if (!link.length) throw new HttpError(404, "Ce lien n’existe plus.");
-    await tx.query(
-      "INSERT INTO myvault.blocks(blocker_id,blocked_id) VALUES ($1,$2) ON CONFLICT DO NOTHING",
-      [me, other],
-    );
+    await blockLinked(tx, me, other);
     return { status: "blocked" };
   });
 }
@@ -213,7 +90,7 @@ async function unblockPlayer(db, me, body) {
   });
 }
 
-// Collection d'un ami, en lecture seule : seulement les cartes (carte du
+// Collection d'un abonné réciproque, en lecture seule : seulement les cartes (carte du
 // catalogue, version, quantité), les classeurs (nom, décor, pages et cases) et les listes de souhaits. Jamais les prix d'achat, valeurs
 // saisies, notes, provenance, état ou dates, ni les cartes manuelles.
 const variantText = (v) =>
@@ -274,13 +151,10 @@ async function friendCollection(db, me, friendId) {
     const {
       rows: [row],
     } = await tx.query(
-      `SELECT o.other_id, u.display_name, p.handle, p.avatar_card_id, p.showcase
-      FROM myvault.friendships f
-      CROSS JOIN LATERAL (SELECT $2::uuid AS other_id) o
-      JOIN myvault.users u ON u.id = o.other_id
-      LEFT JOIN myvault.profiles p ON p.user_id = o.other_id
-      WHERE f.status = 'accepted'
-        AND ((f.requester_id=$1 AND f.addressee_id=$2) OR (f.requester_id=$2 AND f.addressee_id=$1))`,
+      `SELECT $2::uuid AS other_id, u.display_name, p.handle, p.avatar_card_id, p.showcase
+      FROM myvault.users u
+      LEFT JOIN myvault.profiles p ON p.user_id = u.id
+      WHERE u.id = $2 AND myvault.are_friends($1, $2)`,
       [me, other],
     );
     if (!row) throw new HttpError(404, "Vous ne vous suivez pas (ou plus).");
@@ -314,11 +188,6 @@ module.exports = {
   friendCollection,
   publicCollection,
   listFriends,
-  requestFriend,
-  respondFriend,
-  removeFriend,
   blockPlayer,
   unblockPlayer,
-  MAX_FRIENDS,
-  MAX_PENDING_SENT,
 };

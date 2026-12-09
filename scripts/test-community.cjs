@@ -69,6 +69,11 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
       "010_push_subscriptions.sql",
       "011_badge_showcase.sql",
       "014_community.sql",
+      "015_messages.sql",
+      "016_moderation.sql",
+      "017_public_profiles.sql",
+      "018_posts.sql",
+      "024_abonnes_vitrine.sql",
     ])
       await db.exec(read(file));
     await db.exec("RESET ROLE");
@@ -180,8 +185,8 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
     const alice = await new Player().join("Alice", "alice");
     const bob = await new Player().join("Bob", "bob");
     const chloe = await new Player().join("Chloe", "chloe");
-    await alice.call("friends/request", { handle: "bob" });
-    await bob.call("friends/respond", { id: alice.id, accept: true });
+    await alice.call("players/follow", { handle: "bob" });
+    await bob.call("players/follow", { handle: "alice" });
 
     check(
       (await new Player().call("community/feed")).status,
@@ -461,9 +466,9 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
     checks++;
     await db.query("SELECT set_config('myvault.user_id','',false)");
 
-    // Plus amis : le coucou reçu disparaît.
-    await alice.call("friends/remove", { id: bob.id });
-    check((await feed(bob)).pokes, [], "Plus amis : plus de coucou");
+    // Ils ne se suivent plus : le coucou reçu disparaît.
+    await alice.call("players/unfollow", { id: bob.id });
+    check((await feed(bob)).pokes, [], "Plus réciproque : plus de coucou");
     check(keys(await feed(alice)), [], "Plus amis : plus de nouveautés");
 
     // Suppression du compte : tout part avec lui.
