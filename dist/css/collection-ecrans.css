@@ -321,7 +321,12 @@ html[data-moment][data-theme] .binder-view .binder-pagination select {
 /* ---------- Scanner : le décor derrière (avant que la caméra s'allume ou
    sans caméra), un cadre blanc, des boutons et la fiche en verre ---------- */
 html[data-moment] #scanner {
+  /* Plein écran : sans le bord ni le flou des autres fenêtres en verre
+     (verre.css), qui laissaient un liseré clair tout autour de la caméra. */
+  border: 0;
   background: #0e1c34 var(--decor) center / cover no-repeat;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 html[data-moment] #scanner::backdrop {
   background: #0e1c34;
@@ -405,6 +410,20 @@ html[data-moment][data-theme] #scanner .scanner-sheet {
   -webkit-backdrop-filter: var(--ds-glass-blur);
   backdrop-filter: var(--ds-glass-blur);
   box-shadow: 0 30px 60px -20px rgb(0 0 0 / 70%);
+}
+/* « Ce n'est aucune de celles-ci » : sur toute la largeur. */
+html[data-moment] #scanner .scanner-sheet-actions > :only-child {
+  grid-column: 1 / -1;
+}
+/* Ordinateur et tablette : la fiche reste une tuile au centre, pas une
+   bande sur toute la largeur de l'écran. */
+@media (min-width: 700px) {
+  html[data-moment][data-theme] #scanner .scanner-sheet {
+    left: 0;
+    right: 0;
+    width: min(480px, calc(100% - 20px));
+    margin-inline: auto;
+  }
 }
 html[data-moment="nuit"][data-theme] #scanner .scanner-sheet {
   background: var(--ds-glass-sheen), rgb(6 12 32 / 84%);
