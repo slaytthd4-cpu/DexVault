@@ -53,8 +53,13 @@ verre (`dist/css/commu.css`, outils communs dans `dist/js/core/commu.js`).
   avatar à liseré, Publications · Abonnés · Abonnements (migration 033,
   `myvault.post_count`, `GET /api/community/posts/count`), nom, bio, ligne
   dorée de la collection, pastille ★ des avis ; onglets (icône au-dessus du
-  nom) Posts · Vitrine (présentoir, 6 cartes) · Souhaits · Classeurs ·
-  Avis (onglet Échanges retiré le 9 décembre 2026, comme la maquette).
+  nom) Posts · Vitrine (présentoir, 6 cartes) · Souhaits · Classeurs · Avis
+  (onglet Échanges retiré le 9 décembre 2026, comme la maquette). Classeurs : la liste des classeurs avec leur couverture
+  (couleur, logo, effet) ; toucher un classeur l'ouvre dans l'onglet, page par
+  page, en lecture seule (`drawShelf`, `core/player-profile.js`). Souhaits :
+  les listes de souhaits avec l'éventail de leurs cartes, ouvrables de la même
+  façon. Même affichage pour son profil et celui d'un abonné réciproque
+  (`GET /api/friends/:id/collection`).
   ☰ Paramètres : visibilité, mode nuit, messages, partage des doubles,
   abonnés, comptes bloqués, modération, premier lancement, retour à
   l'accueil, déconnexion.
