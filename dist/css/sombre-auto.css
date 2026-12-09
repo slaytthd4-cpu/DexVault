@@ -542,3 +542,6 @@ html[data-theme="sombre"] .auth-shell {
 html[data-theme="sombre"] .password-toggle:hover {
   background: #1d2f4d;
 }
+html[data-theme="sombre"][data-moment] .auth-page .password-toggle:hover {
+  background: #162e5614;
+}

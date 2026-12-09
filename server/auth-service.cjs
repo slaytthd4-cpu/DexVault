@@ -173,17 +173,22 @@ class AuthService {
   }
   async login(body, ip, oldToken) {
     await this.limit("login-ip", ip, 40, 900);
-    const email = emailAddress(body.email);
-    await this.limit("login-email", email, 10, 900);
+    // « E-mail ou pseudo » : sans @ au milieu, c'est un pseudo (migration 035).
+    const typed = typeof body.email === "string" ? body.email.trim() : "";
+    const pseudo = /^@?[A-Za-z0-9_]{3,20}$/.test(typed)
+      ? typed.replace(/^@/, "").toLowerCase()
+      : null;
+    const email = pseudo ? null : emailAddress(typed);
+    await this.limit("login-email", email || "@" + pseudo, 10, 900);
     const {
       rows: [user],
     } = await this.db.query(
       `SELECT u.id,u.email,u.display_name,u.email_verified_at,u.password_hash,${PARENT_PENDING}
-      FROM myvault.users u WHERE u.email=$1`,
-      [email],
+      FROM myvault.users u WHERE ${pseudo ? "u.id=myvault.login_user_by_handle($1)" : "u.email=$1"}`,
+      [email || pseudo],
     );
     if (!(await verifyPassword(body.password, user?.password_hash)))
-      throw new HttpError(401, "Adresse e-mail ou mot de passe incorrect.");
+      throw new HttpError(401, "E-mail, pseudo ou mot de passe incorrect.");
     return this.db.transaction(async (tx) => {
       // Un changement de mot de passe concurrent ne doit pas rouvrir une ancienne session.
       const {
@@ -194,7 +199,7 @@ class AuthService {
         [user.id],
       );
       if (!fresh || fresh.password_hash !== user.password_hash)
-        throw new HttpError(401, "Adresse e-mail ou mot de passe incorrect.");
+        throw new HttpError(401, "E-mail, pseudo ou mot de passe incorrect.");
       return {
         user: publicUser(fresh),
         token: await this.createSession(

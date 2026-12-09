@@ -172,14 +172,377 @@
   color: inherit;
 }
 
-/* ---------- Nouveau style (maquette) : décor du hall et verre ---------- */
+/* ---------- Nouveau style (maquette DexVault) ----------
+   Décor du hall en plein écran, ‹ rond + titre en haut, champs dans une
+   tuile de verre, gros boutons arrondis dessous, erreurs en bloc rouge. */
 html[data-moment="jour"] body.auth-page {
   --decor: url("../img/entetes/hall.webp?v=1");
 }
 html[data-moment="nuit"] body.auth-page {
   --decor: url("../img/entetes/hall-nuit.webp?v=1");
 }
-html[data-moment] .auth-shell {
+html[data-moment] body.auth-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: max(24px, env(safe-area-inset-top)) 20px
+    max(18px, env(safe-area-inset-bottom));
+}
+html[data-moment][data-theme] .auth-shell {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--ds-space-4);
+  width: min(100%, 440px);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+  color: #fff;
+}
+html[data-moment] .auth-page .auth-top {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  min-height: 44px;
+}
+html[data-moment] .auth-top[hidden] {
+  display: none;
+}
+html[data-moment] .auth-back {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 22%);
+  -webkit-backdrop-filter: var(--ds-glass-blur);
+  backdrop-filter: var(--ds-glass-blur);
+}
+html[data-moment] .auth-back[hidden] {
+  display: none;
+}
+html[data-moment] .auth-page h1 {
+  flex: 1;
+  margin: 0;
+  text-align: left;
+  color: #fff;
+  font-size: 22px;
+  font-weight: 900;
+  letter-spacing: 0;
+  text-shadow: var(--ds-text-shadow);
+}
+html[data-moment] #auth-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--ds-space-4);
+}
+html[data-moment] #auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-4);
+  margin: 0;
+}
+
+/* Tuile de verre qui porte les champs. */
+html[data-moment] .auth-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border: 1.5px solid var(--ds-glass-border);
+  border-radius: 28px;
+  background: var(--ds-glass-sheen), var(--ds-glass-tint);
+  -webkit-backdrop-filter: var(--ds-glass-blur);
+  backdrop-filter: var(--ds-glass-blur);
+  box-shadow: var(--ds-glass-shadow);
+}
+html[data-moment] .auth-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+html[data-moment]
+  .auth-page
+  #auth-form
+  :is(.auth-field > span, .auth-field > label) {
+  display: block;
+  margin: 0 4px;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 900;
+  text-shadow: var(--ds-text-shadow);
+}
+html[data-moment] .auth-card-title {
+  color: #fff;
+  font-size: 18px;
+  font-weight: 900;
+  text-shadow: var(--ds-text-shadow);
+}
+html[data-moment] .auth-card-text {
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+  text-shadow: var(--ds-text-shadow);
+}
+html[data-moment] .auth-line {
+  height: 1px;
+  margin: 4px 0;
+  background: rgb(255 255 255 / 40%);
+}
+
+/* Champs clairs, texte bleu foncé (maquette). */
+html[data-moment]
+  .auth-page
+  #auth-form
+  :is(
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    input:not([type])
+  ),
+html[data-moment] .auth-page #auth-form .handle-field {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 50px;
+  margin: 0;
+  padding: 14px 16px;
+  border: 0;
+  border-radius: 16px;
+  outline: 0;
+  background: rgb(255 255 255 / 88%);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+  color: #13204a;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 800;
+}
+html[data-moment] .auth-page #auth-form input::placeholder {
+  color: rgb(19 32 74 / 45%);
+}
+html[data-moment] .auth-page #auth-form input:focus-visible,
+html[data-moment] .auth-page #auth-form .handle-field:focus-within {
+  outline: 3px solid #ffe08a;
+  outline-offset: 1px;
+}
+html[data-moment] .auth-page #auth-form .password-entry input {
+  padding-right: 52px;
+}
+html[data-moment] .auth-page .password-toggle {
+  top: 3px;
+  right: 3px;
+  color: #13204a;
+  background: none;
+}
+html[data-moment] .auth-page .password-toggle:hover {
+  color: #13204a;
+  background: rgb(19 32 74 / 8%);
+}
+html[data-moment] .auth-page .password-toggle.is-visible .password-eye::after {
+  box-shadow: none;
+}
+html[data-moment] .auth-page #auth-form .birth-fields input {
+  padding-inline: 8px;
+  text-align: center;
+}
+html[data-moment] .auth-page #auth-form .handle-field {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding-block: 0;
+}
+html[data-moment] .auth-page #auth-form .handle-field span {
+  color: #13204a;
+  font-weight: 900;
+}
+html[data-moment] .auth-page #auth-form .handle-field input {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0;
+  background: none;
+  outline: 0;
+}
+html[data-moment] .auth-page #auth-form .auth-help {
+  overflow: visible;
+  white-space: normal;
+  text-overflow: clip;
+  margin: -4px 4px 0;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+  text-shadow: var(--ds-text-shadow);
+}
+html[data-moment] .auth-page #auth-form #pseudo-help.bad {
+  color: #ffe08a;
+}
+
+/* « Mot de passe oublié ? » en jaune, à droite. */
+html[data-moment] .auth-page .auth-forgot {
+  align-self: flex-end;
+  width: auto;
+  min-height: 32px;
+  margin: -4px 0 0;
+  padding: 4px;
+  color: #ffe08a;
+  font-size: 14px;
+  font-weight: 900;
+  text-shadow: 0 1px 6px rgb(0 0 0 / 50%);
+}
+
+/* Cases à cocher en verre (Rester connecté, confidentialité). */
+html[data-moment] .auth-page #auth-form .auth-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 34px;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.35;
+  text-shadow: var(--ds-text-shadow);
+  cursor: pointer;
+}
+html[data-moment] .auth-page .auth-check input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+html[data-moment] .auth-page .auth-box {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  box-sizing: border-box;
+  border: 2px solid #fff;
+  border-radius: 8px;
+  color: #13204a;
+  font-size: 15px;
+  font-weight: 900;
+  text-shadow: none;
+}
+html[data-moment] .auth-page .auth-check input:checked + .auth-box {
+  background: #fff;
+}
+html[data-moment] .auth-page .auth-check input:checked + .auth-box::before {
+  content: "✓";
+}
+html[data-moment] .auth-page .auth-check input:focus-visible + .auth-box {
+  outline: 3px solid #ffe08a;
+  outline-offset: 2px;
+}
+html[data-moment] .auth-page .auth-check a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+
+/* Erreur : bloc rouge, dans la page. */
+html[data-moment] .auth-page .auth-error {
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: #d51821;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 900;
+  line-height: 1.35;
+  text-align: center;
+}
+html[data-moment] .auth-page .auth-error:empty {
+  display: none;
+}
+
+/* Gros boutons : blanc, rouge DexVault, ou verre. */
+html[data-moment] .auth-page .auth-btn {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 54px;
+  margin: 0;
+  padding: 16px;
+  border: 0;
+  border-radius: 18px;
+  font: inherit;
+  font-size: 17px;
+  font-weight: 900;
+  text-align: center;
+  text-decoration: none;
+  box-shadow: 0 10px 20px -10px rgb(0 0 0 / 60%);
+  cursor: pointer;
+}
+html[data-moment] .auth-page .auth-btn.white {
+  background: #fff;
+  color: #13204a;
+}
+html[data-moment] .auth-page .auth-btn.red {
+  background: #d51821;
+  color: #fff;
+}
+html[data-moment] .auth-page .auth-btn.glass {
+  border: 1.5px solid rgb(255 255 255 / 70%);
+  background: rgb(255 255 255 / 20%);
+  -webkit-backdrop-filter: var(--ds-glass-blur);
+  backdrop-filter: var(--ds-glass-blur);
+  box-shadow: none;
+  color: #fff;
+}
+html[data-moment] .auth-page .auth-btn:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+/* « Pas encore de compte ? Créer un compte » sous le bouton. */
+html[data-moment] .auth-page .auth-switch {
+  align-self: center;
+  min-height: 44px;
+  padding: 8px;
+  border: 0;
+  background: none;
+  color: #fff;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  text-align: center;
+  text-decoration: none;
+  text-shadow:
+    0 1px 2px rgb(0 0 0 / 70%),
+    0 2px 10px rgb(0 0 0 / 50%);
+  cursor: pointer;
+}
+html[data-moment] .auth-page .auth-switch b {
+  color: #ffe08a;
+}
+
+/* Écrans de message : lien envoyé, trop jeune, accord du parent… */
+html[data-moment] .auth-message-screen {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--ds-space-4);
+}
+html[data-moment] .auth-message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 26px 20px;
   border: 1.5px solid var(--ds-glass-border);
   border-radius: 30px;
   background: var(--ds-glass-sheen), var(--ds-glass-tint);
@@ -187,90 +550,78 @@ html[data-moment] .auth-shell {
   backdrop-filter: var(--ds-glass-blur);
   box-shadow: var(--ds-glass-shadow);
   color: #fff;
+  text-align: center;
+  text-shadow: var(--ds-text-shadow);
 }
-html[data-moment] .auth-brand {
-  justify-content: center;
-  font-size: var(--ds-font-size-xl);
+html[data-moment] .auth-message .auth-emoji {
+  font-size: 54px;
+  line-height: 1.1;
+  text-shadow: none;
+  animation: auth-pop 0.6s ease both;
+}
+html[data-moment] .auth-message > b {
+  font-size: 22px;
   font-weight: 900;
-  text-shadow: var(--ds-text-shadow);
 }
-html[data-moment] .auth-brand .auth-ball {
-  width: 44px;
-  height: 44px;
-  background: url("../assets/dexvault-logo.svg") center / contain no-repeat;
-  filter: drop-shadow(0 6px 10px rgb(5 20 60 / 45%));
+html[data-moment] .auth-message > span:not(.auth-emoji) {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
 }
-html[data-moment] .auth-page h1,
-html[data-moment] .auth-page .note {
-  color: #fff;
-  text-shadow: var(--ds-text-shadow);
+@keyframes auth-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
 }
-html[data-moment] .auth-page .auth-link {
-  color: #fff;
+@media (prefers-reduced-motion: reduce) {
+  html[data-moment] .auth-message .auth-emoji {
+    animation: none;
+  }
 }
 
-/* Inscription en étapes : barre de progression, date en trois cases. */
+/* Ordinateur : la colonne est centrée dans le hall. */
+@media (min-width: 700px) and (min-height: 640px) {
+  html[data-moment] body.auth-page {
+    justify-content: center;
+  }
+  html[data-moment][data-theme] .auth-shell {
+    flex: 0 1 auto;
+    min-height: 520px;
+  }
+}
+
+/* Inscription : barre d'étapes, date en trois cases. */
 .signup-progress {
   display: flex;
   gap: 6px;
-  margin: 16px 0 4px;
 }
 .signup-progress span {
   flex: 1;
   height: 6px;
-  border-radius: 999px;
-  background: rgb(255 255 255 / 25%);
+  border-radius: 3px;
+  background: rgb(255 255 255 / 30%);
 }
 .signup-progress span.on {
   background: #fff;
 }
 .birth-fields {
   display: grid;
-  grid-template-columns: 1fr 1fr 1.6fr;
+  grid-template-columns: 1fr 1fr 1.5fr;
   gap: var(--ds-space-2);
 }
-.birth-fields input {
-  text-align: center;
-  font-size: var(--ds-font-size-lg);
-  font-weight: 800;
-}
-.signup-terms a {
-  color: inherit;
-  text-underline-offset: 3px;
-}
-.signup-back {
-  border: 0;
-  background: none;
-  font: inherit;
-  cursor: pointer;
-}
-.parent-wait {
-  display: grid;
-  gap: var(--ds-space-3);
-  margin-top: var(--ds-space-5);
-}
-.auth-success {
+
+/* Lien d'invitation, et liens légaux en bas de page. */
+html[data-moment] .auth-page .auth-invite {
   margin: 0;
-  font-weight: 800;
-}
-html[data-moment] #auth-form .handle-field {
-  background: var(--ds-glass-field);
-  border-color: rgb(255 255 255 / 35%);
-}
-html[data-moment] #auth-form .handle-field span {
+  border-color: rgb(255 255 255 / 45%);
+  background: var(--ds-glass-tint);
   color: #fff;
+  font-weight: 700;
 }
-html[data-moment] #auth-form .handle-field input {
-  flex: 1;
-  min-width: 0;
-  margin: 0;
-  border: 0;
-  outline: 0;
-  background: none;
-  box-shadow: none;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-}
-html[data-moment] .auth-page .signup-back {
+html[data-moment] .auth-page .auth-legal {
+  margin: var(--ds-space-4) 0 0;
   color: #fff;
+  text-shadow: var(--ds-text-shadow);
 }

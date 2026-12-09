@@ -46,6 +46,9 @@ const { digest, verifyPassword } = require("../server/security.cjs");
       fs.readFileSync("database/migrations/011_badge_showcase.sql", "utf8"),
     );
     await db.exec(fs.readFileSync("database/migrations/021_age.sql", "utf8"));
+    await db.exec(
+      fs.readFileSync("database/migrations/035_connexion_pseudo.sql", "utf8"),
+    );
     await db.exec("SET ROLE myvault_authapp;");
     const adapter = {
       query: (q, p) => db.query(q, p),
@@ -572,6 +575,28 @@ const { digest, verifyPassword } = require("../server/security.cjs");
       password,
     });
     check(absent.status, 401, "Compte inconnu");
+    // « E-mail ou pseudo » (migration 035) : @pseudo ou pseudo, sans casse.
+    for (const typed of ["@ALICE", "alice"]) {
+      const byHandle = new Browser();
+      await byHandle.request("session");
+      const viaPseudo = await byHandle.request("login", {
+        email: typed,
+        password,
+      });
+      check(viaPseudo.status, 200, "Connexion avec le pseudo " + typed);
+      check(viaPseudo.data.user.email, "a@example.test", "Compte du pseudo");
+    }
+    check(
+      (await a.request("login", { email: "alice", password: "faux faux" }))
+        .status,
+      401,
+      "Pseudo et mauvais mot de passe",
+    );
+    check(
+      (await a.request("login", { email: "inconnu_42", password })).status,
+      401,
+      "Pseudo inconnu",
+    );
     const login = await a.request("login", {
       email: "a@example.test",
       password,
