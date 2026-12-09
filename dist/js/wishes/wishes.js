@@ -146,8 +146,7 @@ function renderWishList() {
     const card =
       button && byCard.get(button.dataset.card || button.dataset.unwish);
     if (!card) return;
-    if (button.dataset.card)
-      return cardDetail(card.id, shown, "Collection");
+    if (button.dataset.card) return cardDetail(card.id, shown, "Collection");
     // ♥ rouge : la carte quitte cette liste (les autres listes ne bougent pas).
     button.disabled = true;
     const tile = button.closest(".wl-card");
