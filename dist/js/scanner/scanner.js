@@ -497,7 +497,7 @@ const Scanner = {
         <div class="scanner-version">
           <label>Version / finition
             <select id="scan-version">
-              <option value="non précisée">Non précisée</option>
+              <option value="Normale" selected>Normale</option>
             </select>
           </label>
         </div>
@@ -513,15 +513,31 @@ const Scanner = {
         <button type="button" class="secondary" id="scan-next">Carte suivante →</button>
       </div>
       <button type="button" class="scanner-wrong" id="scan-wrong">Ce n’est pas la bonne carte ?</button>`;
-    let version = "non précisée",
+    let version = "Normale",
       qty = 1;
     const versionSelect = $("#scan-version");
-    // Ne proposer comme confirmées que les variantes documentées.
+    // Comme la fenêtre d'ajout : les versions qui existent pour cette carte,
+    // « Normale » choisie si elle existe, sinon la première (une carte
+    // seulement holo, par exemple). Sans réponse, « Normale » reste seule.
     fetchCardDetails(card, 10000)
       .then((details) => {
         if (!versionSelect.isConnected || this.current !== card.id) return;
-        for (const label of new Set(cardVariantLabels(details)))
-          versionSelect.add(new Option(label, label));
+        const labels = [...new Set(cardVariantLabels(details))];
+        if (!labels.length) return;
+        const keep = labels.includes(version)
+          ? version
+          : labels.includes("Normale")
+            ? "Normale"
+            : labels[0];
+        versionSelect.replaceChildren(
+          ...labels.map(
+            (label) => new Option(label, label, false, label === keep),
+          ),
+        );
+        if (keep !== version) {
+          version = keep;
+          drawPrice(true);
+        }
       })
       .catch(() => {});
     const drawPrice = (loaded = false) => {
