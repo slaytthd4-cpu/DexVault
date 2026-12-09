@@ -15,8 +15,9 @@ verre (`dist/css/commu.css`, outils communs dans `dist/js/core/commu.js`).
   autre joueur, Demandes, Abonnés, Modération) ; loupe sur le Fil (Explorer) ;
   ☰ Paramètres sur son propre profil.
 - Fil : pastilles « Pour toi / Authentification de cartes / Échanges » (plus de
-  sous-onglets Abonnements/Amis ni de Quêtes). Authentification et Échanges
-  sont des pages « Bientôt » tant que le serveur ne les gère pas.
+  sous-onglets Abonnements/Amis ni de Quêtes). Échanges reste une page
+  « Bientôt » tant que le serveur ne le gère pas ; l'Authentification est
+  décrite plus bas.
 - Marché : voir la section « Marché » plus bas.
 - Publications façon Instagram : ♡ 💬 ➤, « N j'aime », « Voir les N
   commentaires » ; ⋯ ouvre un volet (Retirer / Suivre, Signaler, Bloquer).
@@ -156,6 +157,58 @@ Fichiers : `dist/js/core/market.js`, `dist/css/marche.css`,
   un modérateur peut masquer l'annonce. Tout part avec le compte.
 - Site d'essai : l'action « faux-joueurs » ajoute six annonces fictives
   (leurs liens mènent à une recherche sur le site, pas à une vraie annonce).
+
+## Authentification de cartes (migration 029, 9 décembre 2026)
+
+Construite d'après la maquette (pastille « Authentification de cartes » du
+Fil). Fichiers : `dist/js/core/legit.js`, `dist/css/legit.css`,
+`server/legit.cjs`, `server/http/legit-routes.cjs`
+(`/api/community/legit`), migration `029_authentification.sql`, tests
+`scripts/test-legit.cjs`.
+
+- **Le principe** : un joueur montre une carte dont il doute, la communauté
+  vote **✅ Authentique** ou **❌ Contrefaçon** et donne son avis par écrit.
+  Avis de joueurs, pas une expertise (phrase rappelée sur la page d'une
+  demande).
+- **Liste** : pastilles **Toutes** (les demandes des autres joueurs) et **Mes
+  demandes**. Chaque demande est une tuile de verre : joueur, « Vote en
+  cours » ou le verdict (vert / rouge), la carte et son extension, les photos
+  Recto / Verso / Gros plan, le message, les deux boutons de vote, le nombre
+  de votes, le temps restant (« encore 23 h », « encore 2 j ») et « 💬 N avis
+  › ».
+- **Résultats** : cachés tant qu'on n'a pas voté, pour ne pas influencer le
+  vote (seul le nombre de votes se voit). Ils apparaissent en barres avec les
+  pourcentages après son vote (« · ton vote » sur son choix), pour l'auteur, et
+  pour tout le monde une fois le vote terminé. Un vote ne se change pas ;
+  l'auteur ne vote pas sur sa propre carte.
+- **Page d'une demande** (« ‹ Authentification ») : bandeau du verdict final
+  quand le vote est terminé (« Contrefaçon à 80 % · Verdict final · 5
+  votes »), la demande, les avis avec le vote de chacun (pastille ✅ / ❌ /
+  « Pas voté », « Auteur » pour celui qui a lancé la demande) et la barre
+  « Donne ton avis… ». Toucher une photo l'ouvre en grand (Recto / Verso /
+  Gros plan).
+- **Authentifier** (bouton rond bouclier + ＋ en bas à droite) : 1. Ton
+  message (facultatif) et la carte du catalogue, 2. Photos de ta carte —
+  **recto et verso obligatoires**, gros plan conseillé, 3. Sondage Authentique
+  / Contrefaçon ajouté d'office et la durée du vote (24 h, 3 jours ou 7
+  jours). Le bouton « Lancer l'authentification » reste gris tant que la
+  carte, le recto et le verso manquent ; sinon message rouge dans la fenêtre.
+  Pop-up « Ta carte est en vérification ! Le vote est lancé. ».
+- **Règles** : 10 demandes par jour au plus, 60 avis par heure, avis de 500
+  caractères sans lien, e-mail ni numéro de téléphone. Photos JPEG nettoyées
+  comme celles des publications (3 au plus). Visibilité, blocages,
+  suspensions et liste des comptes d'essai comme les publications. ⋯ sur une
+  demande ou un avis : Retirer (le sien), sinon Signaler (motifs de la
+  messagerie, « Bloquer aussi ») et Bloquer. Les signalements arrivent sur la
+  page Modération (types « Authentification » et « Avis sur une
+  authentification », photos comprises) et par e-mail ; un modérateur peut
+  masquer la demande ou l'avis. Tout part avec le compte.
+- Pas encore de notification quand quelqu'un donne son avis ou que le vote
+  se termine.
+- Site d'essai : l'action « faux-joueurs » ajoute quatre demandes fictives
+  (Léa, Tom, Jade, Noah), deux votes terminés, avec votes et avis des autres
+  faux joueurs. Elles n'ont pas de photo : la page montre l'image de la carte
+  du catalogue et un dos dessiné.
 
 ## Ce qui existe déjà (à conserver)
 

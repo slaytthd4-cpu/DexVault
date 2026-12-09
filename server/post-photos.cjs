@@ -107,9 +107,14 @@ function stripJpegMetadata(bytes) {
   throw invalid();
 }
 
-function readPhotos(values) {
-  if (!Array.isArray(values) || values.length > MAX_PHOTOS)
-    throw new HttpError(400, "Tu peux joindre deux photos au plus.");
+// max : deux photos pour une publication ou une annonce, trois pour une
+// authentification (recto, verso, gros plan).
+function readPhotos(values, max = MAX_PHOTOS) {
+  if (!Array.isArray(values) || values.length > max)
+    throw new HttpError(
+      400,
+      `Tu peux joindre ${max === 3 ? "trois" : "deux"} photos au plus.`,
+    );
   return values.map((value) => {
     if (
       typeof value !== "string" ||
@@ -125,8 +130,8 @@ function readPhotos(values) {
   });
 }
 
-function photoPosition(value) {
-  if (!/^[12]$/.test(value) || Number(value) > MAX_PHOTOS) throw invalid();
+function photoPosition(value, max = MAX_PHOTOS) {
+  if (!/^[1-9]$/.test(value) || Number(value) > max) throw invalid();
   return Number(value);
 }
 

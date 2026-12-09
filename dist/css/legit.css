@@ -1,0 +1,722 @@
+/* Authentification de cartes (Espace Commu, maquette validée) :
+   js/core/legit.js. Tuiles de verre de commu.css (.cm-post), boutons verts et
+   rouges Authentique / Contrefaçon, résultats en barres, fenêtre
+   « Authentifier » sur le modèle de Publier (publier.css, .post-composer).
+   Chargé après commu.css et marche.css (bouton rond .mk-fab). */
+
+:root {
+  --lg-ok: #157c53;
+  --lg-fake: var(--cm-red);
+}
+
+/* ---------- Liste ---------- */
+.lg-scopes {
+  display: flex;
+  gap: 8px;
+}
+html[data-moment][data-theme] .lg-scopes button {
+  min-height: 38px;
+  margin: 0;
+  padding: 8px 14px;
+  border: 1.5px solid var(--ds-glass-border);
+  border-radius: 999px;
+  background: var(--ds-glass-sheen), var(--ds-glass-tint);
+  -webkit-backdrop-filter: var(--ds-glass-blur);
+  backdrop-filter: var(--ds-glass-blur);
+  box-shadow: none;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 900;
+  text-shadow: var(--ds-text-shadow);
+}
+html[data-moment][data-theme] .lg-scopes button[aria-pressed="true"] {
+  border-color: #fff;
+  background: #fff;
+  color: var(--cm-ink);
+  text-shadow: none;
+}
+.lg-list {
+  display: grid;
+}
+html[data-moment] .cm-post.lg-card {
+  gap: 10px;
+  padding: 12px 0 14px;
+  border-radius: 28px;
+  overflow: hidden;
+}
+.lg-card > * {
+  margin-right: 12px;
+  margin-left: 12px;
+}
+.lg-card > .lg-photos {
+  margin: 0;
+}
+.lg-skeleton {
+  display: block;
+  height: 360px;
+  opacity: 0.55;
+}
+
+/* Pastille du haut : « Vote en cours » ou le verdict. */
+.lg-pill {
+  flex: none;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--cm-ink);
+  font-size: 12px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+.lg-pill.ok {
+  background: var(--lg-ok);
+  color: #fff;
+}
+.lg-pill.fake {
+  background: var(--lg-fake);
+  color: #fff;
+}
+html[data-moment] .lg-menu {
+  width: 36px;
+  height: 36px;
+  border: 0;
+  background: transparent;
+  color: #fff;
+}
+.lg-menu svg,
+.lg-review-more svg {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+
+html[data-moment][data-theme] .lg-title {
+  display: grid;
+  gap: 2px;
+  margin-top: 0;
+  margin-bottom: 0;
+  padding: 0 2px;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: #fff;
+  text-align: left;
+  text-shadow: var(--ds-text-shadow);
+}
+.lg-title b {
+  font-size: 17px;
+  font-weight: 900;
+  line-height: 1.2;
+}
+.lg-title small {
+  font-size: 13px;
+  font-weight: 700;
+  opacity: 0.92;
+}
+.lg-title small:empty {
+  display: none;
+}
+
+/* Photos Recto / Verso / Gros plan, côte à côte (défilent si besoin). */
+.lg-photos {
+  display: flex;
+  gap: 8px;
+  padding: 0 12px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.lg-photos::-webkit-scrollbar {
+  display: none;
+}
+html[data-moment][data-theme] .lg-shot {
+  position: relative;
+  flex: none;
+  width: 118px;
+  aspect-ratio: 63 / 88;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 3px solid rgb(255 255 255 / 85%);
+  border-radius: 10px;
+  background: rgb(255 255 255 / 18%);
+  box-shadow: 0 10px 18px -10px rgb(0 0 0 / 60%);
+}
+.lg-shot img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* Dos dessiné (demandes fictives sans photo). */
+html[data-moment][data-theme] .lg-shot.back {
+  border-color: #2c5bb8;
+  background: radial-gradient(
+    ellipse at 50% 50%,
+    #5b8be0 0 22%,
+    #1d4fa8 23% 60%,
+    #14388a 61%
+  );
+}
+.lg-shot span {
+  position: absolute;
+  bottom: 6px;
+  left: 6px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 55%);
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 900;
+}
+
+.lg-caption {
+  margin-top: 0;
+  margin-bottom: 0;
+  padding: 0 2px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+  text-shadow: var(--ds-text-shadow);
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+/* Voter : deux grands boutons. */
+.lg-vote {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+html[data-moment][data-theme] .lg-vote > * {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 52px;
+  margin: 0;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 16px;
+  box-shadow: none;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 900;
+  text-shadow: none;
+}
+html[data-moment][data-theme] .lg-vote > .ok {
+  background: var(--lg-ok);
+}
+html[data-moment][data-theme] .lg-vote > .fake {
+  background: var(--lg-fake);
+}
+.lg-vote button:active {
+  transform: scale(0.97);
+}
+.lg-vote button:disabled {
+  opacity: 0.6;
+}
+.lg-vote-preview > span {
+  min-height: 44px;
+  font-size: 14px;
+}
+
+/* Résultats en barres. */
+.lg-results {
+  display: grid;
+  gap: 6px;
+}
+.lg-bar {
+  position: relative;
+  height: 44px;
+  overflow: hidden;
+  border-radius: 14px;
+  background: rgb(255 255 255 / 18%);
+}
+.lg-bar i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: rgb(21 124 83 / 90%);
+}
+.lg-bar.fake i {
+  background: rgb(213 24 33 / 90%);
+}
+.lg-bar span {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 100%;
+  padding: 0 12px;
+  font-size: 14px;
+  font-weight: 900;
+  text-shadow: var(--ds-text-shadow);
+}
+.lg-bar b {
+  font-weight: 900;
+}
+
+.lg-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 2px;
+  font-size: 13px;
+  font-weight: 800;
+  text-shadow: var(--ds-text-shadow);
+}
+html[data-moment][data-theme] .lg-foot button,
+.lg-foot span + span {
+  flex: none;
+  margin: 0;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 18%);
+  box-shadow: none;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+/* Bouton rond « Faire authentifier une carte » : celui du Marché. */
+.lg-fab > svg {
+  width: 30px;
+  height: 30px;
+}
+
+/* ---------- Page d'une demande ---------- */
+.lg-detail #lg-detail {
+  display: grid;
+  gap: 12px;
+}
+.lg-detail .cm-post.lg-card {
+  margin: 0;
+}
+.lg-verdict {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 18px;
+  border: 2px solid rgb(255 255 255 / 60%);
+  border-radius: 26px;
+  color: #fff;
+  text-align: center;
+  text-shadow: var(--ds-text-shadow);
+}
+.lg-verdict.ok {
+  background: rgb(21 124 83 / 92%);
+}
+.lg-verdict.fake {
+  background: rgb(213 24 33 / 92%);
+}
+.lg-verdict span {
+  font-size: 40px;
+  line-height: 1;
+}
+.lg-verdict b {
+  font-size: 22px;
+  font-weight: 900;
+}
+.lg-verdict small {
+  font-size: 13px;
+  font-weight: 800;
+  opacity: 0.95;
+}
+.lg-note {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 800;
+  text-align: center;
+  text-shadow: var(--ds-text-shadow);
+  opacity: 0.9;
+}
+.lg-detail .cm-section {
+  margin: 4px 4px 0;
+}
+.lg-reviews {
+  display: grid;
+  gap: 10px;
+}
+.lg-none {
+  margin: 0;
+  font-weight: 800;
+  text-align: center;
+}
+html[data-moment] .cm-tile.lg-review {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px;
+}
+html[data-moment][data-theme] .lg-review-avatar,
+html[data-moment][data-theme] .lg-review-more {
+  flex: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: #fff;
+}
+html[data-moment][data-theme] .lg-review-more {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  opacity: 0.85;
+}
+.lg-review-body {
+  display: grid;
+  flex: 1;
+  gap: 4px;
+  min-width: 0;
+}
+.lg-review-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.lg-review-head b {
+  font-size: 14px;
+  font-weight: 900;
+}
+.lg-review-head time {
+  font-size: 11px;
+  font-weight: 700;
+  opacity: 0.85;
+}
+.lg-review p {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.lg-tag {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 25%);
+  font-size: 11px;
+  font-weight: 900;
+  text-shadow: none;
+}
+.lg-tag.ok {
+  background: var(--lg-ok);
+}
+.lg-tag.fake {
+  background: var(--lg-fake);
+}
+
+/* « Donne ton avis… » : collé au-dessus de la barre du bas. */
+html[data-moment] .lg-write {
+  position: sticky;
+  bottom: calc(var(--dock-top, 0px) + 10px);
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 0;
+  padding: 6px 6px 6px 16px;
+  border: 1.5px solid var(--ds-glass-border);
+  border-radius: 999px;
+  background: var(--ds-glass-sheen), rgb(14 28 52 / 82%);
+  -webkit-backdrop-filter: var(--ds-glass-blur);
+  backdrop-filter: var(--ds-glass-blur);
+  box-shadow: var(--ds-glass-shadow);
+}
+html[data-moment="nuit"] .lg-write {
+  background: var(--ds-glass-sheen), rgb(6 12 32 / 85%);
+}
+html[data-moment][data-theme] .lg-write input {
+  flex: 1;
+  min-width: 0;
+  min-height: 42px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+  color: #fff;
+  /* 16 px : l'iPhone ne zoome pas quand le clavier s'ouvre. */
+  font-size: 16px;
+  font-weight: 700;
+}
+.lg-write input::placeholder {
+  color: rgb(255 255 255 / 72%);
+}
+html[data-moment][data-theme] .lg-write button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--cm-red);
+  box-shadow: none;
+  color: #fff;
+}
+.lg-write svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.lg-error {
+  margin: 0;
+  color: #fff;
+  font-weight: 900;
+  text-align: center;
+}
+.lg-error:not(:empty) {
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: rgb(213 24 33 / 88%);
+}
+.lg-error:empty {
+  display: none;
+}
+
+/* ---------- Fenêtre « Authentifier » ---------- */
+.lg-step {
+  font-size: 15px;
+  font-weight: 900;
+}
+.lg-step-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.lg-required {
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: var(--cm-red);
+  font-size: 11px;
+  font-weight: 900;
+}
+.lg-auto {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 800;
+}
+.post-composer .lg-auto svg {
+  width: 14px;
+  height: 14px;
+  stroke-width: 3;
+}
+.lg-sub {
+  font-size: 13px;
+  font-weight: 800;
+}
+html[data-moment][data-theme] .post-composer textarea.lg-textarea {
+  min-height: 80px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgb(255 255 255 / 14%);
+}
+html[data-moment][data-theme] .lg-find {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0 14px;
+  border-radius: 14px;
+  background: rgb(255 255 255 / 85%);
+  color: var(--cm-ink);
+}
+.lg-find[hidden] {
+  display: none;
+}
+.post-composer .lg-find svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 2.4;
+}
+html[data-moment][data-theme] .lg-compose .lg-find input[type="search"] {
+  flex: 1;
+  min-width: 0;
+  min-height: 46px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+  color: var(--cm-ink);
+  font-size: 16px;
+  font-weight: 800;
+}
+html[data-moment][data-theme] .lg-compose .lg-find input::placeholder {
+  color: rgb(19 32 74 / 60%);
+  text-shadow: none;
+}
+.lg-chosen {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px;
+  border-radius: 14px;
+  background: rgb(255 255 255 / 85%);
+  color: var(--cm-ink);
+}
+.lg-chosen[hidden] {
+  display: none;
+}
+.lg-chosen .pc-art {
+  flex: none;
+  width: 44px;
+}
+.lg-chosen-text {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+.lg-chosen-text b {
+  font-size: 15px;
+  font-weight: 900;
+}
+.lg-chosen-text small {
+  font-size: 12px;
+  font-weight: 800;
+  opacity: 0.8;
+}
+html[data-moment][data-theme] .lg-chosen .pc-round.pc-small {
+  border-color: rgb(19 32 74 / 25%);
+  background: rgb(19 32 74 / 10%);
+  color: var(--cm-ink);
+}
+
+.lg-slots {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+html[data-moment][data-theme] .lg-slot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  aspect-ratio: 63 / 88;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 2px dashed rgb(255 255 255 / 85%);
+  border-radius: 12px;
+  background: transparent;
+  box-shadow: none;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 900;
+  text-align: center;
+  text-shadow: var(--ds-text-shadow);
+}
+html[data-moment][data-theme] .lg-slot.on {
+  border: 2px solid #fff;
+}
+.post-composer .lg-slot svg {
+  width: 26px;
+  height: 26px;
+}
+.lg-slot small {
+  font-size: 10px;
+  font-weight: 800;
+  opacity: 0.9;
+}
+.lg-slot img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.lg-slot.on span {
+  position: absolute;
+  bottom: 6px;
+  left: 6px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 55%);
+  font-size: 10.5px;
+}
+
+.lg-durations {
+  display: flex;
+  gap: 8px;
+}
+html[data-moment][data-theme] .lg-durations button {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 9px 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 18%);
+  box-shadow: none;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 900;
+}
+html[data-moment][data-theme] .lg-durations button[aria-pressed="true"] {
+  background: #fff;
+  color: var(--cm-ink);
+}
+
+/* Erreur : message rouge sur fond blanc, comme la maquette. */
+.lg-compose-error {
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: #fff;
+  color: var(--cm-red);
+  font-weight: 900;
+  text-align: center;
+}
+.lg-compose-error:empty {
+  display: none;
+}
+/* Gris tant que la carte, le recto et le verso ne sont pas là. */
+html[data-moment][data-theme] .post-composer .pc-publish.lg-launch:not(.ready) {
+  border: 1.5px solid var(--ds-glass-border);
+  background: var(--ds-glass-sheen), rgb(14 28 52 / 82%);
+  color: rgb(255 255 255 / 80%);
+}
+
+/* ---------- Photos en grand ---------- */
+.lg-viewer-photo {
+  display: grid;
+  place-items: center;
+  min-height: 50vh;
+}
+.lg-viewer-photo img {
+  max-width: 100%;
+  max-height: 68dvh;
+  border-radius: 14px;
+  object-fit: contain;
+  box-shadow: 0 18px 30px -12px rgb(0 0 0 / 60%);
+}
+
+@media (min-width: 651px) {
+  html[data-moment][data-theme] .lg-shot {
+    width: 150px;
+  }
+}
