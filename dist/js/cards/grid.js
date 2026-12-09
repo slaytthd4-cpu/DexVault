@@ -20,10 +20,12 @@ function scanTile(c, n = owned(c.id)) {
   </article>`;
 }
 
-// Tuile d'une carte (Galerie), comme la maquette : l'image seule (×N en
-// coin si on l'a), dessous le nom, le numéro (Poké Ball si un exemplaire est
-// rangé dans un classeur) et la cote, puis une petite barre ♡ et − ×N ＋.
-// Pendant une sélection, seul le rond ＋ / ✓ reste, en coin de l'image.
+// Tuile d'une carte (Galerie) : ♡ en haut à gauche, − et ＋ en haut à
+// droite, posés sur l'image ; en bas de l'image, le numéro (point vert si on
+// l'a) et ×N, Poké Ball si un exemplaire est rangé dans un classeur ;
+// dessous, le nom et la cote. Toucher l'image ouvre la fiche de la carte.
+// Pendant une sélection, seul le rond ＋ / ✓ reste en haut à droite.
+// En Mosaïque, tout ce qui est posé sur l'image est caché (CSS).
 function cardTile(c, n = owned(c.id), hasWish = wished(c.id)) {
   const price = cardMarketValue(c.id);
   const picking = context || isBulkSelection();
@@ -37,26 +39,21 @@ function cardTile(c, n = owned(c.id), hasWish = wished(c.id)) {
       ${
         picking
           ? `<button class="tile-round tile-pick" type="button" data-quick="${esc(c.id)}" aria-label="Ajouter ${esc(c.name)} à la sélection">＋</button>`
-          : n > 1
-            ? `<span class="tile-count" aria-label="${n} exemplaire${n > 1 ? "s" : ""} possédé${n > 1 ? "s" : ""}">×${n}</span>`
-            : ""
+          : `<button class="tile-heart tile-round" type="button" data-wish-card="${esc(c.id)}" aria-pressed="${hasWish}" aria-label="${hasWish ? "Retirer des souhaits ·" : "Ajouter aux souhaits ·"} ${esc(c.name)}">${hasWish ? "♥" : "♡"}</button>
+      <div class="tile-qty-buttons">${n ? `<button class="tile-round" type="button" data-minus-card="${esc(c.id)}" aria-label="Retirer un exemplaire de ${esc(c.name)}">−</button>` : ""}<button class="tile-round" type="button" data-quick="${esc(c.id)}" aria-label="Ajouter ${esc(c.name)} à ma collection">＋</button></div>`
       }
+      <span class="tile-meta">
+        <span class="tile-number"><i class="tile-dot" aria-hidden="true"></i>${esc(c.localId)}</span>
+        ${n ? `<span class="tile-count" aria-label="${n} exemplaire${n > 1 ? "s" : ""} possédé${n > 1 ? "s" : ""}">×${n}</span>` : ""}
+      </span>
+      ${filed ? `<span class="tile-ball" role="img" aria-label="Rangée dans un classeur" title="Rangée dans un classeur"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ball-top" d="M2.5 12a9.5 9.5 0 0 1 19 0h-6.2a3.3 3.3 0 0 0-6.6 0Z"/><path class="ball-bottom" d="M2.5 12h6.2a3.3 3.3 0 0 0 6.6 0h6.2a9.5 9.5 0 0 1-19 0Z"/><circle class="ball-ring" cx="12" cy="12" r="9.5"/><circle class="ball-center" cx="12" cy="12" r="2.2"/></svg></span>` : ""}
     </div>
     <button class="card-caption" type="button" data-card="${esc(c.id)}" tabindex="-1" aria-hidden="true">
       <span class="cardname">${esc(c.name)}</span>
-      <span class="card-number">${filed ? `<span class="tile-ball" title="Rangée dans un classeur"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ball-top" d="M2.5 12a9.5 9.5 0 0 1 19 0h-6.2a3.3 3.3 0 0 0-6.6 0Z"/><path class="ball-bottom" d="M2.5 12h6.2a3.3 3.3 0 0 0 6.6 0h6.2a9.5 9.5 0 0 1-19 0Z"/><circle class="ball-ring" cx="12" cy="12" r="9.5"/><circle class="ball-center" cx="12" cy="12" r="2.2"/></svg></span>` : ""}${cardNumber(c)}</span>
       <span class="card-set">${esc(c.setName)}</span>
       ${c.editionLabel ? `<span class="card-edition">${esc(c.editionLabel)}</span>` : ""}
     </button>
     <span class="tile-price" title="Tendance Cardmarket" ${price ? "" : "hidden"}><svg class="flag-fr" viewBox="0 0 3 2" aria-hidden="true"><rect width="1" height="2" fill="#0055a4"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#ef4135"/></svg><span data-tile-price="${esc(c.id)}" aria-label="Tendance Cardmarket">${price ? euros.format(price) : ""}</span></span>
-    ${
-      picking
-        ? ""
-        : `<div class="tile-controls">
-      <button class="tile-heart tile-round" type="button" data-wish-card="${esc(c.id)}" aria-pressed="${hasWish}" aria-label="${hasWish ? "Retirer des souhaits ·" : "Ajouter aux souhaits ·"} ${esc(c.name)}">${hasWish ? "♥" : "♡"}</button>
-      <span class="tile-qty-buttons">${n ? `<button class="tile-round" type="button" data-minus-card="${esc(c.id)}" aria-label="Retirer un exemplaire de ${esc(c.name)}">−</button>` : ""}<button class="tile-round" type="button" data-quick="${esc(c.id)}" aria-label="Ajouter ${esc(c.name)} à ma collection">＋</button></span>
-    </div>`
-    }
   </article>`;
 }
 
