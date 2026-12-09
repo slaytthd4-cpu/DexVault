@@ -104,21 +104,30 @@ const Community = {
     );
   },
   // Les anciens liens de notification de coucou ouvrent l’onglet Amis.
-  readLink() {
-    const params = new URLSearchParams(window.location.search);
-    if (params.get("vue") !== "communaute") return;
+  // Lien « ?vue=communaute » (partage, notification sur le téléphone) :
+  // une publication (`post`), une demande d'authentification
+  // (`authentification`) ou le Fil.
+  readLink(url = window.location.href) {
+    const target = new URL(url);
+    const params = target.searchParams;
+    if (params.get("vue") !== "communaute") return false;
     const id = params.get("post");
-    params.delete("vue");
-    params.delete("post");
-    const rest = params.toString();
-    history.replaceState(
-      history.state,
-      "",
-      window.location.pathname +
-        (rest ? "?" + rest : "") +
-        window.location.hash,
-    );
-    if (newNavigation()) openCommunity("fil", "all", id ? { id } : {});
+    const legit = params.get("authentification");
+    if (url === window.location.href) {
+      for (const key of ["vue", "post", "authentification"]) params.delete(key);
+      const rest = params.toString();
+      history.replaceState(
+        history.state,
+        "",
+        window.location.pathname +
+          (rest ? "?" + rest : "") +
+          window.location.hash,
+      );
+    }
+    if (!newNavigation()) return true;
+    if (legit && /^[0-9a-f-]{36}$/.test(legit)) openLegit(legit);
+    else openCommunity("fil", "all", id ? { id } : {});
+    return true;
   },
   // Après un enregistrement réussi : cartes ajoutées et badges gagnés.
   shareNews(previous) {

@@ -8,8 +8,9 @@ Account.init()
   .then(() => {
     try {
       if (Account.user) {
-        // Lien d'une notification (publication, message) : droit dans l'Espace Commu.
-        const commuLink = /[?&]vue=(communaute|messages)\b/.test(
+        // Lien d'une notification (publication, message, cloche) : droit
+        // dans l'Espace Commu.
+        const commuLink = /[?&]vue=(communaute|messages|notifications)\b/.test(
           window.location.search,
         );
         if (commuLink) Espace.set("commu");
@@ -20,6 +21,7 @@ Account.init()
         if (newNavigation()) {
           Messages.watch();
           Messages.readLink();
+          Notifications.readLink();
           Notifications.watch();
         }
         Friends.watch();

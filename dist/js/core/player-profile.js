@@ -107,8 +107,9 @@ const Players = {
 
 // Profil d'un joueur, ou le sien (« me ») : l'onglet Profil de l'Espace
 // Commu (maquette : décor du joueur, chiffres, onglets Posts, Vitrine,
-// Souhaits, Classeurs).
-function openPlayer(handle = "me") {
+// Souhaits, Classeurs). `tab` : l'onglet ouvert (Posts par défaut ; « avis »
+// depuis une notification d'avis).
+function openPlayer(handle = "me", tab = "posts") {
   const mine =
     !handle ||
     handle === "me" ||
@@ -131,7 +132,7 @@ function openPlayer(handle = "me") {
   Players.target = mine ? "me" : handle;
   Players.data = null;
   Players.failed = false;
-  Players.tab = "posts";
+  Players.tab = tab;
   Players.sub = null;
   if (mine && page !== "Profil") return visitSection("Profil");
   go("Profil");

@@ -10,8 +10,8 @@
  * - Images des cartes déjà vues : gardées (les 800 dernières).
  * - Les modifications (POST) passent toujours par le réseau.
  * - Lectures audio ou vidéo par morceaux (en-tête Range) : toujours le réseau.
- * - Notifications (demande d'ami, acceptation) : affichées même appli fermée ;
- *   un appui ouvre DexVault sur Compte (core/push.js, server/push.cjs).
+ * - Notifications (messages, abonnés, réponses, @mentions, avis) : affichées
+ *   même appli fermée ; un appui ouvre la page indiquée (core/push.js).
  */
 const VERSION = "myvault-6";
 const APP = VERSION + "-app",

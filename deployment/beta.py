@@ -473,6 +473,55 @@ echo OK
 """
 
 
+# Clés des notifications sur le téléphone (VAPID, server/push.cjs) : créées
+# une seule fois, sur le serveur, par Node.js, et ajoutées à la fin de
+# myvault.env (sans changer ses droits 640). La clé privée ne quitte jamais
+# le serveur : ni GitHub ni les journaux ne la voient. Le site les lit à son
+# redémarrage, juste après.
+SCRIPT_CLES_NOTIFICATIONS = r"""
+const fs = require("fs"), crypto = require("crypto");
+const file = process.argv[1];
+const text = fs.readFileSync(file, "utf8");
+if (/^\s*(export\s+)?VAPID_PRIVATE_KEY=/m.test(text)) {
+  console.log("DEJA");
+  process.exit(0);
+}
+const ecdh = crypto.createECDH("prime256v1");
+ecdh.generateKeys();
+const pub = ecdh.getPublicKey();
+const raw = ecdh.getPrivateKey();
+const priv = Buffer.concat([Buffer.alloc(32 - raw.length), raw]);
+const lines = [
+  "# Notifications sur le téléphone (deployment/beta.py)",
+  "VAPID_PUBLIC_KEY=" + pub.toString("base64url"),
+  "VAPID_PRIVATE_KEY=" + priv.toString("base64url"),
+  "VAPID_SUBJECT=https://beta.dexvault.fr",
+  "",
+];
+fs.appendFileSync(file, (text.endsWith("\n") ? "" : "\n") + lines.join("\n"));
+console.log("CREE " + pub.toString("base64url"));
+"""
+
+
+def commande_cles_notifications():
+    return "node -e " + shlex.quote(SCRIPT_CLES_NOTIFICATIONS) + " " + shlex.quote(APP + "/myvault.env")
+
+
+def cles_notifications(transport):
+    canal = transport.open_session(timeout=20)
+    canal.settimeout(60)
+    canal.exec_command("bash -lc " + shlex.quote(commande_cles_notifications()))
+    sortie = canal.makefile("r").read().decode(errors="replace").strip()
+    erreurs = canal.makefile_stderr("r").read().decode(errors="replace").strip()
+    code = canal.recv_exit_status()
+    if code != 0 or not (sortie.startswith("CREE ") or sortie == "DEJA"):
+        # Rien n'a été écrit : le message de Node ne contient aucune clé.
+        print(erreurs[-1500:])
+        raise SystemExit("Les clés des notifications n'ont pas pu être créées.")
+    if sortie.startswith("CREE "):
+        print(f"Clés des notifications créées sur le serveur (clé publique : {sortie[5:17]}…).")
+
+
 def publier(archive):
     commit = subprocess.check_output(["git", "rev-parse", "HEAD"]).decode().strip()
     with ouvrir_serveur() as transport:
@@ -487,6 +536,8 @@ def publier(archive):
         sortie = canal.makefile("r").read().decode(errors="replace")
         erreurs = canal.makefile_stderr("r").read().decode(errors="replace")
         code = canal.recv_exit_status()
+        if code == 0 and "OK" in sortie.split():
+            cles_notifications(transport)
     if code != 0 or "OK" not in sortie.split():
         print(erreurs.strip()[-2000:])
         raise SystemExit("La publication sur l'essai a échoué.")
