@@ -115,7 +115,6 @@ function collections() {
       .forEach((b) => (b.onclick = () => openList(key, b.dataset.list)));
     return;
   }
-  $("#title").dataset.count = `${count} ${count > 1 ? plural : label}`;
   $("#main").innerHTML =
     `<div class="sectionhead"><p class="note">${count} ${count > 1 ? plural : label}</p><button class="primary" id="new">＋ ${key === "binders" ? "Créer un classeur" : "Créer une liste"}</button></div>${state[key].length ? `<div class="binder-shelf${count === 1 ? " single" : ""}">${state[key].map(binderTile).join("")}</div>` : `<div class="empty"><strong>${key === "binders" ? "Aucun classeur pour le moment." : "Aucune liste de souhaits pour le moment."}</strong></div>`}`;
   $("#new").onclick = () => createList();
