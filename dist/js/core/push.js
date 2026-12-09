@@ -146,8 +146,8 @@ async function drawPushRow(button) {
 async function openPushSettings() {
   const state = await Push.state().catch(() => "unsupported");
   const explain = {
-    on: "Tu es prévenu sur ce téléphone quand quelqu’un te demande en ami ou accepte ta demande, même quand DexVault est fermé.",
-    off: "Sois prévenu sur ce téléphone quand quelqu’un te demande en ami ou accepte ta demande, même quand DexVault est fermé.",
+    on: "Tu es prévenu sur ce téléphone quand quelqu’un veut te suivre ou accepte ta demande, même quand DexVault est fermé.",
+    off: "Sois prévenu sur ce téléphone quand quelqu’un veut te suivre ou accepte ta demande, même quand DexVault est fermé.",
     denied:
       "Les notifications de DexVault sont bloquées sur ce téléphone. Autorise-les dans les réglages du téléphone (Notifications → DexVault, ou réglages du site dans le navigateur), puis reviens ici.",
     "install-ios":

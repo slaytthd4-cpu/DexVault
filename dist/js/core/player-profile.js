@@ -173,10 +173,6 @@ function playerCardHtml(
     account && typeof PlayerProfile !== "undefined" && PlayerProfile.data
       ? `<button type="button" class="player-tag player-privacy" id="privacy-chip">${PlayerProfile.data.visibility === "private" ? "🔒 Collection privée" : "👥 Collection visible par tes abonnés"}${PlayerProfile.data.visibility !== "private" && !PlayerProfile.data.showValue ? " · valeur cachée" : ""}</button>`
       : "";
-  const badges =
-    p.mine && typeof badgeShowcase === "function"
-      ? badgeShowcase(myBadgeMetrics(), PlayerProfile.data?.showcase || [])
-      : "";
   return `<div class="player-card">
     ${account ? "" : `<div class="player-banner"><img class="day" src="img/entetes/${esc(p.banner)}.webp" alt=""><img class="night" src="img/entetes/${esc(p.banner)}-nuit.webp" alt=""></div>`}
     <div class="player-body">
@@ -186,7 +182,7 @@ function playerCardHtml(
       <p class="player-counts"><span><b>${p.followers.toLocaleString("fr-FR")}</b> abonné${p.followers > 1 ? "s" : ""}</span><span><b>${p.following.toLocaleString("fr-FR")}</b> abonnement${p.following > 1 ? "s" : ""}</span></p>
       <div class="player-actions">${actions}</div>
       ${p.bio ? `<p class="player-bio">${esc(p.bio)}</p>` : ""}
-      ${p.favoritePokemon || privacy || badges ? `<div class="player-tags">${p.favoritePokemon ? `<span class="player-tag">❤️ Pokémon préféré : ${esc(p.favoritePokemon)}</span>` : ""}${privacy}${badges}</div>` : ""}
+      ${p.favoritePokemon || privacy ? `<div class="player-tags">${p.favoritePokemon ? `<span class="player-tag">❤️ Pokémon préféré : ${esc(p.favoritePokemon)}</span>` : ""}${privacy}</div>` : ""}
       ${playerStats(collection, account)}
       ${
         p.grailCardId

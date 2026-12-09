@@ -95,7 +95,10 @@ for (const action of [
 const ui = fs.readFileSync("dist/js/wishes/wishes.js", "utf8");
 assert.match(ui, /id="renamelist"/);
 assert.match(ui, /id="removelist"/);
-assert.match(ui, /id="wishremove"/);
+assert.match(ui, /data-unwish/);
+// La fiche ouverte depuis une liste n'a plus son propre « Retirer de la liste » :
+// le ♥ de la liste et celui de la fiche suffisent.
+assert.doesNotMatch(ui, /id="wishremove"/);
 
 console.log(
   "PASS: souhaits — renommer, supprimer une liste, retirer une carte ; cartes, classeurs et autres listes intacts.",

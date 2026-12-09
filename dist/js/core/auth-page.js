@@ -95,12 +95,12 @@
     </div>`;
   }
   const invitation = friendInvite
-    ? `👥 Connecte-toi ou crée ton compte pour ajouter <b>@${friendInvite}</b> en ami.`
+    ? `👥 Connecte-toi ou crée ton compte pour suivre <b>@${friendInvite}</b>.`
     : sharedPost
       ? "Connecte-toi pour ouvrir cette publication."
       : "";
   content.innerHTML = `${invitation && (mode === "login" || mode === "register") ? `<p class="auth-invite">${invitation}</p>` : ""}<form id="auth-form" method="post">
-    ${mode === "register" ? '<label>Pseudo<input name="displayName" autocomplete="nickname" autocapitalize="none" spellcheck="false" required minlength="3" maxlength="21" pattern="@?[A-Za-z0-9_]{3,20}" title="3 à 20 caractères : lettres sans accent, chiffres ou _"></label><p class="auth-help" id="pseudo-help">3 à 20 caractères : lettres sans accent, chiffres ou _. Unique : c’est avec lui que tes amis te trouveront.</p>' : ""}
+    ${mode === "register" ? '<label>Pseudo<input name="displayName" autocomplete="nickname" autocapitalize="none" spellcheck="false" required minlength="3" maxlength="21" pattern="@?[A-Za-z0-9_]{3,20}" title="3 à 20 caractères : lettres sans accent, chiffres ou _"></label><p class="auth-help" id="pseudo-help">3 à 20 caractères : lettres sans accent, chiffres ou _. Unique : c’est avec lui que les autres joueurs te trouveront.</p>' : ""}
     ${emailField ? '<label>Adresse e-mail<input name="email" type="email" autocomplete="username" required maxlength="254"></label>' : ""}
     ${passwordField ? passwordInput("password", "Mot de passe") : ""}
     ${mode === "login" ? '<a class="auth-forgot" id="auth-forgot" href="/connexion?mode=forgot" style="display:none">Mot de passe oublié ?</a>' : ""}
