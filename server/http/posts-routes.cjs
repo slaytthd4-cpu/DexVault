@@ -85,7 +85,7 @@ function postsRoutes(
         res.status(status).json(result);
         if (alert && report) report(alert).catch(() => {});
         // Réponse ou @mention : le joueur concerné est prévenu sur son
-        // téléphone, sans faire attendre (migration 035).
+        // téléphone, sans faire attendre (migration 036).
         const kind =
           name === "reply"
             ? "reply"

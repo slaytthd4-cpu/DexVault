@@ -95,7 +95,7 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
       "030_echanges.sql",
       "031_envoyer_post.sql",
       "032_authentification_photos.sql",
-      "035_notifications_completes.sql",
+      "036_notifications_completes.sql",
     ])
       await db.exec(read(file));
     await db.exec("RESET ROLE");
@@ -361,7 +361,7 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
       "Un joueur ne peut changer que sa propre date de visite",
     );
 
-    // ---------- Migration 035 : échanges, Authentification, téléphone ----------
+    // ---------- Migration 036 : échanges, Authentification, téléphone ----------
     const emma = await new Player().join("Emma", "emma");
     const farid = await new Player().join("Farid", "farid");
     const gael = await new Player().join("Gaël", "gael");

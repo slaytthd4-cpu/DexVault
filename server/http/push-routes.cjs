@@ -58,7 +58,7 @@ function createPushService(db, settings) {
       return deliver(sender, rows, message);
     },
     // Prévient le joueur concerné par ce que `sender` vient d'écrire : une
-    // réponse, une @mention, un avis (migration 035, event_push_targets).
+    // réponse, une @mention, un avis (migration 036, event_push_targets).
     async notifyEvent(sender, kind, ref, allowed, message) {
       if (!keys) return 0;
       const { rows } = await collectionTransaction(db, sender, (tx) =>

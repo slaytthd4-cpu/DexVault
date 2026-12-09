@@ -225,5 +225,5 @@ $$;
 REVOKE ALL ON FUNCTION myvault.event_push_targets(text, uuid, text[]) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION myvault.event_push_targets(text, uuid, text[]) TO myvault_authapp;
 
-INSERT INTO myvault.schema_migrations(version) VALUES (35);
+INSERT INTO myvault.schema_migrations(version) VALUES (36);
 COMMIT;

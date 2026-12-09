@@ -89,7 +89,7 @@ const { createApp } = require("../server/app.cjs");
   );
   await db.exec(
     fs.readFileSync(
-      "database/migrations/035_notifications_completes.sql",
+      "database/migrations/036_notifications_completes.sql",
       "utf8",
     ),
   );

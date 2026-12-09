@@ -4,7 +4,7 @@
  * réponses sur mes publications, nouveaux abonnés, @mentions, échanges
  * (proposition, réponse, clôture, avis) et Authentification (avis sur ma
  * demande, fin du vote) des 30 derniers jours (server/notifications.cjs,
- * migrations 023 et 035). Une pastille rouge compte ce qui est arrivé depuis
+ * migrations 023 et 036). Une pastille rouge compte ce qui est arrivé depuis
  * la dernière visite de la page.
  */
 const NOTIFICATIONS_API = "/api/community/notifications";

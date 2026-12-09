@@ -63,7 +63,7 @@ function tradesRoutes(db, auth, session, push = null, { testers = null } = {}) {
               messages.pushMessage(req.user, notify),
             )
             .catch(() => {});
-        // Avis après l'échange : le joueur noté est prévenu (migration 035).
+        // Avis après l'échange : le joueur noté est prévenu (migration 036).
         if (name === "review" && push && result.done)
           push
             .notifyEvent(

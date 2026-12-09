@@ -39,7 +39,7 @@ async function markSeen(db, me) {
 }
 
 // Notification sur le téléphone d'un événement de l'Espace Commu (migration
-// 035) : le texte cité est retiré s'il contient un moyen de contact, comme
+// 036) : le texte cité est retiré s'il contient un moyen de contact, comme
 // dans la cloche.
 function quote(text) {
   const clean = String(text || "")
