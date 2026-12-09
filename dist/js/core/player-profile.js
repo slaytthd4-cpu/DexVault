@@ -18,17 +18,9 @@ const PLAYER_BANNERS = [
   "doubles",
 ];
 const PLAYER_VISIBILITIES = [
-  ["friends", "Mes amis", "Seuls tes amis voient ton profil et tes posts."],
-  [
-    "players",
-    "Tous les joueurs DexVault",
-    "Les joueurs connectés peuvent voir ton profil, lire tes posts et te suivre.",
-  ],
-  [
-    "public",
-    "Tout le monde (lien public)",
-    "Ton profil s’ouvre aussi sans compte. Tes posts demandent une connexion.",
-  ],
+  ["friends", "Abonnés"],
+  ["players", "Joueurs DexVault"],
+  ["public", "Tout le monde"],
 ];
 
 const Players = {
@@ -99,19 +91,37 @@ const Players = {
   },
 };
 
+// Profil d'un joueur, ou le sien (« me ») : l'onglet Profil de l'Espace
+// Commu (maquette : décor du joueur, chiffres, onglets Posts, Vitrine,
+// Souhaits, Classeurs).
 function openPlayer(handle = "me") {
-  if (!handle || handle === "me") return visitSection("Compte");
-  Players.target = handle;
+  const mine =
+    !handle ||
+    handle === "me" ||
+    (Players.mine?.handle && handle === Players.mine.handle);
+  Players.from =
+    page === "Profil"
+      ? Players.from
+      : page === "Conversation"
+        ? "Messages"
+        : page;
+  Players.target = mine ? "me" : handle;
   Players.data = null;
   Players.failed = false;
+  Players.tab = "posts";
+  Players.sub = null;
+  if (mine && page !== "Profil") return visitSection("Profil");
   go("Profil");
 }
+
+// Vitrine : 4 cartes au plus (server/players.cjs, MAX_SHOWCASE).
+const PLAYER_SHOWCASE_MAX = 4;
 
 function playerCardButton(id) {
   const card = byCard.get(id);
   const src = card ? avatarSource(card) : null;
   const name = card?.name || id;
-  return `<button type="button" class="player-cardimg" data-card="${esc(id)}" aria-label="${esc(name)}">${src ? `<img src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<span>${esc(name)}</span>`}</button>`;
+  return `<button type="button" class="player-cardimg" data-card="${esc(id)}" aria-label="${esc(name)}">${src ? `<img src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-on-error="remove">` : `<span>${esc(name)}</span>`}</button>`;
 }
 
 function playerStats(c, account = false) {
@@ -151,7 +161,7 @@ function playerCardHtml(
   const avatar = profileAvatar(p.displayName, p.avatarCardId, "big");
   const privacy =
     account && typeof PlayerProfile !== "undefined" && PlayerProfile.data
-      ? `<button type="button" class="player-tag player-privacy" id="privacy-chip">${PlayerProfile.data.visibility === "private" ? "🔒 Collection privée" : "👥 Collection visible par tes amis"}${PlayerProfile.data.visibility !== "private" && !PlayerProfile.data.showValue ? " · valeur cachée" : ""}</button>`
+      ? `<button type="button" class="player-tag player-privacy" id="privacy-chip">${PlayerProfile.data.visibility === "private" ? "🔒 Collection privée" : "👥 Collection visible par tes abonnés"}${PlayerProfile.data.visibility !== "private" && !PlayerProfile.data.showValue ? " · valeur cachée" : ""}</button>`
       : "";
   return `<div class="player-card">
     ${account ? "" : `<div class="player-banner"><img class="day" src="img/entetes/${esc(p.banner)}.webp" alt=""><img class="night" src="img/entetes/${esc(p.banner)}-nuit.webp" alt=""></div>`}
@@ -159,7 +169,7 @@ function playerCardHtml(
       ${account ? `<button type="button" class="player-avatar account-avatar-button" id="profile-avatar" aria-label="Changer mon nom, mon pseudo ou mon avatar">${avatar}</button>` : `<div class="player-avatar">${avatar}</div>`}
       <div class="player-identity"><h2 class="player-name" id="profile-name">${esc(p.displayName)}</h2>
       <p class="player-handle">${p.handle ? "@" + esc(p.handle) + " · " : ""}Membre depuis ${since}</p></div>
-      <p class="player-counts"><span><b>${p.followers.toLocaleString("fr-FR")}</b> abonné${p.followers > 1 ? "s" : ""}</span><span><b>${p.following.toLocaleString("fr-FR")}</b> abonnement${p.following > 1 ? "s" : ""}</span>${p.friends ? "<span>👥 Ami</span>" : ""}</p>
+      <p class="player-counts"><span><b>${p.followers.toLocaleString("fr-FR")}</b> abonné${p.followers > 1 ? "s" : ""}</span><span><b>${p.following.toLocaleString("fr-FR")}</b> abonnement${p.following > 1 ? "s" : ""}</span></p>
       <div class="player-actions">${actions}</div>
       ${p.bio ? `<p class="player-bio">${esc(p.bio)}</p>` : ""}
       ${p.favoritePokemon || privacy ? `<div class="player-tags">${p.favoritePokemon ? `<span class="player-tag">❤️ Pokémon préféré : ${esc(p.favoritePokemon)}</span>` : ""}${privacy}</div>` : ""}
@@ -170,7 +180,7 @@ function playerCardHtml(
           : ""
       }
       ${p.showcaseCards.length ? `<section class="player-section"><h3>Vitrine</h3><div class="player-cards">${p.showcaseCards.map(playerCardButton).join("")}</div></section>` : ""}
-      ${p.mine && !p.grailCardId && !p.showcaseCards.length ? `<p class="note">Ajoute ta carte Graal, ta vitrine et ta bannière avec « Modifier ».</p>` : ""}
+      
       ${p.friends && p.collection ? `<button type="button" class="secondary" data-player-collection>Voir sa collection</button>` : ""}
     </div>
   </div>`;
@@ -232,32 +242,422 @@ function bindPlayerCard(p, root) {
   one("[data-player-more]").onclick = () => playerMenu(p);
 }
 
+const PLAYER_TABS = [
+  [
+    "posts",
+    "Posts",
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 12h16M12 4v16"/></svg>',
+  ],
+  [
+    "vitrine",
+    "Vitrine",
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>',
+  ],
+  [
+    "souhaits",
+    "Souhaits",
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.4-9.2-9.3C1.7 7.9 3.9 4.5 7.3 4.5c2 0 3.5 1.1 4.7 2.8 1.2-1.7 2.7-2.8 4.7-2.8 3.4 0 5.6 3.4 4.5 6.7-1.7 4.9-9.2 9.3-9.2 9.3z"/></svg>',
+  ],
+  [
+    "classeurs",
+    "Classeurs",
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3v18M12 8h4M12 12h4"/></svg>',
+  ],
+];
+
 function playerView() {
   const main = $("#main");
-  // Son propre profil : c'est la page Mon compte.
-  if (Players.target === "me") return go("Compte");
-  const p = Players.data;
+  const mine = Players.target === "me";
+  const p = mine ? Players.mine : Players.data;
+  if (Players.sub === "abonnes" && mine) return followersView();
+  if (!mine)
+    commuSubPage(p?.displayName || "Profil", () =>
+      go(
+        Players.from && Players.from !== "Profil" ? Players.from : "Communauté",
+      ),
+    );
   if (!p) {
-    if (Players.failed) {
-      main.innerHTML = `<section class="player-page"><p class="empty">${esc(Players.failed)}</p></section>`;
-      return;
-    }
-    main.innerHTML = `<section class="player-page"><span class="skeleton skeleton-row"></span><span class="skeleton skeleton-row"></span></section>`;
-    if (!Players.loading)
-      Players.load().then(() => page === "Profil" && render());
+    const failed = mine ? Players.mineFailed : Players.failed;
+    main.innerHTML = `<section class="cm-page">${
+      failed
+        ? `<p class="empty">${esc(typeof failed === "string" ? failed : "Ton profil est momentanément indisponible.")}</p>`
+        : '<span class="skeleton skeleton-row"></span><span class="skeleton skeleton-row"></span>'
+    }</section>`;
+    if (!mine) commuBackButton(main);
+    const loading = mine ? Players.mineLoading : Players.loading;
+    if (!loading && !failed)
+      (mine ? Players.loadMine() : Players.load()).then(
+        () => page === "Profil" && render(),
+      );
     return;
   }
-  if (p.mine) return go("Compte");
-  main.innerHTML = `<section class="player-page">${playerCardHtml(p)}${Posts.profileHtml(p.id)}</section>`;
-  bindPlayerCard(p, main);
-  Posts.bindProfile(p.id, main);
+  if (p.mine && !mine) {
+    Players.target = "me";
+    Players.mine = p;
+    return render();
+  }
+  if (mine) {
+    $("#title").textContent = p.handle || p.displayName;
+    document.body.dataset.own = "1";
+  }
+  document.body.dataset.decor = PLAYER_BANNERS.includes(p.banner)
+    ? p.banner
+    : "jardin";
+  const tabs = PLAYER_TABS.filter(
+    ([key]) =>
+      mine ||
+      key === "posts" ||
+      key === "vitrine" ||
+      (p.friends && p.collection),
+  );
+  if (!tabs.some(([key]) => key === Players.tab)) Players.tab = "posts";
+  const n = (v) => Number(v || 0).toLocaleString("fr-FR");
+  const plural = (v, one, many) => `${n(v)} ${Number(v) > 1 ? many : one}`;
+  const c = p.collection;
+  const actions = mine
+    ? `<button type="button" class="cm-button" data-player-edit>Modifier le profil</button>
+       <button type="button" class="cm-button" data-player-share>Partager le profil</button>`
+    : `<button type="button" class="cm-button${p.iFollow ? "" : " white"}" data-player-follow aria-pressed="${p.iFollow}">${p.iFollow ? "Abonné ✓" : "Suivre"}</button>
+       <button type="button" class="cm-button" data-player-message>Message</button>
+       <button type="button" class="cm-round" data-player-more aria-label="Signaler le profil ou bloquer ${esc(p.displayName)}">${COMMU_ICONS.more}</button>`;
+  main.innerHTML = `<section class="cm-page cm-profile" aria-label="Profil de ${esc(p.displayName)}">
+    <div class="cm-tile cm-profile-card">
+      <div class="cm-profile-top">
+        <span class="cm-profile-avatar">${profileAvatar(p.displayName, p.avatarCardId, "big")}</span>
+        <div class="cm-counts">
+          <button type="button" data-player-followers${mine ? "" : " disabled"}><b>${n(p.followers)}</b><small>Abonnés</small></button>
+          <button type="button" data-player-followers${mine ? "" : " disabled"}><b>${n(p.following)}</b><small>Abonnements</small></button>
+        </div>
+      </div>
+      <h2 class="cm-profile-name">${esc(p.displayName)}</h2>
+      ${p.bio ? `<p class="cm-profile-bio">${esc(p.bio)}</p>` : ""}
+      ${c ? `<p class="cm-profile-stats">${plural(c.copies, "carte", "cartes")} · ${plural(c.sets, "extension", "extensions")} · ${plural(c.doubles, "doublon", "doublons")}</p>` : ""}
+      <div class="cm-profile-actions${mine ? "" : " other"}">${actions}</div>
+    </div>
+    <div class="cm-tabs" role="tablist" aria-label="Profil">${tabs
+      .map(
+        ([key, label, icon]) =>
+          `<button type="button" role="tab" data-player-tab="${key}" aria-selected="${Players.tab === key}">${icon}<span>${label}</span></button>`,
+      )
+      .join("")}</div>
+    <div class="cm-profile-panel" role="tabpanel"></div>
+  </section>`;
+  if (!mine) commuBackButton(main);
+  bindPlayerPage(p, main, mine);
+  drawPlayerTab(p, mine);
+}
+
+function bindPlayerPage(p, root, mine) {
+  const one = (sel) => root.querySelector(sel);
+  root.querySelectorAll("[data-player-tab]").forEach(
+    (b) =>
+      (b.onclick = () => {
+        Players.tab = b.dataset.playerTab;
+        root
+          .querySelectorAll("[data-player-tab]")
+          .forEach((t) => t.setAttribute("aria-selected", String(t === b)));
+        drawPlayerTab(p, mine);
+      }),
+  );
+  if (mine) {
+    root
+      .querySelectorAll("[data-player-followers]")
+      .forEach((b) => (b.onclick = () => friendsView()));
+    one("[data-player-edit]").onclick = () =>
+      openProfileEditor(null, null).then?.(() => {});
+    one("[data-player-share]").onclick = () => sharePlayer(p);
+    return;
+  }
+  postAction(
+    one("[data-player-follow]"),
+    () => Players.act(p.iFollow ? "unfollow" : "follow", { id: p.id }),
+    async (result) => {
+      toast(
+        result.following
+          ? `Tu suis ${p.displayName}.`
+          : `Tu ne suis plus ${p.displayName}.`,
+      );
+      await Players.load();
+      if (page === "Profil") render();
+    },
+  );
+  one("[data-player-message]").onclick = async () => {
+    try {
+      await writeTo({ handle: p.handle });
+    } catch (e) {
+      toast(e.message, "warning");
+    }
+  };
+  one("[data-player-more]").onclick = () => playerMenu(p);
+}
+
+// Contenu de l'onglet choisi.
+function drawPlayerTab(p, mine) {
+  const panel = $("#main .cm-profile-panel");
+  if (!panel) return;
+  const tab = Players.tab;
+  if (tab === "posts") {
+    panel.innerHTML = Posts.profileHtml(p.id);
+    Posts.bindProfile(p.id, panel);
+    return;
+  }
+  if (tab === "vitrine") return drawShowcase(panel, p, mine);
+  if (mine) {
+    if (tab === "souhaits") panel.innerHTML = playerWishes(myWishCards());
+    else panel.innerHTML = playerBinders(myBinderRows());
+    bindPlayerLists(panel, true);
+    return;
+  }
+  panel.innerHTML =
+    '<span class="skeleton skeleton-row"></span><span class="skeleton skeleton-row"></span>';
+  playerCollection(p.id)
+    .then((d) => {
+      if (Players.tab !== tab || !panel.isConnected) return;
+      panel.innerHTML =
+        tab === "souhaits"
+          ? playerWishes(
+              d.wishes.flatMap((l) => l.cards.map((x) => x.cardId || x)),
+            )
+          : playerBinders(
+              d.binders.map((b) => ({
+                name: b.name,
+                icon: b.icon,
+                filled: b.slots.filter((x) => x && !x.reserved).length,
+                capacity: b.pageSize * b.pageCount,
+              })),
+            );
+      bindPlayerLists(panel, false);
+    })
+    .catch((e) => {
+      if (panel.isConnected)
+        panel.innerHTML = `<p class="empty">${esc(e.message)}</p>`;
+    });
+}
+
+// Collection d'un abonné (lecture seule, /api/friends/:id/collection).
+const playerCollections = new Map();
+async function playerCollection(id) {
+  if (playerCollections.has(id)) return playerCollections.get(id);
+  const response = await fetch(
+    `/api/friends/${encodeURIComponent(id)}/collection`,
+    { credentials: "same-origin", signal: AbortSignal.timeout(20000) },
+  );
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok)
+    throw Error(
+      result.error || "Sa collection est momentanément indisponible.",
+    );
+  playerCollections.set(id, result);
+  return result;
+}
+
+function myWishCards() {
+  const seen = new Set();
+  const ids = [];
+  for (const list of state.wishes)
+    for (const entry of list.entries || [])
+      if (!seen.has(entry.cardId)) {
+        seen.add(entry.cardId);
+        ids.push(entry.cardId);
+      }
+  return ids;
+}
+function myBinderRows() {
+  return state.binders.map((b) => ({
+    id: b.id,
+    name: b.name,
+    icon: b.icon,
+    filled: b.slots.filter((slot) => slot?.recordId).length,
+    capacity: b.pageSize * b.pageCount,
+  }));
+}
+
+function playerWishes(ids) {
+  const cards = ids.map((id) => byCard.get(id)).filter(Boolean);
+  if (!cards.length)
+    return '<p class="cm-empty">Aucun souhait pour l’instant.</p>';
+  return `<div class="cm-card-grid">${cards
+    .map((c) => {
+      const src = avatarSource(c);
+      return `<button type="button" class="cm-card" data-card="${esc(c.id)}" aria-label="${esc(c.name)}, ${esc(c.setName || "")}">${src ? `<img src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-on-error="remove">` : `<span>${esc(c.name)}</span>`}</button>`;
+    })
+    .join("")}</div>`;
+}
+
+function playerBinders(rows) {
+  if (!rows.length)
+    return '<p class="cm-empty">Aucun classeur pour l’instant.</p>';
+  return `<div class="cm-list">${rows
+    .map((b) => {
+      const icon = binderIcons.has(b.icon) ? b.icon : "poke-ball";
+      const percent = b.capacity
+        ? Math.round((100 * b.filled) / b.capacity)
+        : 0;
+      return `<button type="button" class="cm-row cm-binder-row"${b.id ? ` data-binder="${esc(b.id)}"` : " disabled"}>
+        <img src="${binderIconSrc(icon)}" width="40" height="40" alt="">
+        <span class="cm-binder-text"><b>${esc(b.name)}</b><small>${b.filled} / ${b.capacity}</small><span class="cm-bar" role="img" aria-label="Rempli à ${percent} %"><i style="width:${percent}%"></i></span></span>
+      </button>`;
+    })
+    .join("")}</div>`;
+}
+
+function bindPlayerLists(panel, mine) {
+  panel
+    .querySelectorAll("[data-card]")
+    .forEach((b) => (b.onclick = () => cardDetail(b.dataset.card)));
+  if (mine)
+    panel.querySelectorAll("[data-binder]").forEach(
+      (b) =>
+        (b.onclick = () => {
+          Espace.set("collection");
+          openBinder(b.dataset.binder);
+        }),
+    );
+}
+
+// ---------- Vitrine : un présentoir, les cartes défilent en boucle ----------
+function drawShowcase(panel, p, mine) {
+  const cards = p.showcaseCards.map((id) => byCard.get(id)).filter(Boolean);
+  if (!cards.length) {
+    panel.innerHTML = `<div class="cm-tile cm-showcase empty"><p class="cm-empty">${mine ? "Ta vitrine est vide." : "Vitrine vide."}</p></div>${mine ? '<button type="button" class="cm-button white wide" data-showcase-manage>✎ Gérer ma vitrine</button>' : ""}`;
+  } else {
+    const i =
+      (((Players.showcaseIndex || 0) % cards.length) + cards.length) %
+      cards.length;
+    Players.showcaseIndex = i;
+    const at = (k) => cards[(i + k + cards.length) % cards.length];
+    const art = (c, cls) => {
+      const src = avatarSource(c, cls === "center");
+      return `<span class="cm-showcase-card ${cls}">${src ? `<img src="${esc(src)}" alt="" referrerpolicy="no-referrer" data-on-error="remove">` : `<span>${esc(c.name)}</span>`}</span>`;
+    };
+    const card = at(0);
+    panel.innerHTML = `<div class="cm-tile cm-showcase">
+      <div class="cm-showcase-stage" aria-live="polite">
+        <span class="cm-spot" aria-hidden="true"></span>
+        ${cards.length > 1 ? art(at(-1), "side left") + art(at(1), "side right") : ""}
+        ${art(card, "center")}
+        ${cards.length > 1 ? `<button type="button" class="cm-round cm-showcase-prev" data-showcase-step="-1" aria-label="Carte précédente">${COMMU_ICONS.back}</button><button type="button" class="cm-round cm-showcase-next" data-showcase-step="1" aria-label="Carte suivante">${COMMU_ICONS.chevron}</button>` : ""}
+        <span class="cm-plinth" aria-hidden="true"></span>
+      </div>
+      <p class="cm-showcase-name"><b>${esc(card.name)}</b> · ${esc(card.setName || "")}</p>
+      ${cards.length > 1 ? `<div class="cm-dots" aria-hidden="true">${cards.map((_, k) => `<i${k === i ? ' class="on"' : ""}></i>`).join("")}</div>` : ""}
+    </div>
+    ${mine ? '<button type="button" class="cm-button white wide" data-showcase-manage>✎ Gérer ma vitrine</button>' : ""}`;
+    panel.querySelectorAll("[data-showcase-step]").forEach(
+      (b) =>
+        (b.onclick = () => {
+          Players.showcaseIndex = i + Number(b.dataset.showcaseStep);
+          drawShowcase(panel, p, mine);
+        }),
+    );
+    // Glisser le doigt sur le présentoir fait aussi défiler.
+    const stage = panel.querySelector(".cm-showcase-stage");
+    let start = null;
+    stage.addEventListener(
+      "touchstart",
+      (e) => (start = e.touches[0].clientX),
+      { passive: true },
+    );
+    stage.addEventListener("touchend", (e) => {
+      if (start == null || cards.length < 2) return;
+      const dx = e.changedTouches[0].clientX - start;
+      start = null;
+      if (Math.abs(dx) < 40) return;
+      Players.showcaseIndex = i + (dx < 0 ? 1 : -1);
+      drawShowcase(panel, p, mine);
+    });
+  }
+  const manage = panel.querySelector("[data-showcase-manage]");
+  if (manage) manage.onclick = () => manageShowcase(p);
+}
+
+// « Gérer ma vitrine » : 4 cases (× pour retirer), + pour choisir une carte
+// de sa collection.
+function manageShowcase(p, chosen = [...p.showcaseCards]) {
+  const slots = Array.from({ length: PLAYER_SHOWCASE_MAX }, (_, k) => {
+    const c = byCard.get(chosen[k]);
+    if (!c)
+      return `<button type="button" class="cm-slot add" data-slot-add aria-label="Ajouter une carte">${COMMU_ICONS.plus}</button>`;
+    const src = avatarSource(c);
+    return `<span class="cm-slot">${src ? `<img src="${esc(src)}" alt="${esc(c.name)}" referrerpolicy="no-referrer" data-on-error="remove">` : esc(c.name)}<button type="button" class="cm-slot-remove" data-slot-remove="${k}" aria-label="Retirer ${esc(c.name)} de la vitrine">×</button></span>`;
+  }).join("");
+  const root = commuSheet("Ma vitrine", [], {
+    cancel: "",
+    html: `<div class="cm-slots">${slots}</div>
+      <div class="cm-sheet-row"><button type="button" class="cm-button" data-sheet-close>Annuler</button><button type="button" class="cm-button red" data-showcase-save>Enregistrer</button></div>`,
+  });
+  root.querySelector("[data-sheet-close]").onclick = closeModal;
+  root.querySelectorAll("[data-slot-remove]").forEach(
+    (b) =>
+      (b.onclick = () => {
+        chosen.splice(Number(b.dataset.slotRemove), 1);
+        manageShowcase(p, chosen);
+      }),
+  );
+  root
+    .querySelectorAll("[data-slot-add]")
+    .forEach((b) => (b.onclick = () => pickShowcaseCard(p, chosen)));
+  root.querySelector("[data-showcase-save]").onclick = async (event) => {
+    const button = event.currentTarget;
+    button.disabled = true;
+    try {
+      if (!(await savePlayerSettings({ showcaseCards: chosen })))
+        return (button.disabled = false);
+      closeModal();
+      toast("Vitrine mise à jour.");
+      if (page === "Profil") render();
+    } catch (e) {
+      toast(e.message, "warning");
+      button.disabled = false;
+    }
+  };
+}
+
+function pickShowcaseCard(p, chosen) {
+  const owned = [
+    ...new Set(state.cards.map((r) => r.cardId).filter((id) => byCard.has(id))),
+  ]
+    .map((id) => byCard.get(id))
+    .filter((c) => !chosen.includes(c.id));
+  const root = commuSheet("Choisir une carte", [], {
+    cancel: "",
+    html: `<label class="cm-search"><span aria-hidden="true">${COMMU_ICONS.search}</span><input type="search" data-pick-search placeholder="Chercher une de mes cartes" aria-label="Chercher une de mes cartes" autocomplete="off"></label>
+      <div class="cm-card-grid cm-pick" data-pick-list></div>
+      <button type="button" class="cm-sheet-cancel" data-pick-back>Retour</button>`,
+  });
+  const list = root.querySelector("[data-pick-list]");
+  const draw = () => {
+    const q = norm(root.querySelector("[data-pick-search]").value);
+    const shown = owned
+      .filter((c) => !q || norm(c.name).includes(q))
+      .slice(0, 40);
+    list.innerHTML = shown.length
+      ? shown
+          .map((c) => {
+            const src = avatarSource(c);
+            return `<button type="button" class="cm-card" data-pick="${esc(c.id)}" aria-label="${esc(c.name)}, ${esc(c.setName || "")}">${src ? `<img src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-on-error="remove">` : `<span>${esc(c.name)}</span>`}</button>`;
+          })
+          .join("")
+      : '<p class="cm-empty">Aucune carte.</p>';
+    list.querySelectorAll("[data-pick]").forEach(
+      (b) =>
+        (b.onclick = () => {
+          chosen.push(b.dataset.pick);
+          manageShowcase(p, chosen);
+        }),
+    );
+  };
+  root.querySelector("[data-pick-search]").oninput = draw;
+  root.querySelector("[data-pick-back]").onclick = () =>
+    manageShowcase(p, chosen);
+  draw();
 }
 
 function sharePlayer(p) {
   const url = location.origin + "/@" + p.handle;
   if (p.visibility !== "public")
     return toast(
-      "Choisis « Tout le monde (lien public) » dans Modifier mon profil pour partager ton lien.",
+      "Mets ton profil sur « Tout le monde » (☰ Paramètres) pour partager ton lien.",
       "warning",
     );
   if (navigator.share)
@@ -270,53 +670,48 @@ function sharePlayer(p) {
     .catch(() => toast(url));
 }
 
+// ⋯ du profil d'un joueur : Signaler ou Bloquer, dans un volet en bas.
 function playerMenu(p, refresh = null) {
-  const name = esc(p.displayName);
-  modal(`<div class="auth-panel community-menu">
-    <h2>${name}</h2>
-    <div class="community-menu-actions">
-      <button type="button" class="secondary" id="player-report">Signaler le profil</button>
-      <button type="button" class="secondary community-menu-block" id="player-block">🚫 Bloquer ${name}</button>
-    </div>
-    <p class="note">En bloquant ${name}, vos profils et vos publications disparaissent l’un pour l’autre et ce joueur ne peut plus te contacter. Il n’est pas prévenu.</p>
-    <div class="profile-actions"><button type="button" class="secondary" id="player-menu-close">Fermer</button></div>
-  </div>`);
-  $("#player-menu-close").onclick = closeModal;
-  $("#player-report").onclick = () =>
-    Posts.openReport(
-      { kind: "profile", id: p.id, name: p.displayName },
-      async () => {
-        if (refresh) return refresh();
-        if (page !== "Profil" || Players.target !== p.handle) return;
-        await Players.load();
-        if (page === "Profil" && Players.target === p.handle) render();
-      },
-    );
-  $("#player-block").onclick = async (event) => {
-    const button = event.currentTarget;
-    button.disabled = true;
-    try {
-      const result = await Players.act("block", { id: p.id });
-      if (!result) return (button.disabled = false);
-      closeModal();
-      toast(`${p.displayName} est bloqué.`);
-      Friends.load();
-      if (refresh) refresh();
-      else go("Compte");
-    } catch (e) {
-      closeModal();
-      toast(e.message, "warning");
-    }
+  const after = async () => {
+    if (refresh) return refresh();
+    if (page !== "Profil" || Players.target !== p.handle) return;
+    await Players.load();
+    if (page === "Profil" && Players.target === p.handle) render();
   };
+  commuSheet(p.displayName, [
+    {
+      icon: "⚑",
+      label: "Signaler le profil",
+      danger: true,
+      run: () =>
+        Posts.openReport(
+          { kind: "profile", id: p.id, name: p.displayName },
+          after,
+        ),
+    },
+    {
+      icon: "⛔",
+      label: "Bloquer " + p.displayName,
+      run: () =>
+        commuConfirm(`Bloquer ${p.displayName} ?`, "Bloquer", async () => {
+          const result = await Players.act("block", { id: p.id });
+          if (!result) return false;
+          toast(`${p.displayName} est bloqué.`);
+          Friends.load();
+          if (refresh) refresh();
+          else openCommunity("fil");
+        }),
+    },
+  ]);
 }
 
 function playerProfileFields(p) {
   return `<div class="profile-editor-group" id="profile-panel-showcase" role="tabpanel" aria-labelledby="profile-tab-showcase" tabindex="0" hidden>
-    <label for="player-bio">Bio <small>(160 caractères, sans lien)</small></label>
-    <textarea id="player-bio" maxlength="160" rows="3" placeholder="Ex. : fan d’Évoli, je complète 151 !">${esc(p.bio)}</textarea>
+    <label for="player-bio">Bio</label>
+    <textarea id="player-bio" maxlength="160" rows="3">${esc(p.bio)}</textarea>
     <label for="player-pokemon">Pokémon préféré</label>
-    <input id="player-pokemon" maxlength="30" value="${esc(p.favoritePokemon)}" placeholder="Ex. : Évoli">
-    <fieldset><legend>Bannière du profil</legend><p class="note">Les personnes qui ouvrent ton profil voient cette bannière.</p><div class="player-banners" id="player-banners"></div></fieldset>
+    <input id="player-pokemon" maxlength="30" value="${esc(p.favoritePokemon)}">
+    <fieldset><legend>Décor du profil</legend><div class="player-banners" id="player-banners"></div></fieldset>
     <fieldset><legend>Carte Graal <small>(la carte dont tu rêves)</small></legend>
       <input type="search" id="player-grail-search" placeholder="Chercher une carte du catalogue" aria-label="Chercher ma carte Graal">
       <div class="player-pick" id="player-grail-pick"></div>
@@ -329,8 +724,8 @@ function playerProfileFields(p) {
   <div class="profile-editor-group" id="profile-panel-visibility" role="tabpanel" aria-labelledby="profile-tab-visibility" tabindex="0" hidden>
     <fieldset class="privacy-options"><legend>Qui peut voir mon profil ?</legend>
       ${PLAYER_VISIBILITIES.map(
-        ([key, label, note]) =>
-          `<label class="privacy-option"><input type="radio" name="player-visibility" value="${key}"${p.visibility === key ? " checked" : ""}><span><b>${label}</b><small>${note}</small></span></label>`,
+        ([key, label]) =>
+          `<label class="privacy-option"><input type="radio" name="player-visibility" value="${key}"${p.visibility === key ? " checked" : ""}><span><b>${label}</b></span></label>`,
       ).join("")}
     </fieldset>
   </div>`;
@@ -341,7 +736,7 @@ function bindPlayerProfileFields(p, owned) {
   let grail = p.grailCardId;
   let showcase = [...p.showcaseCards];
   const thumb = (c, attr, on) =>
-    `<button type="button" class="player-cardimg" ${attr}="${esc(c.id)}" aria-pressed="${on}" aria-label="${esc(c.name)}, ${esc(c.setName)}"><img src="${esc(avatarSource(c))}" alt="" loading="lazy" referrerpolicy="no-referrer"></button>`;
+    `<button type="button" class="player-cardimg" ${attr}="${esc(c.id)}" aria-pressed="${on}" aria-label="${esc(c.name)}, ${esc(c.setName)}"><img src="${esc(avatarSource(c))}" alt="" loading="lazy" referrerpolicy="no-referrer" data-on-error="remove"></button>`;
   const drawBanners = () => {
     $("#player-banners").innerHTML = PLAYER_BANNERS.map(
       (b) =>
@@ -370,7 +765,7 @@ function bindPlayerProfileFields(p, owned) {
     );
     $("#player-grail-pick").innerHTML = shown.length
       ? shown.map((c) => thumb(c, "data-grail", c.id === grail)).join("")
-      : `<p class="note">Tape le nom d’une carte.</p>`;
+      : "";
     $("#player-grail-pick")
       .querySelectorAll("[data-grail]")
       .forEach(

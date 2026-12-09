@@ -64,7 +64,14 @@ function bindKeyboardNavigation() {
 }
 bindKeyboardNavigation();
 for (const button of navButtons)
-  button.onclick = () => visitSection(button.dataset.nav);
+  button.onclick = () => {
+    // Onglet Profil de l'Espace Commu : toujours son propre profil.
+    if (button.dataset.nav === "Profil") {
+      Players.target = "me";
+      Players.sub = null;
+    }
+    visitSection(button.dataset.nav);
+  };
 
 function visitSection(next) {
   if (next === "Compte" && !Account.user) return;
@@ -132,12 +139,18 @@ function render() {
   document.body.classList.toggle("binder-view", page === "Classeur");
   // Conversation : la zone de saisie remplace la barre du bas (téléphone).
   document.body.classList.toggle("chat-view", page === "Conversation");
+  // Espace Commu (core/commu.js) : page intérieure, son profil, décor.
+  document.body.dataset.page = page;
+  delete document.body.dataset.sub;
+  delete document.body.dataset.own;
+  delete document.body.dataset.decor;
   // Illustration d'en-tête déclinée en jour et en nuit dans css/theme.css.
   const art = {
     Accueil: "accueil",
     Classeurs: "classeurs",
     Classeur: "classeurs",
     Souhaits: "souhaits",
+    Souhait: "souhaits",
     Compte: "salon",
     Statistiques: "statistiques",
     Badges: "badges",
@@ -147,12 +160,13 @@ function render() {
     Illustrateur: "illustrateurs",
     Doubles: "doubles",
     Amis: "compte",
-    Communauté: "compte",
-    Marché: "catalogue",
-    Messages: "compte",
-    Conversation: "compte",
-    Modération: "compte",
-    Profil: "compte",
+    Communauté: "commu",
+    Marché: "commu",
+    Messages: "commu",
+    Notifications: "compte",
+    Conversation: "commu",
+    Modération: "commu",
+    Profil: "commu",
     Illustrateurs: "illustrateurs",
   }[page];
   if (art && context?.key !== "wishes") document.body.dataset.art = art;
@@ -160,7 +174,7 @@ function render() {
   const section =
     page === "Classeur" || ["binder-slot", "inventory"].includes(context?.key)
       ? "Classeurs"
-      : context?.key === "wishes"
+      : context?.key === "wishes" || page === "Souhait"
         ? "Souhaits"
         : [
               "Classeurs",
@@ -170,17 +184,19 @@ function render() {
               "Communauté",
               "Marché",
               "Messages",
+              "Notifications",
             ].includes(page)
           ? page
           : page === "Conversation"
             ? "Messages"
-            : page === "Amis" ||
-                page === "Ami" ||
-                page === "Badges" ||
-                page === "Modération" ||
-                page === "Profil"
-              ? "Compte"
-              : catalogHome;
+            : page === "Modération" ||
+                (page === "Profil" && Players.target === "me")
+              ? "Profil"
+              : page === "Profil"
+                ? "Communauté"
+                : page === "Amis" || page === "Ami" || page === "Badges"
+                  ? "Compte"
+                  : catalogHome;
   navSection = section;
   for (const button of navButtons) {
     if (button.dataset.nav === section)
@@ -197,16 +213,18 @@ function render() {
     Scan: "Scanner",
     Compte: "Mon compte",
     Doubles: "Mes doubles",
-    Amis: "Mes amis",
-    Ami: "Collection d’un ami",
+    Amis: "Abonnés",
+    Ami: "Sa collection",
     Badges: "Mes badges",
     Communauté: "Espace Commu",
     Marché: "Marché",
     Messages: "Messages",
+    Notifications: "Notifications",
     Conversation: "Messages",
     Modération: "Modération",
     Profil: "Profil",
   };
+  delete $("#title").dataset.count;
   $("#title").textContent =
     page === "Extension"
       ? bySet.get(currentSet)?.name || "Extension"
@@ -229,10 +247,12 @@ function render() {
   else if (page === "Communauté") communityView();
   else if (page === "Marché") marketView();
   else if (page === "Messages") messagesView();
+  else if (page === "Notifications") notificationsView();
   else if (page === "Conversation") conversationView();
   else if (page === "Modération") moderationView();
   else if (page === "Profil") playerView();
   else if (page === "Classeur") renderBinder();
+  else if (page === "Souhait") renderWishList();
   else collections();
   AndroidBack.sync();
 }

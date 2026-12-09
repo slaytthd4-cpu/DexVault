@@ -91,6 +91,8 @@ function modal(html, onBack = null) {
   $("#modal").onkeydown = null;
   $("#modalbody").innerHTML = html;
   $("#modal").classList.toggle("gallery-dialog", !!$(".card-stage"));
+  // Petite fenêtre en verre au centre (css/fenetres.css) : contenu dans .pop.
+  $("#modal").classList.toggle("pop-dialog", !!$("#modalbody > .pop"));
   const heading = $("#modalbody h2");
   if (heading) {
     if (!heading.id) heading.id = "modal-title";

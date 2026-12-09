@@ -15,17 +15,43 @@ const binderIconGroups = {
     ["charmander", "Salamèche"],
     ["bulbasaur", "Bulbizarre"],
     ["squirtle", "Carapuce"],
-    ["eevee", "Évoli"],
-    ["umbreon", "Noctali"],
+    ["piplup", "Tiplouf"],
+    ["psyduck", "Psykokwak"],
+    ["meowth", "Miaouss"],
+    ["magikarp", "Magicarpe"],
+    ["togepi", "Togepi"],
     ["jigglypuff", "Rondoudou"],
     ["snorlax", "Ronflex"],
+    ["eevee", "Évoli"],
+    ["vaporeon", "Aquali"],
+    ["jolteon", "Voltali"],
+    ["flareon", "Pyroli"],
+    ["espeon", "Mentali"],
+    ["umbreon", "Noctali"],
+    ["leafeon", "Phyllali"],
+    ["glaceon", "Givrali"],
     ["gengar", "Ectoplasma"],
+    ["arcanine", "Arcanin"],
+    ["lapras", "Lokhlass"],
+    ["gyarados", "Léviator"],
+    ["dragonite", "Dracolosse"],
+    ["gardevoir", "Gardevoir"],
+    ["absol", "Absol"],
+    ["lucario", "Lucario"],
+    ["zoroark", "Zoroark"],
+    ["tyranitar", "Tyranocif"],
+    ["garchomp", "Carchacrok"],
     ["mew", "Mew"],
     ["mewtwo", "Mewtwo"],
+    ["celebi", "Celebi"],
+    ["jirachi", "Jirachi"],
     ["lugia", "Lugia"],
     ["rayquaza", "Rayquaza"],
+    ["kyogre", "Kyogre"],
+    ["groudon", "Groudon"],
     ["darkrai", "Darkrai"],
-    ["lucario", "Lucario"],
+    ["reshiram", "Reshiram"],
+    ["zekrom", "Zekrom"],
   ],
 };
 const animatedBinderIcons = new Set(
@@ -62,39 +88,46 @@ function binderListContent(binder) {
   return `<img class="binder-avatar${animatedBinderIcons.has(icon) ? " animated" : ""}" src="${binderIconSrc(icon)}" width="50" height="50" alt="${binderIcons.get(icon)}"><div><h3>${esc(binder.name)}</h3><small>${filled} / ${capacity} cartes · ${binder.pageCount} ${binder.pageCount === 1 ? "page" : "pages"}</small>${binder.id ? `<span class="binder-value" data-binder-value="${esc(binder.id)}"></span>` : ""}</div>`;
 }
 
+// Page Classeurs : chaque classeur en tuile aux couleurs de sa couverture
+// (couleur, logo, effet), avec une barre de remplissage. Le même contenu sert
+// d'aperçu dans la création d'un classeur et l'éditeur de couverture.
+function binderTileContent(binder) {
+  const icon = binderIcons.has(binder.icon) ? binder.icon : "poke-ball";
+  const filled = binder.slots.filter((slot) => slot?.recordId).length;
+  const capacity = binder.pageSize * binder.pageCount;
+  const percent = capacity ? Math.round((filled / capacity) * 100) : 0;
+  return `<span class="binder-tile-top"><img class="binder-avatar${animatedBinderIcons.has(icon) ? " animated" : ""}" src="${binderIconSrc(icon)}" width="46" height="46" alt="${binderIcons.get(icon)}">${binder.id ? `<span class="binder-value" data-binder-value="${esc(binder.id)}"></span>` : ""}</span><strong class="binder-tile-name">${esc(binder.name)}</strong><span class="binder-tile-count">${filled} / ${capacity} cartes · ${binder.pageCount} ${binder.pageCount === 1 ? "page" : "pages"}</span><span class="binder-fill" role="img" aria-label="Rempli à ${percent} %"><i style="width:${percent}%"></i></span>`;
+}
+function binderTile(binder) {
+  return `<button type="button" class="binder-tile" data-color="${esc(binder.cover?.color || "classic")}" data-pattern="${esc(binder.cover?.pattern || "plain")}" data-list="${esc(binder.id)}">${binderTileContent(binder)}</button>`;
+}
+
 function collections() {
   const key = page === "Classeurs" ? "binders" : "wishes";
-  const expanded =
-    $("#unfiled-toggle")?.getAttribute("aria-expanded") === "true";
   const count = state[key].length;
   const label = key === "binders" ? "classeur" : "liste de souhaits";
   const plural = key === "binders" ? "classeurs" : "listes de souhaits";
   if (key === "wishes") {
     renderWishLists();
-    // Souhaits se range dans Mon compte : sur téléphone, il n'est plus dans
-    // la barre du bas, d'où ce bouton retour (caché sur ordinateur).
-    if (newNavigation()) {
-      $("#main").insertAdjacentHTML(
-        "afterbegin",
-        '<div class="catalog-selection-tools mobile-only"><button class="back" id="back" type="button">← Mon compte</button></div>',
-      );
-      $("#back").onclick = () => go("Compte");
-    }
     $("#new").onclick = () => createList();
     document
       .querySelectorAll("[data-list]")
       .forEach((b) => (b.onclick = () => openList(key, b.dataset.list)));
     return;
   }
+  $("#title").dataset.count = `${count} ${count > 1 ? plural : label}`;
   $("#main").innerHTML =
-    `<div class="sectionhead"><p class="note">${count} ${count > 1 ? plural : label}</p><button class="primary" id="new">＋ ${key === "binders" ? "Créer un classeur" : "Créer une liste"}</button></div>${state[key].length ? state[key].map((b) => `<button class="collectionitem" ${key === "binders" && b.cover ? `data-color="${esc(b.cover.color)}" data-pattern="${esc(b.cover.pattern)}"` : ""} data-list="${esc(b.id)}">${key === "binders" ? binderListContent(b) : `<span class="symbol" aria-hidden="true">♡</span><div><h3>${esc(b.name)}</h3><small>${(b.entries || []).length} ${b.entries?.length > 1 ? "cartes" : "carte"}</small></div>`}<span class="arrow">›</span></button>`).join("") : `<div class="empty"><strong>${key === "binders" ? "Aucun classeur pour le moment." : "Aucune liste de souhaits pour le moment."}</strong>Crée ${key === "binders" ? "un classeur" : "une liste de souhaits"} pour commencer.</div>`}`;
+    `<div class="sectionhead"><p class="note">${count} ${count > 1 ? plural : label}</p><button class="primary" id="new">＋ ${key === "binders" ? "Créer un classeur" : "Créer une liste"}</button></div>${state[key].length ? `<div class="binder-shelf${count === 1 ? " single" : ""}">${state[key].map(binderTile).join("")}</div>` : `<div class="empty"><strong>${key === "binders" ? "Aucun classeur pour le moment." : "Aucune liste de souhaits pour le moment."}</strong></div>`}`;
   $("#new").onclick = () => createList();
   if (key === "binders") showBinderValues();
   function createList(onBinderCreated = openBinder) {
     modal(
-      `<h2>${key === "binders" ? "Nouveau classeur" : "Nouvelle liste de souhaits"}</h2><form id="newform"><label for="listname">Nom</label><input id="listname" name="name" required maxlength="70" placeholder="${key === "binders" ? "Nouveau classeur" : "À trouver"}">${key === "binders" ? '<label for="newpagesize">Format des pages</label><select id="newpagesize"><option value="9">9 cartes · 3 × 3</option><option value="12">12 cartes · 4 × 3</option></select>' : ""}${key === "binders" ? binderAppearanceEditor() : ""}<button class="primary">Créer</button></form>`,
+      key === "binders"
+        ? `<h2>Nouveau classeur</h2><form id="newform" class="binder-create">${binderCoverPreview()}<input id="listname" name="name" required maxlength="70" placeholder="Nom du classeur" aria-label="Nom du classeur" autocomplete="off">${binderPageFormat()}${binderAppearanceEditor(null, false)}<div class="cover-actions"><button class="primary">Créer</button></div></form>`
+        : `<div class="pop"><h2>Nouvelle liste</h2><form id="newform"><input id="listname" name="name" required maxlength="70" placeholder="Nom de la liste" aria-label="Nom de la liste" autocomplete="off"><div class="pop-actions"><button type="button" class="pop-btn" id="newcancel">Annuler</button><button class="pop-btn primary">Créer</button></div></form></div>`,
     );
     if (key === "binders") bindAppearanceEditor($("#newform"));
+    else $("#newcancel").onclick = closeModal;
     $("#newform").onsubmit = async (e) => {
       e.preventDefault();
       const form = new FormData(e.target);
@@ -112,7 +145,7 @@ function collections() {
               ? {
                   icon: form.get("binderIcon"),
                   ...(cover ? { cover } : {}),
-                  pageSize: Number($("#newpagesize").value),
+                  pageSize: Number(form.get("pageSize")),
                   pageCount: 1,
                   slots: [],
                 }
@@ -129,7 +162,7 @@ function collections() {
   document
     .querySelectorAll("[data-list]")
     .forEach((b) => (b.onclick = () => openList(key, b.dataset.list)));
-  if (key === "binders") renderUnfiledCards(expanded, createList);
+  if (key === "binders") renderUnfiledCards();
 }
 
 // Valeur de chaque classeur (cotes Cardmarket ou valeurs saisies), affichée
@@ -166,7 +199,7 @@ function renderWishLists() {
             );
             const fan = pictured.slice(0, 3);
             return `<button class="wish-list-card" type="button" data-list="${esc(list.id)}">
-              <span class="wish-fan count-${fan.length}" aria-hidden="true">${fan.length ? fan.map((c) => `<img src="${esc(c.image)}/low.webp" alt="" loading="lazy" referrerpolicy="no-referrer" data-on-error="remove">`).join("") : '<span class="wish-heart">♡</span>'}</span>
+              <span class="wish-fan count-${fan.length || 3}" aria-hidden="true">${fan.length ? fan.map((c) => `<img src="${esc(c.image)}/low.webp" alt="" loading="lazy" referrerpolicy="no-referrer" data-on-error="remove">`).join("") : '<i class="wish-blank"></i><i class="wish-blank"></i><i class="wish-blank"><svg class="nav-icon" viewBox="0 0 24 24"><use href="#nav-icon-heart"></use></svg></i>'}</span>
               <span class="wish-info"><strong>${esc(list.name)}</strong>
               <small>${total} carte${total > 1 ? "s" : ""}${found ? ` · <em>${found} trouvée${found > 1 ? "s" : ""}</em>` : ""}</small>
               <span class="wish-value" data-wish-value="${esc(list.id)}"></span>
@@ -174,9 +207,8 @@ function renderWishLists() {
               <span class="arrow" aria-hidden="true">›</span></button>`;
           })
           .join("")}</div>`
-      : `<div class="wish-empty"><span class="wish-empty-heart" aria-hidden="true">♡</span><strong>Aucune liste de souhaits</strong><p>Touche le cœur ♡ d’une carte pour l’ajouter à « À trouver », ou crée une liste pour organiser tes recherches.</p><button class="primary" id="new-empty" type="button">Créer ma première liste</button></div>`
+      : `<div class="wish-empty"><span class="wish-empty-heart" aria-hidden="true">♡</span><strong>Aucune liste de souhaits</strong></div>`
   }`;
-  if ($("#new-empty")) $("#new-empty").onclick = () => $("#new").click();
   if (ready) drawWishSuggestions($("#main"));
   const ids = lists
     .flatMap((l) => (l.entries || []).map((e) => e.cardId))

@@ -1,4 +1,5 @@
-function renderUnfiledCards(expanded, createList) {
+let unfiledFilters;
+function renderUnfiledCards() {
   const groups = new Map();
   for (const record of unfiledRecords()) {
     const key = record.cardId ? "card:" + record.cardId : "record:" + record.id;
@@ -49,15 +50,16 @@ function renderUnfiledCards(expanded, createList) {
   const section = document.createElement("section");
   section.className = "unfiled-section";
   section.setAttribute("aria-labelledby", "unfiled-title");
+  // Le même volet « Filtres » que partout (tri, Ma collection, rareté,
+  // type, partie de la série, série), à la place du nombre d'exemplaires.
+  unfiledFilters = readCardFilters("a-ranger");
   section.innerHTML = `<div class="unfiled-head"><h2 id="unfiled-title">Cartes à ranger</h2>
-    <span>${total} exemplaire${total > 1 ? "s" : ""}</span></div>
-    ${groups.size ? '<div id="unfiled-series"></div>' : '<p class="note">Aucune carte à ranger pour le moment.</p>'}
-    ${groups.size > 6 ? '<button id="unfiled-toggle" type="button" aria-controls="unfiled-series"></button>' : ""}`;
+    ${groups.size ? cardFilterPanel(unfiledFilters, { personal: true }) : ""}</div>
+    ${groups.size ? '<div id="unfiled-series" class="unfiled-rail"></div>' : '<p class="unfiled-empty">Aucune carte à ranger.</p>'}`;
   $("#main").append(section);
   if (!groups.size) return;
 
   const seriesList = section.querySelector("#unfiled-series");
-  const toggle = section.querySelector("#unfiled-toggle");
   function cardTile(item) {
     const number = item.card?.localId;
     const caption = number ? "#" + number : "";
@@ -66,33 +68,49 @@ function renderUnfiledCards(expanded, createList) {
       <div class="unfiled-image">${item.card ? art(item.card) : '<span class="unfiled-placeholder" aria-hidden="true">◇</span>'}<b>×${item.quantity}</b></div>
       <strong>${esc(item.name)}</strong>${caption ? `<small>${esc(caption)}</small>` : ""}</button>`;
   }
+  // Toutes les cartes sur une seule rangée qu'on fait défiler sur le côté,
+  // comme « Cartes à ranger » dans un classeur ouvert (extension puis numéro).
   function draw() {
-    let remaining = expanded ? groups.size : 6;
-    const sections = [];
-    for (const set of series) {
-      const visible = set.cards.slice(0, remaining);
-      sections.push(`<section class="unfiled-set"><h3>${esc(set.name)}</h3>
-        <div class="unfiled-grid">${visible.map(cardTile).join("")}</div></section>`);
-      remaining -= visible.length;
-      if (!remaining) break;
-    }
-    seriesList.innerHTML = sections.join("");
-    if (toggle) {
-      toggle.setAttribute("aria-expanded", String(expanded));
-      toggle.textContent = expanded ? "Voir moins" : "Tout voir";
-    }
+    if (!seriesList.isConnected) return;
+    const holdings = playerHoldings();
+    const filters = { ...unfiledFilters, rarity: "" };
+    const items = series.flatMap((set) => set.cards);
+    const byCardId = new Map(
+      items.filter((item) => item.card).map((item) => [item.card.id, item]),
+    );
+    const candidates = items
+      .filter(
+        (item) =>
+          item.card &&
+          passesCardFilters(
+            item.card,
+            filters,
+            holdings.own.get(item.card.id) || 0,
+            holdings.wishes.has(item.card.id),
+            holdings,
+          ),
+      )
+      .map((item) => item.card);
+    const cards = filterByAvailableRarity(
+      section,
+      candidates,
+      unfiledFilters,
+      draw,
+    );
+    const list = cards.map((card) => byCardId.get(card.id));
+    // Les cartes saisies à la main (hors catalogue) restent visibles sans filtre.
+    if (!filterCount(unfiledFilters) && !unfiledFilters.sort)
+      list.push(...items.filter((item) => !item.card));
+    updateFilterResults(section, list.length);
+    seriesList.innerHTML =
+      list.map(cardTile).join("") ||
+      '<p class="unfiled-empty">Aucune carte ne correspond aux filtres.</p>';
   }
-  if (toggle)
-    toggle.onclick = () => {
-      expanded = !expanded;
-      draw();
-      if (expanded) seriesList.querySelectorAll("[data-unfiled]")[6]?.focus();
-      else toggle.focus();
-    };
   seriesList.onclick = (event) => {
     const button = event.target.closest("[data-unfiled]");
     const group = button && groups.get(button.dataset.unfiled);
     if (group) openUnfiledCard(group.records[0]);
   };
+  bindCardFilters(section, unfiledFilters, draw, "a-ranger");
   draw();
 }

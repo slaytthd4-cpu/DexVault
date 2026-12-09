@@ -490,9 +490,6 @@
   .card-detail-controls {
     padding: 10px 15px 22px;
   }
-  .gallery-dialog .copy-fields label {
-    margin: 3px 0;
-  }
 }
 #modal.gallery-dialog .card-detail-heading {
   padding-right: 116px;
@@ -752,18 +749,15 @@
   outline-offset: 2px;
   border-radius: 9px;
 }
-/* Cartes manquantes en grisé : les cartes possédées ressortent en couleur. */
+/* Cartes manquantes un peu ternies mais OPAQUES (demande d'Evan : on ne doit
+   pas voir le décor à travers) ; les cartes possédées ressortent en couleur. */
 .cardgrid .cardtile:not(.owned, .selected-card) .cardart img {
-  filter: grayscale(1) brightness(0.7);
-  opacity: 0.8;
-  transition:
-    filter 0.2s,
-    opacity 0.2s;
+  filter: var(--carte-manquante);
+  transition: filter 0.2s;
 }
 @media (hover: hover) {
   .cardgrid .cardtile:not(.owned):hover .cardart img {
     filter: none;
-    opacity: 1;
   }
 }
 @media (max-width: 650px) {
@@ -784,10 +778,10 @@
 .detail-price {
   margin: 12px 0 10px;
   padding: 14px 16px;
-  border: 1px solid #29d9bd40;
+  border: 1px solid #ffffff40;
   border-radius: 16px;
   background:
-    radial-gradient(circle at 100% 0%, #39ed981f, transparent 60%),
+    radial-gradient(circle at 100% 0%, #ffffff1f, transparent 60%),
     linear-gradient(135deg, #12304a, #0b1a2a);
 }
 .detail-price-wait {
@@ -1074,7 +1068,7 @@
   flex: none;
   padding: 8px 12px;
   border-radius: 999px;
-  background: #27dcb51f;
+  background: #ffffff1f;
   color: #8be8c5;
   font-size: 12px;
   font-weight: 700;
@@ -1442,7 +1436,7 @@
   background: none;
   box-shadow:
     0 30px 70px #000c,
-    0 0 60px #27dcb522;
+    0 0 60px #ffffff22;
 }
 .zoom-card > .cardart > img {
   display: block;
@@ -1520,4 +1514,234 @@
   -webkit-touch-callout: none;
   -webkit-user-select: none;
   user-select: none;
+}
+
+/* Tuile Galerie : boutons ronds sur l'image (♡ à gauche, − et ＋ à droite),
+   numéro, nombre d'exemplaires et Poké Ball (rangée) en bas ; nom et cote
+   centrés dessous. */
+:is(#cardgrid, .cardgrid) .tile-visual {
+  position: relative;
+}
+:is(#cardgrid, .cardgrid) .tile-visual .cardopen {
+  padding: 0;
+  gap: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+:is(#cardgrid, .cardgrid) .tile-visual .cardart {
+  border-radius: 10px;
+  box-shadow: 0 6px 16px #02081766;
+}
+:is(#cardgrid, .cardgrid) .tile-round {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  min-height: 0;
+  padding: 0;
+  border: 1px solid #ffffff2e;
+  border-radius: 50%;
+  background: #0b1424c7;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  box-shadow: 0 2px 6px #00000059;
+  color: #fff;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1;
+}
+:is(#cardgrid, .cardgrid) .tile-heart.tile-round {
+  position: absolute;
+  top: 7px;
+  left: 7px;
+  font-size: 16px;
+}
+:is(#cardgrid, .cardgrid) .tile-heart.tile-round[aria-pressed="true"] {
+  color: #ff5a76;
+}
+:is(#cardgrid, .cardgrid) .tile-qty-buttons {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  display: flex;
+  gap: 6px;
+}
+:is(#cardgrid, .cardgrid) .tile-qty-buttons .tile-round {
+  position: relative;
+}
+:is(#cardgrid, .cardgrid) .tile-meta {
+  position: absolute;
+  bottom: 7px;
+  left: 7px;
+  display: flex;
+  gap: 5px;
+  pointer-events: none;
+}
+:is(#cardgrid, .cardgrid) .tile-meta > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: #0b1424c7;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+:is(#cardgrid, .cardgrid) .tile-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ffffff59;
+}
+:is(#cardgrid, .cardgrid) .cardtile.owned .tile-dot {
+  background: #3ddc84;
+  box-shadow: 0 0 6px #3ddc84aa;
+}
+:is(#cardgrid, .cardgrid) .tile-ball {
+  position: absolute;
+  right: 7px;
+  bottom: 7px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #0b1424c7;
+  pointer-events: auto;
+}
+:is(#cardgrid, .cardgrid) .tile-ball svg {
+  width: 18px;
+  height: 18px;
+}
+:is(#cardgrid, .cardgrid) .tile-ball .ball-top {
+  fill: #e3262f;
+}
+:is(#cardgrid, .cardgrid) .tile-ball .ball-bottom {
+  fill: #fff;
+}
+:is(#cardgrid, .cardgrid) .tile-ball :is(.ball-ring, .ball-center) {
+  fill: none;
+  stroke: #1b1b1f;
+  stroke-width: 1.6;
+}
+:is(#cardgrid, .cardgrid) .tile-ball .ball-center {
+  fill: #fff;
+}
+:is(#cardgrid, .cardgrid) .tile-visual + .card-caption {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  width: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 8px 4px 2px;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  text-align: center;
+  font: inherit;
+}
+.art-tiles .tile-visual + .card-caption .cardname {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.art-tiles .tile-visual + .card-caption :is(.card-set, .card-edition) {
+  font-size: 11px;
+  opacity: 0.8;
+}
+.art-tiles .card-set {
+  display: none;
+}
+:is(#cardgrid, .cardgrid) .cardtile .tile-price:not([hidden]) {
+  position: static;
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
+  gap: 6px;
+  margin: 2px 0 0;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+}
+:is(#cardgrid, .cardgrid) .flag-fr {
+  width: 18px;
+  height: 12px;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px #00000026;
+}
+/* Mosaïque : beaucoup de cartes d'un coup d'œil. Chaque carte dans une petite
+   tuile de verre : l'image seule, rien posé dessus (demande d'Evan : sinon
+   c'est illisible), la cote dessous. Possédée = en couleur, manquante = grisée.
+   Les boutons ♡ − ＋, le numéro et ×N restent dans la Galerie et dans la fiche
+   de la carte (toucher la carte l'ouvre). */
+:is(#cardgrid, .cardgrid).compact-tiles {
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: var(--ds-space-2);
+}
+:is(#cardgrid, .cardgrid).compact-tiles
+  :is(.tile-heart, .tile-qty-buttons, .tile-meta, .tile-ball, .card-caption) {
+  display: none;
+}
+:is(#cardgrid, .cardgrid).compact-tiles .cardtile:not(.selected-card) {
+  display: flex;
+  flex-direction: column;
+  padding: 4px;
+  border: 1px solid var(--ds-glass-line);
+  border-radius: var(--ds-radius-md);
+  background: var(--ds-glass-sheen), var(--ds-glass-tint);
+  -webkit-backdrop-filter: var(--ds-glass-blur);
+  backdrop-filter: var(--ds-glass-blur);
+}
+:is(#cardgrid, .cardgrid).compact-tiles .cardart {
+  border-radius: 6px;
+}
+:is(#cardgrid, .cardgrid).compact-tiles .cardtile .tile-price:not([hidden]) {
+  gap: 4px;
+  margin: 0;
+  padding: 5px 0 2px;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+:is(#cardgrid, .cardgrid).compact-tiles .flag-fr {
+  width: 14px;
+  height: 9px;
+}
+@media (max-width: 650px) {
+  :is(#cardgrid, .cardgrid).compact-tiles {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+  :is(#cardgrid, .cardgrid).compact-tiles .cardtile:not(.selected-card) {
+    padding: 3px;
+    border-radius: 10px;
+  }
+  :is(#cardgrid, .cardgrid).compact-tiles .cardtile .tile-price:not([hidden]) {
+    font-size: 10px;
+  }
+}
+@media (max-width: 650px) {
+  :is(#cardgrid, .cardgrid) .tile-round {
+    width: 30px;
+    height: 30px;
+    font-size: 16px;
+  }
+  :is(#cardgrid, .cardgrid) .tile-qty-buttons {
+    gap: 5px;
+  }
+  .art-tiles .tile-visual + .card-caption .cardname {
+    font-size: 13px;
+  }
 }

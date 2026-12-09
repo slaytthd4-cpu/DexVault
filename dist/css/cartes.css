@@ -1,0 +1,88 @@
+/*
+ * Cadrage des cartes Pokémon, le même sur tous les écrans.
+ *
+ * Une image de carte remplit exactement son cadre : format d'une vraie carte
+ * (63 × 88 mm), coins arrondis comme une vraie carte, aucun fond, liseré ou
+ * marge visible autour. Les images TCGdex (245 × 337, coins transparents) et
+ * les scans Pokécardex (444 × 620, coins blancs) ont des formats un peu
+ * différents : l'image couvre le cadre et les coins sont découpés, ce qui
+ * cache les coins blancs des scans et évite les bandes vides en haut et en bas.
+ *
+ * Ce fichier est chargé en dernier. Ses quelques « !important » sont voulus :
+ * c'est la seule règle de cadrage des cartes, elle passe avant les anciennes
+ * règles propres à chaque écran.
+ */
+:root {
+  --carte-format: 63 / 88;
+  /* Arrondi d'une vraie carte : 3 mm sur 63 × 88 mm. Un poil plus grand que
+     les coins transparents des images TCGdex, pour ne jamais les laisser voir. */
+  --carte-arrondi: 5.2% / 3.75%;
+  /* Carte qu'on n'a pas encore (page d'une série, recherche, case réservée
+     d'un classeur, vitrine) : un peu ternie, mais toujours opaque. Jamais
+     d'opacity sur une image de carte : on verrait le décor au travers. */
+  --carte-manquante: saturate(0.35) brightness(0.88);
+}
+
+/* 1. Toute image de carte, où qu'elle soit (sauf avatars ronds, photo du
+      premier lancement et décor flou derrière la loupe). */
+img:is([src$="/low.webp"], [src$="/high.webp"], [src*="pokecardex-scans."]):not(
+    .zoom-decor,
+    [class*="avatar"]:not(.message-card-choice) img,
+    [class^="pl-"] img
+  ) {
+  aspect-ratio: var(--carte-format);
+  object-fit: cover !important;
+  border-radius: var(--carte-arrondi) !important;
+}
+
+/* 2. Le cadre d'une vignette (.cardart) prend la forme de la carte : même
+      arrondi, rien ne dépasse, et plus de fond sombre derrière l'image. Sans
+      image (visuel indisponible), le cadre garde son fond. */
+.cardart {
+  border-radius: var(--carte-arrondi) !important;
+}
+.cardart:has(> img:not([hidden])) {
+  overflow: hidden;
+  background: transparent !important;
+}
+.cardart > img:not([hidden]) {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* 3. Cases et boutons qui servent eux-mêmes de cadre à une carte : plus de
+      bordure ni de fond autour de l'image, même arrondi que la carte. */
+:is(
+  .player-cardimg,
+  .community-card,
+  .friend-slot,
+  .avatar-choice.message-card-choice
+):has(> img:not([hidden]), > .cardart > img:not([hidden])) {
+  border-color: transparent !important;
+  background: transparent !important;
+  border-radius: var(--carte-arrondi) !important;
+}
+
+/* 4. Éventails (souhaits, illustrateurs) : chaque carte garde son format au
+      lieu d'être étirée par la hauteur de l'éventail. */
+:is(.wish-fan, .illustrator-fan) img {
+  height: auto !important;
+}
+
+/* 5. Cadres à hauteur fixe ou à fond propre, remis au format de la carte. */
+.tray-card .cardart:has(> img:not([hidden])) {
+  height: auto !important;
+  aspect-ratio: var(--carte-format);
+}
+.scan-tile:not(.selected-card):has(.cardart > img:not([hidden])) {
+  border: 0 !important;
+  background: transparent !important;
+  border-radius: var(--carte-arrondi) !important;
+}
+
+/* 6. Rangées qui défilent sur le côté : une ombre courte, que le bord de la
+      rangée ne coupe plus en rectangle sombre derrière les cartes. */
+:is(.hero-rail, .suggest-rail, .unfiled-rail, .tray-rail) .cardart {
+  box-shadow: 0 2px 4px rgb(0 0 0 / 30%) !important;
+}

@@ -8,10 +8,10 @@
   gap: 4px;
   padding: 22px 20px;
   overflow: hidden;
-  border: 1px solid #29d9bd40;
+  border: 1px solid #ffffff40;
   border-radius: 18px;
   background:
-    radial-gradient(circle at 100% 0%, #39ed9826, transparent 55%),
+    radial-gradient(circle at 100% 0%, #ffffff26, transparent 55%),
     linear-gradient(135deg, #12304a, #0a1028);
 }
 .value-hero small {
@@ -44,7 +44,7 @@
   display: block;
   width: 0;
   height: 100%;
-  background: linear-gradient(90deg, #148bff, #36ed99);
+  background: linear-gradient(90deg, #148bff, #ffffff);
   transition: width 0.3s;
 }
 .value-pair {
@@ -105,7 +105,7 @@
 }
 .value-row:hover:not(:disabled),
 .value-row:focus-visible {
-  border-color: #3e9c94;
+  border-color: rgb(255 255 255 / 55%);
 }
 .value-rank {
   flex: 0 0 18px;
@@ -147,7 +147,7 @@
 .value-amount {
   display: grid;
   justify-items: end;
-  color: #9af1d5;
+  color: #ffffff;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -201,8 +201,8 @@
   font-weight: 700;
 }
 .history-periods button[aria-pressed="true"] {
-  background: #27dcb526;
-  color: #a6f5e2;
+  background: #ffffff26;
+  color: #ffffff;
 }
 .history-summary {
   display: flex;
@@ -249,7 +249,7 @@
   overflow: visible;
 }
 .history-chart svg:focus-visible {
-  outline: 2px solid #6af1d0;
+  outline: 2px solid #ffffff;
   outline-offset: 4px;
   border-radius: 8px;
 }
@@ -264,14 +264,14 @@
 }
 .history-line {
   fill: none;
-  stroke: #27dcb5;
+  stroke: #ffffff;
   stroke-width: 2;
   stroke-linejoin: round;
   stroke-linecap: round;
 }
 .history-end,
 .history-cursor circle {
-  fill: #27dcb5;
+  fill: #ffffff;
   stroke: #0b1a28;
   stroke-width: 2;
 }
@@ -303,7 +303,7 @@
 }
 .history-table summary {
   padding: 8px 0 4px;
-  color: #a6f5e2;
+  color: #ffffff;
   font-size: 13px;
   font-weight: 700;
 }
@@ -349,7 +349,7 @@
 }
 .hero-spark path {
   fill: none;
-  stroke: #27dcb5;
+  stroke: #ffffff;
   stroke-width: 2;
   stroke-linejoin: round;
   stroke-linecap: round;
@@ -418,7 +418,7 @@
   border: 1px dashed var(--line);
   border-radius: 12px;
   background: none;
-  color: #a6f5e2;
+  color: #ffffff;
   font: inherit;
   font-size: 14px;
   font-weight: 700;
@@ -446,7 +446,7 @@
 }
 .stats-set:hover,
 .stats-set:focus-visible {
-  border-color: #3e9c94;
+  border-color: rgb(255 255 255 / 55%);
 }
 .stats-set .set-logo {
   grid-area: logo;
@@ -472,7 +472,7 @@
 }
 .stats-set-value {
   grid-area: value;
-  color: #9af1d5;
+  color: #ffffff;
   font-size: 15px;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
@@ -489,7 +489,7 @@
   display: block;
   height: 100%;
   border-radius: 5px;
-  background: linear-gradient(90deg, #148bff, #36ed99);
+  background: linear-gradient(90deg, #148bff, #ffffff);
 }
 .stats-set.complete .bar i {
   background: linear-gradient(90deg, #f5c542, #ffe9a3);

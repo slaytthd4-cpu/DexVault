@@ -66,7 +66,7 @@
 }
 .cardtile.selected-card {
   border: 2px solid var(--accent);
-  box-shadow: 0 0 0 2px #27dcb533;
+  box-shadow: 0 0 0 2px #ffffff33;
 }
 .cardactions button[aria-pressed="true"] {
   background: var(--accent);
@@ -104,7 +104,7 @@
   position: absolute;
   top: 6px;
   right: 6px;
-  background: #27dcb5;
+  background: #ffffff;
   color: #06151a;
   border-radius: 50%;
   width: 28px;
@@ -533,9 +533,9 @@ dialog .secondary.danger:focus-visible {
   min-width: 0;
   min-height: 32px;
   padding: 0 12px;
-  border: 1px solid #29d9bd80;
+  border: 1px solid #ffffff80;
   border-radius: 999px;
-  background: #27dcb51a;
+  background: #ffffff1a;
   color: #a6f5e2;
   font-size: 12px;
   font-weight: 700;

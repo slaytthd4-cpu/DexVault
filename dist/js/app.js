@@ -20,6 +20,7 @@ Account.init()
         if (newNavigation()) {
           Messages.watch();
           Messages.readLink();
+          Notifications.watch();
         }
         Friends.watch();
         const welcome = () => {
@@ -28,8 +29,11 @@ Account.init()
           // Laisse l'animation d'ouverture se terminer avant de proposer.
           else window.setTimeout(() => askForHandle().catch(() => {}), 2500);
         };
-        // Espace Commu ouvert à ce compte : on choisit d'abord sa porte.
-        if (newNavigation() && !commuLink) Portes.open(welcome);
+        // Espace Commu ouvert à ce compte : nouveau compte → premier lancement
+        // (photo, bio, décor, règles…), puis on choisit sa porte.
+        if (PremierLancement.wanted())
+          PremierLancement.open(() => Portes.open(welcome));
+        else if (newNavigation() && !commuLink) Portes.open(welcome);
         else welcome();
       }
     } catch {

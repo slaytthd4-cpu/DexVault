@@ -25,19 +25,6 @@ function unfiledGroups() {
   }));
 }
 
-function showBinderHelp(event) {
-  event.currentTarget.focus({ preventScroll: true });
-  modal(`<h2 id="binder-help-title">Utiliser mon classeur</h2>
-    <dl class="binder-help">
-      <dt>Ranger une carte</dt><dd>Glisse une carte depuis « Cartes à ranger », en bas de l’écran, sur une case libre.</dd>
-      <dt>Déplacer ou échanger</dt><dd>Glisse une carte sur une autre case. Si elle est occupée, les deux cartes échangent leur place. Pour changer de page en chemin, maintiens la carte sur une flèche.</dd>
-      <dt>Remettre dans l’inventaire</dt><dd>Glisse une carte du classeur vers « Cartes à ranger », en bas de l’écran. Elle reste dans ta collection.</dd>
-      <dt>Ajouter à ta collection</dt><dd>« Ajouter à ma collection » ouvre le catalogue. Les exemplaires ajoutés apparaissent dans l’inventaire, prêts à être rangés.</dd>
-      <dt>Gérer le classeur</dt><dd>Utilise les flèches pour tourner les pages. Le bouton « Options » permet d’ajouter une page, de changer le format, de personnaliser la couverture, ou de supprimer une page ou le classeur (leurs cartes retournent dans « Cartes à ranger »).</dd>
-    </dl>`);
-  $("#modal").setAttribute("aria-labelledby", "binder-help-title");
-}
-
 function renderInventoryTray(binder) {
   const tray = $("#bindertray");
   const records = unfiledRecords();
@@ -46,7 +33,7 @@ function renderInventoryTray(binder) {
   tray.innerHTML = `<div class="tray-head"><h2 class="tray-label">Cartes à ranger${copies ? `<span class="tray-count">${copies}</span>` : ""}</h2>
     <button type="button" class="tray-add" aria-label="Ajouter des cartes à ma collection"><span aria-hidden="true">＋</span>Ajouter</button></div>
     <div class="tray-rail">${records.length ? "" : '<span class="tray-empty"><span aria-hidden="true">✓</span> Tout est rangé</span>'}</div>
-    ${records.length ? '<p class="tray-hint">Glisse une carte sur une case pour la ranger.</p>' : ""}`;
+    `;
 
   const rail = tray.querySelector(".tray-rail");
   let rendered = 0;

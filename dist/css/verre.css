@@ -17,6 +17,8 @@
   --ds-glass-shadow:
     0 20px 40px -26px rgb(5 15 35 / 70%), inset 0 1px 0 rgb(255 255 255 / 70%);
   --ds-glass-field: rgb(14 28 52 / 52%);
+  /* Verre bleuté du bloc « Ma collection » de l'Accueil. */
+  --ds-glass-blue: rgb(20 80 215 / 58%);
   --ds-text-shadow: 0 2px 8px rgb(0 0 0 / 55%);
   --ds-radius-glass: 26px;
   --decor: url("../img/entetes/jardin.webp?v=1");
@@ -31,6 +33,7 @@ html[data-moment="nuit"] {
   --ds-glass-border: rgb(170 190 255 / 42%);
   --ds-glass-shadow:
     0 20px 40px -24px rgb(0 0 0 / 85%), inset 0 1px 0 rgb(200 215 255 / 35%);
+  --ds-glass-blue: rgb(18 60 170 / 56%);
   --decor: url("../img/entetes/jardin-nuit.webp?v=1");
 }
 
@@ -306,4 +309,2061 @@ html[data-moment]
   html[data-moment="nuit"] {
     --ds-glass-tint: rgb(6 12 32 / 90%);
   }
+}
+
+/* ---------- Étape 4 : finitions de la collection (maquette) ---------- */
+/* Les interrupteurs (Liste / Grille…) : la partie choisie en blanc. */
+html[data-moment][data-theme] {
+  --switch-on: #fff;
+  --switch-on-ink: #13204a;
+  /* Plus de vert d'eau de l'ancien thème : blanc sur le verre, doré pour
+     ce qui est nouveau (comme les petits titres de la maquette). */
+  --ds-color-accent: #fff;
+  --ticket-value: #fff;
+  --price-ink: #fff;
+  --wish-new-ink: #ffe08a;
+}
+html[data-moment][data-theme] .view-switch [aria-pressed="true"] {
+  box-shadow: none;
+}
+/* Barres de progression : blanches sur le verre. */
+html[data-moment][data-theme] :is(.bar, .wish-progress) {
+  background: rgb(255 255 255 / 25%);
+}
+html[data-moment][data-theme] :is(.bar, .wish-progress) i {
+  background: #fff;
+}
+/* Avatar sans photo : rond en verre bordé de blanc. */
+html[data-moment] .account-avatar:not(.card-avatar) {
+  border: 2px solid #fff;
+  background: rgb(255 255 255 / 18%);
+  box-shadow: none;
+  color: #fff;
+}
+/* « + Créer un classeur » : bouton rouge DexVault. */
+html[data-moment][data-theme]
+  body[data-art="classeurs"]
+  #main
+  > .sectionhead
+  > #new {
+  border: 0;
+  background: #d51821;
+  color: #fff;
+  box-shadow: none;
+}
+/* Le titre reçoit le focus à chaque changement de page : pas de cadre. */
+#title:focus {
+  outline: none;
+}
+
+/* Barre du haut en verre sur téléphone : logo DexVault (deux portes), titre,
+   💬. Le décor reste plein écran derrière ; Mon compte est dans la barre du
+   bas, donc plus d'avatar en haut. */
+@media (max-width: 650px) {
+  html[data-moment] body.new-nav .app > .page-header.page-header.page-header {
+    position: sticky;
+    top: calc(env(safe-area-inset-top, 0px) + var(--ds-space-3));
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 6px;
+    min-height: 0;
+    margin: var(--ds-space-3) 0 var(--ds-space-4);
+    padding: 6px;
+    border: 1px solid var(--ds-glass-border);
+    border-radius: 999px;
+    background: var(--ds-glass-sheen), var(--ds-glass-tint);
+    box-shadow: var(--ds-glass-shadow);
+    -webkit-backdrop-filter: var(--ds-glass-blur);
+    backdrop-filter: var(--ds-glass-blur);
+  }
+  html[data-moment] body.new-nav .app > .page-header h1.page-title,
+  html[data-moment] body.new-nav .app > .page-header.page-header h1 {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    padding: 0 0 0 4px;
+    overflow: hidden;
+    font-size: 20px;
+    line-height: 1.2;
+    text-align: left;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    overflow-wrap: normal;
+  }
+  html[data-moment] body.new-nav .page-header .portes-button,
+  html[data-moment] body.new-nav .page-header .header-messages {
+    position: static;
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin: 0;
+    border: 0;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 22%);
+    box-shadow: none;
+    color: #fff;
+  }
+  html[data-moment] body.new-nav .page-header .portes-button img {
+    width: 32px;
+    height: 32px;
+  }
+  html[data-moment] body.new-nav .page-header .header-messages[hidden],
+  html[data-moment] body.new-nav .page-header .portes-button[hidden] {
+    display: none;
+  }
+  html[data-moment]
+    body.new-nav
+    .page-header
+    .header-messages[aria-current="page"] {
+    background: #fff;
+    color: #13204a;
+  }
+  html[data-moment] body.new-nav #account {
+    display: none;
+  }
+  /* Classeurs, Souhaits : le titre est dans la barre ; le nombre et le
+     bouton de création restent sur une ligne juste en dessous. */
+  html[data-moment]
+    body.new-nav:is([data-art="classeurs"], [data-art="souhaits"])
+    #main
+    > :is(.sectionhead, .wish-head) {
+    margin-top: 0;
+  }
+  html[data-moment]
+    body.new-nav:is([data-art="classeurs"], [data-art="souhaits"])
+    #main
+    > :is(.sectionhead, .wish-head)
+    > .note {
+    grid-row: 1;
+    margin: 0;
+  }
+}
+
+/* ---------- Classeurs, Souhaits, Cartes à ranger : blocs harmonisés ---------- */
+/* Ligne « 0 classeur » + bouton de création : alignés, même hauteur. */
+html[data-moment][data-theme]
+  body:is([data-art="classeurs"], [data-art="souhaits"])
+  #main
+  > :is(.sectionhead, .wish-head) {
+  align-items: center;
+  margin-bottom: var(--ds-space-4);
+}
+html[data-moment][data-theme]
+  body[data-art]
+  :is(.wish-head, #main > .sectionhead)
+  > .note {
+  padding: 0 0 0 4px;
+  background: none;
+  color: rgb(255 255 255 / 85%);
+  font-size: 15px;
+  font-weight: 800;
+  text-shadow: var(--ds-text-shadow);
+}
+html[data-moment][data-theme]
+  body:is([data-art="classeurs"], [data-art="souhaits"])
+  #main
+  > :is(.sectionhead, .wish-head)
+  > #new {
+  min-height: 44px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  font-size: 15px;
+}
+/* Blocs vides : texte centré, à distance du bord. */
+html[data-moment][data-theme] body :is(.empty, .wish-empty) {
+  padding: 24px 20px;
+  line-height: 1.5;
+}
+html[data-moment][data-theme] body :is(.empty, .wish-empty) strong {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
+}
+/* Cartes à ranger, suggestions, ajoutées récemment : un vrai bloc en verre
+   avec de la marge intérieure, titre à la même taille que les autres. */
+html[data-moment][data-theme]
+  body[data-art]
+  :is(.unfiled-section, .wish-suggest, .hero-recent) {
+  margin-top: var(--ds-space-4);
+  padding: 16px 18px;
+  border: 1.5px solid var(--ds-glass-border);
+  border-radius: var(--ds-radius-glass);
+  background: var(--ds-glass-sheen), var(--ds-glass-tint);
+}
+html[data-moment][data-theme] .unfiled-head {
+  align-items: center;
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+}
+html[data-moment][data-theme] .unfiled-head h2 {
+  font-size: 18px;
+  font-weight: 900;
+}
+html[data-moment][data-theme] .unfiled-head > span {
+  color: rgb(255 255 255 / 80%);
+  font-size: 14px;
+  font-weight: 800;
+}
+html[data-moment][data-theme] .unfiled-set h3 {
+  color: #ffe08a;
+  font-size: 15px;
+}
+.unfiled-empty {
+  margin: 0;
+  color: rgb(255 255 255 / 85%);
+  font-size: 15px;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* Statistiques : petites tuiles de chiffres en verre, chiffres en blanc. */
+html[data-moment][data-theme] .statgrid .stat {
+  border: 1.5px solid var(--ds-glass-border);
+  border-radius: 20px;
+  background: var(--ds-glass-sheen), var(--ds-glass-tint);
+  box-shadow: none;
+}
+html[data-moment][data-theme] .statgrid .stat b {
+  color: #fff;
+}
+html[data-moment][data-theme] .statgrid .stat small {
+  color: rgb(255 255 255 / 80%);
+}
+/* « + Nouvelle liste » : même bouton rouge que « + Créer un classeur ». */
+html[data-moment][data-theme] body[data-art="souhaits"] #main #new {
+  border: 0;
+  background: #d51821;
+  color: #fff;
+  box-shadow: none;
+}
+
+/* ---------- Accueil : bloc « Ma collection » ----------
+   Verre bleuté comme les autres tuiles (plus de ticket bleu plein) : on voit
+   le décor au travers, le texte garde une ombre pour rester lisible. */
+html[data-moment][data-theme] .hero-summary {
+  border: 1.5px solid var(--ds-glass-border);
+  border-radius: var(--ds-radius-glass);
+  background:
+    var(--ball-mark) right -26px top -22px / 118px no-repeat,
+    var(--ds-glass-sheen),
+    var(--ds-glass-blue);
+  box-shadow: var(--ds-glass-shadow);
+  -webkit-backdrop-filter: var(--ds-glass-blur);
+  backdrop-filter: var(--ds-glass-blur);
+  -webkit-mask: none;
+  mask: none;
+  text-shadow: var(--ds-text-shadow);
+}
+
+/* ---------- Statistiques (maquette) ----------
+   Chiffres clés en haut, puis la valeur dans une tuile en verre (plus de
+   ticket bleu), puis les listes en verre. */
+html[data-moment][data-theme] .stats-key {
+  gap: 8px;
+  margin-bottom: var(--ds-space-4);
+}
+html[data-moment][data-theme] .stats-key .stat {
+  padding: 12px 4px;
+}
+html[data-moment][data-theme] .stats-key .stat b {
+  font-size: 24px;
+  font-weight: 900;
+}
+html[data-moment][data-theme] .stats-key .stat small {
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+html[data-moment][data-theme] .value-hero {
+  padding: 16px 18px;
+  border: 1.5px solid var(--ds-glass-border);
+  border-radius: var(--ds-radius-glass);
+  background: var(--ds-glass-sheen), var(--ds-glass-tint);
+  box-shadow: var(--ds-glass-shadow);
+  -webkit-backdrop-filter: var(--ds-glass-blur);
+  backdrop-filter: var(--ds-glass-blur);
+}
+html[data-moment][data-theme] .value-hero small {
+  font-size: 14px;
+  font-weight: 800;
+}
+html[data-moment][data-theme] .value-hero strong {
+  color: #fff;
+  -webkit-text-fill-color: #fff;
+  font-size: 34px;
+  font-weight: 900;
+}
+html[data-moment][data-theme] .value-hero span {
+  font-size: 13px;
+  font-weight: 800;
+}
+html[data-moment][data-theme]
+  :is(.value-row, .stats-set, .value-pair > div, .history-card) {
+  border: 1.5px solid var(--ds-glass-border);
+  border-radius: 20px;
+  background: var(--ds-glass-sheen), var(--ds-glass-tint);
+  box-shadow: none;
+}
+html[data-moment][data-theme] :is(#value-top, #stats-sets) h3 {
+  margin: var(--ds-space-4) 4px var(--ds-space-2);
+  color: #fff;
+  font-size: 17px;
+  font-weight: 900;
+  text-shadow: var(--ds-text-shadow);
+}
+html[data-moment][data-theme] .stats-source {
+  margin: var(--ds-space-4) 4px 0;
+  color: rgb(255 255 255 / 75%);
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* Classeur ouvert : une seule ligne en haut (retour, bannière aux couleurs
+   de la couverture avec logo, nom et cartes rangées, bouton Couverture,
+   Options). */
+html[data-moment][data-theme] body.binder-view .binder-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  min-height: 44px;
+  margin: 0 0 var(--ds-space-2);
+}
+html[data-moment][data-theme] .binder-banner.collectionitem {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 10px;
+  box-sizing: border-box;
+  max-width: none;
+  min-width: 0;
+  width: auto;
+  margin: 0;
+  padding: 5px 5px 5px 10px;
+  border: 1.5px solid var(--ds-glass-border);
+  border-radius: 999px;
+  background: var(--ds-glass-sheen), var(--ds-glass-tint);
+  box-shadow: 0 10px 22px -14px rgb(0 0 0 / 60%);
+  cursor: default;
+  -webkit-mask: none;
+  mask: none;
+}
+html[data-moment][data-theme]
+  .binder-banner.collectionitem[data-color]:not([data-color="classic"]) {
+  border-color: var(--cover-accent);
+  background: linear-gradient(
+    135deg,
+    var(--cover-accent) -40%,
+    var(--cover-tone) 70%
+  );
+}
+html[data-moment][data-theme] .binder-banner > .binder-avatar + div {
+  padding-left: 10px;
+}
+html[data-moment] .binder-banner .binder-avatar {
+  flex: none;
+  width: 34px;
+  height: 34px;
+}
+html[data-moment] .binder-banner > div {
+  display: grid;
+  flex: 1;
+  gap: 1px;
+  min-width: 0;
+}
+html[data-moment][data-theme]
+  body.binder-view
+  .binder-topbar
+  .binder-banner
+  h1 {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 900;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-shadow: var(--ds-text-shadow);
+}
+html[data-moment][data-theme]
+  body.binder-view
+  .binder-topbar
+  .binder-banner
+  h1::before {
+  display: none;
+}
+html[data-moment][data-theme] .binder-banner small {
+  color: rgb(255 255 255 / 85%);
+  font-size: 12px;
+  font-weight: 800;
+}
+html[data-moment] .binder-cover-button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 24%);
+  color: #fff;
+  font-size: 17px;
+}
+html[data-moment] .binder-cover-button .pill-text {
+  display: none;
+}
+@media (max-width: 650px) {
+  /* Sur téléphone : boutons ronds à icône seule, classeur sur toute la
+     largeur ; sa taille est réglée par binders/view.js (fitBinder) pour que
+     tout tienne au-dessus de la barre du bas. */
+  html[data-moment] .binder-view .binder-topbar {
+    gap: 6px;
+    margin: 0 0 8px;
+  }
+  html[data-moment] .binder-view .binder-topbar .binder-pill {
+    flex: none;
+    width: 42px;
+    min-width: 42px;
+    height: 42px;
+    padding: 0;
+    justify-content: center;
+  }
+  html[data-moment] .binder-view .binder-pill .pill-text {
+    display: none;
+  }
+  html[data-moment][data-theme] .binder-view #main {
+    width: 100%;
+    max-width: none;
+    margin-inline: 0;
+  }
+}
+
+/* Confirmations : petite fenêtre en haut de l'écran, coche verte, qui
+   glisse puis disparaît toute seule. */
+html[data-moment] #toast,
+html[data-moment] .binder-view #toast {
+  top: calc(max(10px, env(safe-area-inset-top)) + 8px);
+  bottom: auto;
+  z-index: 60;
+  border: 1.5px solid var(--ds-glass-border);
+  background: var(--ds-glass-sheen), var(--ds-glass-tint);
+  -webkit-backdrop-filter: blur(24px) saturate(140%);
+  backdrop-filter: blur(24px) saturate(140%);
+  color: #fff;
+  font-weight: 800;
+  transform: translate(-50%, -12px) scale(0.97);
+}
+html[data-moment] #toast.show {
+  transform: translate(-50%, 0) scale(1);
+}
+html[data-moment] #toast:not([data-kind="warning"]) .toast-icon {
+  background: #22c55e;
+  color: #fff;
+}
+
+/* Fiche d'une carte : les commandes dans une grande tuile de verre, cote
+   Cardmarket en bleu, « Partager dans l'Espace Commu » en rouge. */
+html[data-moment] #modal.gallery-dialog .card-detail-controls {
+  margin: 4px 10px 12px;
+  padding: 16px;
+  border: 1.5px solid var(--ds-glass-border);
+  border-radius: 28px;
+  background: var(--ds-glass-sheen), var(--ds-glass-tint);
+  -webkit-backdrop-filter: blur(24px) saturate(140%);
+  backdrop-filter: blur(24px) saturate(140%);
+}
+html[data-moment][data-theme] #modal .card-detail-controls .detail-owned {
+  background: rgb(255 255 255 / 22%);
+  color: #fff;
+  font-weight: 900;
+}
+html[data-moment][data-theme] #modal .card-detail-controls .detail-remove {
+  border: 0;
+  background: rgb(255 255 255 / 22%);
+  color: #fff;
+  font-weight: 900;
+}
+html[data-moment][data-theme] #modal .card-detail-controls .detail-price {
+  border: 0;
+  border-radius: 20px;
+  background: linear-gradient(
+    135deg,
+    rgb(20 99 230 / 80%),
+    rgb(20 60 160 / 70%)
+  );
+}
+html[data-moment][data-theme] #modal .card-detail-controls .detail-share {
+  display: block;
+  width: 100%;
+  min-height: 50px;
+  margin: 0 0 12px;
+  border: 0;
+  border-radius: 18px;
+  background: #d51821;
+  box-shadow: 0 10px 22px -12px #d51821;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 900;
+}
+
+/* « Cartes à ranger » sous les classeurs : une seule rangée qu'on fait
+   défiler sur le côté, comme dans un classeur ouvert. */
+.unfiled-rail {
+  display: flex;
+  gap: 10px;
+  margin: 0 -4px;
+  padding: 2px 4px 8px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / 35%) transparent;
+}
+/* Un bout de la carte suivante dépasse : on voit qu'il y en a d'autres. */
+.unfiled-rail .unfiled-card {
+  flex: 0 0 94px;
+  width: 94px;
+  min-width: 0;
+  overflow: hidden;
+  scroll-snap-align: start;
+}
+.unfiled-rail .unfiled-image .cardart {
+  width: 100%;
+}
+@media (min-width: 651px) {
+  .unfiled-rail .unfiled-card {
+    flex-basis: 128px;
+    width: 128px;
+  }
+}
+html[data-moment][data-theme] .unfiled-rail .unfiled-card strong {
+  font-size: 14px;
+}
+html[data-moment][data-theme] .unfiled-rail .unfiled-card small {
+  font-size: 12px;
+}
+
+/* ---------- Page Classeurs : étagère de couvertures ----------
+   Le nombre de classeurs passe sous le titre de la barre du haut ; le bouton
+   rouge reste seul à droite. Chaque classeur est une tuile aux couleurs de sa
+   couverture (couleur, logo, effet) avec une barre de remplissage, deux par
+   ligne (une seule tuile pleine largeur s'il n'y en a qu'un). */
+html[data-moment] #title[data-count]::after {
+  content: attr(data-count);
+  display: block;
+  margin-top: 1px;
+  color: rgb(255 255 255 / 78%);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-shadow: none;
+}
+html[data-moment][data-theme] body[data-art="classeurs"] #main > .sectionhead {
+  display: flex;
+  justify-content: flex-end;
+}
+html[data-moment][data-theme]
+  body[data-art="classeurs"]
+  #main
+  > .sectionhead
+  > .note {
+  display: none;
+}
+html[data-moment] .binder-shelf {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0 0 var(--ds-space-5);
+}
+html[data-moment] .binder-shelf.single {
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 651px) {
+  html[data-moment] .binder-shelf,
+  html[data-moment] .binder-shelf.single {
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  }
+}
+html[data-moment][data-theme] .binder-shelf > .binder-tile {
+  isolation: isolate;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 168px;
+  margin: 0;
+  padding: 14px 14px 16px;
+  overflow: hidden;
+  border: 1.5px solid var(--ds-glass-border);
+  border-radius: 22px;
+  background: var(--ds-glass-sheen), var(--ds-glass-tint);
+  box-shadow: 0 14px 28px -18px rgb(0 0 0 / 70%);
+  color: #fff;
+  text-align: left;
+  cursor: pointer;
+  -webkit-backdrop-filter: var(--ds-glass-blur);
+  backdrop-filter: var(--ds-glass-blur);
+  transition: transform 0.15s ease;
+}
+html[data-moment][data-theme] .binder-shelf > .binder-tile:active {
+  transform: scale(0.98);
+}
+html[data-moment][data-theme]
+  .binder-shelf
+  > .binder-tile[data-color]:not([data-color="classic"]) {
+  border-color: var(--cover-accent);
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 16%), transparent 40%),
+    linear-gradient(150deg, var(--cover-accent) -50%, var(--cover-tone) 65%);
+}
+/* Le dos du classeur : une bande plus sombre à gauche. */
+html[data-moment][data-theme] .binder-shelf > .binder-tile::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 auto 0 0;
+  width: 9px;
+  background: rgb(0 0 0 / 22%);
+  box-shadow: 1px 0 0 rgb(255 255 255 / 18%);
+  pointer-events: none;
+}
+html[data-moment]
+  .binder-shelf
+  > .binder-tile[data-pattern]:not([data-pattern="plain"])::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+}
+.binder-shelf .binder-tile-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 52px;
+  margin-bottom: auto;
+}
+.binder-shelf .binder-tile .binder-avatar {
+  width: 50px;
+  height: 50px;
+  padding: 4px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 18%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 30%);
+  object-fit: contain;
+}
+html[data-moment][data-theme] .binder-shelf .binder-value {
+  margin: 0;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 28%);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+html[data-moment][data-theme] .binder-shelf .binder-value:empty {
+  display: none;
+}
+.binder-shelf .binder-tile-name {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 16px;
+  font-weight: 900;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 35%);
+}
+.binder-shelf .binder-tile-count {
+  color: rgb(255 255 255 / 82%);
+  font-size: 12px;
+  font-weight: 700;
+}
+.binder-shelf .binder-fill {
+  display: block;
+  height: 6px;
+  margin-top: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 24%);
+}
+.binder-shelf .binder-fill i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #fff;
+}
+html[data-moment] .binder-shelf.single > .binder-tile {
+  min-height: 0;
+}
+html[data-moment] .binder-shelf.single .binder-tile-top {
+  margin-bottom: 6px;
+}
+
+/* ---------- Illustrateurs : liste épurée ----------
+   Retour + recherche sur une ligne, filtres en pastilles (avec leur nombre),
+   tri, puis une grille de tuiles en verre : éventail de cartes, anneau du
+   taux de complétion, nom, « x / y cartes » et barre. Doré quand c'est
+   complet. Même anneau en haut de la page d'un illustrateur. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+html[data-moment][data-theme] .illu-back {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--ds-glass-border);
+  border-radius: 50%;
+  background: var(--ds-glass-sheen), var(--ds-glass-tint);
+  color: #fff;
+  -webkit-backdrop-filter: var(--ds-glass-blur);
+  backdrop-filter: var(--ds-glass-blur);
+}
+html[data-moment] .illu-back svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+html[data-moment] .illu-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: var(--ds-space-5);
+}
+@media (min-width: 651px) {
+  html[data-moment] .illu-grid {
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 16px;
+  }
+}
+html[data-moment][data-theme] .illu-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  margin: 0;
+  padding: 0 0 14px;
+  overflow: hidden;
+  border: 1.5px solid var(--ds-glass-border);
+  border-radius: 22px;
+  background: var(--ds-glass-sheen), var(--ds-glass-tint);
+  box-shadow: 0 14px 28px -18px rgb(0 0 0 / 70%);
+  color: #fff;
+  text-align: left;
+  -webkit-backdrop-filter: var(--ds-glass-blur);
+  backdrop-filter: var(--ds-glass-blur);
+  transition: transform 0.15s ease;
+}
+html[data-moment][data-theme] .illu-tile:active {
+  transform: scale(0.98);
+}
+html[data-moment][data-theme] .illu-tile.complete {
+  border-color: #ffd45c;
+  box-shadow:
+    0 0 0 1px rgb(255 212 92 / 35%),
+    0 14px 28px -16px rgb(255 190 40 / 55%);
+}
+html[data-moment] .illu-art {
+  position: relative;
+  display: block;
+  height: 136px;
+  margin-bottom: 8px;
+  background:
+    radial-gradient(
+      120% 90% at 50% 110%,
+      rgb(255 255 255 / 22%),
+      transparent 60%
+    ),
+    rgb(0 0 0 / 14%);
+}
+html[data-moment] .illu-tile.complete .illu-art {
+  background:
+    radial-gradient(
+      120% 90% at 50% 110%,
+      rgb(255 212 92 / 45%),
+      transparent 60%
+    ),
+    rgb(0 0 0 / 14%);
+}
+/* Éventail de trois cartes (le dessin de catalogue-details.css, recentré). */
+html[data-moment] .illu-art .illustrator-fan {
+  position: absolute;
+  inset: 14px 0 0;
+  height: auto;
+  margin: 0;
+  background: none;
+}
+html[data-moment] .illu-art .illustrator-fan img {
+  width: 64px;
+}
+html[data-moment][data-theme] .illu-art .illustrator-initial {
+  border-color: rgb(255 255 255 / 30%);
+  background: rgb(255 255 255 / 14%);
+  color: #fff;
+}
+/* Anneau du taux de complétion, en haut à droite de l'éventail. */
+html[data-moment] .illu-ring {
+  --size: 46px;
+  --ring: #fff;
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background:
+    radial-gradient(closest-side, rgb(10 20 44 / 82%) 76%, transparent 78%),
+    conic-gradient(var(--ring) calc(var(--p) * 1%), rgb(255 255 255 / 22%) 0);
+  box-shadow: 0 6px 14px -6px rgb(0 0 0 / 70%);
+}
+html[data-moment] .illu-ring.complete {
+  --ring: #ffd45c;
+}
+html[data-moment] .illu-ring b {
+  color: #fff;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+html[data-moment] .illu-ring.complete b {
+  color: #ffd45c;
+  font-size: 18px;
+}
+html[data-moment] .illu-name {
+  display: -webkit-box;
+  min-height: 2.4em;
+  padding: 0 14px;
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 900;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+html[data-moment] .illu-count {
+  padding: 0 14px;
+  color: rgb(255 255 255 / 78%);
+  font-size: 12px;
+  font-weight: 700;
+}
+html[data-moment] .illu-count b {
+  color: #fff;
+}
+html[data-moment] .illu-bar {
+  display: block;
+  height: 5px;
+  margin: 6px 14px 0;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 20%);
+}
+html[data-moment] .illu-bar i {
+  display: block;
+  height: 100%;
+  min-width: 0;
+  border-radius: inherit;
+  background: #fff;
+}
+html[data-moment] .complete .illu-bar i {
+  background: #ffd45c;
+}
+/* Page d'un illustrateur : bloc de progression en verre. */
+html[data-moment][data-theme] .illu-overview {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 0 0 var(--ds-space-4);
+  padding: 14px 18px;
+  border: 1px solid var(--ds-glass-border);
+  border-radius: 22px;
+  background: var(--ds-glass-sheen), var(--ds-glass-tint);
+  color: #fff;
+  -webkit-backdrop-filter: var(--ds-glass-blur);
+  backdrop-filter: var(--ds-glass-blur);
+}
+html[data-moment] .illu-overview .illu-ring {
+  position: static;
+  flex: none;
+  --size: 68px;
+}
+html[data-moment] .illu-overview .illu-ring b {
+  font-size: 15px;
+}
+html[data-moment] .illu-overview > div {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+html[data-moment] .illu-overview strong {
+  font-size: 17px;
+  font-weight: 900;
+}
+html[data-moment] .illu-overview small {
+  color: rgb(255 255 255 / 78%);
+  font-size: 13px;
+  font-weight: 700;
+}
+html[data-moment] .illu-overview .illu-bar {
+  margin: 6px 0 0;
+}
+
+/* ---------- Filtres : le même volet partout ----------
+   Barre : recherche en pilule + bouton rond « Filtres » (avec le nombre de
+   filtres actifs). Dessous, les filtres actifs en pastilles blanches (×),
+   le tri en cours en premier, « Tout effacer » dès qu'il y en a deux.
+   Volet en verre bleu nuit (en bas sur téléphone, au centre sur ordinateur) :
+   Trier par (+ ↑ ↓), Ma collection, Rareté, Type, Partie de la série, Série.
+   Pastille choisie = blanche ; bouton rouge « Afficher les N cartes ». */
+html[data-moment][data-theme] .filter-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 var(--ds-space-2);
+}
+html[data-moment][data-theme] .filter-tools .search {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+html[data-moment][data-theme] .filter-tools .search input {
+  width: 100%;
+  height: 48px;
+  margin: 0;
+  padding: 0 16px 0 44px;
+  border: 1px solid var(--ds-glass-border);
+  border-radius: 999px;
+  background: var(--ds-glass-sheen), var(--ds-glass-tint);
+  box-shadow: none;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+  -webkit-backdrop-filter: var(--ds-glass-blur);
+  backdrop-filter: var(--ds-glass-blur);
+}
+html[data-moment][data-theme] .filter-tools .search input::placeholder {
+  color: rgb(255 255 255 / 65%);
+}
+html[data-moment][data-theme] .filter-tools .search input:focus {
+  border-color: #fff;
+  outline: none;
+}
+html[data-moment][data-theme] .filter-tools .search::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 16px;
+  width: 20px;
+  height: 20px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-opacity='.8' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-4-4'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  transform: translateY(-50%);
+  font-size: 0;
+  pointer-events: none;
+}
+html[data-moment][data-theme] .filter-tools > .filter-open {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 48px;
+  height: 48px;
+  margin: 0;
+  padding: 0 16px;
+  border: 1px solid var(--ds-glass-border);
+  border-radius: 999px;
+  background: var(--ds-glass-sheen), var(--ds-glass-tint);
+  box-shadow: none;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 800;
+  -webkit-backdrop-filter: var(--ds-glass-blur);
+  backdrop-filter: var(--ds-glass-blur);
+}
+html[data-moment][data-theme] .filter-tools > .filter-open .nav-icon {
+  width: 20px;
+  height: 20px;
+  stroke: #fff;
+}
+html[data-moment][data-theme] .filter-tools [data-filter-count]:not(:empty) {
+  display: grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #d51821;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 900;
+}
+@media (max-width: 650px) {
+  html[data-moment][data-theme] .filter-tools:has(.search) > .filter-open {
+    width: 48px;
+    padding: 0;
+  }
+  html[data-moment][data-theme]
+    .filter-tools:has(.search)
+    [data-filter-count]:not(:empty) {
+    position: absolute;
+    top: -3px;
+    right: -3px;
+  }
+}
+/* Filtres actifs : pastilles blanches qu'on retire d'un toucher. */
+html[data-moment][data-theme] .active-filter-chips {
+  display: flex;
+  gap: 6px;
+  margin: 0 0 var(--ds-space-3);
+  padding: 2px 0;
+  overflow-x: auto;
+  flex-wrap: nowrap;
+  scrollbar-width: none;
+}
+html[data-moment][data-theme] .active-filter-chips:empty {
+  display: none;
+}
+html[data-moment][data-theme] .active-filter-chips button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  margin: 0;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 6px 14px -8px rgb(0 0 0 / 60%);
+  color: #13204a;
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+html[data-moment][data-theme] .active-filter-chips button span {
+  font-size: 16px;
+  line-height: 1;
+  opacity: 0.6;
+}
+html[data-moment][data-theme] .active-filter-chips .sort-chip {
+  background: rgb(255 255 255 / 22%);
+  color: #fff;
+  -webkit-backdrop-filter: var(--ds-glass-blur);
+  backdrop-filter: var(--ds-glass-blur);
+}
+html[data-moment][data-theme] .active-filter-chips .clear-filters {
+  border: 1px solid rgb(255 255 255 / 55%);
+  background: none;
+  box-shadow: none;
+  color: #fff;
+}
+/* Le volet. */
+html[data-moment][data-theme] dialog.filter-sheet {
+  display: none;
+  width: min(560px, 100%);
+  height: auto;
+  max-height: min(820px, 90dvh);
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 22%);
+  border-radius: 28px;
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 10%), transparent 120px),
+    rgb(12 24 50 / 88%);
+  box-shadow: 0 30px 60px -20px rgb(0 0 0 / 70%);
+  color: #fff;
+  -webkit-backdrop-filter: blur(26px) saturate(1.3);
+  backdrop-filter: blur(26px) saturate(1.3);
+}
+html[data-moment][data-theme] dialog.filter-sheet[open] {
+  display: flex;
+  flex-direction: column;
+}
+html[data-moment][data-theme] .filter-sheet::backdrop {
+  background: rgb(2 8 22 / 55%);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+}
+html[data-moment][data-theme] .filter-sheet header,
+html[data-moment][data-theme] .filter-sheet footer {
+  position: static;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 0;
+  background: none;
+}
+html[data-moment][data-theme] .filter-sheet header {
+  justify-content: space-between;
+  padding: 22px 20px 10px 24px;
+}
+html[data-moment][data-theme] .filter-sheet header h2 {
+  margin: 0;
+  color: #fff;
+  font-size: 24px;
+  font-weight: 900;
+}
+html[data-moment][data-theme] .filter-sheet header p {
+  margin: 2px 0 0;
+  color: rgb(255 255 255 / 70%);
+  font-size: 14px;
+  font-weight: 700;
+}
+html[data-moment][data-theme] .filter-sheet header [data-dismiss] {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 14%);
+  color: #fff;
+  font-size: 24px;
+  line-height: 1;
+}
+html[data-moment][data-theme] .filter-sheet .sheet-body {
+  flex: 1;
+  min-height: 0;
+  padding: 4px 24px 18px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+html[data-moment][data-theme] .filter-group {
+  padding: 16px 0;
+  border-top: 1px solid rgb(255 255 255 / 10%);
+}
+html[data-moment][data-theme] .filter-group:first-child {
+  border-top: 0;
+}
+html[data-moment][data-theme] .filter-group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 0 10px;
+}
+html[data-moment][data-theme] .filter-sheet .filter-group h3 {
+  margin: 0;
+  color: rgb(255 255 255 / 72%);
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+html[data-moment][data-theme] .filter-sheet .chip-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+html[data-moment][data-theme] .filter-sheet .chip-grid button,
+html[data-moment][data-theme] .filter-sheet .order-toggle button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  margin: 0;
+  padding: 0 15px;
+  border: 1px solid rgb(255 255 255 / 20%);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 8%);
+  box-shadow: none;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 800;
+  text-align: left;
+}
+html[data-moment][data-theme] .filter-sheet .chip-grid button b {
+  color: #ffd45c;
+  font-weight: 900;
+}
+html[data-moment][data-theme] .filter-sheet button[aria-pressed="true"] {
+  border-color: #fff;
+  background: #fff;
+  color: #13204a;
+}
+html[data-moment][data-theme] .filter-sheet button[aria-pressed="true"] b {
+  color: #b7791f;
+}
+/* ↑ ↓ du tri : un petit interrupteur à côté du titre. */
+html[data-moment][data-theme] .filter-sheet .order-toggle {
+  display: flex;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 10%);
+}
+html[data-moment][data-theme] .filter-sheet .order-toggle button {
+  justify-content: center;
+  width: 44px;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 16px;
+}
+html[data-moment][data-theme]
+  .filter-sheet
+  .order-toggle
+  button[aria-pressed="true"] {
+  background: #fff;
+}
+/* Types : symboles d'énergie en ronds. */
+html[data-moment][data-theme]
+  .filter-sheet
+  .energy-grid
+  button:has(.energy-icon) {
+  justify-content: center;
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+}
+html[data-moment][data-theme] .filter-sheet .energy-icon {
+  width: 30px;
+  height: 30px;
+}
+html[data-moment][data-theme]
+  .filter-sheet
+  .energy-grid
+  button[aria-pressed="true"]:has(.energy-icon) {
+  background: #fff;
+  box-shadow: 0 0 0 3px rgb(255 255 255 / 35%);
+}
+html[data-moment][data-theme] .filter-sheet .filter-select {
+  display: block;
+  margin: 0;
+}
+html[data-moment][data-theme] .filter-sheet select {
+  width: 100%;
+  height: 46px;
+  margin: 0;
+  padding: 0 40px 0 16px;
+  border: 1px solid rgb(255 255 255 / 22%);
+  border-radius: 999px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E")
+      right 14px center / 18px no-repeat,
+    rgb(255 255 255 / 8%);
+  box-shadow: none;
+  color: #fff;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  appearance: none;
+  -webkit-appearance: none;
+}
+html[data-moment][data-theme] .filter-sheet select option {
+  color: #13204a;
+}
+html[data-moment][data-theme] .filter-sheet footer {
+  padding: 14px 20px max(16px, env(safe-area-inset-bottom));
+  border-top: 1px solid rgb(255 255 255 / 10%);
+}
+html[data-moment][data-theme] .filter-sheet footer button {
+  min-height: 52px;
+  margin: 0;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 900;
+}
+html[data-moment][data-theme] .filter-sheet footer [data-reset] {
+  padding: 0 18px;
+  border: 1px solid rgb(255 255 255 / 30%);
+  background: none;
+  color: #fff;
+}
+html[data-moment][data-theme] .filter-sheet footer [data-accept] {
+  flex: 1;
+  border: 0;
+  background: #d51821;
+  box-shadow: 0 10px 22px -10px rgb(213 24 33 / 80%);
+  color: #fff;
+}
+@media (max-width: 650px) {
+  html[data-moment][data-theme] dialog.filter-sheet {
+    width: 100%;
+    max-width: 100%;
+    max-height: 86dvh;
+    margin: auto 0 0;
+    border-width: 1px 0 0;
+    border-radius: 28px 28px 0 0;
+  }
+  html[data-moment][data-theme] dialog.filter-sheet::before {
+    content: "";
+    align-self: center;
+    flex: none;
+    width: 42px;
+    height: 5px;
+    margin-top: 10px;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 35%);
+  }
+  html[data-moment][data-theme] .filter-sheet header {
+    padding-top: 12px;
+  }
+}
+
+/* Nombre dans une pastille du volet (ex. Illustrateurs : « Commencés 37 »). */
+html[data-moment][data-theme] .filter-sheet .chip-grid button span:not(:empty) {
+  min-width: 18px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 18%);
+  font-size: 12px;
+  text-align: center;
+}
+html[data-moment][data-theme]
+  .filter-sheet
+  .chip-grid
+  button[aria-pressed="true"]
+  span:not(:empty) {
+  background: #13204a;
+  color: #fff;
+}
+
+/* ---------- Ajout multiple ----------
+   Plus de fenêtre au départ : la barre du bas (en verre, à la place du
+   menu sur téléphone) montre le nombre de cartes choisies, la destination
+   (touchée = liste Inventaire / Classeurs / Souhaits) et « Ajouter (n) ». */
+@media (max-width: 650px) {
+  html[data-moment] body.bulk-select #bottomnav {
+    display: none;
+  }
+}
+html[data-moment][data-theme] .bulk-bar {
+  position: fixed;
+  z-index: 40;
+  right: 10px;
+  bottom: calc(10px + env(safe-area-inset-bottom));
+  left: 10px;
+  display: grid;
+  gap: 10px;
+  padding: 12px 12px 12px 18px;
+  border: 1.5px solid var(--ds-glass-border);
+  border-radius: 26px;
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 12%), transparent 60%),
+    rgb(12 24 50 / 86%);
+  box-shadow: 0 20px 40px -16px rgb(0 0 0 / 75%);
+  color: #fff;
+  -webkit-backdrop-filter: blur(24px) saturate(1.3);
+  backdrop-filter: blur(24px) saturate(1.3);
+}
+@media (min-width: 651px) {
+  html[data-moment][data-theme] .bulk-bar {
+    right: 24px;
+    bottom: 20px;
+    left: calc(var(--sidebar-width, 0px) + 24px);
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    max-width: 720px;
+    margin-inline: auto;
+  }
+}
+html[data-moment] .bulk-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+html[data-moment] .bulk-row:first-child {
+  justify-content: space-between;
+  padding-right: 6px;
+}
+html[data-moment] #bulkcount {
+  font-size: 16px;
+  font-weight: 900;
+}
+html[data-moment][data-theme] .bulk-bar #bulkclear {
+  min-height: 32px;
+  margin: 0;
+  padding: 0 12px;
+  border: 1px solid rgb(255 255 255 / 35%);
+  border-radius: 999px;
+  background: none;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 800;
+}
+html[data-moment][data-theme] .bulk-dest {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  height: 48px;
+  margin: 0;
+  padding: 0 14px 0 8px;
+  border: 1px solid rgb(255 255 255 / 25%);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 12%);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 800;
+  text-align: left;
+}
+html[data-moment][data-theme] .bulk-dest.locked {
+  border-color: transparent;
+  background: none;
+}
+html[data-moment] .bulk-dest img,
+html[data-moment] .dest-option img {
+  flex: none;
+  object-fit: contain;
+}
+html[data-moment] .bulk-dest-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 18%);
+  font-size: 15px;
+}
+html[data-moment] .bulk-dest-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+html[data-moment] .bulk-dest-caret {
+  opacity: 0.7;
+}
+html[data-moment][data-theme] .bulk-bar #bulkconfirm {
+  flex: none;
+  min-width: 128px;
+  height: 48px;
+  margin: 0;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 999px;
+  background: #d51821;
+  box-shadow: 0 10px 22px -10px rgb(213 24 33 / 80%);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 900;
+}
+html[data-moment][data-theme] .bulk-bar #bulkconfirm:disabled {
+  opacity: 0.45;
+  box-shadow: none;
+}
+html[data-moment] body.bulk-select #main {
+  padding-bottom: 170px;
+}
+/* Cartes choisies : contour blanc et coche. */
+html[data-moment][data-theme] .cardtile.selected-card {
+  border-color: #fff;
+  box-shadow:
+    0 0 0 3px #fff,
+    0 12px 24px -12px rgb(0 0 0 / 70%);
+}
+html[data-moment][data-theme] .cardtile.selected-card [data-quick] {
+  background: #fff;
+  color: #13204a;
+}
+/* Fenêtres « Ajouter dans… » et « Ajouter N cartes » (classeur). */
+html[data-moment] .dest-picker .dest-group {
+  margin: 14px 0 0;
+}
+html[data-moment][data-theme] .dest-picker .dest-group h3 {
+  margin: 0 0 8px;
+  color: rgb(255 255 255 / 72%);
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+html[data-moment] .dest-picker .dest-list {
+  display: grid;
+  gap: 8px;
+}
+html[data-moment][data-theme] .dest-picker .dest-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 54px;
+  margin: 0;
+  padding: 8px 16px 8px 10px;
+  border: 1px solid rgb(255 255 255 / 18%);
+  border-radius: 18px;
+  background: rgb(255 255 255 / 8%);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 800;
+  text-align: left;
+}
+html[data-moment][data-theme] .dest-picker [aria-pressed="true"] {
+  border-color: #fff;
+  background: #fff;
+  color: #13204a;
+}
+html[data-moment][data-theme]
+  .dest-picker
+  [aria-pressed="true"]
+  .bulk-dest-icon {
+  background: #13204a1f;
+}
+html[data-moment] .bulk-place-note {
+  margin: 4px 0 0;
+  color: rgb(255 255 255 / 75%);
+  font-size: 14px;
+  font-weight: 700;
+}
+html[data-moment] .bulk-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+html[data-moment] .bulk-choices.stacked {
+  display: grid;
+}
+html[data-moment][data-theme] .dest-picker .bulk-choice {
+  display: grid;
+  gap: 2px;
+  min-height: 42px;
+  margin: 0;
+  padding: 8px 16px;
+  border: 1px solid rgb(255 255 255 / 20%);
+  border-radius: 18px;
+  background: rgb(255 255 255 / 8%);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 800;
+  text-align: left;
+}
+html[data-moment] .bulk-choices:not(.stacked) .bulk-choice {
+  border-radius: 999px;
+}
+html[data-moment] .bulk-choice small {
+  color: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  opacity: 0.7;
+}
+html[data-moment] .bulk-choice:disabled {
+  opacity: 0.4;
+}
+html[data-moment][data-theme] .dest-picker > .primary {
+  width: 100%;
+  min-height: 52px;
+  margin-top: 18px;
+  border: 0;
+  border-radius: 999px;
+  background: #d51821;
+  color: #fff;
+  font-weight: 900;
+}
+html[data-moment][data-theme] .dest-picker .bulk-choice[aria-pressed="true"] {
+  border-color: #fff;
+  background: #fff;
+  color: #13204a;
+}
+
+/* Sélection en glissant le doigt : on garde le défilement vertical, le geste
+   horizontal coche les cartes (binders/selection.js). */
+body.bulk-select #cardgrid .cardtile {
+  -webkit-touch-callout: none;
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+}
+body.bulk-select #cardgrid .cardtile img {
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+body.drag-selecting {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* ---------- Accueil : tuiles « Meilleure extension » et « Mes doubles » ---------- */
+html[data-theme] .home-hero .home-duo {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+}
+html[data-theme] .home-hero .home-duo.single {
+  grid-template-columns: minmax(0, 1fr);
+}
+html[data-theme] .home-duo .duo-tile {
+  align-content: start;
+  gap: 6px;
+  padding: 16px 12px 14px;
+  color: #fff;
+}
+html[data-theme] .home-duo .duo-art {
+  display: grid;
+  place-items: center;
+  height: 44px;
+  max-width: 100%;
+}
+html[data-theme] .home-duo .duo-art .set-logo {
+  display: grid;
+  place-items: center;
+  width: auto;
+  height: 44px;
+  margin: 0;
+  background: none;
+}
+html[data-theme] .home-duo .duo-art img {
+  max-width: 120px;
+  max-height: 44px;
+  object-fit: contain;
+}
+html[data-theme] .home-duo .duo-sub {
+  font-size: var(--ds-font-size-sm);
+  font-weight: 700;
+  opacity: 0.85;
+}
+html[data-theme] .home-duo .duo-bar {
+  display: block;
+  width: 78%;
+  height: 5px;
+  border-radius: 99px;
+  background: rgb(255 255 255 / 22%);
+  overflow: hidden;
+}
+html[data-theme] .home-duo .duo-bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #fff;
+}
+html[data-theme] .home-hero:has(.home-duo) {
+  margin-bottom: 10px;
+}
+html[data-theme] .home-hero:has(.home-duo) + .home-image-tiles {
+  margin-top: 0;
+}
+
+/* ---------- Mes doubles ----------
+   Résumé en verre (3 chiffres + copier), la recherche et le volet Filtres
+   communs, puis une tuile en verre par carte : visuel, infos, valeur, et une
+   ligne d'actions (sites de vente + « Vendue / échangée »). */
+.dbl-summary {
+  display: grid;
+  gap: 14px;
+  margin: 0 0 var(--ds-space-3);
+  padding: 16px;
+  border: 1.5px solid var(--ds-glass-border);
+  border-radius: var(--ds-radius-glass);
+  background: var(--ds-glass-sheen), var(--ds-glass-tint);
+  box-shadow: var(--ds-glass-shadow);
+  -webkit-backdrop-filter: var(--ds-glass-blur);
+  backdrop-filter: var(--ds-glass-blur);
+  color: #fff;
+}
+.dbl-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.dbl-stats > div {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 10px 4px;
+  border-radius: 18px;
+  background: rgb(255 255 255 / 10%);
+  text-align: center;
+}
+.dbl-stats b {
+  color: #fff;
+  font-size: 24px;
+  font-weight: 900;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.dbl-stats small {
+  color: rgb(255 255 255 / 80%);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.dbl-stats .skeleton-text {
+  width: 60px;
+}
+.dbl-copy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+  color: #10213f;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 900;
+  cursor: pointer;
+}
+.dbl-copy svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.dbl-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dbl-row {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr) auto;
+  grid-template-areas:
+    "art info value"
+    "actions actions actions";
+  gap: 12px;
+  align-items: start;
+  padding: 12px;
+  border: 1.5px solid var(--ds-glass-border);
+  border-radius: 24px;
+  background: var(--ds-glass-sheen), var(--ds-glass-tint);
+  box-shadow: var(--ds-glass-shadow);
+  -webkit-backdrop-filter: var(--ds-glass-blur);
+  backdrop-filter: var(--ds-glass-blur);
+  color: #fff;
+}
+.dbl-art {
+  grid-area: art;
+  position: relative;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.dbl-art .cardart {
+  display: block;
+  border-radius: 6px;
+  box-shadow: 0 6px 14px rgb(0 0 0 / 35%);
+}
+.dbl-art .missing-art small {
+  display: none;
+}
+.dbl-qty {
+  position: absolute;
+  right: -6px;
+  bottom: -6px;
+  min-width: 28px;
+  padding: 2px 7px;
+  border: 1.5px solid rgb(255 255 255 / 70%);
+  border-radius: 999px;
+  background: rgb(16 33 63 / 85%);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 900;
+  text-align: center;
+}
+.dbl-info {
+  grid-area: info;
+  display: grid;
+  align-content: start;
+  gap: 3px;
+  min-width: 0;
+}
+.dbl-info b {
+  overflow: hidden;
+  font-size: 16px;
+  font-weight: 900;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dbl-info small {
+  overflow: hidden;
+  color: rgb(255 255 255 / 78%);
+  font-size: 12.5px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dbl-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 4px;
+}
+.dbl-tags span {
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 900;
+}
+.dbl-extra {
+  background: #fff;
+  color: #10213f;
+}
+.dbl-placed {
+  background: rgb(255 255 255 / 14%);
+  color: #fff;
+}
+.dbl-value {
+  grid-area: value;
+  display: grid;
+  justify-items: end;
+  gap: 2px;
+  white-space: nowrap;
+}
+.dbl-value b {
+  font-size: 17px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+.dbl-value small,
+.dbl-value .muted {
+  color: rgb(255 255 255 / 72%);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.dbl-actions {
+  grid-area: actions;
+  display: flex;
+  gap: 8px;
+}
+.dbl-markets {
+  display: flex;
+  flex: 1;
+  gap: 5px;
+  min-width: 0;
+}
+.dbl-markets a {
+  display: grid;
+  flex: 1 1 auto;
+  place-items: center;
+  min-height: 42px;
+  padding: 0 6px;
+  border-radius: 999px;
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 900;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.dbl-markets a.cardmarket {
+  background: linear-gradient(135deg, #0b3a8c, #072864);
+}
+.dbl-markets a.vinted {
+  background: #007782;
+}
+.dbl-markets a.ebay {
+  background: #fff;
+  color: #333;
+}
+.dbl-markets a:active {
+  filter: brightness(1.15);
+}
+.dbl-sold {
+  min-height: 42px;
+  padding: 0 12px;
+  border: 1.5px solid rgb(255 255 255 / 45%);
+  border-radius: 999px;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 900;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.dbl-sold.confirm {
+  border-color: var(--red);
+  background: var(--red);
+}
+@media (max-width: 370px) {
+  .dbl-actions {
+    flex-wrap: wrap;
+  }
+  .dbl-markets,
+  .dbl-sold {
+    flex: 1 1 100%;
+  }
+}
+@media (min-width: 900px) {
+  .dbl-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .dbl-summary {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+  .dbl-copy {
+    padding: 0 22px;
+  }
+}
+
+/* ---------- Page Classeurs : filtres de « Cartes à ranger » ----------
+   Le bouton Filtres commun à droite du titre (à la place du nombre
+   d'exemplaires), les filtres actifs en pastilles en dessous. */
+html[data-moment][data-theme] .unfiled-head {
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+.unfiled-head .filter-ui {
+  display: contents;
+}
+html[data-moment][data-theme] .unfiled-head .filter-tools {
+  margin: 0 0 0 auto;
+}
+.unfiled-head .active-filter-chips {
+  flex-basis: 100%;
+}
+html[data-moment][data-theme] .unfiled-head .active-filter-chips:not(:empty) {
+  margin: 10px 0 0;
+}
+.unfiled-rail > .unfiled-empty {
+  flex: 1;
+  padding: 18px 0;
+}
+
+/* ---------- Notifications (cloche à côté des messages) ----------
+   Groupes Nouveau / Cette semaine / Plus ancien, une ligne en verre par
+   notification : avatar avec un petit rond du type, texte, extrait, heure. */
+.notif-page {
+  display: grid;
+  gap: var(--ds-space-4);
+}
+.notif-group h2 {
+  margin: 0 4px 8px;
+  color: #fff;
+  font-size: 17px;
+  font-weight: 900;
+  text-shadow: var(--ds-text-shadow);
+}
+.notif-list {
+  display: grid;
+  gap: 8px;
+}
+.notif-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 14px;
+  border: 1.5px solid var(--ds-glass-border);
+  border-radius: 22px;
+  background: var(--ds-glass-sheen), var(--ds-glass-tint);
+  -webkit-backdrop-filter: var(--ds-glass-blur);
+  backdrop-filter: var(--ds-glass-blur);
+  color: #fff;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.notif-row.fresh {
+  border-color: rgb(255 255 255 / 75%);
+}
+.notif-avatar {
+  position: relative;
+  display: grid;
+}
+.notif-avatar .account-avatar {
+  width: 46px;
+  height: 46px;
+}
+.notif-kind {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 2px solid #1b2a4a;
+  border-radius: 50%;
+  background: #3a6df0;
+  color: #fff;
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 900;
+}
+.notif-kind.like {
+  background: var(--red);
+}
+.notif-kind.follow {
+  background: #16a34a;
+}
+.notif-kind.mention {
+  background: #8b5cf6;
+}
+.notif-text {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  font-size: 14.5px;
+  line-height: 1.3;
+}
+.notif-text b {
+  font-weight: 900;
+}
+.notif-text small {
+  overflow: hidden;
+  color: rgb(255 255 255 / 75%);
+  font-size: 13px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.notif-row time {
+  align-self: start;
+  color: rgb(255 255 255 / 70%);
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+html[data-moment]
+  body.new-nav
+  .page-header
+  :is(#notifications-button, #messages-button) {
+  position: relative;
+  top: auto;
+  right: auto;
 }

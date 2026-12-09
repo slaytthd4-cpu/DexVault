@@ -9,43 +9,50 @@ async function cardDetail(
   if (!c) return;
   const place = typeof placeFor === "function" ? placeFor(c) : placeFor;
   sequence ||= galleryCards(c);
-  let tab = initialTab;
+  const tab = initialTab;
+  const bulk = isBulkSelection();
+  // Fiche en tuiles de verre : en haut le nom, la série, le numéro, la rareté
+  // et l'illustrateur ; sous la carte deux boutons (＋ collection, ❤️ souhaits), la cote Cardmarket avec les
+  // liens de vente, le partage, puis « Mes exemplaires » tout en bas.
   modal(
     `<div class="card-detail-heading">
       <h2 id="gallery-title" tabindex="-1">${esc(c.name)}</h2>
-      <div class="detail-shortcuts">
-        <button type="button" id="gallery-wish" aria-label="Souhaiter cette carte" title="Souhaiter cette carte"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#nav-icon-heart"></use></svg></button>
-      </div>
-      <p>${esc(c.setName)} <span class="card-number">${cardNumber(c)}</span></p>
+      <div class="fc-sub"><span>${esc(c.setName)}</span><span class="card-number">${cardNumber(c)}</span><span class="fc-meta" id="cardmeta" aria-live="polite">${detailFacts(c)}</span></div>
       ${c.editionLabel ? `<p>${esc(c.editionLabel)}</p>` : ""}
-
     </div>
     ${galleryStage(c, sequence)}
-    <div class="card-detail-controls">
-      <div class="card-facts" id="cardmeta" aria-live="polite">${detailFacts(c)}</div>
+    <div class="card-detail-controls fiche-carte">
       ${place ? `<section class="detail-place${place.compact ? " compact" : ""}" aria-label="Où se trouve cette carte">${place.html}</section>` : ""}
-      <div class="detail-add-row"><div class="detail-owned-box" id="owned-box"${owned(id) ? "" : " hidden"}><span class="detail-owned" id="owned-mini">${ownedMini(id)}</span><button class="detail-remove" id="unown" type="button"><span aria-hidden="true">−</span> Retirer</button></div><button class="detail-add" id="own" type="button" aria-haspopup="dialog"><span aria-hidden="true">＋</span> Ajouter à ma collection</button></div>
-      ${marketLinks(c)}
-      <section class="detail-price" aria-label="Prix Cardmarket">
+      ${bulk ? '<button class="primary" id="pickbulk" type="button"></button>' : ""}
+      <div class="fc-actions" id="fc-actions" aria-live="polite"></div>
+      <section class="fc-tile fc-price" aria-label="Cote Cardmarket">
         <div id="detail-price" aria-live="polite">${priceBlock(c)}</div>
+        ${marketLinks(c)}
       </section>
-      ${isBulkSelection() ? '<button class="primary" id="pickbulk" type="button"></button>' : ""}
-      ${choiceButtons("Gérer cette carte", ["Collection", "Souhaits"], tab, "data-detail-tab")}
-      <section id="detail-collection" aria-label="Ma collection">
+      ${bulk || typeof openPostComposer !== "function" ? "" : '<button class="detail-share" id="share-commu" type="button">Partager dans l’Espace Commu</button>'}
+      <section class="fc-tile fc-owned" id="fc-owned" aria-label="Mes exemplaires" hidden></section>
       ${c.imageUnavailable ? '<p class="note">Le scan de cette version reste à vérifier.</p>' : ""}
-      <h3 class="copies-title" id="owncount" aria-live="polite">${collectionCountLabel(id)}</h3>
-      <div id="copies" class="copy-list"></div>
-      </section>
-      <section id="detail-wishes" aria-label="Mes souhaits" hidden>
-        <div id="wish-lists"></div>
-        <button class="secondary" id="wish" type="button">♡ Ajouter aux souhaits</button>
-      </section>
-      <p class="note">Les illustrations appartiennent à leurs ayants droit.</p>
+      <p class="note fc-rights">Les illustrations appartiennent à leurs ayants droit.</p>
     </div>`,
     onBack,
   );
   $("#gallery-title").focus({ preventScroll: true });
   place?.bind?.();
+  // Partager la carte : la fenêtre Publier de l'Espace Commu, déjà remplie.
+  if ($("#share-commu"))
+    $("#share-commu").onclick = () =>
+      openPostComposer(() => {}, {
+        body: `${owned(id) ? "Nouvelle carte dans ma collection" : "Je cherche cette carte"} : ${c.name} (${c.setName} · ${cardNumber(c)}) !`,
+        cards: [id],
+        back: () =>
+          cardDetail(
+            id,
+            sequence,
+            tab,
+            onBack,
+            typeof placeFor === "function" ? placeFor : null,
+          ),
+      });
   activeCard = id;
   const meta = $("#cardmeta");
   function navigate(next) {
@@ -67,101 +74,8 @@ async function cardDetail(
       closeModal();
     };
   }
-  function showTab(value) {
-    tab = value;
-    $("#detail-collection").hidden = tab !== "Collection";
-    $("#detail-wishes").hidden = tab !== "Souhaits";
-    document
-      .querySelectorAll("[data-detail-tab]")
-      .forEach((b) =>
-        b.setAttribute("aria-pressed", String(b.dataset.detailTab === tab)),
-      );
-  }
-  function showWishes() {
-    $("#gallery-wish").setAttribute("aria-pressed", String(wished(id)));
-    $("#gallery-wish").setAttribute(
-      "aria-label",
-      wished(id)
-        ? "Voir mes souhaits pour cette carte"
-        : "Souhaiter cette carte",
-    );
-    const lists = state.wishes.filter((w) =>
-      w.entries?.some((entry) => entry.cardId === id),
-    );
-    $("#wish-lists").innerHTML = lists.length
-      ? lists
-          .map(
-            (w) => `<div class="copyrow"><strong>${esc(w.name)}</strong>
-      <button data-remove-wish="${esc(w.id)}" aria-label="Retirer de ${esc(w.name)}">−</button></div>`,
-          )
-          .join("")
-      : '<p class="note">Cette carte ne figure dans aucun de tes souhaits.</p>';
-    const target =
-      context?.key === "wishes"
-        ? state.wishes.find((w) => w.id === context.id)
-        : state.wishes.find((w) => w.name === "À trouver");
-    $("#wish").hidden = !!target && lists.includes(target);
-    $("#wish").textContent =
-      "Ajouter à la liste « " + (target?.name || "À trouver") + " »";
-    $("#wish-lists")
-      .querySelectorAll("[data-remove-wish]")
-      .forEach(
-        (button) =>
-          (button.onclick = async () => {
-            const ok = await CollectionSync.change(() => {
-              const list = state.wishes.find(
-                (w) => w.id === button.dataset.removeWish,
-              );
-              if (list)
-                list.entries = list.entries.filter((e) => e.cardId !== id);
-            });
-            if (ok && activeCard === id) {
-              showWishes();
-              if ($("#cardgrid")) drawCards();
-            }
-          }),
-      );
-  }
-  document
-    .querySelectorAll("[data-detail-tab]")
-    .forEach((b) => (b.onclick = () => showTab(b.dataset.detailTab)));
-  showTab(tab);
-  showWishes();
+  drawDetailCollection(c);
   bindGallery(c, sequence, navigate);
-  $("#gallery-wish").onclick = () => {
-    showTab("Souhaits");
-    if (!wished(id)) $("#wish").click();
-  };
-  $("#own").onclick = () =>
-    openCopyForm(c, () => {
-      if ($("#modal").open && meta.isConnected) {
-        $("#owncount").textContent = collectionCountLabel(id);
-        drawOwnedMini(id);
-        drawCopies(c);
-      }
-    });
-  // « Retirer » sous le nombre d'exemplaires : s'il n'y a qu'une sorte
-  // d'exemplaire, on en retire un tout de suite ; sinon on montre la liste
-  // « Mes exemplaires » pour choisir lequel (version, classeur…).
-  $("#unown").onclick = async () => {
-    const copies = state.cards.filter((x) => x.cardId === id);
-    if (copies.length === 1) {
-      if (await removeCopyFromDetail(c, copies[0].id))
-        toast("Un exemplaire a été retiré de ta collection.");
-      return;
-    }
-    if (!copies.length) return;
-    showTab("Collection");
-    $("#copies").scrollIntoView({ behavior: "smooth", block: "center" });
-    toast("Choisis l’exemplaire à retirer avec le bouton −.");
-  };
-  $("#wish").onclick = async () => {
-    if (await putWish(c, context?.key === "wishes" ? context.id : null)) {
-      if (activeCard === id) showWishes();
-      if ($("#cardgrid")) drawCards();
-    }
-  };
-  drawCopies(c);
   let d = {};
   loadMarketPrices([id]).then(() => {
     if (activeCard === id && $("#detail-price")?.isConnected)
@@ -182,6 +96,95 @@ async function cardDetail(
     if (meta.isConnected && activeCard === id && !meta.hasChildNodes())
       meta.textContent = "Détails de la carte temporairement indisponibles.";
   }
+}
+
+// Sous la carte : deux boutons seulement, ＋ (ajouter à ma collection, avec
+// le nombre possédé) et ❤️ (souhaits). Tout en bas de la fiche : la liste
+// « Mes exemplaires » (version, classeur, ×N, −), seulement si on en a.
+// effect : "own" (exemplaire ajouté), "wish" (cœur allumé) ou "unwish".
+function drawDetailCollection(c, effect = "") {
+  const actions = $("#fc-actions");
+  if (!actions) return;
+  const n = owned(c.id);
+  const isWished = wished(c.id);
+  actions.innerHTML = `${
+    n
+      ? '<button type="button" class="fc-btn fc-unown" id="unown" aria-label="Retirer un exemplaire de ma collection"><span aria-hidden="true">−</span> Retirer</button>'
+      : ""
+  }<button type="button" class="fc-btn fc-own" id="own" aria-haspopup="dialog" aria-label="Ajouter à ma collection${n ? ` (${n} possédée${n > 1 ? "s" : ""})` : ""}"><span aria-hidden="true">＋</span> Ajouter${n ? `<b class="fc-count" aria-hidden="true">${n}</b>` : ""}</button><button type="button" class="fc-btn fc-heart" id="wish" aria-pressed="${isWished}" aria-label="${isWished ? "Retirer de mes souhaits" : "Ajouter à mes souhaits"}"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#nav-icon-heart"></use></svg>${
+    effect === "wish"
+      ? `<span class="fc-burst" aria-hidden="true">${"<i></i>".repeat(8)}</span>`
+      : ""
+  }</button>`;
+  if (effect === "own") $("#own").classList.add("added");
+  if (effect === "unown") $("#own").classList.add("removed");
+  // − Retirer (seulement si on a la carte) : retire un exemplaire, de
+  // préférence un pas encore rangé, comme le − des tuiles.
+  if ($("#unown"))
+    $("#unown").onclick = async () => {
+      const copies = state.cards.filter((x) => x.cardId === c.id);
+      const record =
+        copies.findLast((x) => !x.binder) || copies[copies.length - 1];
+      if (!record) return;
+      $("#unown").classList.add("press");
+      if (await removeCopyFromDetail(c, record.id)) {
+        toast("Un exemplaire a été retiré de ta collection.");
+        if (activeCard === c.id && owned(c.id))
+          drawDetailCollection(c, "unown");
+      } else $("#unown")?.classList.remove("press");
+    };
+  if (effect === "wish" || effect === "unwish")
+    $("#wish").classList.add(effect === "wish" ? "pop" : "unpop");
+  $("#own").onclick = () => {
+    const before = owned(c.id);
+    openCopyForm(c, () => {
+      if ($("#modal").open && activeCard === c.id)
+        drawDetailCollection(c, owned(c.id) > before ? "own" : "");
+    });
+  };
+  // ❤️ comme sur les tuiles : un appui ajoute (liste ouverte ou « À trouver »),
+  // un nouvel appui retire la carte de toutes les listes de souhaits.
+  $("#wish").onclick = async () => {
+    $("#wish").classList.add("press");
+    const ok = wished(c.id)
+      ? await CollectionSync.change(() => {
+          for (const list of state.wishes)
+            list.entries = (list.entries || []).filter(
+              (e) => e.cardId !== c.id,
+            );
+        })
+      : await putWish(c, context?.key === "wishes" ? context.id : null);
+    $("#wish")?.classList.remove("press");
+    if (!ok) return;
+    if (!wished(c.id)) toast(`${c.name} retirée des souhaits`);
+    if ($("#modal").open && activeCard === c.id)
+      drawDetailCollection(c, wished(c.id) ? "wish" : "unwish");
+    if ($("#cardgrid")) drawCards();
+  };
+  const box = $("#fc-owned");
+  const copies = state.cards.filter((x) => x.cardId === c.id);
+  box.hidden = !copies.length;
+  box.innerHTML = copies.length
+    ? `<h3 class="fc-owned-title">Mes exemplaires <span>${n}</span></h3><ul class="fc-copies">${copies
+        .map((x) => {
+          const where =
+            state.binders.find((b) => b.id === x.binder)?.name ||
+            "Cartes à ranger";
+          const version =
+            x.variant && x.variant !== "non précisée"
+              ? x.variant
+              : "Version non précisée";
+          return `<li class="fc-copy"><div class="fc-copy-text"><b>${esc(version)}</b><small>${esc(where)}</small>${copyFacts(x.details)}</div><span class="fc-qty">×${x.qty}</span><button class="fc-minus" type="button" data-minus="${esc(x.id)}" aria-label="Retirer un exemplaire (${esc(version)}, ${esc(where)})">−</button></li>`;
+        })
+        .join("")}</ul>`
+    : "";
+  box.querySelectorAll("[data-minus]").forEach(
+    (b) =>
+      (b.onclick = async () => {
+        if (await removeCopyFromDetail(c, b.dataset.minus))
+          toast("Un exemplaire a été retiré de ta collection.");
+      }),
+  );
 }
 
 function detailFacts(card, details = {}) {
@@ -219,7 +222,7 @@ function priceBlock(card) {
       ? Math.round(((price.avg7 - price.avg30) / price.avg30) * 100)
       : null;
   const date = /^(\d{4})-(\d{2})-(\d{2})/.exec(price.updated || "");
-  return `<div class="detail-price-main"><small>Tendance Cardmarket</small><strong>${main ? euros.format(main) : "—"}</strong>${
+  return `<div class="detail-price-main"><small>Cote Cardmarket</small><strong>${main ? euros.format(main) : "—"}</strong>${
     trend !== null && Math.abs(trend) >= 1
       ? `<span class="price-change ${trend > 0 ? "up" : "down"}">${trend > 0 ? "▲ +" : "▼ −"}${Math.abs(trend)} % sur 7 j</span>`
       : ""
@@ -272,11 +275,15 @@ function priceCurve(price) {
   }</div><svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(points.map(([label, value]) => `${label} : ${euros.format(value)}`).join(", "))}"><defs><linearGradient id="price-curve-line" x1="0" x2="1"><stop offset="0" stop-color="#4fb4ff"/><stop offset="1" stop-color="#3ff0a8"/></linearGradient><linearGradient id="price-curve-area" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#3ff0a8" stop-opacity=".28"/><stop offset="1" stop-color="#3ff0a8" stop-opacity="0"/></linearGradient></defs><line class="price-curve-base" x1="0" x2="${w}" y1="${h - bottom}" y2="${h - bottom}"/><path class="price-curve-area" d="${area}"/><path class="price-curve-line" d="${line}"/>${points
     .map(
       ([label, value], i) =>
-        `<circle class="price-curve-dot${i === points.length - 1 ? " now" : ""}" cx="${x(i).toFixed(1)}" cy="${y(value).toFixed(1)}" r="4.5"/><text class="price-curve-value" x="${x(i).toFixed(1)}" y="${(y(value) - 10).toFixed(1)}">${euros.format(value)}</text><text class="price-curve-label" x="${x(i).toFixed(1)}" y="${h - 8}">${label}</text>`,
+        `<circle class="price-curve-dot${i === points.length - 1 ? " now" : ""}" cx="${x(i).toFixed(1)}" cy="${y(value).toFixed(1)}" r="4.5"/>${
+          // Valeurs écrites au premier et au dernier point seulement : au
+          // milieu, elles se cognaient à la courbe (les moyennes sont dessous).
+          i === 0 || i === points.length - 1
+            ? `<text class="price-curve-value${i ? " end" : " start"}" x="${x(i).toFixed(1)}" y="${(y(value) - 10).toFixed(1)}">${euros.format(value)}</text>`
+            : ""
+        }<text class="price-curve-label" x="${x(i).toFixed(1)}" y="${h - 8}">${label}</text>`,
     )
-    .join(
-      "",
-    )}</svg><p class="price-curve-note">Moyennes des ventes Cardmarket.</p></div>`;
+    .join("")}</svg></div>`;
 }
 
 // Liens de vente (nouvel onglet) : page exacte de la version sur Cardmarket,
@@ -329,19 +336,5 @@ function marketLinks(card) {
       ([key, url, label, brand]) =>
         `<a class="market-link ${key}" href="${esc(url)}" target="_blank" rel="noopener noreferrer" aria-label="${label} (nouvel onglet)">${brand}<svg class="market-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>`,
     )
-    .join(
-      "",
-    )}</div>${card.cm ? '<p class="market-links-note">Cardmarket demande d’être connecté à ton compte.</p>' : ""}</nav>`;
-}
-
-// Petit rappel dans l'encadré des prix : combien d'exemplaires on possède.
-function ownedMini(id) {
-  const n = owned(id);
-  return n ? `✓ ${n} possédée${n > 1 ? "s" : ""}` : "";
-}
-// Met à jour le rappel et le bouton « Retirer » (cachés sans exemplaire).
-function drawOwnedMini(id) {
-  if (!$("#owned-mini")) return;
-  $("#owned-mini").innerHTML = ownedMini(id);
-  $("#owned-box").hidden = !owned(id);
+    .join("")}</div></nav>`;
 }

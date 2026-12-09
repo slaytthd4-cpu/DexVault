@@ -16,7 +16,7 @@ function openFriend(id) {
 }
 
 async function friendCollectionView() {
-  if (!currentFriend) return go("Compte");
+  if (!currentFriend) return friendsView();
   const main = $("#main");
   const friend = currentFriend;
   if (!friend.data) {
@@ -30,7 +30,9 @@ async function friendCollectionView() {
       const result = await response.json().catch(() => ({}));
       if (!response.ok)
         throw Object.assign(
-          Error(result.error || "La collection de ton ami est indisponible."),
+          Error(
+            result.error || "Sa collection est momentanément indisponible.",
+          ),
           { status: response.status },
         );
       friend.data = result;
@@ -69,27 +71,21 @@ function drawFriendUnavailable(id, error) {
       <h2>${locked ? "Collection privée" : "Collection indisponible"}</h2>
       <p>${
         locked
-          ? `${esc(p.displayName)} n’a pas encore ouvert sa collection à ses amis.`
+          ? `${esc(p.displayName)} n’a pas encore ouvert sa collection.`
           : esc(error.message)
       }</p>
       ${
         locked
-          ? `<ol class="friend-lock-steps">
-        <li>Ouvrir DexVault, onglet <b>Compte</b></li>
-        <li>Toucher l’engrenage <b>⚙</b></li>
-        <li><b>Qui peut voir ma collection ?</b> → <b>Mes amis</b></li>
-      </ol>
-      <button type="button" class="primary" id="friend-nudge">Lui demander d’ouvrir sa collection</button>
-      <p class="note">Il ne voit pas que tu as essayé : le message part seulement si tu l’envoies.</p>`
+          ? `<button type="button" class="primary" id="friend-nudge">Lui demander d’ouvrir sa collection</button>`
           : ""
       }
     </div>
   </section>`;
-  $("#back").onclick = () => go("Compte");
+  $("#back").onclick = () => friendsView();
   if ($("#friend-nudge"))
     $("#friend-nudge").onclick = () => {
-      const text = `Salut ${p.displayName} ! Ouvre ta collection DexVault à tes amis pour que je puisse la voir : Compte → ⚙ → « Qui peut voir ma collection ? » → « Mes amis ».`;
-      shareText(text, "Message copié : envoie-le à ton ami.");
+      const text = `Salut ${p.displayName} ! Tu peux ouvrir ta collection DexVault à tes abonnés pour que je puisse la voir ? 😊`;
+      shareText(text, "Message copié.");
     };
 }
 
@@ -179,9 +175,8 @@ function drawFriendCollection() {
       )
       .join("")}</div>
     <div id="friend-tab" role="tabpanel"></div>
-    <p class="note friend-readonly">Collection de ${esc(p.displayName)} en lecture seule. Tu ne vois ni ses prix d’achat, ni ses notes.</p>
   </section>`;
-  $("#back").onclick = () => go("Compte");
+  $("#back").onclick = () => friendsView();
   $("#main")
     .querySelectorAll("[data-friend-tab]")
     .forEach(

@@ -25,6 +25,8 @@ const Scanner = {
     this.lastShown = { id: null, at: 0 };
     this.build();
     this.dialog.showModal();
+    // Le focus va sur le scanner lui-même : pas d'anneau autour de ✕.
+    this.dialog.focus({ preventScroll: true });
     this.setHint("Ouverture de la caméra…");
     try {
       if (!(await this.startCamera())) return;
@@ -54,6 +56,7 @@ const Scanner = {
     if (this.dialog) return;
     const dialog = document.createElement("dialog");
     dialog.id = "scanner";
+    dialog.tabIndex = -1;
     dialog.setAttribute("aria-label", "Scanner une carte");
     dialog.innerHTML = `
       <video id="scanner-video" playsinline muted autoplay></video>
@@ -427,7 +430,6 @@ const Scanner = {
     const sheet = $("#scanner-sheet");
     sheet.hidden = false;
     sheet.innerHTML = `<h2>Laquelle est-ce ?</h2>
-      <p class="note">Plusieurs cartes sont possibles. Vérifie le numéro et l’extension :</p>
       <div class="scanner-choices">${cards
         .map(
           (c) =>

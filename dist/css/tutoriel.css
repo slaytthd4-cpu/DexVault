@@ -29,7 +29,7 @@
   50% {
     box-shadow:
       0 0 0 3px var(--ds-brand-green),
-      0 0 30px 8px #39ed9866,
+      0 0 30px 8px #ffffff66,
       0 0 0 200vmax #0a1629a6;
   }
 }
@@ -107,7 +107,7 @@
   height: 52px;
   margin: 0 auto 8px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #168dff26, #39ed9833);
+  background: linear-gradient(135deg, #168dff26, #ffffff33);
   font-size: 26px;
   line-height: 1;
 }

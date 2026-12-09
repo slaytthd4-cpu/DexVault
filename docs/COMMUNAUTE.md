@@ -4,6 +4,34 @@ Fiche de cadrage demandée par le propriétaire le 4 décembre 2026. Inspiration
 
 **Règle du chantier :** tout est d'abord construit et essayé **hors ligne**, sur l'aperçu local (`npm run dev`, faux comptes éphémères, aucune donnée réelle). Rien n'est publié et aucune migration n'est appliquée sur la base d'alwaysdata sans l'accord du propriétaire. On avance **une brique à la fois**, dans l'ordre ci-dessous.
 
+## Écrans de l'Espace Commu (maquette, 8 décembre 2026)
+
+Tous les écrans de l'Espace Commu suivent la Maquette DexVault : décor Jardin
+(jour/nuit), décor choisi par le joueur sur son profil, tuiles et volets en
+verre (`dist/css/commu.css`, outils communs dans `dist/js/core/commu.js`).
+
+- Barre du bas : Fil · Marché · ＋ Publier · Messages · Profil. Barre du haut :
+  logo + titre ; « ‹ » + titre sur les pages intérieures (Explorer, profil d'un
+  autre joueur, Demandes, Abonnés, Modération) ; loupe sur le Fil (Explorer) ;
+  ☰ Paramètres sur son propre profil.
+- Fil : pastilles « Pour toi / Authentification de cartes / Échanges » (plus de
+  sous-onglets Abonnements/Amis ni de Quêtes). Authentification, Échanges et
+  Marché sont des pages « Bientôt » tant que le serveur ne les gère pas.
+- Publications façon Instagram : ♡ 💬 ➤, « N j'aime », « Voir les N
+  commentaires » ; ⋯ ouvre un volet (Retirer / Suivre, Signaler, Bloquer).
+- Messages : recherche + crayon « Nouveau message », pastilles Tous / Non lus,
+  ligne « Demandes de message » ; conversation avec barre ‹ nom ⋯ et bulles ;
+  tous les choix (signaler, bloquer, supprimer, « Qui peut m'écrire ? ») en
+  volets.
+- Profil : avatar, Abonnés / Abonnements, bio, chiffres de la collection,
+  onglets Posts · Vitrine (présentoir, 4 cartes : limite de la base) · Souhaits ·
+  Classeurs. ☰ Paramètres : visibilité, mode nuit, messages, partage des
+  doubles, abonnés, comptes bloqués, modération, premier lancement, retour à
+  l'accueil, déconnexion.
+- « Amis » n'apparaît plus : on parle d'abonnés. Côté serveur, « Vous vous
+  suivez » correspond encore aux amitiés acceptées (`are_friends`) ; le passage
+  aux abonnements réciproques demandera une migration de la base.
+
 ## Ce qui existe déjà (à conserver)
 
 Profil (@pseudo, avatar), amis (demandes, invitation par lien, blocage), notifications sur le téléphone, collection d'un ami en lecture seule (seulement s'il l'a ouverte), badges. L'onglet Échanges a été retiré à la demande du propriétaire en novembre 2026 ; il revient dans la Communauté (décision du 4 décembre, plus bas).
@@ -255,7 +283,7 @@ Demandée par le propriétaire le 4 décembre 2026, avec une capture de PokéIte
 ### Ce que l’on verra
 
 - Dans le **Fil** de la Communauté, **Pour toi** montre les publications des joueurs auxquelles tu as accès. **Abonnements** rassemble les publications de tes amis et des joueurs que tu suis, une seule fois si une personne est dans les deux groupes. **Amis** garde le fil actuel, avec ses cartes ajoutées, badges, extensions complétées, réactions et « Coucou ! ». Les nouveautés automatiques restent dans **Amis**, y compris quand elles concernent un joueur suivi. Les notifications « Coucou ! » y conduisent directement.
-- **Publier**, dans la Communauté, ouvre une fenêtre pour écrire un texte, montrer une trouvaille avec **Ma prise** et joindre des cartes du catalogue ou des photos de cartes, raconter une **ouverture de booster** en choisissant la carte à mettre en avant, ou créer un **sondage**. Un appui sur une carte ouvre sa fiche. **+ Souhaits** utilise le parcours habituel d’ajout à tes listes.
+- **Publier**, dans la Communauté, ouvre une fenêtre en verre (`openPostComposer`, styles dans `dist/css/publier.css`) : en haut « Publier » et un bouton rond (✕, ou ‹ pour revenir à la carte quand on vient de sa fiche) ; une tuile avec l’auteur, le texte et trois boutons **Photos** (2 au plus, sélecteur de fichiers caché), **Cartes** (4 cartes du catalogue au plus, recherche en petite grille, vignettes avec une croix rouge) et **Sondage** (question = le texte, 2 à 4 choix) ; chaque pièce jointe a sa tuile avec une croix pour la retirer ; le bouton rouge **Publier** reste visible en bas. La fenêtre envoie `poll` quand le sondage est ouvert, sinon `text` : « Ma prise » et « Ouverture de booster » ne se créent plus (les anciens posts de ce type s’affichent toujours). Un appui sur une carte ouvre sa fiche. **+ Souhaits** utilise le parcours habituel d’ajout à tes listes.
 - Sous une publication, **J’aime** s’active ou se retire, **Répondre** ouvre les réponses au même endroit et **Partager** copie ou partage un lien DexVault vers la publication. Le lien garde les mêmes droits d’accès que le fil et son aperçu ne dévoile aucun contenu à un visiteur. Un **#hashtag** ouvre un filtre qui affiche les publications visibles portant ce mot-clé.
 - Le nom et l’avatar mènent au profil existant lorsque son réglage le permet. Le bouton **Suivre** réutilise les abonnements déjà enregistrés. La liste **Publications** du profil, dans l’appli connectée, applique les mêmes droits que le fil. L’auteur peut retirer sa propre publication ou sa propre réponse.
 - Le menu **⋯** donne accès à **Signaler** et **Bloquer** sur chaque publication et réponse. Dans ce menu, un appui ouvre le choix du motif ou bloque le joueur. Le menu du profil permet déjà de bloquer. Il proposera aussi de signaler le profil. Les signalements arrivent dans **Mon compte → Modération**, avec le motif et une copie du contenu. L’e-mail de signalement reprend le fonctionnement actuel. Les nouveautés du fil Amis et les messages gardent leurs actions de modération.
@@ -295,3 +323,9 @@ Demandée par le propriétaire le 4 décembre 2026, avec une capture de PokéIte
 - Les résultats et les tendances suivent les droits existants sur les profils et les publications, y compris les blocages, suspensions, masquages et l’accès aux comptes de test. Le menu « ⋯ » reprend Signaler et Bloquer sur les prises et les profils. Les doubles n’indiquent ni quantité, ni valeur, ni contenu du reste de la collection.
 - Migration **019** pour le choix de partager les doubles et les fonctions de lecture en PostgreSQL. Réutiliser les contrôles de visibilité de la migration 018 et les protections du serveur. L’aperçu local utilise des comptes fictifs. Ajouter `scripts/test-explorer.cjs` à `npm test`, passer Prettier et vérifier les deux thèmes sur téléphone.
 - Demander l’accord avant la fusion, l’application de 019 et la publication, dans cet ordre. Avant l’ouverture à tous, ajouter les détails d’Explorer et du partage des doubles à la politique de confidentialité.
+
+## Notifications (cloche)
+
+Depuis le 8 décembre 2026 (demande d'Evan) : une cloche à côté du bouton des messages, en haut de l'écran sur téléphone, et « Notifications » dans le menu sur ordinateur, dans les deux espaces (`core/notifications.js`). La page liste les 60 dernières notifications des 30 derniers jours, groupées en « Nouveau », « Cette semaine » et « Plus ancien » : quelqu'un a aimé ou commenté une de mes publications, s'est abonné à moi, ou m'a mentionné (`@pseudo`). Toucher une notification ouvre la publication, ou le profil pour un abonné. Une pastille rouge compte les nouveautés depuis la dernière ouverture de la page ; l'ouvrir les marque comme vues.
+
+Rien n'est stocké à part : `myvault.my_notifications` (migration 023) relit les j'aime (qui ont désormais une date, `post_likes.created_at`), les réponses, les abonnements et les publications, avec les mêmes règles que le reste (blocages, suspensions, contenus masqués, comptes d'essai). La date de dernière visite est `profiles.notifications_seen_at`, modifiable seulement par le joueur lui-même (RLS). Routes : `GET /api/community/notifications` et `POST /api/community/notifications/vues`. Test : `scripts/test-notifications.cjs`.

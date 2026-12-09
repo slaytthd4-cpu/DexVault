@@ -86,7 +86,7 @@ function renderValueHistory(section) {
 function drawValueHistory(section, data) {
   const all = data.points;
   if (!all.length) {
-    section.innerHTML = `<div class="history-card"><h2>Évolution de la valeur</h2><p class="note">Ajoute des cartes à ta collection : leur valeur sera enregistrée chaque jour et tu verras ici son évolution.</p></div>`;
+    section.innerHTML = "";
     return;
   }
   const points = pointsInPeriod(all, historyPeriod, data.today);
@@ -116,7 +116,6 @@ function drawValueHistory(section, data) {
         ? `<p class="history-start">L’historique commence le ${historyLongDay.format(since)}. Reviens demain : un point est ajouté chaque jour et la courbe se dessinera.</p>`
         : `<div class="history-chart" id="history-chart"></div>`
     }
-    <p class="note">Un point par jour, avec la cote Cardmarket du jour (toutes langues). La courbe bouge avec les cotes, et aussi quand tu ajoutes ou retires des cartes.</p>
     <details class="history-table"><summary>Voir le détail jour par jour</summary>
       <table><thead><tr><th scope="col">Jour</th><th scope="col">Valeur</th><th scope="col">Cartes</th></tr></thead><tbody>${[
         ...points,

@@ -16,12 +16,6 @@ function countsBySet() {
   }
   return counts;
 }
-function collectionCountLabel(id) {
-  const quantity = owned(id);
-  return quantity
-    ? `Mes exemplaires · ${quantity}`
-    : "Pas encore dans ta collection";
-}
 function addInventoryCopy(c, variant, quantity = 1, details) {
   const record =
     !details &&
@@ -137,35 +131,12 @@ function copyFacts(details) {
     ? `<dl class="copy-facts">${rows.map(([label, value]) => `<div><dt>${label}</dt><dd>${esc(value)}</dd></div>`).join("")}</dl>`
     : "";
 }
-function drawCopies(c) {
-  const copies = state.cards.filter((x) => x.cardId === c.id);
-  $("#copies").innerHTML = copies.length
-    ? copies
-        .map((x) => {
-          const binder =
-            state.binders.find((b) => b.id === x.binder)?.name ||
-            "Cartes à ranger";
-          const facts = copyFacts(x.details);
-          return `<article class="copy-card"><div class="copy-head"><span class="copy-variant">${esc(x.variant && x.variant !== "non précisée" ? x.variant : "Version non précisée")}</span><span class="copy-qty">×${x.qty}</span><button class="copy-remove" type="button" data-minus="${esc(x.id)}" aria-label="Retirer un exemplaire">−</button></div><p class="copy-binder">${esc(binder)}</p>${facts}</article>`;
-        })
-        .join("")
-    : "";
-  document
-    .querySelectorAll("[data-minus]")
-    .forEach(
-      (b) => (b.onclick = () => removeCopyFromDetail(c, b.dataset.minus)),
-    );
-}
-// Retire un exemplaire depuis la fiche (bouton − d'un exemplaire ou
-// « Retirer » sous le nombre possédé), puis rafraîchit la fiche et la page.
+// Retire un exemplaire depuis la fiche (bouton − d'un exemplaire), puis
+// rafraîchit la fiche et la page.
 async function removeCopyFromDetail(c, recordId) {
   const ok = await removeOneCopy(recordId);
   if (!ok) return false;
-  if ($("#owncount") && activeCard === c.id) {
-    $("#owncount").textContent = collectionCountLabel(c.id);
-    drawOwnedMini(c.id);
-    drawCopies(c);
-  }
+  if ($("#fc-actions") && activeCard === c.id) drawDetailCollection(c);
   // Comme pour l'ajout : grille redessinée sur place, autres pages
   // (classeur ouvert, accueil…) rafraîchies tout de suite.
   if (["Extension", "Catalogue", "Mes cartes"].includes(page) && $("#cardgrid"))
@@ -173,7 +144,7 @@ async function removeCopyFromDetail(c, recordId) {
   else render();
   return true;
 }
-// Page Statistiques : la valeur et sa courbe d'abord, puis les chiffres clés,
+// Page Statistiques (maquette) : les chiffres clés, la valeur et sa courbe,
 // les cartes les plus chères et une seule liste « Mes extensions »
 // (progression et valeur ensemble).
 function stats() {
@@ -182,29 +153,23 @@ function stats() {
     state.cards.filter((c) => c.cardId).map((c) => c.cardId),
   );
   const total = state.cards.reduce((n, c) => n + Number(c.qty || 1), 0);
-  $("#main").innerHTML =
-    `<section class="collection-value" id="collection-value" aria-live="polite"></section>
+  $("#main").innerHTML = `<div class="statgrid stats-key">${[
+    [total, total > 1 ? "Exemplaires" : "Exemplaire"],
+    [known.size, "Cartes différentes"],
+    [counts.size, counts.size > 1 ? "Extensions" : "Extension"],
+    [state.binders.length, state.binders.length > 1 ? "Classeurs" : "Classeur"],
+  ]
+    .map(([n, t]) => `<div class="stat"><b>${n}</b><small>${t}</small></div>`)
+    .join("")}</div>
+    <section class="collection-value" id="collection-value" aria-live="polite"></section>
     <section class="value-history" id="value-history"></section>
-    <div class="statgrid stats-key">${[
-      [total, total > 1 ? "Exemplaires" : "Exemplaire"],
-      [known.size, "Cartes différentes"],
-      [counts.size, counts.size > 1 ? "Extensions" : "Extension"],
-      [
-        state.binders.length,
-        state.binders.length > 1 ? "Classeurs" : "Classeur",
-      ],
-    ]
-      .map(([n, t]) => `<div class="stat"><b>${n}</b><small>${t}</small></div>`)
-      .join("")}</div>
     <button type="button" class="doubles-link" id="doubles-link" hidden></button>
     <section id="value-top"></section>
-    <section id="stats-sets"></section>
-    <div id="stats-notes"></div>`;
+    <section id="stats-sets"></section>`;
   drawStatsSets($("#stats-sets"), null);
   renderCollectionValue($("#collection-value"), {
     top: $("#value-top"),
     sets: $("#stats-sets"),
-    notes: $("#stats-notes"),
   });
   renderValueHistory($("#value-history"));
   showDoublesLink($("#doubles-link"));
@@ -229,8 +194,7 @@ function drawStatsSets(host, valueBySet) {
         b.have / (b.set.available || 1) - a.have / (a.set.available || 1),
     );
   if (!rows.length) {
-    host.innerHTML =
-      '<h3>Mes extensions</h3><div class="empty">Ajoute tes premières cartes depuis le catalogue.</div>';
+    host.innerHTML = "";
     return;
   }
   const open = host.dataset.open === "1";
@@ -265,6 +229,6 @@ function showDoublesLink(button) {
   const { extra } = doublesSummary();
   if (!button || !extra) return;
   button.hidden = false;
-  button.innerHTML = `<span class="doubles-link-icon" aria-hidden="true">⇄</span><span><b>Mes doubles</b><small>${extra} carte${extra > 1 ? "s" : ""} en trop à vendre ou échanger</small></span><i aria-hidden="true">›</i>`;
+  button.innerHTML = `<span class="doubles-link-icon" aria-hidden="true">⇄</span><span><b>Mes doubles</b></span><em>${extra} en trop</em><i aria-hidden="true">›</i>`;
   button.onclick = () => go("Doubles");
 }

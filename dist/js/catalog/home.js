@@ -45,12 +45,9 @@ function home() {
       )
       .join(
         "",
-      )}</div><div class="sectionhead"><h2>Collection</h2><button class="browse-sets" id="browsesets">Parcourir les séries →</button></div>${choiceButtons("Présentation des séries", ["Liste", "Grille"], mode, "data-mode")}<div class="search"><input id="setsearch" placeholder="Rechercher une extension" aria-label="Rechercher une extension"></div><div id="groups">${ready ? "" : loading("rows")}</div><p class="note">Catalogue TCGdex · Scans Pokécardex vérifiés pour les visuels complétés, images TCGdex en complément. Certaines images peuvent être indisponibles.</p>`;
+      )}</div><div class="sectionhead"><h2>Collection</h2><button class="browse-sets" id="browsesets">Parcourir les séries →</button></div>${choiceButtons("Présentation des séries", ["Liste", "Grille"], mode, "data-mode")}<div class="search"><input id="setsearch" placeholder="Rechercher une extension" aria-label="Rechercher une extension"></div><div id="groups">${ready ? "" : loading("rows")}</div>`;
   $("#browsesets").onclick = () => openCatalog();
-  if (ready) {
-    drawHomeHero($("#home-hero"));
-    drawBadgeNudge($("#home-hero"));
-  }
+  if (ready) drawHomeHero($("#home-hero"));
   $("#globalsearch").onsubmit = (e) => {
     e.preventDefault();
     openCatalog($("#cardsearch").value);
@@ -131,13 +128,33 @@ function drawGroups(q) {
     .forEach((b) => (b.onclick = () => openSet(b.dataset.set)));
 }
 
+// Tuiles « Ta meilleure extension » et « Mes doubles », au même format que
+// les raccourcis Mes cartes / Statistiques / Illustrateurs.
+function homeDuoTiles(best) {
+  const { extra } = doublesSummary();
+  const tiles = [];
+  if (best) {
+    const percent = Math.floor(best.ratio * 100);
+    tiles.push(
+      `<button type="button" class="duo-tile" data-duo="best" data-set="${esc(best.set.id)}" aria-label="Ta meilleure extension : ${esc(best.set.name)}, ${percent} %"><span class="duo-art">${setLogo(best.set)}</span><span class="tile-name">Meilleure extension</span><span class="duo-sub">${best.have} / ${best.set.available} · ${percent} %</span><span class="duo-bar"><i style="width:${Math.min(100, best.ratio * 100)}%"></i></span></button>`,
+    );
+  }
+  if (extra) {
+    tiles.push(
+      `<button type="button" class="duo-tile" data-duo="doubles" aria-label="Mes doubles : ${extra} en trop"><svg class="tile-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h14l-3.5-3.5"/><path d="M20 16H6l3.5 3.5"/></svg><span class="tile-name">Mes doubles</span><span class="duo-sub">${extra} en trop</span></button>`,
+    );
+  }
+  return tiles.length
+    ? `<div class="home-image-tiles home-duo${tiles.length === 1 ? " single" : ""}">${tiles.join("")}</div>`
+    : "";
+}
+
 // Haut de l'accueil : la collection en bref, les dernières cartes ajoutées et
 // l'extension la plus avancée.
 function drawHomeHero(section) {
   const copies = state.cards.reduce((n, r) => n + Number(r.qty || 1), 0);
   if (!copies) {
-    section.innerHTML = `<div class="hero-welcome"><strong>Bienvenue sur DexVault</strong><p>Ajoute tes premières cartes depuis le catalogue : ta collection, sa valeur et tes progrès s'afficheront ici.</p><button class="primary" id="hero-start" type="button">Parcourir les séries</button></div>`;
-    $("#hero-start").onclick = () => openCatalog();
+    section.innerHTML = "";
     return;
   }
   const counts = countsBySet();
@@ -174,17 +191,10 @@ function drawHomeHero(section) {
             .join("")}</div></div>`
         : ""
     }
-    ${
-      best
-        ? `<button class="hero-best" type="button" data-set="${esc(best.set.id)}">${setLogo(best.set)}<span class="hero-best-text"><small>Ta meilleure extension</small><strong>${esc(best.set.name)}</strong><span class="hero-best-count">${best.have} / ${best.set.available} · ${Math.floor(best.ratio * 100)} %</span><span class="bar"><i style="width:${Math.min(100, best.ratio * 100)}%"></i></span></span></button>`
-        : ""
-    }`;
+    ${homeDuoTiles(best)}`;
   $("#hero-stats").onclick = () => go("Statistiques");
-  section.insertAdjacentHTML(
-    "beforeend",
-    '<button type="button" class="doubles-link" id="hero-doubles" hidden></button>',
-  );
-  showDoublesLink($("#hero-doubles"));
+  const doublesTile = section.querySelector("[data-duo='doubles']");
+  if (doublesTile) doublesTile.onclick = () => go("Doubles");
   section
     .querySelectorAll("[data-hero-card]")
     .forEach(
@@ -192,7 +202,7 @@ function drawHomeHero(section) {
         (b.onclick = () =>
           cardDetail(b.dataset.heroCard, recent, "Collection")),
     );
-  const bestButton = section.querySelector(".hero-best");
+  const bestButton = section.querySelector("[data-duo='best']");
   if (bestButton) bestButton.onclick = () => openSet(bestButton.dataset.set);
   loadMarketPrices(
     state.cards.filter((r) => r.cardId).map((r) => r.cardId),

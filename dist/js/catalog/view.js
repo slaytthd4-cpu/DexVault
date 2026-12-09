@@ -24,18 +24,32 @@ function seriesRows(text) {
   const found = catalog.sets.filter((set) =>
     norm(seriesKeywords(set)).includes(search),
   );
-  $("#resultcount").textContent =
-    found.length + (found.length > 1 ? " séries" : " série");
-  $("#cardgrid").innerHTML =
-    found
-      .map(
-        (
-          set,
-        ) => `<button type="button" class="series-row" data-series="${esc(set.id)}">
-    ${setLogo(set)}<span class="series-identity"><strong>${esc(set.name)}</strong><small>${esc(set.serie?.name || "Pokémon")}</small></span>
-    <span class="series-code">${esc(setLogos[set.id] || set.id.toUpperCase())}</span><span aria-hidden="true">›</span></button>`,
-      )
-      .join("") || '<div class="empty">Aucune série trouvée.</div>';
+  // Maquette : une tuile de verre par ère, chaque extension avec sa
+  // progression (cartes possédées / cartes de la série).
+  $("#resultcount").textContent = "";
+  const counts = countsBySet();
+  const eras = [];
+  for (const set of found) {
+    const era = set.serie?.name || "Pokémon";
+    if (eras.at(-1)?.name !== era) eras.push({ name: era, sets: [] });
+    eras.at(-1).sets.push(set);
+  }
+  $("#cardgrid").innerHTML = eras.length
+    ? eras
+        .map(
+          (era) =>
+            `<section class="series-era"><h2>${esc(era.name)}</h2>${era.sets
+              .map((set) => {
+                const total = set.available || 0,
+                  have = counts.get(set.id) || 0;
+                return `<button type="button" class="series-row" data-series="${esc(set.id)}">
+    ${setLogo(set)}<span class="series-identity"><span class="series-line"><strong>${esc(set.name)}</strong><small>${have} / ${total}</small></span><span class="series-bar" aria-hidden="true"><i style="width:${total ? Math.min(100, (have * 100) / total) : 0}%"></i></span></span><span aria-hidden="true">›</span></button>`;
+              })
+              .join("")}</section>`,
+        )
+        .join("") +
+      '<p class="series-credits">Catalogue TCGdex · scans Pokécardex</p>'
+    : '<div class="empty">Aucune série trouvée.</div>';
   $("#cardgrid")
     .querySelectorAll("[data-series]")
     .forEach(
@@ -60,10 +74,13 @@ function catalogView() {
     ? "Rechercher une série"
     : "Rechercher par nom ou numéro";
   const search = `<div class="search"><input type="search" id="catalogquery" aria-label="${searchLabel}" placeholder="${series ? "Nom de la série" : "Nom ou numéro"}…" value="${esc(query)}"></div>`;
-  $("#main").innerHTML =
-    `<div class="catalog-selection-tools"><button class="back" id="back">← ${page === "Illustrateur" ? "Retour aux illustrateurs" : s && setReturn?.page === "Catalogue" ? "Retour au catalogue" : context?.key === "inventory" ? "Retour au classeur" : context ? "Retour" : catalogHome === "Scan" ? "Retour au scanner" : "Retour à l’accueil"}</button>
-      <button type="button" class="bulk-mode-button" id="bulk-mode" ${isBulkSelection() ? 'aria-label="Annuler la sélection"' : ""}>${isBulkSelection() ? "Annuler" : "Ajout multiple"}</button></div>
+  $("#main").innerHTML = `<div class="catalog-selection-tools">${
+    isBulkSelection()
+      ? '<button type="button" class="bulk-mode-button bulk-cancel" id="bulk-mode" aria-label="Annuler la sélection"><span aria-hidden="true">✕</span> Annuler</button>'
+      : `<button class="back" id="back" aria-label="${page === "Illustrateur" ? "Retour aux illustrateurs" : s && setReturn?.page === "Catalogue" ? "Retour au catalogue" : context?.key === "inventory" ? "Retour au classeur" : context ? "Retour" : catalogHome === "Scan" ? "Retour au scanner" : "Retour à l’accueil"}"><span aria-hidden="true">‹</span> Retour</button><button type="button" class="bulk-mode-button" id="bulk-mode">Ajout multiple</button>`
+  }</div>
     ${s ? `<div id="setprogress" data-revision="${CollectionSync.revision}">${seriesOverview(s)}</div>` : ""}
+    ${page === "Illustrateur" ? `<div id="illustratorprogress" data-revision="${CollectionSync.revision}">${illustratorOverview()}</div>` : ""}
     ${context && !isBulkSelection() ? `<p class="selectionnotice">Ajouter à <strong>${esc(context.name)}</strong></p>` : ""}
     ${page === "Catalogue" ? choiceButtons("Parcourir le catalogue français", ["Cartes", "Séries"], catalogTab, "data-catalog-tab") : ""}
     ${
@@ -77,7 +94,7 @@ function catalogView() {
     }
     ${series ? "" : choiceButtons("Présentation des cartes", cardLayouts, cardLayout, "data-layout")}
     <p class="note result-total" id="resultcount" aria-live="polite"></p><div id="cardgrid" class="${series ? "series-directory" : "cardgrid"}">${ready ? "" : loading()}</div><div id="more"></div>
-    ${isBulkSelection() ? `<div class="bulk-bar"><div class="bulk-summary"><strong>${esc(bulkTarget.name)}</strong><span id="bulkcount" role="status"></span></div><button id="bulkclear">Tout désélectionner</button><button class="primary" id="bulkconfirm">${{ "binder-slot": "Ajouter au classeur", wishes: "Ajouter aux souhaits", inventory: "Ajouter à l’inventaire" }[bulkTarget.key]}</button></div>` : ""}${page === "Mes cartes" ? '<div id="legacy"></div>' : ""}`;
+    ${isBulkSelection() ? bulkBar() : ""}${page === "Mes cartes" ? '<div id="legacy"></div>' : ""}`;
   $("#bulk-mode").onclick = isBulkSelection()
     ? finishBulkSelection
     : startBulkSelection;
@@ -106,37 +123,38 @@ function catalogView() {
         drawCards();
       }),
   );
-  $("#back").onclick = () => {
-    if (page === "Illustrateur") return closeIllustrator();
-    if (s && setReturn) {
-      const previous = setReturn;
-      setReturn = null;
-      if (previous.page !== "Catalogue") setBulkTarget(null);
-      page = previous.page;
-      query = previous.query;
-      filter = previous.filter;
-      catalogTab = previous.tab;
-      currentSet = "";
-      limit = 60;
-      render();
-      window.scrollTo(0, previous.scroll);
-      return;
-    }
-    setBulkTarget(null);
-    if (context) {
-      const ctx = context;
-      if (ctx.key === "binder-slot" || ctx.key === "inventory") {
-        context = null;
-        page = "Classeur";
+  if ($("#back"))
+    $("#back").onclick = () => {
+      if (page === "Illustrateur") return closeIllustrator();
+      if (s && setReturn) {
+        const previous = setReturn;
+        setReturn = null;
+        if (previous.page !== "Catalogue") setBulkTarget(null);
+        page = previous.page;
+        query = previous.query;
+        filter = previous.filter;
+        catalogTab = previous.tab;
+        currentSet = "";
+        limit = 60;
         render();
+        window.scrollTo(0, previous.scroll);
         return;
       }
-      context = null;
-      page = ctx.key === "binders" ? "Classeurs" : "Souhaits";
-      render();
-      openList(ctx.key, ctx.id);
-    } else go(catalogHome);
-  };
+      setBulkTarget(null);
+      if (context) {
+        const ctx = context;
+        if (ctx.key === "binder-slot" || ctx.key === "inventory") {
+          context = null;
+          page = "Classeur";
+          render();
+          return;
+        }
+        context = null;
+        page = ctx.key === "binders" ? "Classeurs" : "Souhaits";
+        render();
+        openList(ctx.key, ctx.id);
+      } else go(catalogHome);
+    };
   $("#catalogquery").oninput = (e) => {
     query = e.target.value;
     limit = 60;
@@ -151,13 +169,7 @@ function catalogView() {
     },
     filterPreferenceKey(page, context),
   );
-  if (isBulkSelection()) {
-    $("#bulkclear").onclick = () => {
-      selectedCards.clear();
-      updateBulkSelection();
-    };
-    $("#bulkconfirm").onclick = confirmBulkSelection;
-  }
+  if (isBulkSelection()) bindBulkBar();
   if (ready) drawCards();
   if (isBulkSelection() && (!ready || series)) updateBulkSelection();
   if ($("#retry")) $("#retry").onclick = loadCatalog;
@@ -173,6 +185,14 @@ function drawCards() {
   const search = cardSearch(query);
   const holdings = playerHoldings();
   const { own, wishes } = holdings;
+  const artistProgress = $("#illustratorprogress");
+  if (
+    artistProgress &&
+    Number(artistProgress.dataset.revision) !== CollectionSync.revision
+  ) {
+    artistProgress.innerHTML = illustratorOverview();
+    artistProgress.dataset.revision = String(CollectionSync.revision);
+  }
   const progress = $("#setprogress");
   if (
     progress &&

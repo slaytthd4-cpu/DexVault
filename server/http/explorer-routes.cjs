@@ -16,6 +16,10 @@ function explorerRoutes(db, auth, session, { testers = null } = {}) {
     await auth.limit("explore-dashboard", req.user.id, 240, 3600);
     res.json(await explorer.dashboard(db, req.user.id, testers));
   });
+  router.get("/dresseurs", async (req, res) => {
+    await auth.limit("explore-trainers", req.user.id, 120, 3600);
+    res.json(await explorer.trainers(db, req.user.id, testers));
+  });
   router.get("/search", async (req, res) => {
     await auth.limit("explore-search", req.user.id, 600, 3600);
     res.json(await explorer.search(db, req.user.id, req.query.q, testers));

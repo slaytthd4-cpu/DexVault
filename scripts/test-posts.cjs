@@ -6,6 +6,7 @@ const assert = require("node:assert/strict");
 const { PGlite } = require("@electric-sql/pglite");
 const { createApp } = require("../server/app.cjs");
 const { mac } = require("../server/security.cjs");
+const { readPhotos } = require("../server/post-photos.cjs");
 
 const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
 (async () => {
@@ -247,6 +248,51 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
     const jpeg =
       "/9j/4AAQSkZJRgABAQAAAQABAAD/4QA2RXhpZgAATU0AKgAAAAgAAQEPAAIAAAAUAAAAGgAAAABURVNULVBSSVZBVEUtQ0FNRVJBAP/bAEMACAYGBwYFCAcHBwkJCAoMFA0MCwsMGRITDxQdGh8eHRocHCAkLicgIiwjHBwoNyksMDE0NDQfJzk9ODI8LjM0Mv/bAEMBCQkJDAsMGA0NGDIhHCEyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMv/AABEIAAgADAMBIgACEQEDEQH/xAAVAAEBAAAAAAAAAAAAAAAAAAAABv/EABQQAQAAAAAAAAAAAAAAAAAAAAD/xAAUAQEAAAAAAAAAAAAAAAAAAAAG/8QAFBEBAAAAAAAAAAAAAAAAAAAAAP/aAAwDAQACEQMRAD8AowAY3f/Z";
     const photo = "data:image/jpeg;base64," + jpeg;
+    // Safari (iPhone) : intervalle de reprise (DRI), marqueurs RST dans les
+    // données et octets de remplissage 0xFF sont acceptés ; un autre marqueur
+    // au milieu des données reste refusé.
+    {
+      const raw = Buffer.from(jpeg, "base64");
+      const sos = raw.indexOf(Buffer.from([0xff, 0xda]));
+      const data = sos + 2 + raw.readUInt16BE(sos + 2) + 2;
+      const safari = Buffer.concat([
+        raw.subarray(0, sos),
+        Buffer.from([0xff, 0xff, 0xdd, 0, 4, 0, 1]),
+        raw.subarray(sos, data),
+        Buffer.from([0xff, 0xd0]),
+        raw.subarray(data),
+      ]);
+      const [clean] = readPhotos([
+        "data:image/jpeg;base64," + safari.toString("base64"),
+      ]);
+      check(
+        clean.includes(Buffer.from([0xff, 0xdd, 0, 4])),
+        true,
+        "Une photo de Safari avec intervalle de reprise est acceptée",
+      );
+      check(
+        clean.includes("TEST-PRIVATE-CAMERA"),
+        false,
+        "Les métadonnées de la photo de Safari sont retirées",
+      );
+      const stray = Buffer.concat([
+        raw.subarray(0, data),
+        Buffer.from([0xff, 0xd8]),
+        raw.subarray(data),
+      ]);
+      check(
+        (() => {
+          try {
+            readPhotos(["data:image/jpeg;base64," + stray.toString("base64")]);
+            return "acceptée";
+          } catch {
+            return "refusée";
+          }
+        })(),
+        "refusée",
+        "Un marqueur inconnu dans les données de la photo est refusé",
+      );
+    }
     const pick = await create(
       bob,
       {

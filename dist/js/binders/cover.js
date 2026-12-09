@@ -12,7 +12,25 @@ function coverChoices(name, legend, options, selected) {
     .join("")}</div></fieldset>`;
 }
 
-function binderAppearanceEditor(binder) {
+// Aperçu en direct : la même tuile que sur la page Classeurs.
+function binderCoverPreview() {
+  return `<div class="binder-shelf single cover-live"><div class="binder-tile cover-preview" aria-label="Aperçu du classeur"></div><button type="button" id="classic-cover" aria-label="Revenir au style classique">↺ Classique</button></div>`;
+}
+
+// Format des pages : deux choix côte à côte, avec la grille dessinée.
+function binderPageFormat(selected = 9) {
+  return `<fieldset class="page-format"><legend class="visually-hidden">Format des pages</legend>${[
+    [9, 3, "3 × 3"],
+    [12, 4, "4 × 3"],
+  ]
+    .map(
+      ([size, columns, grid]) =>
+        `<label><input type="radio" name="pageSize" value="${size}" ${size === selected ? "checked" : ""}><span><i class="page-grid" style="--columns:${columns}" aria-hidden="true">${"<b></b>".repeat(size)}</i><span><strong>${size} cartes</strong><small>${grid}</small></span></span></label>`,
+    )
+    .join("")}</fieldset>`;
+}
+
+function binderAppearanceEditor(binder, withPreview = true) {
   const first = binder ? "banner" : "logo";
   const sections = [
     ["logo", "Logo", binderIconPicker(binder?.icon)],
@@ -44,15 +62,14 @@ function binderAppearanceEditor(binder) {
     ],
   ];
   return `<section class="appearance-editor" aria-label="Apparence du classeur">
-    <div class="collectionitem cover-preview" aria-label="Aperçu du classeur"></div>
+    ${withPreview ? binderCoverPreview() : ""}
     <div class="appearance-sections" role="group" aria-label="Sections de personnalisation">${sections
       .map(
         ([id, label]) =>
           `<button type="button" data-section="${id}" aria-controls="appearance-${id}" aria-pressed="${first === id}">${label}</button>`,
       )
       .join("")}</div>
-    ${sections.map(([id, , content]) => `<div id="appearance-${id}" data-pane="${id}" ${id === first ? "" : "hidden"}>${content}</div>`).join("")}
-    <button type="button" id="classic-cover">Revenir au style classique</button>
+    <div class="appearance-panes">${sections.map(([id, , content]) => `<div id="appearance-${id}" data-pane="${id}" ${id === first ? "" : "hidden"}>${content}</div>`).join("")}</div>
   </section>`;
 }
 
@@ -66,18 +83,20 @@ function selectedBinderCover(form) {
 
 function bindAppearanceEditor(form, binder) {
   const editor = form.querySelector(".appearance-editor");
-  const preview = editor.querySelector(".cover-preview");
-  const reset = editor.querySelector("#classic-cover");
+  const preview = form.querySelector(".cover-preview");
+  const reset = form.querySelector("#classic-cover");
   function updatePreview() {
-    const draft = binder || {
-      name: form.elements.name.value.trim() || form.elements.name.placeholder,
-      slots: [],
-      pageSize: Number(form.querySelector("#newpagesize").value),
-      pageCount: 1,
+    // Le nom et le format en cours de saisie s'affichent tout de suite.
+    const draft = {
+      ...(binder || { slots: [], pageCount: 1 }),
+      name:
+        form.elements.name.value.trim() || binder?.name || "Nouveau classeur",
+      pageSize: Number(form.elements.pageSize.value),
     };
-    preview.innerHTML =
-      binderListContent({ ...draft, icon: form.elements.binderIcon.value }) +
-      '<span class="arrow" aria-hidden="true">›</span>';
+    preview.innerHTML = binderTileContent({
+      ...draft,
+      icon: form.elements.binderIcon.value,
+    });
     editor.dataset.color = preview.dataset.color = form.elements.color.value;
     preview.dataset.pattern = form.elements.pattern.value;
     reset.disabled = !selectedBinderCover(form);
@@ -89,6 +108,7 @@ function bindAppearanceEditor(form, binder) {
         choice.setAttribute("aria-pressed", String(choice === button));
       for (const pane of editor.querySelectorAll("[data-pane]"))
         pane.hidden = pane.dataset.pane !== button.dataset.section;
+      editor.querySelector(".appearance-panes").scrollTop = 0;
     };
   }
   form.addEventListener("input", updatePreview);
@@ -98,32 +118,4 @@ function bindAppearanceEditor(form, binder) {
     updatePreview();
   };
   updatePreview();
-}
-
-function customizeBinderCover() {
-  const binder = currentBinder();
-  modal(`<h2>Personnaliser la couverture</h2><form id="cover-form">
-    ${binderAppearanceEditor(binder)}
-    <div class="cover-actions"><button type="button" id="cancel-cover">Annuler</button><button class="primary" type="submit">Enregistrer</button></div>
-  </form>`);
-  const form = $("#cover-form");
-  bindAppearanceEditor(form, binder);
-  $("#cancel-cover").onclick = closeModal;
-  form.onsubmit = async (event) => {
-    event.preventDefault();
-    const cover = selectedBinderCover(form);
-    const icon = form.elements.binderIcon.value;
-    if (
-      await CollectionSync.change(() => {
-        const current = state.binders.find((item) => item.id === binder.id);
-        if (!current) throw Error("Classeur introuvable.");
-        current.icon = icon;
-        if (cover) current.cover = cover;
-        else delete current.cover;
-      })
-    ) {
-      closeModal();
-      toast("Couverture enregistrée");
-    }
-  };
 }

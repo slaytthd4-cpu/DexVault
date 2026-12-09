@@ -56,199 +56,6 @@ dialog.card-view #modalbody > .primary {
 .card-detail-controls #own {
   margin-top: 16px;
 }
-#copy-dialog {
-  width: min(510px, 96vw);
-  max-height: 92dvh;
-  padding: 0;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  background: #0c1d28;
-}
-#copy-form {
-  display: flex;
-  flex-direction: column;
-  max-height: calc(92dvh - 2px);
-}
-.copy-header,
-.copy-actions {
-  flex: none;
-  padding: 14px 18px;
-}
-.copy-header {
-  border-bottom: 1px solid var(--line);
-}
-.copy-header h2 {
-  margin: 0;
-  font-size: 1.2rem;
-}
-.copy-header p {
-  margin: 4px 0 0;
-  color: var(--muted);
-  font-size: 0.88rem;
-}
-.copy-header h2:focus {
-  outline: none;
-}
-.copy-actions {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 8px;
-  margin: 0;
-  padding-bottom: max(14px, env(safe-area-inset-bottom));
-  border-top: 1px solid var(--line);
-  letter-spacing: normal;
-}
-.copy-actions button {
-  margin: 0;
-  min-height: 44px;
-}
-.copy-cancel {
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  padding-inline: 14px;
-}
-#copy-error {
-  grid-column: 1 / -1;
-  margin: 0;
-  color: #ffc4b3;
-  font-size: 14px;
-}
-.copy-fields {
-  padding: 14px 18px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-}
-.copy-fields label,
-.copy-field {
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 5px;
-  min-width: 0;
-  color: #c1d4e0;
-  font-size: 12px;
-}
-.copy-fields :is(input, select, textarea) {
-  width: 100%;
-  min-width: 0;
-  padding: 10px;
-  border: 1px solid #365865;
-  border-radius: 9px;
-  background: #091b26;
-  color: #f4f9ff;
-  font: inherit;
-  font-size: 16px;
-}
-.copy-fields :is(input, select) {
-  height: 46px;
-}
-/* Safari sur iPhone dessine la date plus large et plus haute que les autres
-   champs : on la ramène au même gabarit. */
-.copy-fields input[type="date"] {
-  display: block;
-  -webkit-appearance: none;
-  appearance: none;
-  text-align: left;
-}
-.copy-fields input[type="date"]::-webkit-date-and-time-value {
-  text-align: left;
-}
-.copy-fields textarea {
-  resize: vertical;
-}
-.copy-wide {
-  grid-column: 1 / -1;
-}
-.copy-stepper {
-  display: grid;
-  grid-template-columns: 46px minmax(0, 1fr) 46px;
-  gap: 6px;
-}
-.copy-stepper button {
-  height: 46px;
-  margin: 0;
-  padding: 0;
-  border: 1px solid #365865;
-  border-radius: 9px;
-  background: #12303f;
-  color: #f4f9ff;
-  font-size: 22px;
-  line-height: 1;
-}
-.copy-stepper button:disabled {
-  opacity: 0.4;
-}
-.copy-stepper input {
-  text-align: center;
-  -moz-appearance: textfield;
-}
-.copy-stepper input::-webkit-inner-spin-button,
-.copy-stepper input::-webkit-outer-spin-button {
-  -webkit-appearance: none;
-  margin: 0;
-}
-.copy-more {
-  margin-top: 4px;
-  border-top: 1px solid var(--line);
-}
-.copy-more summary {
-  display: grid;
-  grid-template-columns: 18px minmax(0, 1fr);
-  align-items: center;
-  column-gap: 6px;
-  min-height: 52px;
-  padding: 8px 0 0;
-  list-style: none;
-  cursor: pointer;
-  color: #f4f9ff;
-  font-size: 15px;
-  font-weight: 600;
-}
-.copy-more summary::-webkit-details-marker {
-  display: none;
-}
-.copy-more summary::after {
-  content: none;
-}
-.copy-more summary::before {
-  content: "›";
-  font-size: 22px;
-  line-height: 1;
-  transition: transform 0.2s;
-}
-.copy-more[open] summary::before {
-  transform: rotate(90deg);
-}
-.copy-more summary small {
-  grid-column: 2;
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 400;
-}
-.copy-more-body {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  padding-top: 6px;
-}
-.copy-group {
-  grid-column: 1 / -1;
-  margin: 8px 0 0;
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-@media (prefers-reduced-motion: reduce) {
-  .copy-more summary::before {
-    transition: none;
-  }
-}
 .card-detail-controls .copyrow > button {
   flex: none;
 }
@@ -270,12 +77,6 @@ dialog.card-view #modalbody > .primary {
   #modal.card-view #modalbody:has(> .card-detail-controls) > .cardart {
     position: sticky;
     top: 0;
-  }
-}
-@media (max-width: 380px) {
-  .copy-fields,
-  .copy-more-body {
-    grid-template-columns: minmax(0, 1fr);
   }
 }
 @media (max-width: 650px) {
@@ -389,17 +190,17 @@ dialog.card-view #modalbody > .primary {
 }
 .illustrator-tile:hover,
 .illustrator-tile:focus-visible {
-  border-color: #6af1d0;
+  border-color: #ffffff;
 }
 .illustrator-tile:focus-visible {
-  outline: 2px solid #6af1d0;
+  outline: 2px solid #ffffff;
   outline-offset: 3px;
 }
 .illustrator-tile:active {
   transform: scale(0.98);
 }
 .illustrator-tile.owned {
-  border-color: #29d9bd66;
+  border-color: #ffffff66;
 }
 /* Éventail de trois cartes, comme posées sur la table. */
 .illustrator-fan {
@@ -411,7 +212,7 @@ dialog.card-view #modalbody > .primary {
   background: radial-gradient(
     circle at 50% 75%,
     #168dff33,
-    #39ed9814 45%,
+    #ffffff14 45%,
     transparent 72%
   );
 }
@@ -454,10 +255,10 @@ dialog.card-view #modalbody > .primary {
   margin: auto;
   width: 56px;
   height: 56px;
-  border: 1px solid #29d9bd40;
+  border: 1px solid #ffffff40;
   border-radius: 16px;
-  background: linear-gradient(135deg, #168dff22, #39ed9822);
-  color: #6af1d0;
+  background: linear-gradient(135deg, #168dff22, #ffffff22);
+  color: #ffffff;
   font-size: 26px;
   font-weight: 700;
 }
@@ -506,7 +307,7 @@ dialog.card-view #modalbody > .primary {
   display: block;
   height: 100%;
   border-radius: 4px;
-  background: linear-gradient(90deg, #148bff, #36ed99);
+  background: linear-gradient(90deg, #148bff, #ffffff);
 }
 @media (max-width: 650px) {
   .illustrator-grid {
@@ -585,9 +386,9 @@ dialog.card-view #modalbody > .primary {
   gap: 5px;
   min-height: 40px;
   padding: 0 16px;
-  border: 1px solid #29d9bd80;
+  border: 1px solid #ffffff80;
   border-radius: 999px;
-  background: #27dcb51f;
+  background: #ffffff1f;
   color: #a6f5e2;
   font-size: 14px;
   font-weight: 700;
@@ -612,7 +413,7 @@ dialog.card-view #modalbody > .primary {
 }
 .wish-list-card:hover,
 .wish-list-card:focus-visible {
-  border-color: #6af1d0;
+  border-color: #ffffff;
 }
 .wish-fan {
   position: relative;
@@ -656,8 +457,8 @@ dialog.card-view #modalbody > .primary {
   width: 100%;
   height: 100%;
   border-radius: 14px;
-  background: linear-gradient(135deg, #168dff22, #39ed9822);
-  color: #6af1d0;
+  background: linear-gradient(135deg, #168dff22, #ffffff22);
+  color: #ffffff;
   font-size: 34px;
 }
 .wish-info {
@@ -699,7 +500,7 @@ dialog.card-view #modalbody > .primary {
 .wish-progress i {
   display: block;
   height: 100%;
-  background: linear-gradient(90deg, #148bff, #36ed99);
+  background: linear-gradient(90deg, #148bff, #ffffff);
 }
 .wish-list-card .arrow {
   color: var(--muted);
@@ -719,8 +520,8 @@ dialog.card-view #modalbody > .primary {
   width: 72px;
   height: 72px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #168dff33, #39ed9833);
-  color: #6af1d0;
+  background: linear-gradient(135deg, #168dff33, #ffffff33);
+  color: #ffffff;
   font-size: 36px;
 }
 .wish-empty strong {
@@ -805,10 +606,10 @@ dialog.card-view #modalbody > .primary {
   gap: 4px;
   padding: 18px 20px;
   overflow: hidden;
-  border: 1px solid #29d9bd40;
+  border: 1px solid #ffffff40;
   border-radius: 20px;
   background:
-    radial-gradient(circle at 100% 0%, #39ed9826, transparent 55%),
+    radial-gradient(circle at 100% 0%, #ffffff26, transparent 55%),
     radial-gradient(circle at 0% 100%, #168dff22, transparent 50%),
     linear-gradient(135deg, #12304a, #0a1028);
   color: inherit;
@@ -922,7 +723,7 @@ dialog.card-view #modalbody > .primary {
   justify-items: start;
   gap: 8px;
   padding: 20px;
-  border: 1px solid #29d9bd40;
+  border: 1px solid #ffffff40;
   border-radius: 20px;
   background: linear-gradient(135deg, #12304a, #0a1028);
 }
