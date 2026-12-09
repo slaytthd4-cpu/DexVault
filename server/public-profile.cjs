@@ -72,7 +72,7 @@ function publicProfilePage(p, origin) {
 <meta property="og:image" content="${esc(ogImage)}">
 <meta name="twitter:card" content="summary">
 <link rel="icon" type="image/svg+xml" href="/assets/myvault.svg">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="/fonts/polices.css?v=2">
 <link rel="stylesheet" href="/css/theme.css">
 <link rel="stylesheet" href="/css/profil.css">
 <link rel="stylesheet" href="/css/verre.css?v=1">

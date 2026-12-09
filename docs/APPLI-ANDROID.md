@@ -31,7 +31,7 @@ Points vérifiés dans le projet :
 
 ### Étape 1 — Politique de confidentialité et page « Supprimer son compte » (prête, texte à valider)
 
-- `dist/confidentialite.html`, servie sur `/confidentialite` : données gardées (compte, profil, collection, abonnés, notifications, parties en test, compteurs de sécurité), cookies strictement nécessaires, services utilisés (alwaysdata, TCGdex, Pokécardex, Google Fonts, Cardmarket, services de notifications), durées, droits, âge (13 ans et plus).
+- `dist/confidentialite.html`, servie sur `/confidentialite` : données gardées (compte, profil, collection, abonnés, notifications, parties en test, compteurs de sécurité), cookies strictement nécessaires, services utilisés (alwaysdata, TCGdex, Pokécardex, Cardmarket, services de notifications), durées, droits, âge (13 ans et plus).
 - `dist/supprimer-compte.html`, servie sur `/supprimer-compte` : le bouton existant pas à pas, ce qui est effacé, et une demande par e-mail si on ne peut plus se connecter (traitée sous 30 jours, à la main).
 - Liens : pied de la présentation, sous la page de connexion, et Réglages → Confidentialité.
 - Contact : `contact@dexvault.fr` (adresse créée chez alwaysdata).

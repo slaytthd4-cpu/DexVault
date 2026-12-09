@@ -174,6 +174,39 @@ function catalogView() {
   if (isBulkSelection() && (!ready || series)) updateBulkSelection();
   if ($("#retry")) $("#retry").onclick = loadCatalog;
 }
+// Les cartes hors de l'écran ne sont dessinées qu'en y arrivant
+// (content-visibility dans card-gallery.css) : une extension de 250 cartes
+// et leurs boutons en verre ne coûtent plus rien tant qu'on ne les voit pas.
+// En attendant, chaque carte prend la place d'une carte déjà vue (--tile-h-…).
+// Quand la grille est redessinée (♡, ＋…), la carte en haut de l'écran reste
+// exactement au même endroit, comme avant.
+function tilePlace(grid) {
+  const tiles = grid.children;
+  let index = -1;
+  for (let i = 0; i < tiles.length; i++)
+    if (tiles[i].getBoundingClientRect().bottom > 0) {
+      index = i;
+      break;
+    }
+  const tile = tiles[index];
+  if (!tile?.classList.contains("cardtile")) return () => {};
+  const { top, height } = tile.getBoundingClientRect();
+  const layout = grid.classList.contains("compact-tiles") ? "mini" : "grande";
+  const box = getComputedStyle(tile);
+  const inside =
+    height -
+    ["paddingTop", "paddingBottom", "borderTopWidth", "borderBottomWidth"]
+      .map((side) => parseFloat(box[side]) || 0)
+      .reduce((a, b) => a + b, 0);
+  if (height) grid.style.setProperty("--tile-h-" + layout, inside + "px");
+  const id = tile.querySelector("[data-card]")?.dataset.card;
+  return () => {
+    const same = grid.children[index];
+    if (!id || same?.querySelector("[data-card]")?.dataset.card !== id) return;
+    const shift = same.getBoundingClientRect().top - top;
+    if (Math.abs(shift) >= 1) window.scrollBy(0, shift);
+  };
+}
 function drawCards() {
   if (!ready) return;
   if (page === "Catalogue" && catalogTab === "Séries") {
@@ -259,6 +292,7 @@ function drawCards() {
     typoNote.innerHTML = `Aucune carte ne contient exactement « ${esc(query.trim())} ». Résultats pour <b>${esc(search.suggestion)}</b> et les noms proches.`;
   } else typoNote?.remove();
   displayedCards = results;
+  const place = tilePlace($("#cardgrid"));
   // Galerie : grandes cartes et leurs informations. Mosaïque : petites images seules.
   $("#cardgrid").className =
     "cardgrid " +
@@ -272,6 +306,7 @@ function drawCards() {
     (manual.length
       ? ""
       : '<div class="empty"><strong>Aucune carte trouvée.</strong>Essaie un autre nom ou modifie les filtres.</div>');
+  place();
   $("#more").innerHTML =
     visibleCards.length < results.length
       ? '<button class="primary" id="loadmore">Afficher les cartes suivantes</button>'

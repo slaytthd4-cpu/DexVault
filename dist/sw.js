@@ -49,6 +49,10 @@ self.addEventListener("activate", (event) => {
             .map((k) => caches.delete(k)),
         ),
       )
+      // Ouverture plus rapide : le téléphone demande la page au serveur en
+      // même temps qu'il réveille ce service worker (« navigation preload »).
+      .then(() => self.registration.navigationPreload?.enable())
+      .catch(() => {})
       .then(() => self.clients.claim()),
   );
 });
@@ -102,10 +106,11 @@ self.addEventListener("notificationclick", (event) => {
 });
 
 // Réseau d'abord ; en cas d'échec, la copie gardée (marquée hors ligne).
-async function networkFirst(request, cacheName, key = request) {
+async function networkFirst(request, cacheName, key = request, early = null) {
   const cache = await caches.open(cacheName);
   try {
-    const response = await fetch(request);
+    // Page déjà demandée pendant le réveil du service worker : on la reprend.
+    const response = (await early?.catch(() => null)) || (await fetch(request));
     // La page de présentation (visiteur sans compte, en-tête
     // X-DexVault-Public) n'est jamais gardée à la place de l'appli.
     if (
@@ -201,7 +206,9 @@ self.addEventListener("fetch", (event) => {
       url.pathname === "/" || url.pathname === "/index.html"
         ? "/"
         : url.pathname;
-    return event.respondWith(networkFirst(request, APP, key));
+    return event.respondWith(
+      networkFirst(request, APP, key, event.preloadResponse),
+    );
   }
   if (url.pathname === "/sw.js") return;
   // Lecture audio ou vidéo par morceaux (en-tête Range, Safari sur iPhone) :
