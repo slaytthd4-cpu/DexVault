@@ -18,7 +18,7 @@ Toutes les listes de cartes (catalogue, extension, mes cartes, illustrateur, lis
 
 ## Page Classeurs
 
-`collection/lists-view.js` (`binderTile`) affiche chaque classeur en tuile aux couleurs de sa couverture (couleur, logo, effet, dos plus sombre à gauche), avec sa valeur, « x / y cartes · n pages » et une barre de remplissage ; tous sur une seule rangée qu'on fait glisser (`.binder-shelf`, règles dans `css/classeur-creation.css` : un peu plus de deux tuiles visibles sur téléphone, la rangée allant jusqu'aux bords de l'écran, tuiles de 230 px sur ordinateur ; une seule tuile pleine largeur s'il n'y a qu'un classeur). Le nombre de classeurs s'affiche à côté du titre de la barre du haut (`#title[data-count]`, retiré à chaque changement de page dans `navigation.js`) ; le bouton rouge « ＋ Créer un classeur » reste seul à droite.
+`collection/lists-view.js` (`binderTile`) affiche chaque classeur en tuile aux couleurs de sa couverture (couleur, logo, effet, dos plus sombre à gauche), avec sa valeur, « x / y cartes · n pages » et une barre de remplissage ; tous sur une seule rangée qu'on fait glisser (`.binder-shelf`, règles dans `css/classeur-creation.css` : un peu plus de deux tuiles visibles sur téléphone, la rangée allant jusqu'aux bords de l'écran, tuiles de 230 px sur ordinateur ; une seule tuile pleine largeur s'il n'y a qu'un classeur). Pas de compteur de classeurs dans la barre du haut ni dans la page ; le bouton rouge « ＋ Créer un classeur » reste seul à droite.
 
 ## Cartes à ranger
 

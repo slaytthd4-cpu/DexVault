@@ -853,20 +853,10 @@ html[data-moment][data-theme] .unfiled-rail .unfiled-card small {
 }
 
 /* ---------- Page Classeurs : étagère de couvertures ----------
-   Le nombre de classeurs passe sous le titre de la barre du haut ; le bouton
-   rouge reste seul à droite. Chaque classeur est une tuile aux couleurs de sa
+   Pas de compteur de classeurs dans la barre du haut ; le bouton rouge reste
+   seul à droite. Chaque classeur est une tuile aux couleurs de sa
    couverture (couleur, logo, effet) avec une barre de remplissage, deux par
    ligne (une seule tuile pleine largeur s'il n'y en a qu'un). */
-html[data-moment] #title[data-count]::after {
-  content: attr(data-count);
-  display: block;
-  margin-top: 1px;
-  color: rgb(255 255 255 / 78%);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0;
-  text-shadow: none;
-}
 html[data-moment][data-theme] body[data-art="classeurs"] #main > .sectionhead {
   display: flex;
   justify-content: flex-end;
