@@ -10,6 +10,7 @@
 const { HttpError } = require("./security.cjs");
 const { collectionTransaction } = require("./collection.cjs");
 const { catalogId } = require("./collection-validation.cjs");
+const { blockPlayer } = require("./players.cjs");
 
 const MAX_LENGTH = 1000;
 const MAX_PENDING_REQUESTS = 20;
@@ -421,7 +422,7 @@ async function remove(db, me, body) {
 }
 
 // Bloquer l'autre joueur d'une conversation : plus aucun message, plus
-// d'amitié ni de demande d'ami, et la conversation disparaît de sa liste.
+// d'abonnement entre vous, et la conversation disparaît de sa liste.
 async function blockIn(tx, me, id) {
   const {
     rows: [row],
@@ -431,15 +432,7 @@ async function blockIn(tx, me, id) {
     [id, me],
   );
   if (!row) throw new HttpError(404, "Cette conversation n’existe plus.");
-  await tx.query(
-    `DELETE FROM myvault.friendships
-    WHERE (requester_id=$1 AND addressee_id=$2) OR (requester_id=$2 AND addressee_id=$1)`,
-    [me, row.other],
-  );
-  await tx.query(
-    "INSERT INTO myvault.blocks(blocker_id,blocked_id) VALUES ($1,$2) ON CONFLICT DO NOTHING",
-    [me, row.other],
-  );
+  await blockPlayer(tx, me, row.other);
   await tx.query(
     `INSERT INTO myvault.conversation_members(conversation_id,user_id,cleared_at,read_at)
     VALUES ($1,$2,now(),now())

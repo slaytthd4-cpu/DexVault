@@ -61,6 +61,9 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
       "014_community.sql",
       "015_messages.sql",
       "016_moderation.sql",
+      "017_public_profiles.sql",
+      "018_posts.sql",
+      "024_abonnes_vitrine.sql",
     ])
       await db.exec(read(file));
     await db.exec("RESET ROLE");
@@ -195,8 +198,8 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
     const dan = await new Player().join("Dan", "dan");
     const eve = await new Player().join("Eve", "eve");
     const nopseudo = await new Player().join("Sans", null);
-    await alice.call("friends/request", { handle: "bob" });
-    await bob.call("friends/respond", { id: alice.id, accept: true });
+    await alice.call("players/follow", { handle: "bob" });
+    await bob.call("players/follow", { handle: "alice" });
 
     // Accès et pseudo.
     check(

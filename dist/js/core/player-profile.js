@@ -25,6 +25,7 @@ const PLAYER_VISIBILITIES = [
 
 const Players = {
   target: "me", // pseudo du profil ouvert, ou « me »
+  trail: [], // profils et listes ouverts avant celui-ci (bouton « ‹ »)
   data: null,
   failed: false,
   loading: null,
@@ -105,6 +106,15 @@ function openPlayer(handle = "me") {
       : page === "Conversation"
         ? "Messages"
         : page;
+  // « ‹ » revient au profil ou à la liste d'où l'on vient.
+  if (mine || page !== "Profil") Players.trail = [];
+  else
+    Players.trail.push({
+      target: Players.target,
+      sub: Players.sub,
+      list: Players.list,
+      listOf: Players.listOf,
+    });
   Players.target = mine ? "me" : handle;
   Players.data = null;
   Players.failed = false;
@@ -114,8 +124,8 @@ function openPlayer(handle = "me") {
   go("Profil");
 }
 
-// Vitrine : 4 cartes au plus (server/players.cjs, MAX_SHOWCASE).
-const PLAYER_SHOWCASE_MAX = 4;
+// Vitrine : 6 cartes au plus (server/players.cjs, MAX_SHOWCASE).
+const PLAYER_SHOWCASE_MAX = 6;
 
 function playerCardButton(id) {
   const card = byCard.get(id);
@@ -273,13 +283,20 @@ function playerView() {
   const main = $("#main");
   const mine = Players.target === "me";
   const p = mine ? Players.mine : Players.data;
-  if (Players.sub === "abonnes" && mine) return followersView();
+  if (Players.sub === "abonnes") return followersView();
   if (!mine)
-    commuSubPage(p?.displayName || "Profil", () =>
-      go(
-        Players.from && Players.from !== "Profil" ? Players.from : "Communauté",
-      ),
-    );
+    commuSubPage(p?.displayName || "Profil", () => {
+      const prev = Players.trail.pop();
+      if (!prev)
+        return go(
+          Players.from && Players.from !== "Profil"
+            ? Players.from
+            : "Communauté",
+        );
+      Object.assign(Players, prev, { failed: false, tab: "posts" });
+      if (prev.target !== "me") Players.data = null;
+      render();
+    });
   if (!p) {
     const failed = mine ? Players.mineFailed : Players.failed;
     main.innerHTML = `<section class="cm-page">${
@@ -329,8 +346,8 @@ function playerView() {
       <div class="cm-profile-top">
         <span class="cm-profile-avatar">${profileAvatar(p.displayName, p.avatarCardId, "big")}</span>
         <div class="cm-counts">
-          <button type="button" data-player-followers${mine ? "" : " disabled"}><b>${n(p.followers)}</b><small>Abonnés</small></button>
-          <button type="button" data-player-followers${mine ? "" : " disabled"}><b>${n(p.following)}</b><small>Abonnements</small></button>
+          <button type="button" data-player-followers="abonnes"><b>${n(p.followers)}</b><small>Abonnés</small></button>
+          <button type="button" data-player-followers="abonnements"><b>${n(p.following)}</b><small>Abonnements</small></button>
         </div>
       </div>
       <h2 class="cm-profile-name">${esc(p.displayName)}</h2>
@@ -363,10 +380,14 @@ function bindPlayerPage(p, root, mine) {
         drawPlayerTab(p, mine);
       }),
   );
+  root
+    .querySelectorAll("[data-player-followers]")
+    .forEach(
+      (b) =>
+        (b.onclick = () =>
+          friendsView(b.dataset.playerFollowers, mine ? "me" : p.handle)),
+    );
   if (mine) {
-    root
-      .querySelectorAll("[data-player-followers]")
-      .forEach((b) => (b.onclick = () => friendsView()));
     one("[data-player-edit]").onclick = () =>
       openProfileEditor(null, null).then?.(() => {});
     one("[data-player-share]").onclick = () => sharePlayer(p);
@@ -377,10 +398,13 @@ function bindPlayerPage(p, root, mine) {
     () => Players.act(p.iFollow ? "unfollow" : "follow", { id: p.id }),
     async (result) => {
       toast(
-        result.following
-          ? `Tu suis ${p.displayName}.`
-          : `Tu ne suis plus ${p.displayName}.`,
+        result.mutual
+          ? `Toi et ${p.displayName}, vous vous suivez`
+          : result.following
+            ? `Tu suis ${p.displayName}`
+            : `Tu ne suis plus ${p.displayName}`,
       );
+      followChanged();
       await Players.load();
       if (page === "Profil") render();
     },
@@ -438,7 +462,7 @@ function drawPlayerTab(p, mine) {
     });
 }
 
-// Collection d'un abonné (lecture seule, /api/friends/:id/collection).
+// Collection d'un abonné réciproque (lecture seule, /api/friends/:id/collection).
 const playerCollections = new Map();
 async function playerCollection(id) {
   if (playerCollections.has(id)) return playerCollections.get(id);
@@ -575,7 +599,7 @@ function drawShowcase(panel, p, mine) {
   if (manage) manage.onclick = () => manageShowcase(p);
 }
 
-// « Gérer ma vitrine » : 4 cases (× pour retirer), + pour choisir une carte
+// « Gérer ma vitrine » : 6 cases (× pour retirer), + pour choisir une carte
 // de sa collection.
 function manageShowcase(p, chosen = [...p.showcaseCards]) {
   const slots = Array.from({ length: PLAYER_SHOWCASE_MAX }, (_, k) => {
@@ -585,11 +609,15 @@ function manageShowcase(p, chosen = [...p.showcaseCards]) {
     const src = avatarSource(c);
     return `<span class="cm-slot">${src ? `<img src="${esc(src)}" alt="${esc(c.name)}" referrerpolicy="no-referrer" data-on-error="remove">` : esc(c.name)}<button type="button" class="cm-slot-remove" data-slot-remove="${k}" aria-label="Retirer ${esc(c.name)} de la vitrine">×</button></span>`;
   }).join("");
-  const root = commuSheet("Ma vitrine", [], {
-    cancel: "",
-    html: `<div class="cm-slots">${slots}</div>
+  const root = commuSheet(
+    `Ma vitrine (${chosen.length}/${PLAYER_SHOWCASE_MAX})`,
+    [],
+    {
+      cancel: "",
+      html: `<div class="cm-slots">${slots}</div>
       <div class="cm-sheet-row"><button type="button" class="cm-button" data-sheet-close>Annuler</button><button type="button" class="cm-button red" data-showcase-save>Enregistrer</button></div>`,
-  });
+    },
+  );
   root.querySelector("[data-sheet-close]").onclick = closeModal;
   root.querySelectorAll("[data-slot-remove]").forEach(
     (b) =>
@@ -720,7 +748,7 @@ function playerProfileFields(p) {
       <input type="search" id="player-grail-search" placeholder="Chercher une carte du catalogue" aria-label="Chercher ma carte Graal">
       <div class="player-pick" id="player-grail-pick"></div>
     </fieldset>
-    <fieldset><legend>Vitrine <small>(4 cartes de ta collection)</small></legend>
+    <fieldset><legend>Vitrine <small>(${PLAYER_SHOWCASE_MAX} cartes de ta collection)</small></legend>
       <input type="search" id="player-showcase-search" placeholder="Chercher une de mes cartes" aria-label="Chercher une carte pour la vitrine">
       <div class="player-pick" id="player-showcase-pick"></div>
     </fieldset>
@@ -800,8 +828,11 @@ function bindPlayerProfileFields(p, owned) {
             const id = b.dataset.showcase;
             if (showcase.includes(id))
               showcase = showcase.filter((x) => x !== id);
-            else if (showcase.length >= 4)
-              return toast("4 cartes au plus dans la vitrine.", "warning");
+            else if (showcase.length >= PLAYER_SHOWCASE_MAX)
+              return toast(
+                `${PLAYER_SHOWCASE_MAX} cartes au plus dans la vitrine.`,
+                "warning",
+              );
             else showcase.push(id);
             drawShowcase();
           }),

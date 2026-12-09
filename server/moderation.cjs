@@ -81,18 +81,8 @@ async function reportActivity(db, me, body) {
       [me, a.user_id, body.id, body.reason, excerpt],
     );
     const person = await reportPeople(tx, me, a.user_id);
-    // Bloquer : comme « Bloquer » dans Mes amis (le lien d'amitié disparaît).
-    if (thenBlock) {
-      await tx.query(
-        `DELETE FROM myvault.friendships
-        WHERE (requester_id=$1 AND addressee_id=$2) OR (requester_id=$2 AND addressee_id=$1)`,
-        [me, a.user_id],
-      );
-      await tx.query(
-        "INSERT INTO myvault.blocks(blocker_id,blocked_id) VALUES ($1,$2) ON CONFLICT DO NOTHING",
-        [me, a.user_id],
-      );
-    }
+    // Bloquer : plus d'abonnement entre vous, comme « Bloquer » sur un profil.
+    if (thenBlock) await blockPlayer(tx, me, a.user_id);
     return {
       status: saved.length ? "reported" : "already",
       blocked: thenBlock,

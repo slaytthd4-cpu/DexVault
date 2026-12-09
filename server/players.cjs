@@ -31,7 +31,7 @@ const BANNERS = [
 const VISIBILITIES = ["friends", "players", "public"];
 const MAX_BIO = 160;
 const MAX_POKEMON = 30;
-const MAX_SHOWCASE = 4;
+const MAX_SHOWCASE = 6;
 const MAX_FOLLOWING = 2000;
 
 const uuid = (value) =>
@@ -134,7 +134,10 @@ async function savePlayer(db, me, body) {
     new Set(showcase).size !== showcase.length ||
     !showcase.every(catalogId)
   )
-    throw new HttpError(400, "Vitrine non valide (4 cartes au plus).");
+    throw new HttpError(
+      400,
+      `Vitrine non valide (${MAX_SHOWCASE} cartes au plus).`,
+    );
   if (!BANNERS.includes(body.banner))
     throw new HttpError(400, "Bannière non valide.");
   if (!VISIBILITIES.includes(body.visibility))
@@ -192,9 +195,14 @@ async function savePlayer(db, me, body) {
   }
 }
 
-// Suivre un joueur dont on voit le profil (il faut avoir un pseudo).
+// Suivre un joueur : par son identifiant (profil, listes, publications) ou
+// par son @pseudo exact (même si son profil est réservé à ses abonnés : il
+// pourra te suivre en retour). Il faut avoir un pseudo. `notify` : le joueur
+// suivi est prévenu sur son téléphone (« veut te suivre », ou « vous vous
+// suivez » quand il te suivait déjà).
 async function follow(db, me, body) {
-  if (!uuid(body.id) || body.id === me)
+  const handle = body.id == null ? handleOf(body.handle) : null;
+  if (body.id == null ? !handle : !uuid(body.id) || body.id === me)
     throw new HttpError(400, "Joueur inconnu.");
   return collectionTransaction(db, me, async (tx) => {
     const {
@@ -210,23 +218,88 @@ async function follow(db, me, body) {
         400,
         "Choisis d’abord ton pseudo (⚙ → Modifier mon profil).",
       );
+    let target = body.id;
+    if (handle) {
+      if (handle === mine.handle)
+        throw new HttpError(400, "C’est ton propre pseudo.");
+      const {
+        rows: [found],
+      } = await tx.query("SELECT user_id FROM myvault.find_player($1)", [
+        handle,
+      ]);
+      if (!found) throw new HttpError(404, "Aucun joueur n’a ce pseudo.");
+      target = found.user_id;
+    }
     if (mine.following >= MAX_FOLLOWING)
       throw new HttpError(
         409,
         `Tu suis déjà ${MAX_FOLLOWING} joueurs : c’est le maximum.`,
       );
+    let added;
     try {
-      await tx.query(
+      const { rows } = await tx.query(
         `INSERT INTO myvault.follows(follower_id,followed_id) VALUES ($1,$2)
-        ON CONFLICT DO NOTHING`,
-        [me, body.id],
+        ON CONFLICT DO NOTHING RETURNING 1`,
+        [me, target],
       );
+      added = rows.length > 0;
     } catch (e) {
       // rls : le site dira « compte suspendu » si c'est le cas.
       if (e.code === "42501") throw Object.assign(notVisible(), { rls: true });
       throw e;
     }
-    return { following: true };
+    const {
+      rows: [link],
+    } = await tx.query("SELECT myvault.are_friends($1,$2) AS mutual", [
+      me,
+      target,
+    ]);
+    const mutual = link?.mutual === true;
+    return {
+      following: true,
+      mutual,
+      id: target,
+      ...(added
+        ? { notify: { to: target, kind: mutual ? "accepted" : "request" } }
+        : {}),
+    };
+  });
+}
+
+// Abonnés (« abonnes ») ou abonnements (« abonnements ») d'un profil que le
+// compte connecté peut voir (« me » : le sien).
+const LISTS = { abonnes: "followers", abonnements: "following" };
+async function followList(db, me, wanted, list) {
+  const handle = wanted === "me" ? null : handleOf(wanted);
+  if ((wanted !== "me" && !handle) || !LISTS[list]) throw notVisible();
+  return collectionTransaction(db, me, async (tx) => {
+    let id = me;
+    if (handle) {
+      const {
+        rows: [found],
+      } = await tx.query("SELECT myvault.player_by_handle($1) AS id", [handle]);
+      id = found?.id;
+    }
+    if (!id) throw notVisible();
+    const {
+      rows: [visible],
+    } = await tx.query("SELECT myvault.profile_visible($1) AS ok", [id]);
+    if (!visible?.ok) throw notVisible();
+    const { rows } = await tx.query(
+      "SELECT * FROM myvault.follow_list($1,$2)",
+      [id, LISTS[list]],
+    );
+    return {
+      players: rows.map((r) => ({
+        id: r.user_id,
+        displayName: communityName(r.display_name, r.handle),
+        handle: r.handle,
+        avatarCardId: r.avatar_card_id || null,
+        mine: r.user_id === me,
+        iFollow: r.i_follow === true,
+        followsMe: r.follows_me === true,
+      })),
+    };
   });
 }
 
@@ -244,8 +317,7 @@ async function unfollow(db, me, body) {
   });
 }
 
-// Bloquer un joueur dont on voit le profil : plus d'amitié ni d'abonnement
-// entre vous (comme « Bloquer » dans Mes amis, même sans lien d'amitié).
+// Bloquer un joueur dont on voit le profil : plus d'abonnement entre vous.
 async function block(db, me, body) {
   if (!uuid(body.id) || body.id === me)
     throw new HttpError(400, "Joueur inconnu.");
@@ -259,13 +331,8 @@ async function block(db, me, body) {
   });
 }
 
-// À appeler après avoir vérifié que le joueur est visible.
+// À appeler après avoir vérifié que le joueur est visible ou lié.
 async function blockPlayer(tx, me, target) {
-  await tx.query(
-    `DELETE FROM myvault.friendships
-      WHERE (requester_id=$1 AND addressee_id=$2) OR (requester_id=$2 AND addressee_id=$1)`,
-    [me, target],
-  );
   await tx.query(
     `DELETE FROM myvault.follows
       WHERE (follower_id=$1 AND followed_id=$2) OR (follower_id=$2 AND followed_id=$1)`,
@@ -313,6 +380,7 @@ module.exports = {
   readPlayer,
   savePlayer,
   follow,
+  followList,
   unfollow,
   block,
   blockPlayer,

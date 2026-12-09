@@ -11,7 +11,7 @@
 Une seule appli avec deux portes à l'ouverture : **Ma collection** et **Espace Commu**. Le style (décors réalistes, tuiles en verre) et tous les écrans sont fixés par la maquette validée. Les décisions de fond :
 
 - âge minimum 13 ans, accord d'un parent avant 15 ans ;
-- les « amis » deviennent des abonnés qui se suivent mutuellement ;
+- les « amis » deviennent des abonnés qui se suivent mutuellement (fait, migration 024) ;
 - pas de paiement sur le site : vente et échange s'arrangent par message ;
 - Combats et Aventure retirés ;
 - pas de petits textes d'explication sur les écrans ;
