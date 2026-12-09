@@ -1126,14 +1126,8 @@ html[data-theme="clair"] .suggest-card small {
   color: #169d71;
 }
 /* scanner.css */
-html[data-theme="clair"] .scanner-deco i {
-  filter: drop-shadow(0 4px 8px #13204a1f);
-}
-html[data-theme="clair"][data-moment="nuit"] .scanner-deco i {
-  filter: brightness(0.72) drop-shadow(0 4px 8px #13204a28);
-}
 html[data-theme="clair"] .scanner-shutter {
-  box-shadow: 0 0 0 6px #13204a1f;
+  box-shadow: 0 6px 18px #13204a1f;
 }
 html[data-theme="clair"] .scanner-price {
   border: 1px solid #7e8eb433;
@@ -1154,11 +1148,6 @@ html[data-theme="clair"] .scanner-qty {
 }
 html[data-theme="clair"] .scanner-qty button {
   color: #141d34;
-}
-html[data-theme="clair"] .scanner-lock {
-  box-shadow: 0 0 0 1px #13204a2a,
-    0 0 22px #13204a2e,
-    inset 0 0 18px #13204a1e;
 }
 html[data-theme="clair"] .scanner-choice {
   background: #f0f2f7;

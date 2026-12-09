@@ -380,15 +380,15 @@ function bindTradeButtons(root, trade, redraw) {
 /* ---------- Choix des cartes : « Je propose » / « Je cherche » ---------- */
 
 // Deux tuiles de verre dans une fenêtre .post-composer. `cards` est modifié
-// en place : { give: [...], want: [...] }.
+// en place : { give: [...], want: [...] }. Le ＋ ouvre la recherche à la place
+// de la fenêtre (champ en haut, cartes juste dessous) : sur téléphone, les
+// résultats restent au-dessus du clavier.
 function tradeEditor(container, cards, onChange = () => {}) {
   container.innerHTML = ["give", "want"]
     .map(
       (side) => `<section class="pc-tile tr-pick" data-trade-side="${side}">
       <div class="pc-tile-head"><b>${side === "give" ? "Je propose" : "Je cherche"} <span data-trade-count></span></b></div>
       <div class="pc-thumbs" data-trade-thumbs></div>
-      <input type="search" maxlength="100" placeholder="Chercher une carte" aria-label="${side === "give" ? "Chercher une carte à proposer" : "Chercher une carte que tu cherches"}" autocomplete="off" enterkeyhint="search" hidden>
-      <div class="pc-results" data-trade-results></div>
     </section>`,
     )
     .join("");
@@ -406,7 +406,6 @@ function tradeEditor(container, cards, onChange = () => {}) {
         .map((id) => byCard.get(id))
         .filter(Boolean),
   };
-  let open = null;
   const draw = (side) => {
     const tile = container.querySelector(`[data-trade-side="${side}"]`);
     const list = cards[side];
@@ -420,11 +419,8 @@ function tradeEditor(container, cards, onChange = () => {}) {
         })
         .join("") +
       (list.length < 3
-        ? `<button type="button" class="pc-thumb pc-add" data-trade-add aria-label="Ajouter une carte" aria-expanded="${open === side}"><span class="pc-art">${POST_ICONS.plus}</span></button>`
+        ? `<button type="button" class="pc-thumb pc-add" data-trade-add aria-label="Ajouter une carte"><span class="pc-art">${POST_ICONS.plus}</span></button>`
         : "");
-    const input = tile.querySelector('input[type="search"]');
-    input.hidden = open !== side || list.length >= 3;
-    drawResults(side);
     tile.querySelectorAll("[data-trade-remove]").forEach(
       (b) =>
         (b.onclick = () => {
@@ -434,70 +430,91 @@ function tradeEditor(container, cards, onChange = () => {}) {
         }),
     );
     const add = tile.querySelector("[data-trade-add]");
-    if (add)
-      add.onclick = () => {
-        const before = open;
-        open = open === side ? null : side;
-        if (before && before !== side) draw(before);
-        draw(side);
-        if (open === side) input.focus({ preventScroll: true });
-      };
+    if (add) add.onclick = () => openFinder(side);
   };
-  const drawResults = (side) => {
-    const tile = container.querySelector(`[data-trade-side="${side}"]`);
-    const box = tile.querySelector("[data-trade-results]");
-    const input = tile.querySelector('input[type="search"]');
-    if (input.hidden) return box.replaceChildren();
-    const query = input.value.trim();
-    const taken = new Set([...cards.give, ...cards.want]);
-    let list = [];
-    if (!query) list = suggestions[side]().filter((c) => !taken.has(c.id));
-    else {
-      const search = cardSearch(query);
-      const collect = () => {
-        for (const card of byCard.values()) {
-          if (!taken.has(card.id) && search.test(card)) list.push(card);
-          if (list.length >= 12) break;
-        }
-      };
-      collect();
-      if (!list.length && search.relax()) collect();
-    }
-    list = list.slice(0, query ? 12 : 8);
-    box.innerHTML =
-      list
-        .map((card) => {
-          const src = avatarSource(card);
-          return `<button type="button" class="pc-pick" data-trade-pick="${esc(card.id)}" aria-label="${esc(card.name)} (${esc(card.setName || "")} · ${cardNumber(card)})"><span class="pc-art">${src ? `<img src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-on-error="remove">` : ""}</span><small>${esc(card.name)}</small><small class="pc-num">${cardNumber(card)}</small></button>`;
-        })
-        .join("") ||
-      (query ? '<p class="pc-empty">Aucune carte trouvée.</p>' : "");
-    box.querySelectorAll("[data-trade-pick]").forEach(
-      (b) =>
-        (b.onclick = () => {
-          cards[side].push(b.dataset.tradePick);
-          input.value = "";
-          if (cards[side].length >= 3) open = null;
-          draw(side);
-          onChange();
-          if (open === side) input.focus({ preventScroll: true });
-        }),
-    );
-  };
-  for (const side of ["give", "want"]) {
-    const input = container.querySelector(
-      `[data-trade-side="${side}"] input[type="search"]`,
-    );
+
+  // Recherche plein cadre.
+  const form = container.closest(".post-composer");
+  const openFinder = (side) => {
+    closeFinder();
+    const finder = document.createElement("section");
+    finder.className = "tr-finder";
+    finder.innerHTML = `<div class="pc-head"><div class="pc-bar">
+        <button type="button" class="pc-round" data-finder-back aria-label="Revenir">${POST_ICONS.back}</button>
+        <h3>${side === "give" ? "Je propose" : "Je cherche"} <span>(${cards[side].length}/3)</span></h3>
+      </div>
+      <label class="tr-finder-search"><span aria-hidden="true">${COMMU_ICONS.search}</span><input type="search" maxlength="100" placeholder="Nom, numéro, extension" aria-label="${side === "give" ? "Chercher une carte à proposer" : "Chercher une carte que tu cherches"}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></label></div>
+      <div class="pc-results tr-finder-results" data-finder-results></div>`;
+    form.prepend(finder);
+    form.classList.add("is-finding");
+    const scroller = form.closest("dialog") || document.scrollingElement;
+    const input = finder.querySelector("input");
+    const box = finder.querySelector("[data-finder-results]");
+    finder.querySelector("[data-finder-back]").onclick = () => {
+      closeFinder();
+      container
+        .querySelector(`[data-trade-side="${side}"]`)
+        ?.scrollIntoView({ block: "center" });
+    };
+    const results = () => {
+      const query = input.value.trim();
+      const taken = new Set([...cards.give, ...cards.want]);
+      let list = [];
+      if (!query) list = suggestions[side]().filter((c) => !taken.has(c.id));
+      else {
+        const search = cardSearch(query);
+        const collect = () => {
+          for (const card of byCard.values()) {
+            if (!taken.has(card.id) && search.test(card)) list.push(card);
+            if (list.length >= 36) break;
+          }
+        };
+        collect();
+        if (!list.length && search.relax()) collect();
+      }
+      list = list.slice(0, 36);
+      box.innerHTML =
+        list
+          .map((card) => {
+            const src = avatarSource(card);
+            return `<button type="button" class="pc-pick" data-trade-pick="${esc(card.id)}" aria-label="${esc(card.name)} (${esc(card.setName || "")} · ${cardNumber(card)})"><span class="pc-art">${src ? `<img src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-on-error="remove">` : ""}</span><small>${esc(card.name)}</small><small class="pc-num">${cardNumber(card)}</small></button>`;
+          })
+          .join("") ||
+        (query ? '<p class="pc-empty">Aucune carte trouvée.</p>' : "");
+      box.querySelectorAll("[data-trade-pick]").forEach(
+        (b) =>
+          (b.onclick = () => {
+            cards[side].push(b.dataset.tradePick);
+            closeFinder();
+            draw(side);
+            onChange();
+            container
+              .querySelector(`[data-trade-side="${side}"]`)
+              ?.scrollIntoView({ block: "center" });
+          }),
+      );
+    };
     let wait = 0;
     input.oninput = () => {
       clearTimeout(wait);
-      wait = setTimeout(() => drawResults(side), 120);
+      wait = setTimeout(results, 120);
     };
+    // « Rechercher » du clavier : on le ferme pour voir toutes les cartes.
     input.onkeydown = (event) => {
-      if (event.key === "Enter") event.preventDefault();
+      if (event.key !== "Enter") return;
+      event.preventDefault();
+      input.blur();
     };
-    draw(side);
-  }
+    results();
+    scroller.scrollTop = 0;
+    input.focus({ preventScroll: true });
+  };
+  const closeFinder = () => {
+    form.querySelector(":scope > .tr-finder")?.remove();
+    form.classList.remove("is-finding");
+  };
+  closeFinder();
+  for (const side of ["give", "want"]) draw(side);
 }
 
 /* ---------- Proposer un échange à un joueur ---------- */

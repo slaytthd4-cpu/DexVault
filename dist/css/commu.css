@@ -2532,8 +2532,8 @@ html[data-moment] .chat-page .chat-bubble.theirs {
   display: grid;
   gap: 6px;
   max-width: 100%;
-  padding: 10px 14px;
-  font-size: 15px;
+  padding: 9px 13px;
+  font-size: 14px;
   font-weight: 700;
   line-height: 1.35;
   overflow-wrap: anywhere;
@@ -2542,9 +2542,13 @@ html[data-moment] .chat-page .chat-bubble.theirs {
   user-select: none;
 }
 .chat-bubble.mine .chat-body {
+  border: 1.5px solid var(--ds-glass-border);
   border-radius: 22px 22px 6px 22px;
-  background: #fff;
-  color: var(--cm-ink);
+  background: var(--ds-glass-sheen), var(--ds-glass-mine);
+  -webkit-backdrop-filter: var(--ds-glass-blur);
+  backdrop-filter: var(--ds-glass-blur);
+  color: #fff;
+  text-shadow: var(--ds-text-shadow);
 }
 .chat-bubble.theirs .chat-body {
   border: 1.5px solid var(--ds-glass-border);
@@ -2559,10 +2563,28 @@ html[data-moment] .chat-page .chat-body p {
   margin: 0;
   white-space: pre-wrap;
 }
-.chat-bubble.mine .chat-card {
-  border-color: rgb(19 32 74 / 18%);
-  background: rgb(19 32 74 / 6%);
-  color: var(--cm-ink);
+/* Carte jointe : une petite tuile de verre dans la bulle. */
+html[data-moment] .chat-page .chat-card {
+  padding: 6px;
+  border: 1.5px solid var(--ds-glass-line);
+  border-radius: 14px;
+  background: rgb(255 255 255 / 12%);
+  color: #fff;
+  box-shadow: none;
+  text-shadow: inherit;
+}
+html[data-moment] .chat-page .chat-card img {
+  width: 48px;
+  border-radius: 6px;
+}
+html[data-moment] .chat-page .chat-card b {
+  font-size: 14px;
+  font-weight: 900;
+}
+html[data-moment] .chat-page .chat-card small {
+  color: var(--cm-soft);
+  font-size: 12px;
+  font-weight: 800;
 }
 .chat-bubble.has-react {
   margin-bottom: 12px;
@@ -2885,10 +2907,7 @@ html[data-moment] .chat-post {
   text-shadow: inherit;
   box-shadow: none;
 }
-html[data-moment] .chat-bubble.mine .chat-post {
-  border-color: rgb(19 32 74 / 14%);
-  background: rgb(19 32 74 / 5%);
-}
+
 .chat-post-head {
   display: flex;
   align-items: center;
@@ -2942,7 +2961,7 @@ html[data-moment] .chat-post-head .cm-avatar .account-avatar {
   -webkit-line-clamp: 3;
 }
 .chat-post.text-only .chat-post-text {
-  font-size: 17px;
+  font-size: 15px;
   font-weight: 900;
   -webkit-line-clamp: 5;
 }
