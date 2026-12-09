@@ -20,6 +20,31 @@ function scanTile(c, n = owned(c.id)) {
   </article>`;
 }
 
+// Cœur d'une tuile qu'on vient de toucher : au dessin suivant de la tuile,
+// il rebondit s'il s'est allumé, il se dégonfle s'il s'est éteint (comme le
+// ❤️ de la fiche de la carte). Le souvenir ne dure que quelques secondes.
+let tileHeartTouch = null;
+document.addEventListener(
+  "click",
+  (event) => {
+    const heart = event.target.closest?.("[data-wish-card]");
+    if (heart)
+      tileHeartTouch = {
+        id: heart.dataset.wishCard,
+        was: heart.getAttribute("aria-pressed") === "true",
+        at: Date.now(),
+      };
+  },
+  true,
+);
+function heartPopClass(id, hasWish) {
+  const touch = tileHeartTouch;
+  if (!touch || touch.id !== id || Date.now() - touch.at > 8000) return "";
+  if (touch.was === hasWish) return "";
+  tileHeartTouch = null;
+  return hasWish ? " pop" : " unpop";
+}
+
 // Tuile d'une carte (Galerie) : ♡ en haut à gauche, − et ＋ en haut à
 // droite, posés sur l'image ; en bas de l'image, le numéro (point vert si on
 // l'a) et ×N, Poké Ball si un exemplaire est rangé dans un classeur ;
@@ -39,7 +64,7 @@ function cardTile(c, n = owned(c.id), hasWish = wished(c.id)) {
       ${
         picking
           ? `<button class="tile-round tile-pick" type="button" data-quick="${esc(c.id)}" aria-label="Ajouter ${esc(c.name)} à la sélection">＋</button>`
-          : `<button class="tile-heart tile-round" type="button" data-wish-card="${esc(c.id)}" aria-pressed="${hasWish}" aria-label="${hasWish ? "Retirer des souhaits ·" : "Ajouter aux souhaits ·"} ${esc(c.name)}">${hasWish ? "♥" : "♡"}</button>
+          : `<button class="tile-heart tile-round${heartPopClass(c.id, hasWish)}" type="button" data-wish-card="${esc(c.id)}" aria-pressed="${hasWish}" aria-label="${hasWish ? "Retirer des souhaits ·" : "Ajouter aux souhaits ·"} ${esc(c.name)}"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#nav-icon-heart"></use></svg></button>
       <div class="tile-qty-buttons">${n ? `<button class="tile-round" type="button" data-minus-card="${esc(c.id)}" aria-label="Retirer un exemplaire de ${esc(c.name)}">−</button>` : ""}<button class="tile-round" type="button" data-quick="${esc(c.id)}" aria-label="Ajouter ${esc(c.name)} à ma collection">＋</button></div>`
       }
       <span class="tile-meta">
