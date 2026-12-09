@@ -631,7 +631,7 @@ function openTradeReview(trade, done = () => {}) {
   };
 }
 
-/* ---------- Profil : note, onglets Échanges et Avis ---------- */
+/* ---------- Profil : note et onglet Avis ---------- */
 
 const TradeReviews = {
   cache: new Map(), // id du joueur → promesse { rating, items, next }
@@ -704,33 +704,6 @@ function drawPlayerReviews(panel, p) {
       panel
         .querySelectorAll("[data-trade-player]")
         .forEach((b) => (b.onclick = () => openPlayer(b.dataset.tradePlayer)));
-    })
-    .catch((e) => {
-      if (panel.isConnected)
-        panel.innerHTML = `<p class="cm-empty">${esc(e.message)}</p>`;
-    });
-}
-
-// Onglet Échanges d'un profil : ses propositions en ligne.
-function drawPlayerTrades(panel, p, mine) {
-  panel.innerHTML =
-    '<span class="skeleton skeleton-row"></span><span class="skeleton skeleton-row"></span>';
-  Trades.get(
-    mine ? "?scope=mine" : "?scope=player&player=" + encodeURIComponent(p.id),
-  )
-    .then(({ items }) => {
-      if (!panel.isConnected) return;
-      Trades.extra = items;
-      panel.innerHTML = items.length
-        ? items.map(tradeOfferHtml).join("")
-        : `<p class="cm-empty">Aucune proposition d’échange.</p>${
-            mine
-              ? ""
-              : '<button type="button" class="cm-button red wide" data-player-trade-empty>⇄ Proposer un échange</button>'
-          }`;
-      bindTradeList(panel, () => drawPlayerTrades(panel, p, mine));
-      const empty = panel.querySelector("[data-player-trade-empty]");
-      if (empty) empty.onclick = () => openTradeProposal(p);
     })
     .catch((e) => {
       if (panel.isConnected)

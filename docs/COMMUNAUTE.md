@@ -53,8 +53,8 @@ verre (`dist/css/commu.css`, outils communs dans `dist/js/core/commu.js`).
   avatar à liseré, Publications · Abonnés · Abonnements (migration 033,
   `myvault.post_count`, `GET /api/community/posts/count`), nom, bio, ligne
   dorée de la collection, pastille ★ des avis ; onglets (icône au-dessus du
-  nom) Posts · Vitrine (présentoir, 6 cartes) · Échanges · Souhaits ·
-  Classeurs · Avis. Classeurs : la liste des classeurs avec leur couverture
+  nom) Posts · Vitrine (présentoir, 6 cartes) · Souhaits · Classeurs · Avis
+  (onglet Échanges retiré le 9 décembre 2026, comme la maquette). Classeurs : la liste des classeurs avec leur couverture
   (couleur, logo, effet) ; toucher un classeur l'ouvre dans l'onglet, page par
   page, en lecture seule (`drawShelf`, `core/player-profile.js`). Souhaits :
   les listes de souhaits avec l'éventail de leurs cartes, ouvrables de la même
@@ -274,7 +274,8 @@ volet « Ton échange avec … », onglet Avis du profil). Fichiers :
   facultatif (300 caractères), modifiable. Le profil montre la pastille
   « ★ 4,5 · 2 avis » sous la bio et l'onglet **Avis** (note moyenne, barres
   5 → 1, liste), visible même si le reste du profil est privé, mais jamais en
-  cas de blocage. Onglet **Échanges** du profil : ses propositions en ligne.
+  cas de blocage. (L'onglet **Échanges** du profil a été retiré le 9 décembre
+  2026, comme la maquette : les propositions restent dans Fil → Échanges.)
 - Visibilité, blocages, suspensions et comptes d'essai comme les
   publications. Les propositions et les avis ne se signalent pas encore. Tout
   part avec le compte.
