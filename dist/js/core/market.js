@@ -322,47 +322,60 @@ function openListing(item) {
     ["Carte", item.cardName],
     ["Extension", set],
     ["État", marketCondition(item.condition)],
-    ["Remise", link ? "Voir sur " + site : marketDelivery(item.delivery)],
+    ["Remise", link ? "" : marketDelivery(item.delivery)],
     ["Échange", link ? "" : item.trade ? "Possible" : "Non"],
   ].filter(([, value]) => value);
   const src = avatarSource(card);
-  modal(`<div class="cm-sheet mk-detail" role="dialog" aria-label="${esc(item.title)}">
-    <span class="cm-sheet-grip" aria-hidden="true"></span>
-    <div class="mk-detail-body">
-      ${
-        link || !item.photoCount
-          ? `<div class="mk-nophoto">${src ? `<img src="${esc(src)}" alt="" referrerpolicy="no-referrer" data-on-error="remove">` : ""}${link ? `<span>Les photos sont sur l’annonce ${esc(site)}.</span>` : ""}</div>`
-          : `<div class="mk-photos">${["Recto", "Verso"]
-              .map(
-                (label, i) =>
-                  `<figure><img src="${MARKET_API}/${esc(item.id)}/photo/${i + 1}" alt="${label}" data-on-error="remove"><figcaption>${label}</figcaption></figure>`,
-              )
-              .join("")}</div>`
-      }
-      <div class="mk-detail-head">
-        <div><h2>${esc(item.title)}</h2><small><i data-site="${esc(item.source)}" aria-hidden="true"></i>${esc(site)} · ${esc(marketAgo(item.createdAt))}</small></div>
-        <b>${esc(marketPrice(item.price))}</b>
-        ${item.mine ? "" : `<button type="button" class="cm-round small" data-mk-more aria-label="Plus d’options">${COMMU_ICONS.more}</button>`}
-      </div>
-      ${item.sold ? '<span class="mk-sold-pill">VENDUE</span>' : ""}
-      <dl class="mk-rows">${rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
-      ${item.description ? `<p class="mk-desc">${esc(item.description)}</p>` : ""}
-      <button type="button" class="mk-seller-row" data-mk-seller>${profileAvatar(item.seller.displayName, item.seller.avatarCardId)}<b>${esc(item.mine ? "Moi" : item.seller.displayName)}</b><span class="cm-chevron">${COMMU_ICONS.chevron}</span></button>
+  const photos = !link && item.photoCount;
+  const hero = photos
+    ? `<div class="mk-photos">${["Recto", "Verso"]
+        .map(
+          (label, i) =>
+            `<figure><img src="${MARKET_API}/${esc(item.id)}/photo/${i + 1}" alt="${label}" data-on-error="remove"><figcaption>${label}</figcaption></figure>`,
+        )
+        .join("")}</div>`
+    : src
+      ? `<div class="mk-hero"><img src="${esc(src)}" alt="${esc(item.cardName)}" referrerpolicy="no-referrer" data-on-error="remove"></div>`
+      : "";
+  const seller = item.mine ? "Moi" : item.seller.displayName;
+  modal(`<div class="post-composer mk-detail" role="dialog" aria-label="${esc(item.title)}">
+    <div class="pc-head"><div class="pc-bar">
+      <button type="button" class="pc-round" data-mk-close aria-label="Fermer">${POST_ICONS.close}</button>
+      <h2>Annonce</h2>
+      ${item.mine ? "" : `<button type="button" class="pc-round pc-small mk-more" data-mk-more aria-label="Plus d’options">${COMMU_ICONS.more}</button>`}
+    </div></div>
+    <div class="pc-body">
+      ${hero}
+      <section class="pc-tile mk-sum">
+        <div class="mk-sum-top">
+          <h3>${esc(item.title)}</h3>
+          <b class="mk-sum-price">${esc(marketPrice(item.price))}</b>
+        </div>
+        <div class="mk-sum-meta">
+          <span class="mk-site-pill" data-site="${esc(item.source)}"><i aria-hidden="true"></i>${esc(site)}</span>
+          <span>${esc(marketAgo(item.createdAt))}</span>
+          ${item.sold ? '<span class="mk-sold-pill">VENDUE</span>' : ""}
+        </div>
+      </section>
+      <section class="pc-tile mk-rows-tile"><dl class="mk-rows">${rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl></section>
+      ${item.description ? `<section class="pc-tile"><p class="mk-desc">${esc(item.description)}</p></section>` : ""}
+      <button type="button" class="pc-tile mk-seller-row" data-mk-seller>${profileAvatar(item.seller.displayName, item.seller.avatarCardId)}<span class="mk-seller-name"><b>${esc(seller)}</b>${item.seller.handle ? `<small>@${esc(item.seller.handle)}</small>` : ""}</span><span class="cm-chevron">${COMMU_ICONS.chevron}</span></button>
+      <p class="pc-error mk-error" role="alert"></p>
     </div>
-    <p class="auth-error mk-error" role="alert"></p>
-    <div class="mk-detail-actions">
-      ${item.mine ? "" : '<button type="button" class="mk-big red" data-mk-contact>Contacter</button>'}
+    <div class="pc-foot mk-foot">
+      ${item.mine ? "" : '<button type="button" class="pc-publish" data-mk-contact>Contacter</button>'}
       ${link && !item.mine ? `<button type="button" class="mk-big white" data-mk-link>Voir sur ${esc(site)} ↗</button>` : ""}
-      ${item.mine ? '<button type="button" class="mk-big white" data-mk-manage>⚙︎ Gérer mon annonce</button>' : ""}
+      ${item.mine ? '<button type="button" class="mk-big white" data-mk-manage>Gérer mon annonce</button>' : ""}
     </div>
   </div>`);
   const root = $("#modalbody .mk-detail");
   const error = root.querySelector(".mk-error");
-  root.querySelector("[data-mk-seller]").onclick = () => openSeller(item);
   const on = (selector, run) => {
     const button = root.querySelector(selector);
     if (button) button.onclick = run;
   };
+  on("[data-mk-close]", () => closeModal());
+  on("[data-mk-seller]", () => openSeller(item));
   on("[data-mk-contact]", () => contactSeller(item, error));
   on("[data-mk-link]", () => openListingLink(item));
   on("[data-mk-manage]", () => manageListing(item));
