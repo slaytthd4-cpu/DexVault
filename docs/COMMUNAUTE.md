@@ -30,8 +30,11 @@ verre (`dist/css/commu.css`, outils communs dans `dist/js/core/commu.js`).
   (téléphone) ou à côté de la recherche (ordinateur). Conversation avec barre
   ‹ nom ⋯, « En ligne » ou « Vu(e) il y a 2 h » sous le nom, et bulles ; tous
   les choix (signaler, bloquer, supprimer, « Qui peut m'écrire ? ») en volets.
-- Intérieur d'une conversation (maquette, 9 décembre 2026) : bulles blanches à
-  droite pour soi, en verre à gauche pour l'autre, pastilles « Hier /
+- Intérieur d'une conversation (maquette, 9 décembre 2026) : bulles en verre
+  clair légèrement bleuté à droite pour soi (`--ds-glass-mine`, plus de blanc
+  plein, demande d'Evan du 9 décembre), en verre bleu nuit à gauche pour
+  l'autre, texte blanc en 14 px ; cartes jointes, publications et carte
+  « Proposition d'échange » dans le même verre, pastilles « Hier /
   Aujourd'hui », « Vu » sous son dernier message lu ; un toucher affiche
   l'heure. **Appui long** (ou clic droit) sur une bulle : ❤️ 😂 😮 😢 🔥 👍 (et
   ⚑ pour signaler un message de l'autre) ; la réaction s'affiche en petite
@@ -263,7 +266,11 @@ volet « Ton échange avec … », onglet Avis du profil). Fichiers :
   sur une carte que je cherche.
 - **Proposer un échange** (bouton d'une proposition, bouton rouge
   « ⇄ Échange » d'un profil, ou ＋ de la conversation) : fenêtre « Je propose
-  / Je cherche ». L'envoi écrit un message dans la conversation (ou une
+  / Je cherche ». Le ＋ d'un côté ouvre la recherche **à la place de la
+  fenêtre** (‹ pour revenir) : champ collé en haut et cartes juste dessous,
+  4 par rangée, pour rester au-dessus du clavier de l'iPhone ; toucher une
+  carte l'ajoute et ramène à la fenêtre. Même recherche dans ＋ Publier →
+  Échange. L'envoi écrit un message dans la conversation (ou une
   demande de message si on ne se suit pas), affiché comme une carte
   « Proposition d'échange ». 30 échanges sans réponse au plus, 20 par heure.
 - **Réponses** : le destinataire **Accepte** ou **Refuse** ; l'auteur peut
