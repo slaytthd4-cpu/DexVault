@@ -1745,3 +1745,14 @@
     font-size: 13px;
   }
 }
+/* Vitesse : une carte hors de l'écran n'est dessinée (verre et flou compris)
+   qu'en y arrivant. Avant, une extension de 250 cartes dessinait plus de 800
+   flous d'un coup, très lourd sur iPhone. --tile-h-… = hauteur d'une carte
+   déjà vue (catalog/view.js), pour que la page garde la même longueur. */
+:is(#cardgrid, .cardgrid) > .cardtile {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 160px auto var(--tile-h-grande, 255px);
+}
+:is(#cardgrid, .cardgrid).compact-tiles > .cardtile {
+  contain-intrinsic-size: auto 90px auto var(--tile-h-mini, 111px);
+}

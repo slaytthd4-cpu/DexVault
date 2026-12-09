@@ -468,7 +468,9 @@ function indexTypes(cards) {
     for (let i = 0; i < cards.length; i++) {
       if (bits.charCodeAt(i >> 3) & (1 << (i % 8))) {
         const id = cards[i].id;
-        typesByCard.set(id, [...(typesByCard.get(id) || []), type]);
+        const list = typesByCard.get(id);
+        if (list) list.push(type);
+        else typesByCard.set(id, [type]);
       }
     }
   }
