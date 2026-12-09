@@ -368,13 +368,29 @@ function bindProfileTop(p, root, { mine, openPosts, openReviews }) {
     .catch(() => {});
 }
 
-// Ouvre son profil de l'Espace Commu sur un onglet (depuis Mon compte).
-function openMyProfile(tab = "posts") {
-  Espace.set("commu");
-  openPlayer("me");
-  if (tab === Players.tab) return;
-  Players.tab = tab;
-  if (page === "Profil") render();
+// Onglets du profil, les mêmes sur le Profil de l'Espace Commu et dans Mon
+// compte (choix d'Evan, 9 décembre 2026), puis le contenu de l'onglet.
+function profileTabsHtml(tabs) {
+  return `<div class="cm-tabs" role="tablist" aria-label="Profil">${tabs
+    .map(
+      ([key, label, icon]) =>
+        `<button type="button" role="tab" data-player-tab="${key}" aria-selected="${Players.tab === key}">${icon}<span>${label}</span></button>`,
+    )
+    .join("")}</div>
+    <div class="cm-profile-panel" role="tabpanel"></div>`;
+}
+
+function bindProfileTabs(p, root, mine) {
+  root.querySelectorAll("[data-player-tab]").forEach(
+    (b) =>
+      (b.onclick = () => {
+        Players.tab = b.dataset.playerTab;
+        root
+          .querySelectorAll("[data-player-tab]")
+          .forEach((t) => t.setAttribute("aria-selected", String(t === b)));
+        drawPlayerTab(p, mine);
+      }),
+  );
 }
 
 function playerView() {
@@ -442,13 +458,7 @@ function playerView() {
   const coll = mine ? myCollectionStats() : p.collection;
   main.innerHTML = `<section class="cm-page cm-profile" aria-label="Profil de ${esc(p.displayName)}">
     ${profileTopHtml(p, { coll, actions, other: !mine })}
-    <div class="cm-tabs" role="tablist" aria-label="Profil">${tabs
-      .map(
-        ([key, label, icon]) =>
-          `<button type="button" role="tab" data-player-tab="${key}" aria-selected="${Players.tab === key}">${icon}<span>${label}</span></button>`,
-      )
-      .join("")}</div>
-    <div class="cm-profile-panel" role="tabpanel"></div>
+    ${profileTabsHtml(tabs)}
   </section>`;
   if (!mine) commuBackButton(main);
   bindPlayerPage(p, main, mine);
@@ -457,16 +467,7 @@ function playerView() {
 
 function bindPlayerPage(p, root, mine) {
   const one = (sel) => root.querySelector(sel);
-  root.querySelectorAll("[data-player-tab]").forEach(
-    (b) =>
-      (b.onclick = () => {
-        Players.tab = b.dataset.playerTab;
-        root
-          .querySelectorAll("[data-player-tab]")
-          .forEach((t) => t.setAttribute("aria-selected", String(t === b)));
-        drawPlayerTab(p, mine);
-      }),
-  );
+  bindProfileTabs(p, root, mine);
   // Publications → onglet Posts ; note après échange → onglet Avis.
   bindProfileTop(p, root, {
     mine,

@@ -70,9 +70,8 @@ const Account = {
     button.innerHTML = profileAvatar(this.user.displayName, card, "small");
     if (badge) button.append(badge);
   },
-  // Page « Mon compte » (maquette DexVault) : le même haut de profil que sur
-  // l'Espace Commu (player-profile.js, profileTopHtml), puis la porte vers
-  // l'Espace Commu. Le pseudo est le titre de la barre du haut, où se trouve
+  // Page « Mon compte » : la même page que son Profil de l'Espace Commu
+  // (player-profile.js : profileTopHtml, puis les onglets). Le pseudo est le titre de la barre du haut, où se trouve
   // aussi le ☰ des Paramètres. Le décor de fond est celui choisi pour son
   // profil (css/compte.css).
   profile() {
@@ -97,17 +96,15 @@ const Account = {
     const actions = `<button type="button" class="cm-button" data-player-edit>Modifier le profil</button>
       ${handle && dev ? '<button type="button" class="cm-button" data-player-share>Partager le profil</button>' : ""}`;
     document.body.dataset.decorProfil = mine?.banner || "";
+    // Les onglets du Profil de l'Espace Commu (Posts, Vitrine, Souhaits,
+    // Classeurs, Avis), une fois son profil chargé.
+    const tabs = !!(dev && mine);
+    if (!PLAYER_TABS.some(([key]) => key === Players.tab))
+      Players.tab = "posts";
     $("#main").innerHTML =
       `<section class="account-page account-social cv-compte cm-profile" aria-labelledby="profile-name">
       ${profileTopHtml(p, { coll: myCollectionStats(), actions })}
-      ${
-        dev
-          ? `<button type="button" class="cv-commu cv-verre" id="cv-commu">
-        <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 10h22a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H14l-6 5v-5H6a4 4 0 0 1-4-4V14a4 4 0 0 1 4-4z" fill="#1463e6" stroke="#fff" stroke-width="2.5"/><circle cx="11" cy="19" r="2" fill="#fff"/><circle cx="17" cy="19" r="2" fill="#fff"/><circle cx="23" cy="19" r="2" fill="#fff"/><path d="M22 22h20a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4h-2v5l-6-5H22a4 4 0 0 1-4-4V26a4 4 0 0 1 4-4z" fill="#d51821" stroke="#fff" stroke-width="2.5"/><path d="M32 36s-5-3-5-6.2c0-1.6 1.2-2.8 2.6-2.8 1 0 1.8.5 2.4 1.4.6-.9 1.4-1.4 2.4-1.4 1.4 0 2.6 1.2 2.6 2.8C37 33 32 36 32 36z" fill="#fff"/></svg>
-        <span class="cv-txt"><b>Espace Commu</b><small>Voir le fil d’actualité</small></span><i aria-hidden="true">›</i>
-      </button>`
-          : ""
-      }
+      ${tabs ? profileTabsHtml(PLAYER_TABS) : ""}
       </section>`;
     const root = $("#main");
     const edit = () => {
@@ -129,22 +126,23 @@ const Account = {
     if (share)
       share.onclick = () =>
         sharePlayer({ ...mine, handle, displayName: p.displayName });
-    // Chiffres et note : ouvrent son profil de l'Espace Commu.
+    // Publications et note : onglets Posts et Avis de la page.
     if (dev)
       bindProfileTop(p, root, {
         mine: true,
-        openPosts: () => openMyProfile("posts"),
-        openReviews: () => openMyProfile("avis"),
+        openPosts: () =>
+          root.querySelector('[data-player-tab="posts"]')?.click(),
+        openReviews: () =>
+          root.querySelector('[data-player-tab="avis"]')?.click(),
       });
     else
       root
         .querySelectorAll(".cm-counts button")
         .forEach((b) => (b.disabled = true));
-    if ($("#cv-commu"))
-      $("#cv-commu").onclick = () =>
-        typeof Portes !== "undefined"
-          ? Portes.enter(PORTES[1])
-          : go("Communauté");
+    if (tabs) {
+      bindProfileTabs(mine, root, true);
+      drawPlayerTab(mine, true);
+    }
     // Profil chargé à l'ouverture, puis la page se redessine (au plus une
     // fois toutes les 30 secondes, pour suivre les nouveaux abonnés).
     if (!this.loadingSocial && Date.now() - (this.socialAt || 0) > 30000)
