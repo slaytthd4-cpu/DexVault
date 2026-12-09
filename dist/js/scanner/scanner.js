@@ -398,9 +398,7 @@ const Scanner = {
     );
     if (key === "none") {
       if (performance.now() - this.since > 6000)
-        this.setHint(
-          "Rapproche la carte, bien à plat et sans reflet, ou recherche-la à la main.",
-        );
+        this.setHint("Rapproche la carte, bien à plat et sans reflet");
       return;
     }
     // Même carte que celle qu'on vient d'ajouter : on attend qu'elle change.
@@ -429,7 +427,7 @@ const Scanner = {
   showChoice(cards) {
     const sheet = $("#scanner-sheet");
     sheet.hidden = false;
-    sheet.innerHTML = `<h2>Laquelle est-ce ?</h2>
+    sheet.innerHTML = `<span class="scanner-handle" aria-hidden="true"></span><h2>Laquelle est-ce ?</h2>
       <div class="scanner-choices">${cards
         .map(
           (c) =>
@@ -446,6 +444,7 @@ const Scanner = {
           )),
     );
     $("#scan-again").onclick = () => this.hideSheet();
+    this.bindSheetSwipe(sheet, () => this.hideSheet());
   },
 
   showCard(card, alternatives = []) {
@@ -501,9 +500,9 @@ const Scanner = {
           versionSelect.add(new Option(label, label));
       })
       .catch(() => {});
-    const drawPrice = () => {
+    const drawPrice = (loaded = false) => {
       const box = $("#scan-price");
-      if (!box || !marketPrices.has(card.id)) return;
+      if (!box || (!marketPrices.has(card.id) && !loaded)) return;
       const price = marketPrices.get(card.id);
       const value = cardMarketValue(card.id, version === "Reverse");
       const trend =
@@ -526,7 +525,7 @@ const Scanner = {
     };
     versionSelect.onchange = () => {
       version = versionSelect.value;
-      drawPrice();
+      drawPrice(true);
     };
     $("#scan-less").onclick = () => {
       qty = Math.max(1, qty - 1);
@@ -539,9 +538,13 @@ const Scanner = {
     drawAdd();
     bindHoloTilt($("#scan-art"));
     $("#scan-art").onclick = () => openCardZoom(card);
-    loadMarketPrices([card.id]).then(() => {
-      if (versionSelect.isConnected && this.current === card.id) drawPrice();
-    });
+    // Cote introuvable (pas de connexion, carte sans cote) : « Pas de cote »
+    // au lieu d'un chargement sans fin.
+    const priceLoaded = () => {
+      if (versionSelect.isConnected && this.current === card.id)
+        drawPrice(true);
+    };
+    loadMarketPrices([card.id]).then(priceLoaded, priceLoaded);
     $("#scan-add").onclick = async (event) => {
       event.currentTarget.disabled = true;
       const variant = version;
@@ -571,23 +574,53 @@ const Scanner = {
   },
 
   // Glisser la fiche vers le bas : on passe à la carte suivante.
+  // Au doigt, le navigateur garde le geste pour lui (défilement) et annule
+  // les événements « pointer » : on suit donc le doigt avec les événements
+  // tactiles, en bloquant le défilement seulement quand la fiche descend.
   bindSheetSwipe(sheet, dismiss) {
-    let start = null;
-    sheet.onpointerdown = (event) => {
-      if (event.target.closest("button, output") || sheet.scrollTop > 0) return;
-      start = event.clientY;
+    let start = null,
+      dy = 0;
+    const begin = (target, y) => {
+      start =
+        target.closest("button, output, select, label") || sheet.scrollTop > 0
+          ? null
+          : y;
+      dy = 0;
     };
-    sheet.onpointermove = (event) => {
-      if (start === null) return;
-      const dy = Math.max(0, event.clientY - start);
+    const move = (y) => {
+      if (start === null) return false;
+      dy = Math.max(0, y - start);
+      sheet.style.transition = "none";
       sheet.style.transform = `translateY(${dy}px)`;
+      return dy > 0;
     };
-    sheet.onpointerup = sheet.onpointercancel = (event) => {
+    const end = () => {
       if (start === null) return;
-      const dy = event.clientY - start;
       start = null;
+      sheet.style.transition = "";
       sheet.style.transform = "";
       if (dy > 90) dismiss();
+    };
+    sheet.ontouchstart = (event) =>
+      begin(event.target, event.touches[0].clientY);
+    // Sur un élément (pas la page), ce gestionnaire peut bloquer le défilement.
+    sheet.ontouchmove = (event) => {
+      if (move(event.touches[0].clientY)) event.preventDefault();
+    };
+    sheet.ontouchend = end;
+    sheet.ontouchcancel = () => {
+      dy = 0;
+      end();
+    };
+    // Souris (ordinateur).
+    sheet.onpointerdown = (event) => {
+      if (event.pointerType === "mouse") begin(event.target, event.clientY);
+    };
+    sheet.onpointermove = (event) => {
+      if (event.pointerType === "mouse") move(event.clientY);
+    };
+    sheet.onpointerup = sheet.onpointercancel = (event) => {
+      if (event.pointerType === "mouse") end();
     };
   },
 
