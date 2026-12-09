@@ -560,16 +560,9 @@ const Scanner = {
       this.done("", card.id);
       celebrateAdd([card], qty, before);
     };
+    // ♡ Souhait : la fenêtre demande dans quelle liste mettre la carte.
     $("#scan-wish").onclick = async () => {
-      const list = defaultWishList();
-      if (list?.entries.some((e) => e.cardId === card.id))
-        return this.done("Déjà dans tes souhaits", card.id);
-      const ok = await CollectionSync.change(() => appendWishes([card], list));
-      if (!ok) return;
-      this.done("", card.id);
-      celebrateAdd([card], 1, celebrationSnapshot([card]), {
-        wish: (list || defaultWishList())?.name || "À trouver",
-      });
+      if (await putWish(card)) this.done("", card.id);
     };
     $("#scan-wrong").onclick = () =>
       alternatives.length ? this.showChoice(alternatives) : this.hideSheet();

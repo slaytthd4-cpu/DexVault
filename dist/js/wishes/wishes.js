@@ -21,7 +21,12 @@ function appendWishes(cards, list) {
   }
   return added;
 }
+// ♡ d'une carte : sans liste ouverte, une petite fenêtre demande dans
+// quelle(s) liste(s) la mettre (pastilles à cocher, « ＋ Nouvelle liste »).
+// Depuis une liste ouverte, la carte y va directement.
 async function putWish(c, listId) {
+  if (!c) return false;
+  if (!listId) return chooseWishList(c);
   const list = state.wishes.find((w) => w.id === listId) || defaultWishList();
   if (list?.entries.some((e) => e.cardId === c.id)) {
     toast("Cette carte est déjà dans cette liste");
@@ -33,6 +38,135 @@ async function putWish(c, listId) {
       wish: (list || defaultWishList())?.name || "À trouver",
     });
   return saved;
+}
+
+// Fenêtre « Ajouter aux souhaits » : même pop-up en verre que « Ajouter à
+// ma collection » (#copy-dialog, css/ajout.css). La carte, puis les listes
+// en pastilles (celles qui ont déjà la carte sont cochées et grisées), la
+// dernière liste choisie cochée d'office, et le bouton rouge ♥ Ajouter.
+// Répond true une fois la carte ajoutée, false si la fenêtre est fermée.
+function chooseWishList(card) {
+  const dialog = $("#copy-dialog");
+  if (dialog.open) return Promise.resolve(false);
+  const lists = state.wishes.length
+    ? state.wishes
+    : [{ id: "", name: "À trouver", entries: [] }];
+  const has = (list) => (list.entries || []).some((e) => e.cardId === card.id);
+  const free = lists.filter((list) => !has(list));
+  const last = DisplayPreferences.get(
+    "listeSouhaits",
+    free.map((list) => list.id),
+    null,
+  );
+  const picked =
+    last ??
+    (free.find((list) => list.name === "À trouver") || free[0])?.id ??
+    null;
+  const chip = (list) =>
+    `<label class="ca-chip${has(list) ? " ca-chip-done" : ""}"><input type="checkbox" name="list" value="${esc(list.id)}" ${has(list) || list.id === picked ? "checked" : ""} ${has(list) ? "disabled" : ""}><span>${has(list) ? "✓ " : ""}${esc(list.name)}</span></label>`;
+  dialog.innerHTML = `<form class="ca ca-wish" novalidate>
+    <div class="ca-head"><div class="ca-bar">
+      <button type="button" class="ca-round ca-close" aria-label="Fermer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      <h2 id="copy-title" tabindex="-1" autofocus>Ajouter aux souhaits</h2>
+    </div></div>
+    <div class="ca-body">
+      <div class="ca-tile ca-card">
+        ${art(card)}
+        <div class="ca-card-side"><p id="copy-card"><b>${esc(card.name)}</b><span>${esc(card.setName)} · ${cardNumber(card)}</span></p></div>
+      </div>
+      <div class="ca-tile" role="group" aria-labelledby="wish-pick-title">
+        <span class="ca-title" id="wish-pick-title">Liste</span>
+        <div class="ca-chips">${lists.map(chip).join("")}<label class="ca-chip ca-chip-new"><input type="checkbox" name="new" ${free.length ? "" : "checked"}><span>＋ Nouvelle liste</span></label></div>
+        <input class="ca-new-name" name="newName" type="text" maxlength="70" placeholder="Nom de la liste" aria-label="Nom de la nouvelle liste" autocomplete="off" ${free.length ? "hidden" : ""}>
+      </div>
+      <p class="ca-error" role="alert" hidden></p>
+    </div>
+    <div class="ca-foot">
+      <button type="submit" class="ca-add ca-add-wish"><span aria-hidden="true">♥</span> <span>Ajouter</span></button>
+    </div>
+  </form>`;
+  const form = dialog.querySelector("form");
+  const submit = form.querySelector('[type="submit"]');
+  const cancel = form.querySelector(".ca-close");
+  const error = form.querySelector('[role="alert"]');
+  const fresh = form.elements.new;
+  const name = form.elements.newName;
+  const chosen = () => [
+    ...form.querySelectorAll('input[name="list"]:checked:not(:disabled)'),
+  ];
+  const sync = () => {
+    name.hidden = !fresh.checked;
+    submit.disabled = !chosen().length && !fresh.checked;
+  };
+  fresh.onchange = () => {
+    sync();
+    if (fresh.checked) name.focus();
+  };
+  form.onchange = sync;
+  sync();
+  return new Promise((resolve) => {
+    let saved = false;
+    cancel.onclick = () => dialog.close();
+    dialog.oncancel = (event) => {
+      if (cancel.disabled) event.preventDefault();
+    };
+    dialog.addEventListener("close", () => resolve(saved), { once: true });
+    form.onsubmit = async (event) => {
+      event.preventDefault();
+      if (submit.disabled) return;
+      const title = name.value.trim();
+      if (fresh.checked && !title) {
+        error.textContent = "Donne un nom à la nouvelle liste.";
+        error.hidden = false;
+        name.focus();
+        return;
+      }
+      const ids = chosen().map((input) => input.value);
+      // Un nom déjà pris : la carte va dans cette liste, sans doublon.
+      const same =
+        fresh.checked &&
+        state.wishes.find(
+          (w) =>
+            w.name.toLocaleLowerCase("fr") === title.toLocaleLowerCase("fr"),
+        );
+      if (same && !ids.includes(same.id)) ids.push(same.id);
+      const before = celebrationSnapshot([card]);
+      const newId = fresh.checked && !same ? crypto.randomUUID() : null;
+      submit.disabled = cancel.disabled = true;
+      error.hidden = true;
+      const ok = await CollectionSync.change(() => {
+        const targets = ids.map(
+          (id) => state.wishes.find((w) => w.id === id) || null,
+        );
+        if (newId) {
+          const list = { id: newId, name: title, entries: [] };
+          state.wishes.push(list);
+          targets.push(list);
+        }
+        for (const list of targets) appendWishes([card], list);
+      });
+      submit.disabled = cancel.disabled = false;
+      if (!ok) {
+        error.textContent =
+          $("#toast .toast-text")?.textContent ||
+          "L’ajout n’a pas pu être confirmé.";
+        error.hidden = false;
+        return;
+      }
+      const names = state.wishes
+        .filter((w) => w.id === newId || ids.includes(w.id))
+        .map((w) => w.name);
+      const remembered = newId || same?.id || ids.find(Boolean);
+      if (remembered) DisplayPreferences.set("listeSouhaits", remembered);
+      saved = true;
+      dialog.close();
+      celebrateAdd([card], 1, before, {
+        wish: names.length ? names : "À trouver",
+      });
+    };
+    dialog.showModal();
+    dialog.scrollTop = 0;
+  });
 }
 // Page d'une liste de souhaits (maquette) : sur le décor, les listes en
 // pastilles de verre, la recherche et les filtres communs, puis la mosaïque

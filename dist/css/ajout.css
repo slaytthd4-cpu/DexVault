@@ -394,6 +394,51 @@ html[data-moment][data-theme] #copy-dialog .ca-add:disabled {
   opacity: 0.7;
 }
 
+/* ---------- Fenêtre « Ajouter aux souhaits » ----------
+   La même fenêtre, ouverte par le ♡ d'une carte : les listes en pastilles
+   à cocher (celles qui ont déjà la carte : cochées et grisées), le nom de
+   la nouvelle liste, et le bouton ♥ Ajouter rouge comme le ❤️ de la fiche. */
+#copy-dialog .ca-chip-done {
+  opacity: 0.55;
+}
+#copy-dialog .ca-chip-done span {
+  cursor: default;
+}
+#copy-dialog .ca-chip-new span {
+  border-style: dashed;
+}
+html[data-moment][data-theme] #copy-dialog .ca-new-name:not([hidden]) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 38px;
+  margin: 2px 0 0;
+  padding: 0 12px;
+  border: 1px solid rgb(255 255 255 / 40%);
+  border-radius: 12px;
+  background-color: var(--ds-glass-field);
+  color: #fff;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+}
+#copy-dialog .ca-new-name::placeholder {
+  color: rgb(255 255 255 / 55%);
+}
+html[data-moment][data-theme] #copy-dialog .ca-add-wish {
+  background: linear-gradient(
+    135deg,
+    rgb(244 63 94 / 78%),
+    rgb(213 24 33 / 68%)
+  );
+  box-shadow:
+    0 12px 24px -12px rgb(213 24 33 / 90%),
+    inset 0 1px 0 rgb(255 255 255 / 35%);
+}
+html[data-moment][data-theme] #copy-dialog .ca-add-wish:disabled {
+  opacity: 0.45;
+}
+
 @media (max-width: 360px) {
   #copy-dialog .ca-grid {
     grid-template-columns: minmax(0, 1fr);
