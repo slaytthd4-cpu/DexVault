@@ -197,9 +197,7 @@ async function openCommuSettings() {
         {
           icon: "👥",
           label: "Abonnés",
-          value: Friends.data?.incoming.length
-            ? String(Friends.data.incoming.length)
-            : "",
+          value: me ? Number(me.followers || 0).toLocaleString("fr-FR") : "",
           run: () => friendsView(),
         },
         {

@@ -25,13 +25,79 @@ verre (`dist/css/commu.css`, outils communs dans `dist/js/core/commu.js`).
   tous les choix (signaler, bloquer, supprimer, « Qui peut m'écrire ? ») en
   volets.
 - Profil : avatar, Abonnés / Abonnements, bio, chiffres de la collection,
-  onglets Posts · Vitrine (présentoir, 4 cartes : limite de la base) · Souhaits ·
-  Classeurs. ☰ Paramètres : visibilité, mode nuit, messages, partage des
-  doubles, abonnés, comptes bloqués, modération, premier lancement, retour à
+  onglets Posts · Vitrine (présentoir, 6 cartes) · Souhaits · Classeurs.
+  ☰ Paramètres : visibilité, mode nuit, messages, partage des doubles,
+  abonnés, comptes bloqués, modération, premier lancement, retour à
   l'accueil, déconnexion.
-- « Amis » n'apparaît plus : on parle d'abonnés. Côté serveur, « Vous vous
-  suivez » correspond encore aux amitiés acceptées (`are_friends`) ; le passage
-  aux abonnements réciproques demandera une migration de la base.
+- « Amis » n'existe plus : deux joueurs qui se suivent l'un l'autre sont des
+  abonnés réciproques (« ⇄ Vous vous suivez »). Voir « Abonnés et vitrine ».
+
+## Abonnés et vitrine (migration 024, 9 décembre 2026)
+
+Décision du propriétaire : « Amis » devient « abonnés réciproques », et le mot
+« amis » ne doit plus apparaître ; la vitrine du profil passe à 6 cartes, comme
+sur la maquette.
+
+### Ce que l'on voit
+
+- Les chiffres Abonnés / Abonnements d'un profil (le sien ou celui d'un autre
+  joueur) ouvrent la page « @pseudo » de la maquette : deux pastilles « N
+  abonnés » / « N abonnements », recherche « Chercher », puis une tuile de
+  verre par joueur (avatar, nom, @pseudo, « ⇄ Vous vous suivez » en jaune).
+  Bouton blanc « Suivre » ou « Suivre en retour » (dans ses propres abonnés),
+  bouton en verre « Abonné ✓ » pour ne plus suivre. Dans ses abonnés, « ⋯ »
+  propose « Retirer X de tes abonnés ? » (il n'est pas prévenu). Un appui sur
+  un joueur ouvre son profil ; « ‹ » revient à la liste.
+- Dans ses propres listes, un @pseudo exact tapé dans la recherche qui n'est
+  pas dans la liste affiche « Suivre @pseudo » : c'est ainsi qu'on suit un
+  joueur dont le profil est réservé à ses abonnés (il te voit dans ses abonnés
+  et peut te suivre en retour, comme une demande). Le lien d'invitation
+  `/?ami=pseudo` ouvre cette recherche. Erreur (pseudo inconnu…) en rouge dans
+  la page, confirmations en pop-up en haut.
+- Plus de demandes à accepter ni de pastille sur l'onglet Profil : le nouvel
+  abonné apparaît dans la cloche des notifications, et sur le téléphone
+  (« veut te suivre », ou « vous vous suivez » quand il suivait déjà).
+- Vitrine : « Gérer ma vitrine » montre 6 cases (3 × 2) et « Ma vitrine
+  (n/6) » ; le présentoir fait défiler jusqu'à 6 cartes.
+
+### Ce que les abonnés réciproques peuvent faire
+
+Tout ce que permettait une amitié acceptée : voir un profil « Abonnés »,
+ouvrir la collection (si elle est ouverte) et les onglets Souhaits / Classeurs,
+écrire quand le réglage est « Mes abonnés », voir les nouveautés et se faire
+coucou. Suivre seul ne suffit pas.
+
+### Ce qui est enregistré
+
+- `profiles.showcase_cards` : 6 cartes au plus (720 caractères).
+- `myvault.are_friends(a, b)` garde son nom mais vérifie que chacun suit
+  l'autre ; toutes les fonctions qui l'appelaient suivent donc la nouvelle
+  règle.
+- Suivre (politique `follow_add`, fonction `can_follow`) : tout joueur qui a
+  un pseudo, sans blocage entre vous, ni suspendu ni masqué. Il faut avoir un
+  pseudo et 2 000 abonnements au plus.
+- `follow_list(profil, 'followers' | 'following')` : listes d'un profil
+  visible, sans les comptes bloqués ou suspendus ; dans la liste d'un autre
+  joueur, seulement les profils que l'on peut voir.
+- `friend_collection`, `push_targets` et la lecture des profils liés
+  s'appuient sur les abonnements au lieu des amitiés.
+- Les amitiés acceptées deviennent deux abonnements, une demande en attente
+  un abonnement de celui qui l'avait envoyée. La table `friendships` n'est plus
+  utilisée (gardée telle quelle, à supprimer plus tard).
+- Bloquer (profil, conversation, signalement, liste) retire les abonnements
+  dans les deux sens.
+
+### Adresses
+
+- `GET /api/players/:pseudo|me/abonnes` et `/abonnements` : la liste.
+- `POST /api/players/follow` avec `{ id }` ou `{ handle }` ; réponse
+  `{ following, mutual, id }`. `POST /api/players/unfollow` (`remove: true`
+  pour retirer un abonné).
+- `GET /api/friends` : ses abonnés réciproques et ses comptes bloqués ;
+  `POST /api/friends/block|unblock` ; `GET /api/friends/:id/collection`. Les
+  anciennes adresses de demande d'ami sont retirées.
+- Test : `scripts/test-abonnes.cjs` (anciennes amitiés converties, suivre par
+  pseudo, listes, retrait, blocage, collection, base).
 
 ## Marché (décembre 2026)
 
@@ -304,13 +370,13 @@ Demandée par le propriétaire le 4 décembre 2026, avec une capture de PokéIte
 ### Règles
 
 - On ne voit jamais un profil si l'un des deux a bloqué l'autre, ni celui d'un compte suspendu.
-- On ne peut suivre qu'un joueur dont on voit le profil, et il faut avoir un pseudo. 2 000 abonnements au plus. Un joueur peut retirer un abonné.
+- On ne peut suivre qu'un joueur dont on voit le profil, et il faut avoir un pseudo. 2 000 abonnements au plus. Un joueur peut retirer un abonné. (Depuis la migration 024, on peut aussi suivre un profil réservé à ses abonnés par son @pseudo exact : voir « Abonnés et vitrine ».)
 - Jamais l'e-mail, les prix d'achat, les notes ni la provenance ; les chiffres sont calculés par la base à partir de la collection enregistrée.
 - Tout est supprimé avec le compte.
 
 ### Ce qui est enregistré (migration 017)
 
-- `profiles` : `profile_visibility` (`friends` par défaut, `players`, `public`), `bio`, `favorite_pokemon`, `grail_card_id`, `showcase_cards` (4 au plus), `banner`.
+- `profiles` : `profile_visibility` (`friends` par défaut, `players`, `public`), `bio`, `favorite_pokemon`, `grail_card_id`, `showcase_cards` (4 au plus, 6 depuis la migration 024), `banner`.
 - `follows` : qui suit qui. Chacun ne voit que les lignes qui le concernent ; un compte suspendu ne peut plus suivre.
 - Fonctions : `profile_visible()`, `player_profile()`, `player_by_handle()`, `public_profile()` (seulement les profils « Tout le monde »), qui rendent les chiffres (cartes, doublons, extensions, souhaits, valeur si acceptée) sans jamais rendre la collection elle-même.
 

@@ -243,6 +243,12 @@ function device() {
     "009_friend_collection.sql",
     "010_push_subscriptions.sql",
     "011_badge_showcase.sql",
+    "014_community.sql",
+    "015_messages.sql",
+    "016_moderation.sql",
+    "017_public_profiles.sql",
+    "018_posts.sql",
+    "024_abonnes_vitrine.sql",
   ])
     await db.exec(read(file));
   await db.exec("RESET ROLE");
@@ -366,8 +372,8 @@ function device() {
   );
   check((await bob.subscribe()).status, 200, "Bob active les notifications");
 
-  // Demande d'ami : Bob est prévenu, et lui seul peut lire le message.
-  await alice.call("friends/request", { handle: "bob" });
+  // Alice suit Bob : Bob est prévenu, et lui seul peut lire le message.
+  await alice.call("players/follow", { handle: "bob" });
   await settle();
   check(sent.length, 1, "Une notification envoyée à Bob");
   const delivery = sent[0];
@@ -403,9 +409,10 @@ function device() {
   );
   checks++;
 
-  // Acceptation : Alice est prévenue si elle a activé les notifications.
+  // Bob la suit en retour : Alice est prévenue si elle a activé les
+  // notifications.
   await alice.subscribe();
-  await bob.call("friends/respond", { id: alice.id, accept: true });
+  await bob.call("players/follow", { handle: "alice" });
   await settle();
   check(sent.length, 2, "Alice prévenue de l'acceptation");
   check(
@@ -420,7 +427,7 @@ function device() {
     (await db.query("SELECT * FROM myvault.push_targets($1)", [alice.id])).rows
       .length,
     0,
-    "Un non-ami n'obtient aucun appareil",
+    "Sans abonnement entre eux, aucun appareil",
   );
   check(
     (
@@ -439,7 +446,7 @@ function device() {
       ])
     ).rows.length,
     1,
-    "Un ami obtient les appareils d'Alice",
+    "Un abonné réciproque obtient les appareils d'Alice",
   );
   check(
     (await db.query("SELECT * FROM myvault.push_targets($1)", [bob.id])).rows

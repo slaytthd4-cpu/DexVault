@@ -126,7 +126,7 @@ function createApp(db, config) {
   app.use("/api/profile", profileRoutes(db, auth, session));
   const push = createPushService(db, config.push);
   app.use("/api/push", pushRoutes(db, auth, session, push));
-  app.use("/api/friends", friendsRoutes(db, auth, session, push));
+  app.use("/api/friends", friendsRoutes(db, auth, session));
   // Un signalement (message ou nouveauté du fil) prévient le propriétaire
   // par e-mail (SIGNALEMENTS_EMAIL).
   const reportMail =
@@ -162,7 +162,7 @@ function createApp(db, config) {
   app.use(
     "/api/players",
     devAccess.guard(session, "Les profils sont en développement."),
-    playersRoutes(db, auth, session),
+    playersRoutes(db, auth, session, push),
   );
   app.use(
     "/api/auth",

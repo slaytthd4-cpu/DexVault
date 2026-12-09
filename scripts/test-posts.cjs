@@ -63,6 +63,7 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
       "016_moderation.sql",
       "017_public_profiles.sql",
       "018_posts.sql",
+      "024_abonnes_vitrine.sql",
     ])
       await db.exec(read(file));
     await db.exec("RESET ROLE");
@@ -222,12 +223,11 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
         moderator.id,
       ]),
     );
-    await expect(alice, "friends/request", 200, "Demande d'amitié", {
+    await expect(alice, "players/follow", 200, "Alice suit Bob", {
       handle: bob.handle,
     });
-    await expect(bob, "friends/respond", 200, "Amitié acceptée", {
-      id: alice.id,
-      accept: true,
+    await expect(bob, "players/follow", 200, "Bob la suit en retour", {
+      handle: alice.handle,
     });
     await settings(alice, "players");
     await settings(chloe, "players");

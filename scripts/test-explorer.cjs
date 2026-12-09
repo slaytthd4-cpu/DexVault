@@ -62,6 +62,7 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
       "018_posts.sql",
       "019_explorer.sql",
       "022_dresseurs.sql",
+      "024_abonnes_vitrine.sql",
     ])
       await db.exec(read(file));
     await db.exec("RESET ROLE");
@@ -433,21 +434,16 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
       ["elise", "fanny", "gaby"],
       "Les joueurs déjà suivis sont retirés des suggestions",
     );
-    await expect(
-      alice,
-      "friends/request",
-      200,
-      "Alice propose à Dan de devenir son ami",
-      { handle: dan.handle },
-    );
-    await expect(dan, "friends/respond", 200, "Dan accepte la demande", {
-      id: alice.id,
-      accept: true,
+    await expect(alice, "players/follow", 200, "Alice suit Dan", {
+      handle: dan.handle,
+    });
+    await expect(dan, "players/follow", 200, "Dan la suit en retour", {
+      handle: alice.handle,
     });
     check(
       handles((await dashboard(alice)).collectors),
-      ["dan", "elise", "fanny", "gaby"],
-      "La suggestion d'un joueur en profil Mes amis dépend de l'amitié",
+      ["elise", "fanny", "gaby"],
+      "Un joueur suivi n'est pas suggéré, même en abonnement réciproque",
     );
     check(
       handles((await cardDoubles(alice, mainCard)).collectors),
@@ -576,8 +572,8 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
     );
     check(
       handles(overview.collectors),
-      ["dan"],
-      "Les suggestions écartent les profils masqués, suspendus et bloqués",
+      [],
+      "Les suggestions écartent les profils masqués, suspendus, bloqués et déjà suivis",
     );
     check(
       handles((await cardDoubles(alice, mainCard)).collectors),

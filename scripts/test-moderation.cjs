@@ -61,6 +61,9 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
       "014_community.sql",
       "015_messages.sql",
       "016_moderation.sql",
+      "017_public_profiles.sql",
+      "018_posts.sql",
+      "024_abonnes_vitrine.sql",
     ])
       await db.exec(read(file));
     await db.exec("RESET ROLE");
@@ -168,8 +171,8 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
       check(!!error, true, label);
     };
     const befriend = async (a, b) => {
-      await a.call("friends/request", { handle: b.handle });
-      await b.call("friends/respond", { id: a.id, accept: true });
+      await a.call("players/follow", { handle: b.handle });
+      await b.call("players/follow", { handle: a.handle });
     };
 
     const modo = await new Player().join("Maya", "maya");
