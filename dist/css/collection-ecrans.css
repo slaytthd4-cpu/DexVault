@@ -424,7 +424,9 @@ html[data-moment] #scanner::backdrop {
 }
 html[data-moment] #scanner .scanner-guide {
   border-radius: 18px;
-  box-shadow: 0 0 0 100vmax rgb(4 10 24 / 42%);
+  /* Une ligne fine et les coins blancs, sans voile autour : la caméra
+     reste bien visible. */
+  box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 75%);
 }
 html[data-moment] #scanner .scanner-guide i {
   width: 40px;
