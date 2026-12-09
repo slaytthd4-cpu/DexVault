@@ -6,8 +6,6 @@
 // ce fichier refuse plus tôt ce qui est mal formé, avec un message clair.
 const { HttpError } = require("./security.cjs");
 const { collectionTransaction } = require("./collection.cjs");
-const { catalogId } = require("./collection-validation.cjs");
-const { catalogCard } = require("./players.cjs");
 const { readPhotos } = require("./post-photos.cjs");
 const { containsContact, communityName } = require("./community-text.cjs");
 const { uuid } = require("./posts.cjs");
@@ -171,8 +169,6 @@ async function photo(db, me, id, position, allowed) {
 }
 
 async function create(db, me, body) {
-  const card = catalogId(body.cardId) ? catalogCard(body.cardId) : null;
-  if (!card) throw new HttpError(400, "Choisis ta carte.");
   const caption = cleanText(body.caption, 500, "Ton message");
   const hours = DURATIONS.get(body.duration);
   if (!hours) throw new HttpError(400, "Choisis la durée du vote.");
@@ -185,13 +181,10 @@ async function create(db, me, body) {
   return run(db, me, async (tx) => {
     const {
       rows: [row],
-    } = await tx.query("SELECT myvault.legit_create($1,$2,$3,$4,$5) AS id", [
-      body.cardId,
-      card.name,
-      caption,
-      hours,
-      photos,
-    ]);
+    } = await tx.query(
+      "SELECT myvault.legit_create(NULL,NULL,$1,$2,$3) AS id",
+      [caption, hours, photos],
+    );
     return { id: row.id };
   });
 }

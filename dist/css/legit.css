@@ -118,20 +118,17 @@ html[data-moment][data-theme] .lg-title {
 }
 
 /* Photos Recto / Verso / Gros plan, côte à côte (défilent si besoin). */
+/* Recto, verso et gros plan tiennent toujours sur une ligne (un tiers de la
+   largeur chacun) : plus de photo coupée sur le bord. */
 .lg-photos {
   display: flex;
   gap: 8px;
   padding: 0 12px;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-.lg-photos::-webkit-scrollbar {
-  display: none;
 }
 html[data-moment][data-theme] .lg-shot {
   position: relative;
   flex: none;
-  width: 118px;
+  width: calc((100% - 16px) / 3);
   aspect-ratio: 63 / 88;
   margin: 0;
   padding: 0;
@@ -412,11 +409,10 @@ html[data-moment][data-theme] .lg-review-more {
   background: var(--lg-fake);
 }
 
-/* « Donne ton avis… » : collé au-dessus de la barre du bas. */
+/* « Donne ton avis… » : tout en bas de la page, sous les avis (il ne suit
+   pas le défilement). */
 html[data-moment] .lg-write {
-  position: sticky;
-  bottom: calc(var(--dock-top, 0px) + 10px);
-  z-index: 3;
+  position: static;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -530,78 +526,6 @@ html[data-moment][data-theme] .post-composer textarea.lg-textarea {
   padding: 10px 12px;
   border-radius: 14px;
   background: rgb(255 255 255 / 14%);
-}
-html[data-moment][data-theme] .lg-find {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0;
-  padding: 0 14px;
-  border-radius: 14px;
-  background: rgb(255 255 255 / 85%);
-  color: var(--cm-ink);
-}
-.lg-find[hidden] {
-  display: none;
-}
-.post-composer .lg-find svg {
-  width: 18px;
-  height: 18px;
-  stroke-width: 2.4;
-}
-html[data-moment][data-theme] .lg-compose .lg-find input[type="search"] {
-  flex: 1;
-  min-width: 0;
-  min-height: 46px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-  box-shadow: none;
-  color: var(--cm-ink);
-  font-size: 16px;
-  font-weight: 800;
-}
-html[data-moment][data-theme] .lg-compose .lg-find input::placeholder {
-  color: rgb(19 32 74 / 60%);
-  text-shadow: none;
-}
-.lg-chosen {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 8px;
-  border-radius: 14px;
-  background: rgb(255 255 255 / 85%);
-  color: var(--cm-ink);
-}
-.lg-chosen[hidden] {
-  display: none;
-}
-.lg-chosen .pc-art {
-  flex: none;
-  width: 44px;
-}
-.lg-chosen-text {
-  display: grid;
-  flex: 1;
-  gap: 2px;
-  min-width: 0;
-}
-.lg-chosen-text b {
-  font-size: 15px;
-  font-weight: 900;
-}
-.lg-chosen-text small {
-  font-size: 12px;
-  font-weight: 800;
-  opacity: 0.8;
-}
-html[data-moment][data-theme] .lg-chosen .pc-round.pc-small {
-  border-color: rgb(19 32 74 / 25%);
-  background: rgb(19 32 74 / 10%);
-  color: var(--cm-ink);
 }
 
 .lg-slots {
@@ -717,6 +641,26 @@ html[data-moment][data-theme] .post-composer .pc-publish.lg-launch:not(.ready) {
 
 @media (min-width: 651px) {
   html[data-moment][data-theme] .lg-shot {
-    width: 150px;
+    max-width: 150px;
   }
+}
+
+/* Champ sélectionné : pas le contour turquoise de l'ancien style, un liseré
+   blanc comme la barre des messages. */
+html[data-moment] .lg-compose textarea.lg-textarea:focus,
+html[data-moment] .lg-compose textarea.lg-textarea:focus-visible,
+html[data-moment] .lg-write input:focus,
+html[data-moment] .lg-write input:focus-visible {
+  outline: none;
+}
+html[data-moment][data-theme] .lg-compose textarea.lg-textarea:focus {
+  box-shadow: 0 0 0 2px rgb(255 255 255 / 55%);
+}
+html[data-moment] .lg-write:focus-within {
+  box-shadow:
+    0 0 0 2px rgb(255 255 255 / 55%),
+    var(--ds-glass-shadow);
+}
+.lg-card .lg-caption[data-lg-open] {
+  cursor: pointer;
 }
