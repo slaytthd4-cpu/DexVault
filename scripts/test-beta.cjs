@@ -198,6 +198,24 @@ const local = (sql) =>
   assert.equal(await n("SELECT count(*) n FROM myvault.post_replies"), 3);
   assert((await n("SELECT count(*) n FROM myvault.post_likes")) > 5);
   assert((await n("SELECT count(*) n FROM myvault.post_votes")) > 2);
+  // Messages de démonstration : 5 conversations (dont 2 demandes), sans
+  // doublon au second passage, et 4 faux joueurs avec une présence.
+  assert.equal(
+    await n(
+      `SELECT count(*) n FROM myvault.conversations WHERE '${testId}' IN (user_a, user_b)`,
+    ),
+    5,
+    "conversations",
+  );
+  assert.equal(await n("SELECT count(*) n FROM myvault.messages"), 10);
+  assert.equal(
+    await n(
+      `SELECT count(*) n FROM myvault.conversation_members WHERE user_id = '${testId}' AND accepted`,
+    ),
+    3,
+    "3 conversations ouvertes, 2 demandes",
+  );
+  assert.equal(await n("SELECT count(*) n FROM myvault.presence"), 4);
 
   // Le rôle du site garde ses limites : pas de lecture directe des collections.
   await db.exec("RESET ROLE; SET ROLE myvault_betaapp;");
