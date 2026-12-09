@@ -340,29 +340,39 @@ html[data-moment][data-theme] .mk-fab {
   }
 }
 
-/* ---------- Fiche d'une annonce (volet) ---------- */
-.mk-detail {
-  max-height: calc(100dvh - 48px);
+/* ---------- Fiche d'une annonce ----------
+   Même fenêtre que « Nouvelle annonce » et Publier (publier.css) : décor
+   derrière, en-tête collé avec ✕ pour fermer et ⋯, la carte en grand, des
+   tuiles de verre, le bouton rouge toujours visible en bas. */
+.mk-detail .pc-bar h2 {
+  font-size: 22px;
 }
-.mk-detail-body {
+.mk-detail .mk-more svg {
+  fill: currentColor;
+  stroke: none;
+}
+.mk-hero {
   display: grid;
-  gap: 12px;
-  min-height: 0;
-  overflow-y: auto;
-  scrollbar-width: none;
+  place-items: center;
+  padding: 6px 0 4px;
+}
+.mk-hero img {
+  width: min(56vw, 230px);
+  filter: drop-shadow(0 18px 26px rgb(0 0 0 / 45%));
 }
 .mk-photos {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
+  gap: 10px;
 }
 .mk-photos figure {
   position: relative;
   margin: 0;
-  aspect-ratio: 1;
+  aspect-ratio: 3 / 4;
   overflow: hidden;
-  border-radius: 18px;
-  background: rgb(255 255 255 / 14%);
+  border: 1.5px solid var(--ds-glass-border);
+  border-radius: 22px;
+  box-shadow: var(--ds-glass-shadow);
 }
 .mk-photos img {
   width: 100%;
@@ -373,85 +383,77 @@ html[data-moment][data-theme] .mk-fab {
   position: absolute;
   bottom: 8px;
   left: 8px;
-  padding: 3px 8px;
+  padding: 3px 10px;
   border-radius: 999px;
-  background: rgb(0 0 0 / 45%);
+  background: rgb(0 0 0 / 50%);
   font-size: 11px;
   font-weight: 900;
 }
-.mk-nophoto {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 10px;
-  border-radius: 18px;
-  background: rgb(255 255 255 / 14%);
-  font-size: 13px;
-  font-weight: 800;
-  line-height: 1.4;
-}
-.mk-nophoto img {
-  flex: none;
-  width: 58px;
-}
-/* Annonce DexVault sans photo : la carte du catalogue, au centre. */
-.mk-nophoto:not(:has(span)) {
-  justify-content: center;
-}
-.mk-nophoto:not(:has(span)) img {
-  width: 110px;
-}
-.mk-detail-head {
+.mk-sum-top {
   display: flex;
   align-items: flex-start;
-  gap: 10px;
+  gap: 12px;
 }
-.mk-detail-head > div {
-  display: grid;
+.mk-sum-top h3 {
   flex: 1;
-  gap: 4px;
   min-width: 0;
-}
-html[data-moment] #modalbody .mk-detail h2 {
   margin: 0;
-  font-size: 19px;
-  line-height: 1.2;
-  text-align: left;
+  color: #fff;
+  font-size: 18px;
+  font-weight: 900;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
 }
-.mk-detail-head small {
+.mk-sum-price {
+  flex: none;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--cm-ink);
+  font-size: 19px;
+  font-weight: 900;
+  line-height: 1.2;
+}
+.mk-sum-meta {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 6px;
   font-size: 12px;
   font-weight: 800;
 }
-.mk-detail-head small i {
+.mk-sum-meta > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1px solid var(--ds-glass-border);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 14%);
+}
+.mk-site-pill i {
   width: 8px;
   height: 8px;
+  border-radius: 50%;
+  background: var(--mk-site, #fff);
+}
+.mk-sum-meta > .mk-sold-pill {
   border: 0;
+  background: #157c53;
+  color: #fff;
 }
-.mk-detail-head > b {
-  flex: none;
-  font-size: 24px;
-  font-weight: 900;
-}
-.mk-sold-pill {
-  justify-self: start;
-  padding: 5px 12px;
-  font-size: 12px;
+.mk-rows-tile {
+  padding-block: 4px;
 }
 .mk-rows {
   display: grid;
   margin: 0;
-  padding: 4px 14px;
-  border-radius: 18px;
-  background: rgb(255 255 255 / 12%);
 }
 .mk-rows > div {
   display: flex;
   justify-content: space-between;
   gap: 12px;
-  padding: 10px 0;
+  padding: 11px 0;
   border-bottom: 1px solid var(--cm-line);
   font-size: 14px;
 }
@@ -460,7 +462,7 @@ html[data-moment] #modalbody .mk-detail h2 {
 }
 .mk-rows dt {
   font-weight: 800;
-  opacity: 0.9;
+  opacity: 0.85;
 }
 .mk-rows dd {
   margin: 0;
@@ -469,7 +471,6 @@ html[data-moment] #modalbody .mk-detail h2 {
 }
 .mk-desc {
   margin: 0;
-  padding: 0 4px;
   font-size: 14px;
   font-weight: 700;
   line-height: 1.45;
@@ -479,26 +480,35 @@ html[data-moment] #modalbody .mk-detail h2 {
 html[data-moment][data-theme] .mk-seller-row {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   width: 100%;
   min-height: 0;
   margin: 0;
-  padding: 10px 12px;
-  border: 0;
-  border-radius: 18px;
-  background: rgb(255 255 255 / 12%);
-  box-shadow: none;
+  padding: 12px 14px;
   color: #fff;
   font-size: 15px;
   text-align: left;
 }
-.mk-seller-row b {
+.mk-seller-name {
+  display: grid;
   flex: 1;
+  min-width: 0;
+}
+.mk-seller-row b {
   font-weight: 900;
 }
+.mk-seller-row small {
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 700;
+  opacity: 0.8;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .mk-seller-row .account-avatar {
-  width: 36px;
-  height: 36px;
+  flex: none;
+  width: 42px;
+  height: 42px;
   border: 2px solid #fff;
 }
 .mk-error {
@@ -510,24 +520,20 @@ html[data-moment][data-theme] .mk-seller-row {
 .mk-error:empty {
   display: none;
 }
-.mk-detail-actions {
-  display: flex;
+.mk-foot {
+  display: grid;
   gap: 8px;
 }
 html[data-moment][data-theme] .mk-big {
-  flex: 1;
-  min-height: 50px;
+  width: 100%;
+  min-height: 54px;
   margin: 0;
   padding: 12px;
   border: 0;
   border-radius: 18px;
-  box-shadow: none;
-  font-size: 15px;
+  box-shadow: 0 12px 24px -10px rgb(0 0 0 / 60%);
+  font-size: 16px;
   font-weight: 900;
-}
-html[data-moment][data-theme] .mk-big.red {
-  background: var(--cm-red);
-  color: #fff;
 }
 html[data-moment][data-theme] .mk-big.white {
   background: #fff;

@@ -111,6 +111,13 @@ for (const file of [
 for (const document of [html, fs.readFileSync("dist/index.html", "utf8")])
   for (const [, asset] of document.matchAll(/\b(?:href|src)="([^"]+)"/g))
     checkAsset(asset);
+// iPhone : un champ en dessous de 16 px fait zoomer Safari quand le clavier
+// s'ouvre. La règle commune de verre.css doit rester (docs/ARCHITECTURE.md).
+assert.match(
+  fs.readFileSync("dist/css/verre.css", "utf8"),
+  /@media \(pointer: coarse\) \{\s*input:not\([^{]*\),\s*textarea,\s*select \{\s*font-size: 16px !important;/,
+  "Champs de saisie à 16 px sur téléphone",
+);
 for (const code of Object.values(vm.runInContext("setLogos", context)))
   assert(fs.existsSync(`dist/assets/set-logos/${code}.png`), "Logo " + code);
 console.log(
