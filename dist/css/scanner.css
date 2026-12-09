@@ -29,9 +29,9 @@
 /* Cadre en forme de carte : le reste de l'image est assombri. */
 .scanner-guide {
   position: absolute;
-  top: 46%;
+  top: 45%;
   left: 50%;
-  width: min(74vw, calc(58dvh * 0.716), 420px);
+  width: min(74vw, calc(52dvh * 0.716), 420px);
   aspect-ratio: 63 / 88;
   border-radius: 4.5% / 3.2%;
   box-shadow: 0 0 0 100vmax #000000a6;
@@ -110,29 +110,95 @@
   }
 }
 
+/* Petits feuillages dessinés dans les coins de l'écran, par-dessus la
+   caméra mais sans gêner le cadre. */
+.scanner-deco i {
+  position: absolute;
+  width: clamp(110px, 32vw, 190px);
+  aspect-ratio: 1;
+  background: url("../img/scanner/feuilles-a.svg") no-repeat center / contain;
+  filter: drop-shadow(0 4px 8px rgb(0 0 0 / 35%));
+  pointer-events: none;
+}
+.scanner-deco .tl {
+  top: 0;
+  left: 0;
+}
+.scanner-deco .tr {
+  top: 0;
+  right: 0;
+  background-image: url("../img/scanner/feuilles-b.svg");
+  transform: scaleX(-1);
+}
+.scanner-deco .bl {
+  bottom: 0;
+  left: 0;
+  background-image: url("../img/scanner/feuilles-b.svg");
+  transform: scaleY(-1);
+}
+.scanner-deco .br {
+  right: 0;
+  bottom: 0;
+  transform: scale(-1);
+}
+/* Téléphone : la barre du haut prend toute la largeur, les feuillages
+   du haut se glissent juste dessous. */
+@media (max-width: 699px) {
+  .scanner-deco :is(.tl, .tr) {
+    top: calc(env(safe-area-inset-top) + 56px);
+    width: clamp(84px, 24vw, 120px);
+  }
+}
+html[data-moment="nuit"] .scanner-deco i {
+  filter: brightness(0.72) drop-shadow(0 4px 8px rgb(0 0 0 / 45%));
+}
+
+/* Barre du haut en verre (comme les autres pages) : ✕, titre, compteur. */
 .scanner-top {
   position: absolute;
-  top: calc(env(safe-area-inset-top) + 12px);
+  top: calc(env(safe-area-inset-top) + 10px);
   left: 14px;
   right: 14px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
+  max-width: 560px;
+  margin-inline: auto;
+  padding: 6px;
+  border-radius: 999px;
+}
+.scanner-title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding-left: 4px;
+  overflow: hidden;
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .scanner-round {
   display: grid;
+  flex: none;
   place-items: center;
   width: 44px;
   height: 44px;
-  border: 1px solid #ffffff33;
+  padding: 0;
+  border: 0;
   border-radius: 50%;
-  background: #0d2330b3;
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
+  background: rgb(255 255 255 / 22%);
   color: white;
-  font-size: 24px;
-  line-height: 1;
+}
+.scanner-round svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 .scanner-round[aria-pressed="true"] {
   background: #ffe28a;
@@ -141,6 +207,65 @@
 .scanner-round[hidden] {
   visibility: hidden;
   display: grid;
+}
+/* En bas : chercher à la main, gros bouton rond, lampe. */
+.scanner-bottom {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(env(safe-area-inset-bottom) + 26px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 36px;
+}
+.scanner-side {
+  width: 56px;
+  height: 56px;
+}
+.scanner-side svg {
+  width: 24px;
+  height: 24px;
+}
+.scanner-shutter {
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 0 0 6px rgb(255 255 255 / 35%);
+  transition: transform 0.12s;
+}
+.scanner-shutter span {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: #d51821;
+}
+.scanner-shutter:active {
+  transform: scale(0.92);
+}
+#scanner.no-camera .scanner-shutter {
+  visibility: hidden;
+}
+/* Petit éclair blanc quand on appuie sur le gros bouton. */
+.scanner-flash {
+  position: absolute;
+  inset: 0;
+  background: #ffffff;
+  opacity: 0;
+  pointer-events: none;
+}
+.scanner-flash.on {
+  animation: scanner-flash 0.35s ease-out;
+}
+@keyframes scanner-flash {
+  from {
+    opacity: 0.55;
+  }
 }
 .scanner-count {
   padding: 7px 13px;
@@ -153,7 +278,7 @@
 .scanner-hint {
   position: absolute;
   left: 50%;
-  bottom: calc(env(safe-area-inset-bottom) + 92px);
+  bottom: calc(env(safe-area-inset-bottom) + 124px);
   width: max-content;
   max-width: calc(100% - 40px);
   margin: 0;
@@ -179,21 +304,6 @@
   color: #062019;
   font-weight: 700;
 }
-.scanner-manual {
-  position: absolute;
-  left: 50%;
-  bottom: calc(env(safe-area-inset-bottom) + 34px);
-  padding: 10px 18px;
-  border: 1px solid #ffffff40;
-  border-radius: 999px;
-  background: #00000066;
-  color: white;
-  font-size: 14px;
-  font-weight: 700;
-  transform: translateX(-50%);
-  white-space: nowrap;
-}
-
 /* Fiche de la carte reconnue, par-dessus la caméra. */
 .scanner-sheet {
   position: absolute;
@@ -510,6 +620,7 @@
 @media (prefers-reduced-motion: reduce) {
   #scanner.scanning .scanner-beam,
   #scanner.found .scanner-guide,
+  .scanner-flash.on,
   .scanner-sheet {
     animation: none;
   }
