@@ -21,6 +21,21 @@
   --ds-glass-blue: rgb(20 80 215 / 58%);
   --ds-text-shadow: 0 2px 8px rgb(0 0 0 / 55%);
   --ds-radius-glass: 26px;
+  /* Ronds à initiale (joueur sans photo) : 8 dégradés façon types Pokémon,
+     le même pour un même nom (avatarTint, js/core/profile.js). */
+  --ds-avatar-0: linear-gradient(145deg, #ff9d4d, #d51821);
+  --ds-avatar-1: linear-gradient(145deg, #4fb8ff, #1d4fd8);
+  --ds-avatar-2: linear-gradient(145deg, #5bd98a, #0f7a4a);
+  --ds-avatar-3: linear-gradient(145deg, #ffcf47, #d9560b);
+  --ds-avatar-4: linear-gradient(145deg, #ff86cf, #b0258f);
+  --ds-avatar-5: linear-gradient(145deg, #b79cff, #5a2cc0);
+  --ds-avatar-6: linear-gradient(145deg, #63e6da, #187fa8);
+  --ds-avatar-7: linear-gradient(145deg, #f0bd7a, #94511a);
+  --ds-avatar-shine: radial-gradient(
+    circle at 30% 22%,
+    rgb(255 255 255 / 58%),
+    rgb(255 255 255 / 0%) 46%
+  );
   --decor: url("../img/entetes/jardin.webp?v=1");
 }
 html[data-moment="nuit"] {
@@ -34,6 +49,11 @@ html[data-moment="nuit"] {
   --ds-glass-shadow:
     0 20px 40px -24px rgb(0 0 0 / 85%), inset 0 1px 0 rgb(200 215 255 / 35%);
   --ds-glass-blue: rgb(18 60 170 / 56%);
+  --ds-avatar-shine: radial-gradient(
+    circle at 30% 22%,
+    rgb(220 230 255 / 38%),
+    rgb(220 230 255 / 0%) 46%
+  );
   --decor: url("../img/entetes/jardin-nuit.webp?v=1");
 }
 
@@ -2380,4 +2400,83 @@ html[data-moment]
   select {
     font-size: 16px !important;
   }
+}
+
+/* ---------- Rond à initiale (joueur sans photo ni carte) ----------
+   Initiale blanche sur un dégradé coloré propre au joueur, reflet de verre
+   en haut à gauche et petite étincelle comme le logo. Partout où un joueur
+   apparaît : Fil, Messages, profil, Marché, Échanges, notifications… */
+.letter-avatar[data-tint="0"] {
+  --ds-avatar: var(--ds-avatar-0);
+}
+.letter-avatar[data-tint="1"] {
+  --ds-avatar: var(--ds-avatar-1);
+}
+.letter-avatar[data-tint="2"] {
+  --ds-avatar: var(--ds-avatar-2);
+}
+.letter-avatar[data-tint="3"] {
+  --ds-avatar: var(--ds-avatar-3);
+}
+.letter-avatar[data-tint="4"] {
+  --ds-avatar: var(--ds-avatar-4);
+}
+.letter-avatar[data-tint="5"] {
+  --ds-avatar: var(--ds-avatar-5);
+}
+.letter-avatar[data-tint="6"] {
+  --ds-avatar: var(--ds-avatar-6);
+}
+.letter-avatar[data-tint="7"] {
+  --ds-avatar: var(--ds-avatar-7);
+}
+:is(html[data-moment], html) .letter-avatar.letter-avatar[data-tint] {
+  background: var(--ds-avatar-shine), var(--ds-avatar);
+  color: #fff;
+  font-weight: 900;
+  text-shadow:
+    0 1px 2px rgb(0 0 0 / 35%),
+    0 0 10px rgb(0 0 0 / 18%);
+}
+:is(html[data-moment], html)
+  .account-avatar.letter-avatar.letter-avatar[data-tint] {
+  position: relative;
+  overflow: hidden;
+  border-color: rgb(255 255 255 / 88%);
+  box-shadow:
+    inset 0 -0.2em 0.45em rgb(0 0 0 / 22%),
+    inset 0 0.08em 0.12em rgb(255 255 255 / 55%),
+    0 6px 14px -6px rgb(5 15 35 / 65%);
+}
+.letter-avatar[data-tint]::after {
+  position: absolute;
+  top: 13%;
+  right: 15%;
+  width: 19%;
+  height: 19%;
+  background: #fff;
+  clip-path: polygon(
+    50% 0,
+    61% 39%,
+    100% 50%,
+    61% 61%,
+    50% 100%,
+    39% 61%,
+    0 50%,
+    39% 39%
+  );
+  content: "";
+  opacity: 0.85;
+  pointer-events: none;
+}
+/* Secours caché derrière une carte ou une photo qui ne se charge pas. */
+.letter-avatar-fill {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+.letter-avatar-fill[hidden] {
+  display: none;
 }

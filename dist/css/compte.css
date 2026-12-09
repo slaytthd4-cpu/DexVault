@@ -902,9 +902,12 @@ html[data-moment][data-theme] .cv-profil .avatar-rail .avatar-choice {
   background: var(--ds-glass-tint);
   scroll-snap-align: start;
 }
-html[data-moment][data-theme] .cv-profil .avatar-rail .avatar-choice.initial {
-  background: var(--ds-glass-blue);
-  color: #fff;
+/* Rond à initiale : même dégradé coloré que partout (verre.css). */
+html[data-moment][data-theme]
+  .cv-profil
+  .avatar-rail
+  .avatar-choice.letter-avatar {
+  background: var(--ds-avatar-shine), var(--ds-avatar);
 }
 html[data-moment][data-theme]
   .cv-profil

@@ -78,17 +78,36 @@ function avatarPhotoUrl(cardId) {
   return photo ? "/api/avatars/" + photo[1] : null;
 }
 function profileAvatar(name, cardId, extra = "") {
+  const letter = letterAvatarFill(name);
   const photo = avatarPhotoUrl(cardId);
   if (photo)
-    return `<span class="account-avatar card-avatar photo-avatar ${extra}" aria-hidden="true"><img src="${esc(photo)}" alt="" data-on-error="fallback"><span hidden>${esc(initialOf(name))}</span></span>`;
+    return `<span class="account-avatar card-avatar photo-avatar ${extra}" aria-hidden="true"><img src="${esc(photo)}" alt="" data-on-error="fallback">${letter}</span>`;
   const card = cardId ? byCard.get(cardId) : null;
   const src = avatarSource(card, !extra.includes("small"));
   if (src)
-    return `<span class="account-avatar card-avatar ${extra}" aria-hidden="true"><img src="${esc(src)}" alt="" referrerpolicy="no-referrer" data-on-error="fallback"><span hidden>${esc(initialOf(name))}</span></span>`;
-  return `<span class="account-avatar ${extra}" aria-hidden="true">${esc(initialOf(name))}</span>`;
+    return `<span class="account-avatar card-avatar ${extra}" aria-hidden="true"><img src="${esc(src)}" alt="" referrerpolicy="no-referrer" data-on-error="fallback">${letter}</span>`;
+  return `<span class="account-avatar letter-avatar ${extra}" data-tint="${avatarTint(name)}" aria-hidden="true">${esc(initialOf(name))}</span>`;
+}
+// Rond de secours caché derrière une carte ou une photo : il prend sa place
+// (même couleur, même lettre) si l'image ne se charge pas.
+function letterAvatarFill(name) {
+  return `<span class="letter-avatar letter-avatar-fill" data-tint="${avatarTint(name)}" hidden>${esc(initialOf(name))}</span>`;
 }
 function initialOf(name) {
   return (name || "?").trim().charAt(0).toUpperCase() || "?";
+}
+// Couleur du rond à initiale : toujours la même pour un même nom, parmi
+// les 8 dégradés --ds-avatar-… de verre.css.
+function avatarTint(name) {
+  let hash = 2166136261;
+  for (const ch of String(name || "")
+    .trim()
+    .toLowerCase())
+    hash = Math.imul(hash ^ ch.codePointAt(0), 16777619);
+  // Bien mélanger, pour que des noms proches n'aient pas la même couleur.
+  hash = Math.imul(hash ^ (hash >>> 16), 0x85ebca6b);
+  hash = Math.imul(hash ^ (hash >>> 13), 0xc2b2ae35);
+  return ((hash ^ (hash >>> 16)) >>> 0) % 8;
 }
 
 // Photo de profil importée de la galerie : carrée, 480 px, en JPEG (le
@@ -281,7 +300,7 @@ async function openProfileEditor(focus = null, onBack = null) {
         ? current.avatarCardId
         : null;
     const photoSrc = newPhoto || avatarPhotoUrl(photoId);
-    grid.innerHTML = `${$("#avatar-photo-input") ? `<button type="button" class="avatar-choice upload" id="avatar-photo-button" aria-label="Importer une photo de ma galerie">${AVATAR_CAMERA_ICON}</button>` : ""}<button type="button" class="avatar-choice initial" data-avatar="" aria-pressed="${!avatar}" aria-label="Initiale de mon nom">${esc(initialOf(name.value || Account.user.displayName))}</button>${photoId ? `<button type="button" class="avatar-choice photo" data-avatar="${esc(photoId)}" aria-pressed="${avatar === photoId}" aria-label="Ma photo"><img src="${esc(photoSrc)}" alt=""></button>` : ""}${list
+    grid.innerHTML = `${$("#avatar-photo-input") ? `<button type="button" class="avatar-choice upload" id="avatar-photo-button" aria-label="Importer une photo de ma galerie">${AVATAR_CAMERA_ICON}</button>` : ""}<button type="button" class="avatar-choice initial letter-avatar" data-tint="${avatarTint(name.value || Account.user.displayName)}" data-avatar="" aria-pressed="${!avatar}" aria-label="Initiale de mon nom">${esc(initialOf(name.value || Account.user.displayName))}</button>${photoId ? `<button type="button" class="avatar-choice photo" data-avatar="${esc(photoId)}" aria-pressed="${avatar === photoId}" aria-label="Ma photo"><img src="${esc(photoSrc)}" alt=""></button>` : ""}${list
       .map(
         (c) =>
           `<button type="button" class="avatar-choice" data-avatar="${esc(c.id)}" aria-pressed="${avatar === c.id}" aria-label="${esc(c.name)}, ${esc(c.setName)}"><img src="${esc(avatarSource(c))}" alt="" loading="lazy" referrerpolicy="no-referrer" data-on-error="remove"></button>`,
@@ -298,7 +317,16 @@ async function openProfileEditor(focus = null, onBack = null) {
         }),
     );
   };
-  name.oninput = handleInput.oninput = preview;
+  name.oninput = () => {
+    preview();
+    // L'initiale de la rangée suit le nom tapé (lettre et couleur).
+    const initial = grid?.querySelector(".avatar-choice.initial");
+    if (!initial) return;
+    const typed = name.value || Account.user.displayName;
+    initial.textContent = initialOf(typed);
+    initial.dataset.tint = avatarTint(typed);
+  };
+  handleInput.oninput = preview;
   if ($("#avatar-search")) $("#avatar-search").oninput = drawGrid;
   const photoInput = $("#avatar-photo-input");
   if (photoInput) {

@@ -262,13 +262,10 @@ function messageSeen(p) {
   return `Vu(e) il y a ${Math.round(hours / 24)} j`;
 }
 
-// Rond d'un joueur dans les Messages : sa carte, ou son initiale sur une
-// couleur qui lui est propre (maquette) ; point vert s'il est en ligne.
+// Rond d'un joueur dans les Messages : sa carte, ou son initiale sur sa
+// couleur (profileAvatar) ; point vert s'il est en ligne.
 function messageAvatar(p, online = false) {
-  let hash = 0;
-  for (const ch of String(p.handle || p.id || p.displayName || ""))
-    hash = (hash * 31 + ch.charCodeAt(0)) | 0;
-  return `<span class="cm-avatar" data-tint="${Math.abs(hash) % 6}">${profileAvatar(p.displayName, p.avatarCardId, "small")}${online ? '<i class="cm-online" aria-label="En ligne"></i>' : ""}</span>`;
+  return `<span class="cm-avatar">${profileAvatar(p.displayName, p.avatarCardId, "small")}${online ? '<i class="cm-online" aria-label="En ligne"></i>' : ""}</span>`;
 }
 
 function messagePreview(last) {
