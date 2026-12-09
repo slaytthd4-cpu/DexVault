@@ -31,5 +31,5 @@ Le chantier se fait sur le site d'essai https://beta.dexvault.fr ([BETA.md](BETA
 
 ## À garder en tête
 
-- Le vrai site https://dexvault.fr tourne encore sur l'ancien dépôt MyVault, qui garde sa publication, sa sauvegarde de nuit, sa surveillance et la fabrication de l'appli Android. Ces outils reviendront ici à l'étape 9.
+- Le vrai site https://dexvault.fr tourne encore sur l'ancien dépôt MyVault. Les outils pour le remplacer (publier, revenir en arrière, sauvegarde de nuit, surveillance) sont maintenant ici, lancés seulement à la main par Evan : voir [PASSAGE.md](PASSAGE.md). La fabrication de l'appli Android reste dans l'ancien dépôt.
 - Clubs : idée en attente.
