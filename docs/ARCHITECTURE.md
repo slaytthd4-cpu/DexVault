@@ -178,14 +178,14 @@ Le [plan Explorer](COMMUNAUTE.md#brique-4--explorer) décrit l’onglet de la Co
 
 2. **5 badges secrets** (« ??? » tant qu'ils ne sont pas découverts) : Classeur parfait (un classeur sans case vide), Obsessionnel (10 exemplaires d'une carte), Jumelles (une carte en normale et en Reverse), Vintage (une carte d'avant 2003), Pépite (une carte à 100 € ou plus).
 
-Retirés à la demande du propriétaire : badges par extension (25 à 100 %), Sociable (amis), badges de l'Espace Commu, vitrine de badges sous le pseudo, fête en plein écran. La colonne `showcase` du profil (migration 011) et son API restent en base mais ne sont plus affichées.
+Retirés à la demande du propriétaire : badges par extension (25 à 100 %), Sociable (amis), badges de l'Espace Commu, vitrine de badges sous le pseudo. La colonne `showcase` du profil (migration 011) et son API restent en base mais ne sont plus affichées.
 
 - **Médailles** (`badgeMedal`, SVG) : anneau métal de la couleur du niveau (le diamant est un anneau de cristal qui scintille), disque de verre bleu nuit, dessin blanc au centre (`BADGE_ICONS`, dessins maison, pas d'emoji). Grise si pas encore gagnée ; « ? » pour un secret caché.
 - **Page « Mes badges »** (Compte → ☰ Paramètres → Mes badges, décor salle des trophées) : tuile de verre avec retour et anneau de progression (points gagnés / 37), deux onglets **Ma collection** et **Secrets**, grille de tuiles (médaille, nom, 4 petits traits de niveau). Aucun texte d'explication.
 - **Fiche d'un badge** (`BadgeSheet`, fenêtre habituelle) : grande médaille, niveau et compte actuels, barre vers le niveau suivant, les 4 niveaux avec leur seuil (✓ si gagné, cadre jaune pour le prochain). Un clic sur n'importe quel `[data-badge]` l'ouvre.
 - **Ami** : onglet « Badges » de sa collection (les deux parties l'une sous l'autre ; Trésorier et Pépite seulement s'il montre sa valeur).
 - **Accueil** : rappel « Plus que N … ! » quand un niveau est tout proche (déjà commencé, 90 % du chemin ou 2 au plus) ; un appui ouvre « Mes badges ».
-- **Badge gagné** (`CollectionSync.change` → `Badges.celebrateNew`), après la bulle d'ajout de carte : **la même petite fenêtre en verre en haut de l'écran** pour tous les niveaux et les secrets (« Nouveau badge ! », nom et niveau), qui disparaît seule après 3 s ; un appui ouvre « Mes badges ».
+- **Badge gagné** (`CollectionSync.change` → `Badges.celebrateNew`), après la bulle d'ajout de carte. Bronze et argent : **petite fenêtre en verre en haut de l'écran** (« Nouveau badge ! », nom et niveau), qui disparaît seule après 3 s ; un appui ouvre « Mes badges ». **Grands badges** (or, diamant et secrets, `isBigBadge`) : **fête plein écran** (`showBadgeParty`, demande du 09/12/2026) : la médaille arrive en tournant, onde de choc, rayons et halo à la couleur du métal (violet pour un secret), étincelles, gerbe de confettis, puis une tuile en verre (niveau, nom, seuil atteint ou indice du secret, « Voir mes badges » en rouge, « Continuer » en verre). Animations CSS en `transform`/`opacity` seulement ; Échap, « Continuer » ou un appui sur le fond la ferment ; sans animation si le téléphone le demande (réduire les animations).
 - **Fil de l'Espace Commu** : nouveaux niveaux, secrets et extensions complétées (calculées à part, `metrics.sets`) sont toujours partagés.
 
 Test : `scripts/test-badges.cjs`.
