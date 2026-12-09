@@ -8,20 +8,33 @@ on:
   workflow_dispatch:
     inputs:
       action:
-        description: "publier = envoyer le code ; installer = première mise en route (site, base, faux joueurs, code) ; faux-joueurs = remettre les comptes fictifs ; diagnostic = contrôles en lecture seule si le site ne répond pas ; compte-demo = remplit le compte nommé ci-dessous avec une collection et des publications fictives"
+        description: "publier = envoyer le code ; installer = première mise en route (site, base, faux joueurs, code) ; faux-joueurs = remettre les comptes fictifs ; diagnostic = contrôles en lecture seule si le site ne répond pas ; compte-demo = remplit le compte nommé ci-dessous avec une collection et des publications fictives ; mot-de-passe = remet au compte nommé ci-dessous le mot de passe dont l'empreinte est donnée, et affiche son adresse e-mail"
         required: true
         default: publier
         type: choice
-        options: [publier, installer, faux-joueurs, diagnostic, compte-demo]
+        options:
+          [
+            publier,
+            installer,
+            faux-joueurs,
+            diagnostic,
+            compte-demo,
+            mot-de-passe,
+          ]
       branche:
         description: "Branche dont le code part sur l'essai"
         required: true
         default: main
         type: string
       compte:
-        description: "compte-demo : nom affiché ou pseudo du compte de l'essai à remplir"
+        description: "compte-demo et mot-de-passe : nom affiché ou pseudo du compte de l'essai"
         required: false
         default: Test
+        type: string
+      empreinte:
+        description: "mot-de-passe : empreinte scrypt du nouveau mot de passe (jamais le mot de passe lui-même, docs/BETA.md)"
+        required: false
+        default: ""
         type: string
 
 permissions:
@@ -42,7 +55,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@v6
         with:
-          node-version: '22'
+          node-version: "22"
           cache: npm
       - run: npm ci && npm test
       - run: python3 -I deployment/test-beta.py
@@ -64,7 +77,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@v6
         with:
-          node-version: '22'
+          node-version: "22"
           cache: npm
 
       - name: Installer le client SSH
@@ -109,6 +122,15 @@ jobs:
         run: |
           node scripts/beta-database.cjs compte-demo "$COMPTE" > "$RUNNER_TEMP/beta-compte-demo.sql"
           /usr/bin/python3 deployment/beta.py compte-demo "$RUNNER_TEMP/beta-compte-demo.sql"
+
+      - name: Remettre un mot de passe au compte nommé
+        if: inputs.action == 'mot-de-passe'
+        env:
+          COMPTE: ${{ inputs.compte }}
+          EMPREINTE: ${{ inputs.empreinte }}
+        run: |
+          node scripts/beta-database.cjs mot-de-passe "$COMPTE" "$EMPREINTE" > "$RUNNER_TEMP/beta-mot-de-passe.sql"
+          /usr/bin/python3 deployment/beta.py mot-de-passe "$RUNNER_TEMP/beta-mot-de-passe.sql"
 
       - name: Diagnostic (lecture seule)
         if: inputs.action == 'diagnostic'

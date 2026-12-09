@@ -261,6 +261,33 @@ const local = (sql) =>
     /permission denied/,
   );
   await db.exec("RESET ROLE");
+
+  // Mot de passe perdu : nouvelle empreinte, sessions fermées, adresse affichée.
+  const security = require("../server/security.cjs");
+  const empreinte = await security.hashPassword("NouveauMotDePasse-1");
+  assert.throws(() => beta.motDePasse("Test", "abc"), /Empreinte/);
+  assert.throws(() => beta.motDePasse("x'; DROP", empreinte), /non valide/);
+  await assert.rejects(
+    () => db.exec(local(beta.motDePasse("Personne", empreinte))),
+    /0 compte\(s\) trouvé/,
+  );
+  await db.exec("ROLLBACK");
+  await db.exec(`INSERT INTO myvault_auth.sessions(token_hash, user_id, expires_at, idle_expires_at)
+    VALUES ('${"a".repeat(64)}', '${testId}', now() + interval '1 day', now() + interval '1 day')`);
+  const sorties = await db.exec(local(beta.motDePasse("testeur", empreinte)));
+  const affiche = sorties.flatMap((r) => r.rows).find((r) => r.adresse);
+  assert.equal(affiche.adresse, "test@exemple.invalid", "adresse affichée");
+  const { password_hash } = await one(
+    `SELECT password_hash FROM myvault.users WHERE id = '${testId}'`,
+  );
+  assert(await security.verifyPassword("NouveauMotDePasse-1", password_hash));
+  assert.equal(
+    await n(
+      `SELECT count(*) n FROM myvault_auth.sessions WHERE user_id = '${testId}'`,
+    ),
+    0,
+    "sessions fermées",
+  );
   console.log("PASS: base d'essai — installation, garde-fous et faux joueurs.");
 })().catch((error) => {
   console.error(error);
