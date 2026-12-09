@@ -2367,3 +2367,27 @@ html[data-moment]
   top: auto;
   right: auto;
 }
+
+/* Champs de saisie sur téléphone. Safari (iPhone) zoome tout seul sur un champ
+   dont le texte fait moins de 16 px quand le clavier s'ouvre, et l'écran reste
+   ensuite agrandi et décalé. Sur écran tactile, tous les champs font donc au
+   moins 16 px : plus de zoom automatique, sans bloquer le zoom aux doigts.
+   Un nouveau champ n'a rien à faire, cette règle passe avant les autres. */
+@media (pointer: coarse) {
+  input:not(
+    [type="checkbox"],
+    [type="radio"],
+    [type="range"],
+    [type="color"],
+    [type="file"],
+    [type="hidden"],
+    [type="button"],
+    [type="submit"],
+    [type="reset"],
+    [type="image"]
+  ),
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+}
