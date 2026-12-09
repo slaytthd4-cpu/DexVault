@@ -173,8 +173,8 @@ Fichiers : `dist/js/core/market.js`, `dist/css/marche.css`,
 Construite d'après la maquette (pastille « Authentification de cartes » du
 Fil). Fichiers : `dist/js/core/legit.js`, `dist/css/legit.css`,
 `server/legit.cjs`, `server/http/legit-routes.cjs`
-(`/api/community/legit`), migration `029_authentification.sql`, tests
-`scripts/test-legit.cjs`.
+(`/api/community/legit`), migrations `029_authentification.sql` et
+`032_authentification_photos.sql`, tests `scripts/test-legit.cjs`.
 
 - **Le principe** : un joueur montre une carte dont il doute, la communauté
   vote **✅ Authentique** ou **❌ Contrefaçon** et donne son avis par écrit.
@@ -182,8 +182,7 @@ Fil). Fichiers : `dist/js/core/legit.js`, `dist/css/legit.css`,
   demande).
 - **Liste** : pastilles **Toutes** (les demandes des autres joueurs) et **Mes
   demandes**. Chaque demande est une tuile de verre : joueur, « Vote en
-  cours » ou le verdict (vert / rouge), la carte et son extension, les photos
-  Recto / Verso / Gros plan, le message, les deux boutons de vote, le nombre
+  cours » ou le verdict (vert / rouge), les photos Recto / Verso / Gros plan, le message, les deux boutons de vote, le nombre
   de votes, le temps restant (« encore 23 h », « encore 2 j ») et « 💬 N avis
   › ».
 - **Résultats** : cachés tant qu'on n'a pas voté, pour ne pas influencer le
@@ -196,13 +195,17 @@ Fil). Fichiers : `dist/js/core/legit.js`, `dist/css/legit.css`,
   votes »), la demande, les avis avec le vote de chacun (pastille ✅ / ❌ /
   « Pas voté », « Auteur » pour celui qui a lancé la demande) et la barre
   « Donne ton avis… ». Toucher une photo l'ouvre en grand (Recto / Verso /
-  Gros plan).
+  Gros plan). La barre « Donne ton avis… » est tout en bas de la page, sous
+  les avis : elle ne suit pas le défilement (choix d'Evan, 9 décembre).
 - **Authentifier** (bouton rond bouclier + ＋ en bas à droite) : 1. Ton
-  message (facultatif) et la carte du catalogue, 2. Photos de ta carte —
+  message (facultatif), 2. Photos de ta carte —
   **recto et verso obligatoires**, gros plan conseillé, 3. Sondage Authentique
   / Contrefaçon ajouté d'office et la durée du vote (24 h, 3 jours ou 7
   jours). Le bouton « Lancer l'authentification » reste gris tant que la
-  carte, le recto et le verso manquent ; sinon message rouge dans la fenêtre.
+  recto et le verso manquent ; sinon message rouge dans la fenêtre. Pas de
+  carte à choisir dans le catalogue : seulement de vraies photos (choix
+  d'Evan, 9 décembre, migration 032 : `card_id` / `card_name` facultatifs ;
+  les demandes qui en ont une affichent encore son nom et son extension).
   Pop-up « Ta carte est en vérification ! Le vote est lancé. ».
 - **Règles** : 10 demandes par jour au plus, 60 avis par heure, avis de 500
   caractères sans lien, e-mail ni numéro de téléphone. Photos JPEG nettoyées
@@ -217,8 +220,8 @@ Fil). Fichiers : `dist/js/core/legit.js`, `dist/css/legit.css`,
   se termine.
 - Site d'essai : l'action « faux-joueurs » ajoute quatre demandes fictives
   (Léa, Tom, Jade, Noah), deux votes terminés, avec votes et avis des autres
-  faux joueurs. Elles n'ont pas de photo : la page montre l'image de la carte
-  du catalogue et un dos dessiné.
+  faux joueurs. Elles n'ont pas de photo : elles gardent une carte du
+  catalogue, dont la page montre l'image et un dos dessiné.
 
 ## Échanges et avis (migration 030, 9 décembre 2026)
 

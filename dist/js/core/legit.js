@@ -160,9 +160,9 @@ function legitArticle(check, { page = false } = {}) {
       ${legitPill(check)}
       ${page ? `<button class="cm-icon-button lg-menu" type="button" data-lg-menu aria-label="Options">${COMMU_ICONS.more}</button>` : ""}
     </div>
-    <button type="button" class="lg-title" data-lg-open${page ? ' tabindex="-1"' : ""}><b>${esc(check.cardName)}</b><small>${esc(legitCardLine(check))}</small></button>
+    ${check.cardName ? `<button type="button" class="lg-title" data-lg-open${page ? ' tabindex="-1"' : ""}><b>${esc(check.cardName)}</b><small>${esc(legitCardLine(check))}</small></button>` : ""}
     ${legitPhotos(check)}
-    ${check.caption ? `<p class="lg-caption">${esc(check.caption)}</p>` : ""}
+    ${check.caption ? `<p class="lg-caption"${page ? "" : " data-lg-open"}>${esc(check.caption)}</p>` : ""}
     ${
       canVote
         ? `<div class="lg-vote"><button type="button" class="ok" data-lg-vote="ok">✅ Authentique</button><button type="button" class="fake" data-lg-vote="fake">❌ Contrefaçon</button></div>`
@@ -565,10 +565,10 @@ function openLegitPhotos(check, start = 0) {
       : [];
   if (!shots.length) return;
   let index = Math.min(start, shots.length - 1);
-  modal(`<div class="post-composer lg-viewer" role="dialog" aria-label="Photos de ${esc(check.cardName)}">
+  modal(`<div class="post-composer lg-viewer" role="dialog" aria-label="Photos de la carte">
     <div class="pc-head"><div class="pc-bar">
       <button type="button" class="pc-round" data-lg-close aria-label="Fermer">${POST_ICONS.close}</button>
-      <h2>${esc(check.cardName)}</h2>
+      <h2>${esc(check.cardName || "Photos")}</h2>
     </div></div>
     <div class="pc-body">
       <div class="lg-viewer-photo"></div>
@@ -605,14 +605,15 @@ function openLegitPhotos(check, start = 0) {
 }
 
 /**
- * Fenêtre « Authentifier » (maquette) : 1. Ton message et la carte, 2. Photos
- * de ta carte (recto et verso obligatoires, gros plan conseillé), 3. Sondage
- * Authentique / Contrefaçon ajouté d'office et la durée du vote. Le bouton
- * rouge « Lancer l'authentification » s'allume quand le recto, le verso et la
- * carte sont là.
+ * Fenêtre « Authentifier » : 1. Ton message, 2. Photos de ta carte (recto
+ * et verso obligatoires, gros plan conseillé), 3. Sondage Authentique /
+ * Contrefaçon ajouté d'office et la durée du vote. Pas de carte du catalogue
+ * (choix d'Evan, 9 décembre 2026) : seulement de vraies photos. Le bouton
+ * rouge « Lancer l'authentification » s'allume quand le recto et le verso
+ * sont là.
  */
 function openLegitComposer() {
-  const draft = { cardId: null, duration: "24h", photos: [null, null, null] };
+  const draft = { duration: "24h", photos: [null, null, null] };
   modal(`<form class="post-composer lg-compose" novalidate>
     <div class="pc-head"><div class="pc-bar">
       <button type="button" class="pc-round" data-lg-cancel aria-label="Fermer">${POST_ICONS.close}</button>
@@ -622,9 +623,6 @@ function openLegitComposer() {
       <section class="pc-tile">
         <b class="lg-step">1. Ton message</b>
         <textarea id="lg-caption" rows="3" maxlength="500" class="lg-textarea" placeholder="D’où vient ta carte ? Qu’est-ce qui te fait douter ?" aria-label="Ton message"></textarea>
-        <div class="lg-chosen" data-lg-chosen hidden></div>
-        <label class="lg-find"><span aria-hidden="true">${COMMU_ICONS.search}</span><input id="lg-find-card" type="search" maxlength="100" autocomplete="off" enterkeyhint="search" placeholder="Quelle carte ?" aria-label="Chercher ta carte"></label>
-        <div class="pc-results" data-lg-results></div>
       </section>
       <section class="pc-tile">
         <div class="lg-step-row"><b class="lg-step">2. Photos de ta carte</b><span class="lg-required">Obligatoire</span></div>
@@ -650,16 +648,13 @@ function openLegitComposer() {
   const form = $("#modalbody .lg-compose");
   const select = (s) => form.querySelector(s);
   const error = select(".lg-compose-error");
-  const find = select("#lg-find-card");
-  const results = select("[data-lg-results]");
-  const chosen = select("[data-lg-chosen]");
   const photoInput = select("#lg-photo-input");
   const launch = select(".lg-launch");
   let slot = 0;
   let sending = false;
   select("[data-lg-cancel]").onclick = closeModal;
 
-  const ready = () => !!(draft.cardId && draft.photos[0] && draft.photos[1]);
+  const ready = () => !!(draft.photos[0] && draft.photos[1]);
   const drawLaunch = () => launch.classList.toggle("ready", ready());
 
   for (const button of form.querySelectorAll("[data-lg-duration]"))
@@ -668,61 +663,6 @@ function openLegitComposer() {
       for (const b of form.querySelectorAll("[data-lg-duration]"))
         b.setAttribute("aria-pressed", String(b === button));
     };
-
-  // Carte : recherche dans le catalogue, une seule carte.
-  const drawChosen = () => {
-    const card = draft.cardId ? byCard.get(draft.cardId) : null;
-    chosen.hidden = !card;
-    select(".lg-find").hidden = !!card;
-    results.hidden = !!card;
-    drawLaunch();
-    if (!card) return chosen.replaceChildren();
-    const src = avatarSource(card);
-    chosen.innerHTML = `<span class="pc-art">${src ? `<img src="${esc(src)}" alt="" referrerpolicy="no-referrer" data-on-error="remove">` : ""}</span>
-      <span class="lg-chosen-text"><b>${esc(card.name)}</b><small>${esc(card.setName || "")} · ${cardNumber(card)}</small></span>
-      <button type="button" class="pc-round pc-small" data-lg-unpick aria-label="Changer de carte">${POST_ICONS.close}</button>`;
-    chosen.querySelector("[data-lg-unpick]").onclick = () => {
-      draft.cardId = null;
-      drawChosen();
-      find.focus();
-    };
-  };
-  const drawResults = () => {
-    const query = find.value.trim();
-    if (!query) return results.replaceChildren();
-    const search = cardSearch(query);
-    const matches = [];
-    const collect = () => {
-      for (const card of byCard.values()) {
-        if (search.test(card)) matches.push(card);
-        if (matches.length >= 12) break;
-      }
-    };
-    collect();
-    if (!matches.length && search.relax()) collect();
-    results.innerHTML =
-      matches
-        .map((card) => {
-          const src = avatarSource(card);
-          return `<button type="button" class="pc-pick" data-lg-pick="${esc(card.id)}" aria-label="${esc(card.name)} (${esc(card.setName || "")} · ${cardNumber(card)})">
-        <span class="pc-art">${src ? `<img src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-on-error="remove">` : ""}</span>
-        <small>${esc(card.name)}</small><small class="pc-num">${cardNumber(card)}</small></button>`;
-        })
-        .join("") || '<p class="pc-empty">Aucune carte trouvée.</p>';
-    for (const button of results.querySelectorAll("[data-lg-pick]"))
-      button.onclick = () => {
-        draft.cardId = button.dataset.lgPick;
-        find.value = "";
-        results.replaceChildren();
-        error.textContent = "";
-        drawChosen();
-      };
-  };
-  let pending = 0;
-  find.oninput = () => {
-    clearTimeout(pending);
-    pending = setTimeout(drawResults, 150);
-  };
 
   // Photos : recto, verso, gros plan.
   const drawSlots = () => {
@@ -762,15 +702,10 @@ function openLegitComposer() {
       error.textContent = "Ajoute au moins le recto et le verso de ta carte 📷";
       return;
     }
-    if (!draft.cardId) {
-      error.textContent = "Choisis ta carte.";
-      return;
-    }
     sending = true;
     launch.disabled = true;
     try {
       const created = await legitRequest("/create", {
-        cardId: draft.cardId,
         caption: select("#lg-caption").value,
         duration: draft.duration,
         photos: draft.photos.filter(Boolean),
@@ -788,6 +723,5 @@ function openLegitComposer() {
       launch.disabled = false;
     }
   };
-  drawChosen();
   drawSlots();
 }

@@ -64,6 +64,7 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
       "018_posts.sql",
       "026_marche.sql",
       "029_authentification.sql",
+      "032_authentification_photos.sql",
     ])
       await db.exec(read(file));
     await db.exec("RESET ROLE");
@@ -224,7 +225,8 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
     await expect(unknown, api, 401, "Réservé aux joueurs connectés");
     await expect(nora, api, 403, "Réservé aux comptes de test");
 
-    // Une demande : la carte, le recto et le verso obligatoires.
+    // Une demande : le recto et le verso obligatoires. Plus de carte du
+    // catalogue (migration 032) : une carte envoyée quand même est ignorée.
     const base = {
       cardId: "sv03.5-199",
       caption: "Achetée en brocante, le holo me paraît terne.",
@@ -234,7 +236,7 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
     const dracaufeu = await create(alice, base, "Demande avec gros plan");
     const mew = await create(
       alice,
-      { cardId: "sv03.5-205", duration: "7j", photos: [photo, photo] },
+      { duration: "7j", photos: [photo, photo] },
       "Demande sans message ni gros plan",
     );
     await refuse(alice, { ...base, photos: [photo] }, "Recto et verso");
@@ -244,7 +246,6 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
       { ...base, photos: [photo, photo, photo, photo] },
       "Trois photos au plus",
     );
-    await refuse(alice, { ...base, cardId: "inconnue-999" }, "Carte connue");
     await refuse(alice, { ...base, duration: "2j" }, "Durée connue");
     await refuse(
       alice,
@@ -284,7 +285,7 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
         seen.closed,
         seen.author.handle,
       ],
-      ["Dracaufeu-ex", 3, false, null, null, false, false, "alice"],
+      [null, 3, false, null, null, false, false, "alice"],
       "Avant le vote : pas de résultats",
     );
     const photoResponse = await bob.request(
@@ -423,14 +424,26 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
     await sqlRefused(
       bob,
       "SELECT myvault.legit_create($1,$2,$3,$4,$5)",
-      ["sv03.5-199", "Dracaufeu-ex", "", 24, []],
+      [null, null, "", 24, []],
       "La base exige le recto et le verso",
     );
     await sqlRefused(
       bob,
       "SELECT myvault.legit_create($1,$2,$3,$4,$5)",
-      ["sv03.5-199", "Dracaufeu-ex", "", 1000, []],
+      [null, null, "", 1000, []],
       "La base refuse une durée inconnue",
+    );
+    await sqlRefused(
+      bob,
+      "SELECT myvault.legit_create($1,$2,$3,$4,$5)",
+      [
+        "sv03.5-199",
+        null,
+        "",
+        24,
+        [Buffer.from(jpeg, "base64"), Buffer.from(jpeg, "base64")],
+      ],
+      "La base refuse une carte sans nom",
     );
 
     // Signalements et modération : la demande (avec ses photos) et un avis.
@@ -484,6 +497,11 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
       [entry?.reported?.id, entry?.photos?.length],
       [alice.id, 2],
       "La file montre la demande et ses photos",
+    );
+    check(
+      entry?.excerpt?.split("\n")[0],
+      "[Authentification]",
+      "Extrait d'une demande sans carte du catalogue",
     );
     check(
       (await moderator.request(entry.photos[1])).status,
