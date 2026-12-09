@@ -109,7 +109,14 @@ function showCelebration(
       ? `${card.name} et ${cards.length - 1} autre${cards.length > 2 ? "s" : ""}`
       : card.name;
   const where = box.querySelector(".celebrate-place");
-  if (where) where.textContent = wish ? "Liste « " + wish + " »" : place;
+  // wish : le nom d'une liste, ou plusieurs noms (une carte mise dans
+  // plusieurs listes d'un coup).
+  const lists = [wish].flat().filter(Boolean);
+  if (where)
+    where.textContent = lists.length
+      ? (lists.length > 1 ? "Listes " : "Liste ") +
+        lists.map((name) => "« " + name + " »").join(", ")
+      : place;
   const setName = box.querySelector(".celebrate-set-name");
   if (setName) setName.textContent = set?.name || card.setName;
   host.append(box);

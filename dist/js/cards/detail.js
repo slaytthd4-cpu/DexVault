@@ -142,8 +142,9 @@ function drawDetailCollection(c, effect = "") {
         drawDetailCollection(c, owned(c.id) > before ? "own" : "");
     });
   };
-  // ❤️ comme sur les tuiles : un appui ajoute (liste ouverte ou « À trouver »),
-  // un nouvel appui retire la carte de toutes les listes de souhaits.
+  // ❤️ comme sur les tuiles : un appui ajoute (dans la liste ouverte, sinon
+  // la fenêtre demande laquelle), un nouvel appui retire la carte de toutes
+  // les listes de souhaits.
   $("#wish").onclick = async () => {
     $("#wish").classList.add("press");
     const ok = wished(c.id)
