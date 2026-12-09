@@ -2,9 +2,10 @@
  * Messagerie (docs/COMMUNAUTE.md, « Brique Messagerie ») : conversations
  * privées entre joueurs, texte et cartes du catalogue. Serveur :
  * /api/messages (server/messages.cjs).
- * - Onglet « Messages » de l'Espace Commu (maquette) : recherche, pastilles
- *   Tous / Non lus, ligne « Demandes de message », conversations en verre,
- *   crayon « Nouveau message ».
+ * - Onglet « Messages » de l'Espace Commu (maquette) : recherche, rangée
+ *   « En ligne », pastilles Tous / Non lus / Échanges, tuile « Demandes de
+ *   message » (seulement s'il y en a), conversations en verre ; crayon
+ *   « Nouveau message » dans la barre du haut.
  * - Page « Conversation » : barre ‹ nom ⋯, bulles, zone de saisie en
  *   pilule ; ⋯ ouvre un volet (signaler, bloquer, supprimer).
  * - « Qui peut m'écrire ? » dans ☰ Paramètres du profil.
@@ -32,7 +33,7 @@ const Messages = {
   loadedAt: 0,
   counts: { unread: 0, requests: 0 },
   tab: "messages", // ou "demandes"
-  filter: "all", // pastilles Tous / Non lus
+  filter: "all", // pastilles Tous / Non lus / Échanges
   search: "",
   // Conversation ouverte : { id (null avant le premier message), player,
   // conversation, messages, more, failed, access }.
@@ -228,12 +229,43 @@ function messageDay(at) {
     month: "long",
   });
 }
+// Heure d'une conversation (maquette) : « 14:02 », « Hier », « Lun. »,
+// puis « 3 déc. ».
 function messageAgo(at) {
   const day = new Date(at);
   if (day.toDateString() === new Date().toDateString()) return messageTime(at);
+  if (day.toDateString() === new Date(Date.now() - 86400000).toDateString())
+    return "Hier";
   const days = (Date.now() - day.getTime()) / 86400000;
-  if (days < 7) return day.toLocaleDateString("fr-FR", { weekday: "short" });
-  return day.toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
+  const text =
+    days < 7
+      ? day.toLocaleDateString("fr-FR", { weekday: "short" })
+      : day.toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
+  return days < 7 ? text.charAt(0).toUpperCase() + text.slice(1) : text;
+}
+
+// « Vu(e) il y a 2 h » sous le nom, dans une conversation.
+function messageSeen(p) {
+  if (p.online) return "En ligne";
+  if (!p.seenAt) return "";
+  const minutes = Math.max(
+    1,
+    Math.round((Date.now() - new Date(p.seenAt)) / 60000),
+  );
+  if (minutes < 60) return `Vu(e) il y a ${minutes} min`;
+  const hours = Math.round(minutes / 60);
+  if (hours < 24) return `Vu(e) il y a ${hours} h`;
+  if (hours < 48) return "Vu(e) hier";
+  return `Vu(e) il y a ${Math.round(hours / 24)} j`;
+}
+
+// Rond d'un joueur dans les Messages : sa carte, ou son initiale sur une
+// couleur qui lui est propre (maquette) ; point vert s'il est en ligne.
+function messageAvatar(p, online = false) {
+  let hash = 0;
+  for (const ch of String(p.handle || p.id || p.displayName || ""))
+    hash = (hash * 31 + ch.charCodeAt(0)) | 0;
+  return `<span class="cm-avatar" data-tint="${Math.abs(hash) % 6}">${profileAvatar(p.displayName, p.avatarCardId, "small")}${online ? '<i class="cm-online" aria-label="En ligne"></i>' : ""}</span>`;
 }
 
 function messagePreview(last) {
@@ -246,17 +278,30 @@ function messagePreview(last) {
 function messageRow(c) {
   const unread = c.unread && c.status !== "received";
   return `<li><button type="button" class="cm-row cm-convo${unread ? " unread" : ""}" data-open="${esc(c.id)}">
-    ${profileAvatar(c.player.displayName, c.player.avatarCardId, "small")}
+    ${messageAvatar(c.player, c.online)}
     <span class="cm-convo-text"><span class="cm-convo-top"><b>${esc(c.player.displayName)}</b><time datetime="${esc(c.last.at)}">${esc(messageAgo(c.last.at))}</time></span><small>${esc(messagePreview(c.last))}</small></span>
     ${c.status === "sent" ? '<small class="cm-chip">En attente</small>' : unread ? `<i class="cm-dot" aria-label="${c.unread} non lu${c.unread > 1 ? "s" : ""}"></i>` : ""}
   </button></li>`;
+}
+
+// Rangée « En ligne » : abonnés réciproques et joueurs d'une conversation
+// acceptée, venus il y a moins de 3 minutes.
+function messageOnline(list) {
+  if (!list?.length) return "";
+  return `<h2 class="cm-online-title">En ligne</h2>
+    <ul class="cm-online-row" aria-label="En ligne">${list
+      .map(
+        (p) =>
+          `<li><button type="button" data-online="${esc(p.id)}">${messageAvatar(p, true)}<span>${esc(p.displayName)}</span></button></li>`,
+      )
+      .join("")}</ul>`;
 }
 
 // Demande reçue : le premier message, Accepter ou Supprimer (maquette).
 function messageRequest(c) {
   return `<li class="cm-tile cm-request">
     <button type="button" class="cm-request-who" data-open="${esc(c.id)}">
-      ${profileAvatar(c.player.displayName, c.player.avatarCardId, "small")}
+      ${messageAvatar(c.player)}
       <span><b>${esc(c.player.displayName)}</b>${c.player.handle ? ` <small>@${esc(c.player.handle)}</small>` : ""}<span class="cm-request-text">${esc(messagePreview(c.last))}</span></span>
     </button>
     <div class="cm-request-actions"><button type="button" class="cm-button white" data-accept="${esc(c.id)}">Accepter</button><button type="button" class="cm-button" data-decline="${esc(c.id)}">Supprimer</button></div>
@@ -297,6 +342,7 @@ function messagesView() {
     const list = d.conversations
       .filter((c) => c.status !== "received")
       .filter((c) => Messages.filter !== "unread" || c.unread)
+      .filter((c) => Messages.filter !== "trades" || c.hasCard)
       .filter(
         (c) =>
           !q ||
@@ -306,29 +352,52 @@ function messagesView() {
     main.innerHTML = `<section class="cm-page" aria-label="Messages">
       ${
         d.handle
-          ? `<div class="cm-search-row"><label class="cm-search"><span aria-hidden="true">${COMMU_ICONS.search}</span><input type="search" id="messages-search" value="${esc(Messages.search)}" placeholder="Chercher une conversation" aria-label="Chercher une conversation" autocomplete="off"></label><button type="button" class="cm-round" id="messages-new" aria-label="Nouveau message">${COMMU_ICONS.pen}</button></div>
-      <div class="cm-pills" role="group" aria-label="Conversations">${[
+          ? `<div class="cm-search-row"><label class="cm-search"><span aria-hidden="true">${COMMU_ICONS.search}</span><input type="search" id="messages-search" value="${esc(Messages.search)}" placeholder="Chercher une conversation" aria-label="Chercher une conversation" autocomplete="off"></label><button type="button" class="cm-round cm-write-inline" id="messages-new" aria-label="Nouveau message">${COMMU_ICONS.pen}</button></div>
+      ${messageOnline(d.online)}
+      <div class="cm-chips" role="group" aria-label="Conversations">${[
         ["all", "Tous"],
         ["unread", "Non lus"],
+        ["trades", "Échanges"],
       ]
         .map(
           ([key, label]) =>
             `<button type="button" data-messages-filter="${key}" aria-pressed="${Messages.filter === key}">${label}</button>`,
         )
         .join("")}</div>
-      <button type="button" class="cm-row cm-requests-row" id="messages-requests"><span class="cm-round small" aria-hidden="true">${COMMU_ICONS.inbox}</span><span><b>Demandes de message</b></span>${received.length ? `<i class="cm-count">${received.length}</i>` : ""}<i class="cm-chevron" aria-hidden="true">${COMMU_ICONS.chevron}</i></button>`
+      ${
+        received.length && !q && Messages.filter === "all"
+          ? `<button type="button" class="cm-row cm-requests-row" id="messages-requests"><span class="cm-round" aria-hidden="true">${COMMU_ICONS.mail}</span><span><b>Demandes de message</b><small>Des joueurs que tu ne suis pas</small></span><i class="cm-count">${received.length}</i></button>`
+          : ""
+      }`
           : `<div class="cm-tile cm-need-handle"><b>Choisis d’abord ton pseudo.</b><button type="button" class="cm-button red" id="messages-handle">Choisir mon pseudo</button></div>`
       }
       ${
         list.length
           ? `<ul class="cm-list">${list.map(messageRow).join("")}</ul>`
-          : `<p class="cm-empty">${q || Messages.filter === "unread" ? "Aucune conversation." : "Aucune discussion commencée."}</p>`
+          : `<p class="cm-tile cm-empty">${q || Messages.filter !== "all" ? "Aucune conversation ici." : "Aucune discussion commencée."}</p>`
       }
     </section>`;
   }
   main
     .querySelectorAll("[data-open]")
     .forEach((b) => (b.onclick = () => openConversation(b.dataset.open)));
+  // Un rond « En ligne » : sa conversation, ou une nouvelle.
+  main.querySelectorAll("[data-online]").forEach(
+    (b) =>
+      (b.onclick = async () => {
+        const known = d.conversations.find(
+          (c) => c.player.id === b.dataset.online && c.status !== "received",
+        );
+        if (known) return openConversation(known.id);
+        b.disabled = true;
+        try {
+          await writeTo({ id: b.dataset.online });
+        } catch (e) {
+          toast(e.message, "warning");
+          b.disabled = false;
+        }
+      }),
+  );
   main.querySelectorAll("[data-messages-filter]").forEach(
     (b) =>
       (b.onclick = () => {
@@ -609,8 +678,12 @@ function drawConversation(scroll = false) {
   main.innerHTML = `<section class="chat-page" aria-label="Conversation avec ${esc(p.displayName || "")}">
     <div class="chat-bar">
       <button type="button" class="chat-back" id="back" aria-label="Retour aux messages">${COMMU_ICONS.back}</button>
-      <button type="button" class="chat-person" id="chat-person"${p.handle ? "" : " disabled"}>${profileAvatar(p.displayName, p.avatarCardId, "small")}
-      <span class="chat-who"><b>${esc(p.displayName || "")}</b><small>${p.handle ? "@" + esc(p.handle) : ""}</small></span></button>
+      <button type="button" class="chat-person" id="chat-person"${p.handle ? "" : " disabled"}>${messageAvatar(p)}
+      <span class="chat-who"><b>${esc(p.displayName || "")}</b>${
+        c && messageSeen(c)
+          ? `<small class="chat-seen${c.online ? " online" : ""}"><i aria-hidden="true"></i>${esc(messageSeen(c))}</small>`
+          : `<small>${p.handle ? "@" + esc(p.handle) : ""}</small>`
+      }</span></button>
       ${cur.id ? `<button type="button" class="chat-more" id="chat-more" aria-label="Options de la conversation">${COMMU_ICONS.more}</button>` : ""}
     </div>
     ${cur.more ? '<button type="button" class="cm-button small chat-older" id="chat-older">Messages plus anciens</button>' : ""}

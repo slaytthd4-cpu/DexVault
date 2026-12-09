@@ -64,6 +64,7 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
       "017_public_profiles.sql",
       "018_posts.sql",
       "024_abonnes_vitrine.sql",
+      "027_messages_en_ligne.sql",
     ])
       await db.exec(read(file));
     await db.exec("RESET ROLE");
@@ -301,6 +302,37 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
       r.data.messages.map((m) => m.text),
       ["Ça va ?"],
       "Rafraîchissement : seulement les nouveaux messages",
+    );
+
+    // « En ligne » et pastille Échanges (migration 027).
+    box = await inbox(alice);
+    check(
+      [
+        box.online.map((p) => p.handle),
+        box.conversations[0].online,
+        box.conversations[0].hasCard,
+        typeof box.conversations[0].seenAt,
+      ],
+      [["bob"], true, true, "string"],
+      "Alice voit Bob en ligne, et la carte de la conversation",
+    );
+    check(
+      (await inbox(chloe)).online,
+      [],
+      "Chloe (ni abonnée réciproque ni conversation) ne voit personne en ligne",
+    );
+    check(
+      (await asPlayer(chloe, "SELECT user_id FROM myvault.presence")).rows.map(
+        (x) => x.user_id,
+      ),
+      [chloe.id],
+      "SQL : chacun ne lit que sa propre présence",
+    );
+    await sqlRefused(
+      chloe,
+      "SELECT myvault.seen_at($1)",
+      [alice.id],
+      "SQL : présence d'un autre joueur refusée hors du site",
     );
 
     // Forme des messages.
@@ -712,6 +744,14 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
       (await bob.call("messages/send", { id: ab, text: "?" })).status,
       403,
       "Conversation ouverte : plus de message après un blocage",
+    );
+    check(
+      [
+        (await inbox(bob)).online,
+        (await thread(bob, ab)).data.conversation.seenAt,
+      ],
+      [[], null],
+      "Blocage : plus de « En ligne » ni de « Vu »",
     );
     check((await bob.list()).friends.length, 0, "Blocage : amitié retirée");
     check(

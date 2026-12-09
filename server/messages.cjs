@@ -15,6 +15,11 @@ const { blockPlayer } = require("./players.cjs");
 const MAX_LENGTH = 1000;
 const MAX_PENDING_REQUESTS = 20;
 const PAGE_SIZE = 50;
+// « En ligne » : venu il y a moins de 3 minutes (le site se signale chaque
+// minute quand il est à l'écran).
+const ONLINE_MS = 3 * 60 * 1000;
+const isOnline = (at) =>
+  !!at && Date.now() - new Date(at).getTime() < ONLINE_MS;
 const SETTINGS = ["everyone", "friends", "nobody"];
 const REASONS = {
   harcelement: "Insulte ou harcèlement",
@@ -68,7 +73,7 @@ function content(body) {
 }
 
 const player = (row) => ({
-  id: row.other_id ?? row.user_id,
+  id: row.other_id ?? row.user_id ?? row.id,
   displayName: row.display_name,
   handle: row.handle || null,
   avatarCardId: row.avatar_card_id || null,
@@ -90,6 +95,11 @@ function summary(row, me) {
     friends: row.friends === true,
     canSend: row.can_send === true,
     unread: row.unread || 0,
+    // Dernière visite de l'autre joueur, si elle peut se voir (migration 027).
+    seenAt: row.other_seen_at || null,
+    online: isOnline(row.other_seen_at),
+    // Au moins une carte dans la conversation : pastille « Échanges ».
+    hasCard: row.has_card === true,
     last: {
       text: row.last_body || "",
       cardId: row.last_card_id || null,
@@ -115,6 +125,21 @@ async function conversations(tx, me, wanted = null) {
   return rows.map((row) => summary(row, me));
 }
 
+// « En ligne » : le compte note sa visite, au plus une fois par minute.
+async function touch(tx, me) {
+  await tx.query(
+    `INSERT INTO myvault.presence(user_id) VALUES ($1)
+    ON CONFLICT (user_id) DO UPDATE SET seen_at = now()
+    WHERE myvault.presence.seen_at < now() - interval '1 minute'`,
+    [me],
+  );
+}
+
+async function online(tx) {
+  const { rows } = await tx.query("SELECT * FROM myvault.online_contacts()");
+  return rows.map((row) => ({ ...player(row), seenAt: row.seen_at }));
+}
+
 async function setting(tx, me) {
   const {
     rows: [profile],
@@ -131,9 +156,11 @@ async function setting(tx, me) {
 // Boîte de réception : conversations ouvertes et demandes reçues.
 async function inbox(db, me) {
   return collectionTransaction(db, me, async (tx) => {
+    await touch(tx, me);
     const list = await conversations(tx, me);
     return {
       conversations: list,
+      online: await online(tx),
       ...(await setting(tx, me)),
       ...counts(list),
     };
@@ -148,9 +175,10 @@ function counts(list) {
 }
 
 async function unread(db, me) {
-  return collectionTransaction(db, me, async (tx) =>
-    counts(await conversations(tx, me)),
-  );
+  return collectionTransaction(db, me, async (tx) => {
+    await touch(tx, me);
+    return counts(await conversations(tx, me));
+  });
 }
 
 // Joueur à qui écrire : un ami (identifiant) ou un pseudo exact.
@@ -342,6 +370,7 @@ async function thread(db, me, id, { before, after } = {}) {
   const older = limit(before),
     newer = limit(after);
   return collectionTransaction(db, me, async (tx) => {
+    await touch(tx, me);
     const [conversation] = await conversations(tx, me, id);
     if (!conversation)
       throw new HttpError(404, "Cette conversation n’existe plus.");

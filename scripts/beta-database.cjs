@@ -608,6 +608,129 @@ function collectionDemo() {
   return { cards, binders, wishes };
 }
 
+// Messages du compte de démonstration (comme la maquette) : conversations
+// avec Léa, Noah (proposition d'échange avec une carte) et Jade, deux
+// demandes de message (Sam, Kev). Une conversation n'est écrite que si elle
+// n'existe pas encore. Léa, Jade et Tom paraissent « En ligne » (faux
+// joueurs seulement), Noah est venu il y a 2 heures.
+const DEMO_CONVERSATIONS = [
+  {
+    handle: "lea_dresseuse",
+    messages: [
+      [1500, "lea", "Salut ! Tu as vu les nouvelles cartes de la série ?"],
+      [1490, "moi", "Oui, j’ai ouvert trois boosters ce matin 😄"],
+      [12, "lea", "Ton Lucario ex est magnifique, tu l’as eu où ?"],
+    ],
+    luJusqua: 1490,
+  },
+  {
+    handle: "noah_collec",
+    messages: [
+      [1600, "noah", "Salut ! J’ai vu ta liste de souhaits."],
+      [1580, "moi", "Salut Noah ! Tu as quoi à échanger ?"],
+      [
+        1500,
+        "noah",
+        "Je peux t’échanger un Gardevoir contre ton Ronflex, ça te dit ?",
+        "sv04.5-029",
+      ],
+    ],
+    luJusqua: 1580,
+  },
+  {
+    handle: "jade_holo",
+    messages: [
+      [4400, "moi", "Ton classeur holo est superbe !"],
+      [4380, "jade", "Merci pour l’abonnement !"],
+    ],
+    luJusqua: 4380,
+  },
+  {
+    handle: "sam_vintage",
+    messages: [[90, "sam", "Coucou ! Tu échanges aussi des cartes vintage ?"]],
+    demande: true,
+  },
+  {
+    handle: "kev_cartes_pascheres",
+    messages: [
+      [
+        300,
+        "kev",
+        "Salut, j’ai plein de doubles à petit prix si ça t’intéresse.",
+      ],
+    ],
+    demande: true,
+  },
+];
+const DEMO_EN_LIGNE = [
+  ["lea_dresseuse", "'infinity'::timestamptz"],
+  ["jade_holo", "'infinity'::timestamptz"],
+  ["tom_echanges", "'infinity'::timestamptz"],
+  ["noah_collec", "now() - interval '2 hours'"],
+];
+
+function conversationsDemo(as, testId, fauxId) {
+  const lines = [
+    "CREATE TEMP TABLE conv(handle text PRIMARY KEY, id uuid) ON COMMIT DROP;",
+  ];
+  const at = (minutes) => `now() - interval '${minutes} minutes'`;
+  for (const c of DEMO_CONVERSATIONS) {
+    const other = fauxId(c.handle);
+    const pair = `least(${other}, ${testId}), greatest(${other}, ${testId})`;
+    const convId = `(SELECT id FROM conv WHERE handle = ${q(c.handle)})`;
+    // Le faux joueur commence la conversation, si elle n'existe pas encore.
+    lines.push(
+      as(other),
+      `WITH n AS (INSERT INTO myvault.conversations(user_a, user_b, started_by)
+  SELECT ${pair}, ${other}
+  WHERE ${other} IS NOT NULL AND myvault.message_access(${testId}) IS NOT NULL
+    AND NOT EXISTS (SELECT 1 FROM myvault.conversations x
+    WHERE x.user_a = least(${other}, ${testId}) AND x.user_b = greatest(${other}, ${testId}))
+  RETURNING id)
+INSERT INTO conv SELECT ${q(c.handle)}, id FROM n;`,
+    );
+    let accepte = false;
+    for (const [minutes, qui, texte, carte] of c.messages) {
+      const moi = qui === "moi";
+      if (moi && !accepte) {
+        // Le compte accepte la demande avant de répondre.
+        accepte = true;
+        lines.push(
+          as(testId),
+          `INSERT INTO myvault.conversation_members(conversation_id, user_id, accepted, read_at)
+  SELECT ${convId}, ${testId}, true, ${at(minutes)} WHERE ${convId} IS NOT NULL
+  ON CONFLICT (conversation_id, user_id) DO UPDATE SET accepted = true;`,
+        );
+      }
+      const sender = moi ? testId : other;
+      lines.push(
+        as(sender),
+        `INSERT INTO myvault.messages(conversation_id, sender_id, body, card_id, created_at)
+  SELECT ${convId}, ${sender}, ${q(texte)}, ${carte ? q(carte) : "NULL"}, ${at(minutes)}
+  WHERE ${convId} IS NOT NULL;`,
+        `INSERT INTO myvault.conversation_members(conversation_id, user_id, accepted, read_at)
+  SELECT ${convId}, ${sender}, true, ${at(minutes)} WHERE ${convId} IS NOT NULL
+  ON CONFLICT (conversation_id, user_id) DO UPDATE SET accepted = true,
+    read_at = greatest(myvault.conversation_members.read_at, EXCLUDED.read_at);`,
+      );
+    }
+    if (!c.demande && c.luJusqua)
+      lines.push(
+        as(testId),
+        `UPDATE myvault.conversation_members SET read_at = ${at(c.luJusqua)}
+  WHERE conversation_id = ${convId} AND user_id = ${testId};`,
+      );
+  }
+  for (const [handle, quand] of DEMO_EN_LIGNE)
+    lines.push(
+      as(fauxId(handle)),
+      `INSERT INTO myvault.presence(user_id, seen_at)
+  SELECT ${fauxId(handle)}, ${quand} WHERE ${fauxId(handle)} IS NOT NULL
+  ON CONFLICT (user_id) DO UPDATE SET seen_at = EXCLUDED.seen_at;`,
+    );
+  return lines;
+}
+
 function compteDemo(nom) {
   if (typeof nom !== "string" || !/^[\p{L}\p{N} _.-]{1,70}$/u.test(nom.trim()))
     throw Error("Nom de compte non valide.");
@@ -710,6 +833,7 @@ $compte$;`,
   WHERE ${postId(j)} IS NOT NULL AND ${fauxId(handle)} IS NOT NULL
     AND NOT EXISTS (SELECT 1 FROM myvault.post_replies r WHERE r.post_id = ${postId(j)} AND r.body = ${q(body)});`);
   });
+  lines.push(...conversationsDemo(as, testId, fauxId));
   lines.push("SELECT set_config('myvault.user_id', '', true);", "COMMIT;", "");
   return lines.join("\n");
 }

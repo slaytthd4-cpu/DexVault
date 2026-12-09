@@ -11,6 +11,14 @@
   --cm-soft: rgb(255 255 255 / 72%);
   --cm-line: var(--ds-glass-line);
   --cm-chip: rgb(255 255 255 / 16%);
+  --cm-green: #2ecc71;
+  /* Couleurs des ronds des joueurs sans carte (maquette). */
+  --cm-tint-0: #d51821;
+  --cm-tint-1: #7d5bb0;
+  --cm-tint-2: #2f7a9a;
+  --cm-tint-3: #157c53;
+  --cm-tint-4: #3b5b98;
+  --cm-tint-5: #c27a2a;
 }
 
 /* ---------- Décors ---------- */
@@ -117,8 +125,18 @@ html[data-moment] body.new-nav[data-espace="commu"] .page-header h1 {
   font-weight: 900;
 }
 
+/* Crayon « Nouveau message » : dans la barre du haut des Messages sur
+   téléphone, à côté de la recherche sur ordinateur. */
+@media (max-width: 650px) {
+  html[data-moment]
+    body.new-nav[data-espace="commu"][data-page="Messages"]:not([data-sub])
+    #commu-write {
+    display: grid;
+  }
+}
+
 /* Le ➕ flottant de la collection : dans l'Espace Commu, Publier est dans
-   la barre du bas, et le crayon des Messages est dans la page. */
+   la barre du bas, et le crayon des Messages est en haut. */
 body[data-espace="commu"] #create {
   display: none !important;
 }
@@ -1971,4 +1989,242 @@ html[data-moment] .moderation-page .moderation-reason {
 /* Sur ordinateur, le profil est dans le menu de gauche. */
 body[data-espace="commu"] #desktop-account {
   display: none !important;
+}
+
+/* ---------- Messages au plus près de la maquette ---------- */
+/* Pastilles Tous / Non lus / Échanges : chacune son verre. */
+.cm-chips {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.cm-chips::-webkit-scrollbar {
+  display: none;
+}
+html[data-moment] .cm-chips > button {
+  flex: none;
+  min-height: 42px;
+  padding: 10px 14px;
+  border: 1.5px solid var(--ds-glass-border);
+  border-radius: 999px;
+  background: var(--ds-glass-sheen), var(--ds-glass-tint);
+  -webkit-backdrop-filter: var(--ds-glass-blur);
+  backdrop-filter: var(--ds-glass-blur);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 900;
+  text-shadow: var(--ds-text-shadow);
+}
+html[data-moment] .cm-chips > button[aria-pressed="true"] {
+  background: #fff;
+  color: var(--cm-ink);
+  text-shadow: none;
+}
+
+/* Ronds des joueurs : carte, ou initiale sur sa couleur ; point vert. */
+.cm-avatar {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+}
+html[data-moment] .cm-avatar .account-avatar {
+  width: 52px;
+  height: 52px;
+  border: 2px solid #fff;
+  box-shadow: none;
+  color: #fff;
+  font-size: 21px;
+  font-weight: 900;
+  text-shadow: none;
+}
+html[data-moment] .cm-avatar .account-avatar:not(.card-avatar) {
+  background: var(--cm-tint);
+}
+.cm-avatar[data-tint="0"] {
+  --cm-tint: var(--cm-tint-0);
+}
+.cm-avatar[data-tint="1"] {
+  --cm-tint: var(--cm-tint-1);
+}
+.cm-avatar[data-tint="2"] {
+  --cm-tint: var(--cm-tint-2);
+}
+.cm-avatar[data-tint="3"] {
+  --cm-tint: var(--cm-tint-3);
+}
+.cm-avatar[data-tint="4"] {
+  --cm-tint: var(--cm-tint-4);
+}
+.cm-avatar[data-tint="5"] {
+  --cm-tint: var(--cm-tint-5);
+}
+.cm-online {
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 14px;
+  height: 14px;
+  box-sizing: border-box;
+  border: 2.5px solid #fff;
+  border-radius: 50%;
+  background: var(--cm-green);
+}
+
+/* Rangée « En ligne ». */
+.cm-online-title {
+  margin: 0 4px;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 900;
+  text-shadow: var(--ds-text-shadow);
+}
+.cm-online-row {
+  display: flex;
+  gap: 14px;
+  margin: 0;
+  padding: 0 4px;
+  overflow-x: auto;
+  list-style: none;
+  scrollbar-width: none;
+}
+.cm-online-row::-webkit-scrollbar {
+  display: none;
+}
+html[data-moment] .cm-online-row button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 60px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 900;
+  text-shadow: var(--ds-text-shadow);
+}
+.cm-online-row button > span:last-child {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+html[data-moment] .cm-online-row .account-avatar {
+  width: 56px;
+  height: 56px;
+  font-size: 22px;
+}
+.cm-online-row .cm-online {
+  width: 15px;
+  height: 15px;
+}
+
+/* Tuile « Demandes de message » et conversations. */
+html[data-moment] .cm-requests-row {
+  gap: 12px;
+  min-height: 0;
+  padding: 12px 14px;
+  border-radius: 24px;
+  text-shadow: var(--ds-text-shadow);
+}
+.cm-requests-row > span:not(.cm-round) {
+  display: grid;
+  gap: 1px;
+}
+.cm-requests-row b {
+  font-size: 16px;
+}
+html[data-moment] .cm-requests-row small {
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+html[data-moment] .cm-requests-row .cm-round {
+  width: 44px;
+  height: 44px;
+  background: rgb(255 255 255 / 22%);
+}
+.cm-requests-row .cm-round svg {
+  width: 22px;
+  height: 22px;
+}
+html[data-moment] .cm-requests-row .cm-count {
+  min-width: 24px;
+  height: 24px;
+  font-size: 13px;
+  text-shadow: none;
+}
+html[data-moment] .cm-convo {
+  gap: 12px;
+  padding: 12px;
+  border-radius: 24px;
+  text-shadow: var(--ds-text-shadow);
+}
+.cm-convo-top b {
+  font-size: 16px;
+}
+html[data-moment] .cm-convo-top time {
+  color: #fff;
+  font-weight: 700;
+}
+html[data-moment] .cm-convo .cm-convo-text small {
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+}
+html[data-moment] .cm-convo.unread .cm-convo-text small {
+  font-weight: 900;
+}
+html[data-moment] .cm-convo .cm-dot {
+  width: 12px;
+  height: 12px;
+  box-sizing: border-box;
+  border: 2px solid #fff;
+  background: var(--cm-red);
+  box-shadow: none;
+}
+.cm-request-who .cm-avatar .account-avatar {
+  width: 48px;
+  height: 48px;
+  font-size: 19px;
+}
+html[data-moment] p.cm-tile.cm-empty {
+  margin: 0;
+  padding: 18px;
+  border-radius: 24px;
+  font-size: 15px;
+  font-weight: 800;
+  text-align: center;
+  text-shadow: var(--ds-text-shadow);
+}
+
+/* Conversation : « En ligne » ou « Vu(e) il y a… » sous le nom. */
+.chat-seen {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+html[data-moment] .chat-who small.chat-seen {
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+}
+.chat-seen i {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 60%);
+}
+.chat-seen.online i {
+  background: var(--cm-green);
+}
+
+/* Sur téléphone, le crayon est dans la barre du haut. */
+@media (max-width: 650px) {
+  html[data-moment] .cm-search-row .cm-write-inline {
+    display: none;
+  }
 }

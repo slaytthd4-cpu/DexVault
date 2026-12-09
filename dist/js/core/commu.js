@@ -22,6 +22,7 @@ const COMMU_ICONS = {
   menu: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
   pen: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16Z"/><path d="m13.5 6.5 4 4"/></svg>',
   plus: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+  mail: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>',
   inbox:
     '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13h4.5l1.5 2.5h4l1.5-2.5H20"/><path d="M6.5 5h11L20 13v6H4v-6Z"/></svg>',
   chevron:
@@ -114,6 +115,8 @@ function bindCommuHeader() {
   if (search) search.onclick = () => openCommunity("explorer");
   const settings = document.getElementById("commu-settings");
   if (settings) settings.onclick = () => openCommuSettings();
+  const write = document.getElementById("commu-write");
+  if (write) write.onclick = () => newMessage();
   const publish = document.querySelectorAll("[data-commu-publish]");
   for (const button of publish)
     button.onclick = () =>

@@ -20,10 +20,16 @@ verre (`dist/css/commu.css`, outils communs dans `dist/js/core/commu.js`).
 - Marché : voir la section « Marché » plus bas.
 - Publications façon Instagram : ♡ 💬 ➤, « N j'aime », « Voir les N
   commentaires » ; ⋯ ouvre un volet (Retirer / Suivre, Signaler, Bloquer).
-- Messages : recherche + crayon « Nouveau message », pastilles Tous / Non lus,
-  ligne « Demandes de message » ; conversation avec barre ‹ nom ⋯ et bulles ;
-  tous les choix (signaler, bloquer, supprimer, « Qui peut m'écrire ? ») en
-  volets.
+- Messages (comme l'écran de la maquette, 9 décembre 2026) : recherche,
+  rangée « En ligne » (ronds avec point vert), pastilles Tous / Non lus /
+  Échanges (conversations où une carte a été envoyée), tuile « Demandes de
+  message — Des joueurs que tu ne suis pas » avec leur nombre (seulement s'il y
+  en a ; sinon par ☰ Paramètres), conversations en tuiles de verre (rond de
+  couleur et point vert, heure « 14:02 / Hier / Lun. », aperçu en gras et point
+  rouge si non lu). Crayon « Nouveau message » dans la barre du haut
+  (téléphone) ou à côté de la recherche (ordinateur). Conversation avec barre
+  ‹ nom ⋯, « En ligne » ou « Vu(e) il y a 2 h » sous le nom, et bulles ; tous
+  les choix (signaler, bloquer, supprimer, « Qui peut m'écrire ? ») en volets.
 - Profil : avatar, Abonnés / Abonnements, bio, chiffres de la collection,
   onglets Posts · Vitrine (présentoir, 6 cartes) · Souhaits · Classeurs.
   ☰ Paramètres : visibilité, mode nuit, messages, partage des doubles,
@@ -273,6 +279,18 @@ Demandée par le propriétaire le 4 décembre 2026. Ses trois choix :
 - **Signaler un message** : le joueur choisit un motif (insulte ou harcèlement, arnaque, contenu choquant, spam, autre). Le signalement garde une copie du message signalé et, si le réglage `SIGNALEMENTS_EMAIL` est rempli dans `myvault.env`, il **envoie un e-mail au propriétaire** (motif, pseudos, message). Il propose aussi de bloquer. La page d'administration (masquer un message, suspendre un compte) viendra avec la brique « Modération ».
 - **Supprimer une conversation** la retire de sa liste et efface son historique pour soi seulement ; l'autre garde le sien. Un nouveau message la fait réapparaître, vide.
 - Tout est supprimé avec le compte. Le propriétaire peut tout lire pour la sauvegarde.
+
+### « En ligne » (migration 027, 9 décembre 2026)
+
+- Quand l'Espace Commu est à l'écran, le site note l'heure de la visite (au plus
+  une fois par minute, table `presence`). « En ligne » = venu il y a moins de
+  3 minutes ; sinon « Vu(e) il y a … » dans la conversation.
+- Cette heure ne se voit **qu'entre abonnés réciproques** ou dans une
+  conversation **acceptée des deux côtés**, jamais en cas de blocage ni pour un
+  compte suspendu (fonctions `seen_at`, `online_contacts`). Le site ne peut pas
+  lire la présence d'un autre joueur directement.
+- `my_conversations()` donne en plus la dernière visite de l'autre et « une
+  carte a été envoyée » (pastille Échanges).
 
 ### Ce qui est enregistré (migration 015)
 
