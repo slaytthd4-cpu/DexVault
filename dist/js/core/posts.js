@@ -565,6 +565,8 @@ const POST_ICONS = {
  * d'une carte, texte et carte déjà ajoutés, et « ‹ » ramène à la carte.
  */
 function openPostComposer(done, preset = {}) {
+  // Espace Commu fermé selon l'âge : d'abord l'écran de date de naissance.
+  if (!CommuAge.open()) return CommuAge.enter();
   const back = typeof preset.back === "function" ? preset.back : null;
   const name = Account.user?.displayName || "";
   const avatarCard =

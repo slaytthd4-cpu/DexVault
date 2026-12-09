@@ -325,11 +325,7 @@
       await authRequest(action, { token }, session.csrf);
       if (parent) {
         header("Merci !", null);
-        message(
-          "🎉",
-          "Merci !",
-          "Le compte DexVault de votre enfant est activé.",
-        );
+        message("🎉", "Merci !", "Votre accord est bien enregistré.");
         return;
       }
       message(

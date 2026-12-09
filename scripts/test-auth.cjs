@@ -47,6 +47,9 @@ const { digest, verifyPassword } = require("../server/security.cjs");
     );
     await db.exec(fs.readFileSync("database/migrations/021_age.sql", "utf8"));
     await db.exec(
+      fs.readFileSync("database/migrations/038_age_espace_commu.sql", "utf8"),
+    );
+    await db.exec(
       fs.readFileSync("database/migrations/035_connexion_pseudo.sql", "utf8"),
     );
     await db.exec("SET ROLE myvault_authapp;");

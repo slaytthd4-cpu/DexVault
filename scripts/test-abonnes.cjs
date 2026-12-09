@@ -69,6 +69,7 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
       await db.exec(read(file));
     await db.exec("RESET ROLE");
     await db.exec(read("021_age.sql"));
+    await db.exec(read("038_age_espace_commu.sql"));
 
     // Anciennes amitiés (avant la migration 024) : une acceptée (A et B), une
     // demande en attente (C vers A). Elles deviennent des abonnements.
@@ -91,6 +92,7 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
     await db.exec(read("027_messages_en_ligne.sql"));
     await db.exec(read("028_reactions_messages.sql"));
     await db.exec(read("031_envoyer_post.sql"));
+    await db.exec(read("039_commu_ferme_visibilite.sql"));
     const converted = (
       await db.query(
         `SELECT a.display_name || '>' || b.display_name AS link

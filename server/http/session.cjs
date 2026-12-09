@@ -2,6 +2,11 @@ const { REMEMBER_SECONDS } = require("../auth-service.cjs");
 const { HttpError, randomToken, mac, equal } = require("../security.cjs");
 
 const csrfLifetime = 7200000;
+const COMMU_AGE_ERRORS = {
+  missing: "Indique ta date de naissance pour entrer dans l’Espace Commu.",
+  too_young: "L’Espace Commu est ouvert à partir de 13 ans.",
+  parent: "Un parent doit d’abord accepter que tu rejoignes l’Espace Commu.",
+};
 
 function createHttpSession(auth, config) {
   const secure = new URL(config.origin).protocol === "https:";
@@ -32,6 +37,19 @@ function createHttpSession(auth, config) {
       return res.status(403).json({
         error: "Un parent doit d’abord accepter ton inscription.",
         parentPending: true,
+      });
+    next();
+  }
+  // Espace Commu fermé selon l'âge (migration 038) : date de naissance
+  // jamais donnée (ancien compte), moins de 13 ans, ou 13-14 ans sans l'accord
+  // d'un parent. La collection reste ouverte.
+  async function requireCommuAge(req, res, next) {
+    const user = await currentUser(req, res);
+    const commuAge = user?.commuAge || "ok";
+    if (commuAge !== "ok")
+      return res.status(403).json({
+        error: COMMU_AGE_ERRORS[commuAge] || COMMU_AGE_ERRORS.missing,
+        commuAge,
       });
     next();
   }
@@ -119,6 +137,7 @@ function createHttpSession(auth, config) {
     currentUser,
     requireAccount,
     requireParentConsent,
+    requireCommuAge,
     csrfToken,
     sessionToken,
     setSession,

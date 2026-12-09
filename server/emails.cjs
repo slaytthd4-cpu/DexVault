@@ -31,6 +31,17 @@ const MESSAGES = {
     footer:
       "Vous ne connaissez pas ce compte ou vous refusez ? Ignorez ce message : le compte restera bloqué.",
   },
+  // Compte déjà créé, qui veut entrer dans l'Espace Commu (migration 038).
+  parentCommu: {
+    subject: "DexVault — votre accord pour l’Espace Commu de votre enfant",
+    title: "Votre enfant veut rejoindre l’Espace Commu",
+    intro:
+      "Votre enfant utilise DexVault, une appli pour ranger ses cartes Pokémon. Il veut entrer dans l’Espace Commu, où l’on publie et discute avec d’autres collectionneurs. Il a moins de 15 ans : il n’y aura accès qu’avec votre accord. Sa collection reste accessible dans tous les cas.",
+    button: "Je donne mon accord",
+    validity: "Ce lien est valable 7 jours.",
+    footer:
+      "Vous ne connaissez pas ce compte ou vous refusez ? Ignorez ce message : l’Espace Commu restera fermé.",
+  },
   verify: {
     subject: "DexVault — confirmer votre adresse e-mail",
     title: "Confirme ton adresse e-mail",
@@ -103,9 +114,12 @@ function reportMessage(report = {}, origin = "") {
   return { subject, text };
 }
 
-function emailMessage({ purpose, url, report, account }) {
+function emailMessage({ purpose, url, report, account, commu }) {
   if (purpose === "report") return reportMessage(report, url);
-  const base = MESSAGES[Object.hasOwn(MESSAGES, purpose) ? purpose : "verify"];
+  const base =
+    purpose === "parent" && commu
+      ? MESSAGES.parentCommu
+      : MESSAGES[Object.hasOwn(MESSAGES, purpose) ? purpose : "verify"];
   // E-mail au parent : l'adresse du compte concerné, pour le reconnaître.
   const m =
     purpose === "parent" && account

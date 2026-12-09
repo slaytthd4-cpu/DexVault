@@ -428,9 +428,10 @@ $garde$;`,
   ];
   for (const [handle, name] of JOUEURS) {
     lines.push(
-      `WITH u AS (INSERT INTO myvault.users(email, display_name, password_hash)
-  VALUES (${q(handle + "@faux-joueur.invalid")}, ${q(name)}, 'compte-fictif-sans-mot-de-passe')
-  ON CONFLICT (email) DO UPDATE SET display_name = EXCLUDED.display_name
+      `WITH u AS (INSERT INTO myvault.users(email, display_name, password_hash, birth_date)
+  VALUES (${q(handle + "@faux-joueur.invalid")}, ${q(name)}, 'compte-fictif-sans-mot-de-passe', '2000-01-01')
+  ON CONFLICT (email) DO UPDATE SET display_name = EXCLUDED.display_name,
+    birth_date = coalesce(myvault.users.birth_date, EXCLUDED.birth_date)
   RETURNING id)
 INSERT INTO faux SELECT ${q(handle)}, id FROM u;`,
     );

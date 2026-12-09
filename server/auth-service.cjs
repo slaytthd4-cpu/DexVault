@@ -18,10 +18,23 @@ const publicUser = (u) => ({
   emailVerified: !!u.email_verified_at,
   // Moins de 15 ans sans l'accord d'un parent : compte en attente.
   parentPending: !!u.parent_pending,
+  // Accès à l'Espace Commu selon l'âge (migration 038) : « ok », « missing »
+  // (date jamais donnée : compte d'avant la migration 021), « too_young »
+  // (moins de 13 ans) ou « parent » (13-14 ans, accord du parent attendu).
+  commuAge: u.commu_age || "ok",
+  // 13-14 ans : l'adresse d'un parent est-elle déjà donnée ?
+  ...(u.commu_age === "parent" ? { parentAsked: !!u.parent_asked } : {}),
 });
-// Comptes en attente de l'accord d'un parent (migration 021).
+// Comptes en attente de l'accord d'un parent (migration 021). Un compte qui
+// a donné sa date à l'entrée de l'Espace Commu (migration 038) garde sa
+// collection : seul l'Espace Commu attend l'accord (COMMU_AGE).
 const PARENT_PENDING = `(u.birth_date IS NOT NULL AND u.birth_date > current_date - interval '15 years'
-  AND u.parent_consent_at IS NULL) AS parent_pending`;
+  AND u.parent_consent_at IS NULL AND u.age_asked_at IS NULL) AS parent_pending,
+  CASE WHEN u.birth_date IS NULL THEN 'missing'
+    WHEN u.birth_date > current_date - interval '13 years' THEN 'too_young'
+    WHEN u.birth_date > current_date - interval '15 years' AND u.parent_consent_at IS NULL THEN 'parent'
+    ELSE 'ok' END AS commu_age,
+  (u.parent_email IS NOT NULL) AS parent_asked`;
 // Date de naissance « AAAA-MM-JJ » : âge en années révolues au jour donné.
 function ageOn(birth, today = new Date()) {
   const [y, m, d] = birth.split("-").map(Number);
@@ -127,7 +140,9 @@ class AuthService {
           `INSERT INTO myvault.users(email,display_name,password_hash,birth_date,parent_email)
           VALUES ($1,$2,$3,$4,$5)
           RETURNING id,email,display_name,email_verified_at,
-            ($6::boolean) AS parent_pending`,
+            ($6::boolean) AS parent_pending,
+            CASE WHEN $6::boolean THEN 'parent' ELSE 'ok' END AS commu_age,
+            ($6::boolean) AS parent_asked`,
           [email, name, hash, born, parent, parent !== null],
         );
         await tx.query("SELECT set_config('myvault.user_id',$1,true)", [
@@ -283,7 +298,7 @@ class AuthService {
       const {
         rows: [u],
       } = await tx.query(
-        `SELECT email,email_verified_at,parent_email,parent_consent_at
+        `SELECT email,email_verified_at,parent_email,parent_consent_at,age_asked_at
         FROM myvault.users WHERE id=$1 FOR UPDATE`,
         [userId],
       );
@@ -303,8 +318,9 @@ class AuthService {
           { reset: 30, verify: 1440, parent: 10080 }[purpose],
         ],
       );
+      // Compte d'avant l'âge à l'inscription : l'accord ouvre l'Espace Commu.
       return purpose === "parent"
-        ? { to: u.parent_email, account: u.email }
+        ? { to: u.parent_email, account: u.email, commu: !!u.age_asked_at }
         : { to: u.email };
     });
     if (email)
@@ -313,6 +329,54 @@ class AuthService {
         purpose,
         url: `${this.origin}/connexion#account=${purpose}&token=${token}`,
       });
+  }
+  // Date de naissance demandée à l'entrée de l'Espace Commu, pour un compte
+  // qui n'en a pas (migration 038) : mêmes règles qu'à l'inscription, mais la
+  // collection reste ouverte. Une date donnée ne change plus.
+  async declareAge(userId, body) {
+    await this.limit("age", userId, 10, 3600);
+    const result = await this.db.transaction(async (tx) => {
+      const {
+        rows: [u],
+      } = await tx.query(
+        `SELECT email,to_char(birth_date,'YYYY-MM-DD') AS born,parent_email,parent_consent_at
+        FROM myvault.users WHERE id=$1 FOR UPDATE`,
+        [userId],
+      );
+      if (!u) throw new HttpError(401, "Reconnectez-vous pour continuer.");
+      // Date déjà donnée : seule l'adresse d'un parent peut manquer (un
+      // joueur de moins de 13 ans qui a eu 13 ans depuis).
+      const born = u.born || birthDate(body.birthDate);
+      const age = ageOn(born);
+      if (
+        u.born &&
+        !(age >= 13 && age < 15 && !u.parent_email && !u.parent_consent_at)
+      )
+        throw new HttpError(409, "Ta date de naissance est déjà enregistrée.");
+      let parent = null;
+      if (age >= 13 && age < 15) {
+        parent = emailAddress(body.parentEmail);
+        if (parent === u.email)
+          throw new HttpError(
+            400,
+            "L’adresse du parent doit être différente de la tienne.",
+          );
+      }
+      if (u.born)
+        await tx.query("UPDATE myvault.users SET parent_email=$2 WHERE id=$1", [
+          userId,
+          parent,
+        ]);
+      else
+        await tx.query(
+          "UPDATE myvault.users SET birth_date=$2,parent_email=$3,age_asked_at=now() WHERE id=$1",
+          [userId, born, parent],
+        );
+      return { commuAge: age < 13 ? "too_young" : parent ? "parent" : "ok" };
+    });
+    if (result.commuAge === "parent" && this.mailer)
+      await this.issueMail(userId, "parent").catch(() => {});
+    return result;
   }
   async forgot(body, ip) {
     if (!this.mailer)

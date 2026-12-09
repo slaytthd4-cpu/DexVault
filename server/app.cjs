@@ -126,6 +126,9 @@ function createApp(db, config) {
   app.use("/api/profile", profileRoutes(db, auth, session));
   const push = createPushService(db, config.push);
   app.use("/api/push", pushRoutes(db, auth, session, push));
+  // La collection d'un abonné fait partie de l'Espace Commu (âge, migration
+  // 038) ; sa propre liste d'abonnés et ses blocages restent ouverts.
+  app.get("/api/friends/:id/collection", session.requireCommuAge);
   app.use("/api/friends", friendsRoutes(db, auth, session));
   // Un signalement (message ou nouveauté du fil) prévient le propriétaire
   // par e-mail (SIGNALEMENTS_EMAIL).
@@ -142,6 +145,7 @@ function createApp(db, config) {
   app.use(
     "/api/community",
     devAccess.guard(session, "La Communauté est en développement."),
+    session.requireCommuAge,
     communityRoutes(db, auth, session, push, {
       report: reportMail,
       testers: config.devTesters ?? null,
@@ -151,6 +155,7 @@ function createApp(db, config) {
   app.use(
     "/api/messages",
     devAccess.guard(session, "La messagerie est en développement."),
+    session.requireCommuAge,
     messagesRoutes(db, auth, session, push, {
       allowed: (id) => devAccess.allowed(id),
       report: reportMail,
@@ -179,6 +184,16 @@ function createApp(db, config) {
   app.use(
     "/api/players",
     devAccess.guard(session, "Les profils sont en développement."),
+    // Son propre profil (Mon compte) reste ouvert ; ceux des autres et les
+    // abonnements demandent l'âge de l'Espace Commu (migration 038).
+    (req, res, next) =>
+      (
+        req.method === "GET"
+          ? /^\/me(\/[^/]+)?\/?$/.test(req.path)
+          : ["/settings", "/avatar", "/block", "/unfollow"].includes(req.path)
+      )
+        ? next()
+        : session.requireCommuAge(req, res, next),
     playersRoutes(db, auth, session, push),
   );
   app.use(
