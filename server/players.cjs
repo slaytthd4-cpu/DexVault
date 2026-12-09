@@ -9,6 +9,7 @@ const { HttpError } = require("./security.cjs");
 const { collectionTransaction } = require("./collection.cjs");
 const { catalogId } = require("./collection-validation.cjs");
 const { containsLink, communityName } = require("./community-text.cjs");
+const { readPhotos } = require("./post-photos.cjs");
 const {
   accountProfile,
   profileIdentity,
@@ -191,8 +192,44 @@ async function savePlayer(db, me, body) {
   } catch (e) {
     if (identity && e.code === "23505")
       throw new HttpError(409, "Ce pseudo est déjà pris. Choisis-en un autre.");
+    if (identity && e.code === "22023")
+      throw new HttpError(400, "Avatar non valide.");
     throw e;
   }
+}
+
+// Photo de profil importée de la galerie (migration 034) : JPEG redessiné par
+// le navigateur, infos cachées effacées ici, puis enregistrée et mise en
+// avatar dans la même transaction. Rend l'avatar « photo-<jeton> ».
+async function saveAvatarPhoto(db, me, body) {
+  const [photo] = readPhotos([body.photo], 1);
+  return collectionTransaction(db, me, async (tx) => {
+    const {
+      rows: [row],
+    } = await tx.query("SELECT myvault.avatar_photo_set($1) AS avatar", [
+      photo,
+    ]);
+    await tx.query(
+      `INSERT INTO myvault.profiles(user_id,avatar_card_id) VALUES ($1,$2)
+      ON CONFLICT (user_id) DO UPDATE SET avatar_card_id=EXCLUDED.avatar_card_id, updated_at=now()`,
+      [me, row.avatar],
+    );
+    return { avatarCardId: row.avatar };
+  });
+}
+
+// Octets d'une photo de profil (null si elle ne sert plus d'avatar, ou si le
+// lecteur sans compte regarde un profil qui n'est pas « Tout le monde »).
+async function avatarPhoto(db, me, token) {
+  if (!/^[0-9a-f]{32}$/.test(token)) return null;
+  return collectionTransaction(db, me || "", async (tx) => {
+    const {
+      rows: [row],
+    } = await tx.query("SELECT myvault.avatar_photo_bytes($1) AS photo", [
+      token,
+    ]);
+    return row?.photo || null;
+  });
 }
 
 // Suivre un joueur : par son identifiant (profil, listes, publications) ou
@@ -379,6 +416,8 @@ function catalogCard(id) {
 module.exports = {
   readPlayer,
   savePlayer,
+  saveAvatarPhoto,
+  avatarPhoto,
   follow,
   followList,
   unfollow,

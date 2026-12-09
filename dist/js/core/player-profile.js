@@ -844,8 +844,6 @@ function playerProfileFields(p) {
   return `<div class="profile-editor-group" id="profile-panel-about" role="tabpanel" aria-labelledby="profile-tab-about" tabindex="0" hidden>
     <label for="player-bio">Bio</label>
     <textarea id="player-bio" maxlength="160" rows="2" placeholder="Quelques mots sur toi">${esc(p.bio)}</textarea>
-    <label for="player-pokemon">Pokémon préféré</label>
-    <input id="player-pokemon" maxlength="30" placeholder="Pikachu" value="${esc(p.favoritePokemon)}">
     <fieldset><legend class="pf-titre">Décor</legend><div class="pf-decors" id="player-banners">${PLAYER_BANNERS.map(
       (b) =>
         `<button type="button" data-banner="${b}" aria-pressed="${p.banner === b}"><span class="pf-decor-image"><img class="jour" src="img/entetes/${b}.webp" alt="" loading="lazy"><img class="nuit" src="img/entetes/${b}-nuit.webp" alt="" loading="lazy"></span><span class="pf-decor-nom">${esc(decorName(b))}</span></button>`,
@@ -860,8 +858,8 @@ function playerProfileFields(p) {
   <div class="profile-editor-group" id="profile-panel-showcase" role="tabpanel" aria-labelledby="profile-tab-showcase" tabindex="0" hidden>
     <div class="pf-vitrine" id="player-showcase"></div>
     <div class="pf-picker" id="player-picker" hidden>
-      <div class="pf-picker-head"><b class="pf-titre" id="player-picker-title"></b><button type="button" class="cm-round small" id="player-picker-close" aria-label="Fermer">×</button></div>
-      <label class="cm-search pf-search"><span aria-hidden="true">${COMMU_ICONS.search}</span><input type="search" id="player-picker-search" autocomplete="off"></label>
+      <div class="pf-picker-head"><b class="pf-titre">Choisir une carte</b><button type="button" class="cm-round small" id="player-picker-close" aria-label="Fermer">×</button></div>
+      <label class="cm-search pf-search"><span aria-hidden="true">${COMMU_ICONS.search}</span><input type="search" id="player-picker-search" placeholder="Chercher une de mes cartes" aria-label="Chercher une de mes cartes" autocomplete="off"></label>
       <div class="pf-pick-grid" id="player-picker-list"></div>
     </div>
   </div>`;
@@ -869,9 +867,7 @@ function playerProfileFields(p) {
 
 function bindPlayerProfileFields(p, owned) {
   let banner = p.banner;
-  let grail = p.grailCardId;
   let showcase = [...p.showcaseCards];
-  let picking = null; // « showcase » ou « grail » quand le choix est ouvert
   const cardImage = (c) => {
     const src = c ? avatarSource(c) : null;
     return src
@@ -889,27 +885,17 @@ function bindPlayerProfileFields(p, owned) {
             .forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
         }),
     );
-  // Vitrine : 6 cases (× pour retirer, + pour choisir) et la carte Graal.
+  // Vitrine : 6 cases (× pour retirer, + pour choisir).
   const drawShowcase = () => {
     const slots = Array.from({ length: PLAYER_SHOWCASE_MAX }, (_, k) => {
       const c = byCard.get(showcase[k]);
       if (!c)
-        return `<button type="button" class="cm-slot add" data-pick-open="showcase" aria-label="Ajouter une carte à la vitrine">${COMMU_ICONS.plus}</button>`;
+        return `<button type="button" class="cm-slot add" data-pick-open aria-label="Ajouter une carte à la vitrine">${COMMU_ICONS.plus}</button>`;
       return `<span class="cm-slot">${cardImage(c) || esc(c.name)}<button type="button" class="cm-slot-remove" data-slot-remove="${k}" aria-label="Retirer ${esc(c.name)} de la vitrine">×</button></span>`;
     }).join("");
-    const g = grail ? byCard.get(grail) : null;
     $("#player-showcase").innerHTML =
       `<div class="pf-titre-ligne"><span class="pf-titre">Ma vitrine</span><span class="pf-compte">${showcase.length}/${PLAYER_SHOWCASE_MAX}</span></div>
-      <div class="cm-slots pf-slots">${slots}</div>
-      <span class="pf-titre">Carte Graal</span>
-      <div class="pf-graal">${
-        g || grail
-          ? `<button type="button" class="pf-graal-carte" data-pick-open="grail" aria-label="Changer de carte Graal">${cardImage(g)}</button>
-        <span class="pf-graal-nom"><b>${esc(g?.name || grail)}</b><small>${esc(g?.setName || "")}</small></span>
-        <button type="button" class="cm-round small" data-grail-remove aria-label="Retirer la carte Graal">×</button>`
-          : `<button type="button" class="cm-slot add pf-graal-carte" data-pick-open="grail" aria-label="Choisir ma carte Graal">${COMMU_ICONS.plus}</button>
-        <button type="button" class="pf-graal-nom" data-pick-open="grail"><b>Choisir une carte</b></button>`
-      }</div>`;
+      <div class="cm-slots pf-slots">${slots}</div>`;
     const root = $("#player-showcase");
     root.querySelectorAll("[data-slot-remove]").forEach(
       (b) =>
@@ -920,32 +906,15 @@ function bindPlayerProfileFields(p, owned) {
     );
     root
       .querySelectorAll("[data-pick-open]")
-      .forEach((b) => (b.onclick = () => openPicker(b.dataset.pickOpen)));
-    const remove = root.querySelector("[data-grail-remove]");
-    if (remove)
-      remove.onclick = () => {
-        grail = null;
-        drawShowcase();
-      };
+      .forEach((b) => (b.onclick = openPicker));
   };
-  // Choix d'une carte, dans l'onglet : sa collection pour la vitrine, tout
-  // le catalogue pour la carte Graal (ses souhaits en premier).
+  // Choix d'une carte de sa collection, dans l'onglet.
   const drawPicker = () => {
     const q = norm($("#player-picker-search").value);
-    let list;
-    if (picking === "showcase")
-      list = owned
-        .filter((c) => !showcase.includes(c.id))
-        .filter((c) => !q || norm(c.name).includes(q));
-    else if (q)
-      list = [...byCard.values()].filter(
-        (c) => avatarSource(c) && norm(c.name).includes(q),
-      );
-    else
-      list = [...myWishCards(), ...owned.map((c) => c.id)]
-        .map((id) => byCard.get(id))
-        .filter((c) => c && avatarSource(c));
-    list = [...new Set(list)].slice(0, 40);
+    const list = owned
+      .filter((c) => !showcase.includes(c.id))
+      .filter((c) => !q || norm(c.name).includes(q))
+      .slice(0, 40);
     const box = $("#player-picker-list");
     box.innerHTML = list.length
       ? list
@@ -958,31 +927,20 @@ function bindPlayerProfileFields(p, owned) {
     box.querySelectorAll("[data-pick]").forEach(
       (b) =>
         (b.onclick = () => {
-          if (picking === "grail") grail = b.dataset.pick;
-          else showcase.push(b.dataset.pick);
+          showcase.push(b.dataset.pick);
           closePicker();
         }),
     );
   };
-  const openPicker = (kind) => {
-    picking = kind;
-    $("#player-picker-title").textContent =
-      kind === "grail" ? "Ma carte Graal" : "Choisir une carte";
+  const openPicker = () => {
     const search = $("#player-picker-search");
     search.value = "";
-    search.placeholder =
-      kind === "grail"
-        ? "Chercher dans le catalogue"
-        : "Chercher une de mes cartes";
-    search.setAttribute("aria-label", search.placeholder);
     $("#player-showcase").hidden = true;
     $("#player-picker").hidden = false;
-    $("#profile-panel-showcase").scrollTop = 0;
     $("#profile-form").querySelector(".profile-editor-content").scrollTop = 0;
     drawPicker();
   };
   const closePicker = () => {
-    picking = null;
     $("#player-picker").hidden = true;
     $("#player-showcase").hidden = false;
     drawShowcase();
@@ -990,13 +948,15 @@ function bindPlayerProfileFields(p, owned) {
   $("#player-picker-search").oninput = drawPicker;
   $("#player-picker-close").onclick = closePicker;
   drawShowcase();
+  // Pokémon préféré et carte Graal ne sont plus dans cette fenêtre : leurs
+  // valeurs enregistrées sont gardées telles quelles.
   return () => ({
     visibility:
       $("#profile-form").elements["player-visibility"].value || "friends",
     bio: $("#player-bio").value,
-    favoritePokemon: $("#player-pokemon").value,
+    favoritePokemon: p.favoritePokemon,
     banner,
-    grailCardId: grail,
+    grailCardId: p.grailCardId,
     showcaseCards: showcase,
   });
 }

@@ -368,6 +368,15 @@
   left: -30%;
   width: 160%;
 }
+/* Photo importée de la galerie : déjà carrée, elle remplit le rond. */
+.photo-avatar img,
+.avatar-choice.photo img {
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
 .account-avatar.big {
   width: 72px;
   height: 72px;

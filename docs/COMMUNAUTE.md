@@ -180,6 +180,17 @@ Fil). Fichiers : `dist/js/core/legit.js`, `dist/css/legit.css`,
 (`/api/community/legit`), migrations `029_authentification.sql` et
 `032_authentification_photos.sql`, tests `scripts/test-legit.cjs`.
 
+**Photo de profil importée** (migration `034_photo_profil.sql`, tests
+`scripts/test-players.cjs`) : une photo par compte (table `avatar_photos`),
+carrée, JPEG redessiné par le navigateur puis nettoyé de ses infos cachées
+(EXIF, position…) comme les photos des publications. L'avatar du profil vaut
+« photo-<jeton> » ; un déclencheur refuse le jeton d'un autre compte et efface
+la photo dès qu'un autre avatar est choisi. Lecture par `avatar_photo_bytes` :
+comptes connectés, ou tout le monde si le profil est « Tout le monde » (page
+/@pseudo). Signalement : « Signaler le profil » ; masquer le profil ou
+suspendre le compte retire aussi la photo (`avatar_photo_remove`, réservée aux
+modérateurs).
+
 - **Le principe** : un joueur montre une carte dont il doute, la communauté
   vote **✅ Authentique** ou **❌ Contrefaçon** et donne son avis par écrit.
   Avis de joueurs, pas une expertise (phrase rappelée sur la page d'une
@@ -506,7 +517,7 @@ Demandée par le propriétaire le 4 décembre 2026, avec une capture de PokéIte
 - **Bio** (160 caractères, sans lien), **Pokémon préféré**, **carte Graal** (« Je l'ai ! Lui écrire »), **vitrine** de 4 cartes et vitrine de badges existante.
 - **Tuiles** : Valeur (si le joueur l'accepte), Cartes, Extensions, Doublons, Souhaits. « Scellés » de la capture n'existe pas : DexVault ne compte pas les produits scellés. Si la collection est privée, les tuiles sont remplacées par « Collection privée ».
 - **Voir sa collection** : si vous êtes amis et que sa collection est ouverte (page existante « Collection d'un ami »).
-- **Accès** : depuis le fil (avatar ou nom). **Un seul profil** (demande du propriétaire, 4 décembre 2026) : pour les comptes de test, la carte de profil remplace la carte de Dresseur en haut de **Mon compte**. L’avatar, « Modifier » et « Modifier mon profil » dans les Réglages ouvrent le même formulaire. Il comporte « Identité » (avatar, nom, pseudo), « Présentation » (bio, Pokémon préféré, décor, qui peut voir le profil et les publications) et « Vitrine » (les 6 cartes de la vitrine et la carte Graal). Les changements sont conservés d’un onglet à l’autre et un seul bouton « Enregistrer », visible en bas, les applique ensemble. La puce de confidentialité ouvre le réglage de la collection. Mes souhaits, Mes badges, la Modération et Mes amis figurent sous la carte. Les chiffres viennent de l'appareil et la valeur estimée est toujours affichée (« visible par toi seul » si elle est cachée aux autres).
+- **Accès** : depuis le fil (avatar ou nom). **Un seul profil** (demande du propriétaire, 4 décembre 2026) : pour les comptes de test, la carte de profil remplace la carte de Dresseur en haut de **Mon compte**. L’avatar, « Modifier » et « Modifier mon profil » dans les Réglages ouvrent le même formulaire. Il comporte « Identité » (avatar : une carte de sa collection ou une photo importée de sa galerie ; nom, pseudo), « Présentation » (bio, décor, qui peut voir le profil et les publications) et « Vitrine » (les 6 cartes de la vitrine). Les changements sont conservés d’un onglet à l’autre et un seul bouton « Enregistrer », visible en bas, les applique ensemble. La puce de confidentialité ouvre le réglage de la collection. Mes souhaits, Mes badges, la Modération et Mes amis figurent sous la carte. Les chiffres viennent de l'appareil et la valeur estimée est toujours affichée (« visible par toi seul » si elle est cachée aux autres).
 - **Réglage « Qui peut voir mon profil ? »** : **Mes amis** (par défaut, rien ne change pour les comptes existants), **Tous les joueurs DexVault**, **Tout le monde (lien public)**.
 - **Mon compte** : le salon sert de décor unique. La bannière choisie dans « Modifier » apparaît sur le profil vu par les autres. Sur téléphone, l’avatar est à côté du nom et les boutons sont alignés. La liste Publications reste ouverte quand Mon compte s’actualise.
 - **Page publique** `dexvault.fr/@pseudo` (si « Tout le monde ») : la même chose sans les boutons, avec « Rejoins-moi sur DexVault » et un aperçu soigné quand on partage le lien.
