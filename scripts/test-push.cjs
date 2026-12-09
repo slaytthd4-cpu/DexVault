@@ -396,12 +396,12 @@ function device() {
   check(
     bob.device.decrypt(delivery.options.body),
     {
-      title: "Nouvelle demande d’abonnement",
-      body: "Alice veut te suivre sur DexVault.",
-      url: "/?vue=compte",
-      tag: "amis",
+      title: "＋ Nouvel abonné",
+      body: "Alice s’est abonné à toi.",
+      url: "/?vue=notifications",
+      tag: "abonnes",
     },
-    "Bob lit : « Alice veut te suivre »",
+    "Bob lit : « Alice s’est abonné à toi »",
   );
   assert.throws(() => alice.device.decrypt(delivery.options.body));
   checks++;
@@ -418,9 +418,9 @@ function device() {
   await settle();
   check(sent.length, 2, "Alice prévenue de l'acceptation");
   check(
-    alice.device.decrypt(sent[1].options.body).title,
-    "Demande acceptée",
-    "Titre « Demande acceptée »",
+    alice.device.decrypt(sent[1].options.body).body,
+    "Bob s’est abonné à toi en retour : vous vous suivez.",
+    "Texte « vous vous suivez »",
   );
 
   // Un inconnu ne peut pas viser les appareils d'Alice.

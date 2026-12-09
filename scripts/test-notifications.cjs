@@ -2,7 +2,32 @@
 const fs = require("node:fs");
 const assert = require("node:assert/strict");
 const { PGlite } = require("@electric-sql/pglite");
+const crypto = require("node:crypto");
 const { createApp } = require("../server/app.cjs");
+const { vapidKeys } = require("../server/push.cjs");
+const { pushEvent } = require("../server/notifications.cjs");
+
+// Clés de notification de test et faux téléphone (aucun envoi réel).
+function testKeys() {
+  const ecdh = crypto.createECDH("prime256v1");
+  ecdh.generateKeys();
+  const raw = ecdh.getPrivateKey();
+  return vapidKeys({
+    VAPID_PUBLIC_KEY: ecdh.getPublicKey().toString("base64url"),
+    VAPID_PRIVATE_KEY: Buffer.concat([
+      Buffer.alloc(32 - raw.length),
+      raw,
+    ]).toString("base64url"),
+    VAPID_SUBJECT: "https://beta.example",
+  });
+}
+function deviceKeys() {
+  const ecdh = crypto.createECDH("prime256v1");
+  return {
+    p256dh: ecdh.generateKeys().toString("base64url"),
+    auth: crypto.randomBytes(16).toString("base64url"),
+  };
+}
 
 const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
 (async () => {
@@ -63,15 +88,21 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
       "022_dresseurs.sql",
       "023_notifications.sql",
       "024_abonnes_vitrine.sql",
+      "026_marche.sql",
       "027_messages_en_ligne.sql",
       "028_reactions_messages.sql",
+      "029_authentification.sql",
+      "030_echanges.sql",
       "031_envoyer_post.sql",
+      "032_authentification_photos.sql",
+      "035_notifications_completes.sql",
     ])
       await db.exec(read(file));
     await db.exec("RESET ROLE");
     await db.exec(read("021_age.sql"));
     await db.exec("SET ROLE myvault_authapp");
 
+    const sent = [];
     const adapter = {
       query: (q, p) => db.query(q, p),
       transaction: (fn) => db.transaction(fn),
@@ -79,7 +110,15 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
     const config = {
       origin: "http://127.0.0.1",
       secret: "a".repeat(64),
-      devTesters: ["alice", "bob", "chloe", "dan"],
+      devTesters: ["alice", "bob", "chloe", "dan", "emma", "farid", "gael"],
+      push: {
+        keys: testKeys(),
+        fetch: async (url) => {
+          sent.push(url);
+          return { status: 201, ok: true };
+        },
+        allowEndpoint: (e) => e.startsWith("https://push.test/"),
+      },
     };
     const { app, auth } = createApp(adapter, config);
     server = app.listen(0, "127.0.0.1");
@@ -322,8 +361,260 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
       "Un joueur ne peut changer que sa propre date de visite",
     );
 
+    // ---------- Migration 035 : échanges, Authentification, téléphone ----------
+    const emma = await new Player().join("Emma", "emma");
+    const farid = await new Player().join("Farid", "farid");
+    const gael = await new Player().join("Gaël", "gael");
+    for (const p of [emma, farid, gael]) {
+      await expect(p, "players/settings", 200, "Profil visible", {
+        bio: "",
+        favoritePokemon: "",
+        grailCardId: null,
+        showcaseCards: [],
+        banner: "hall",
+        visibility: "players",
+      });
+      await expect(p, "push/subscribe", 200, "Téléphone branché", {
+        endpoint: "https://push.test/" + p.handle,
+        keys: deviceKeys(),
+      });
+    }
+    const settle = () => new Promise((r) => setTimeout(r, 200));
+    const delivered = async () => {
+      await settle();
+      return sent
+        .splice(0)
+        .map((url) => url.slice("https://push.test/".length));
+    };
+    const only = async (player, kind) =>
+      (await notes(player)).items.filter((n) => n.kind === kind);
+    await delivered();
+
+    // Réponse et @mention : prévenus sur le téléphone, jamais soi-même.
+    const emmaPost = await post(emma, "Ma belle carte, merci @gael et @farid");
+    check(
+      (await delivered()).sort(),
+      ["farid", "gael"],
+      "Les joueurs @mentionnés sont prévenus",
+    );
+    await expect(farid, "community/posts/reply", 201, "Farid répond", {
+      id: emmaPost,
+      body: "Bravo !",
+    });
+    check(await delivered(), ["emma"], "L'auteur est prévenu d'une réponse");
+    await expect(emma, "community/posts/reply", 201, "Emma se répond", {
+      id: emmaPost,
+      body: "Merci à tous",
+    });
+    check(await delivered(), [], "Pas de notification pour soi-même");
+    await post(gael, "Coucou @emma_inconnue et @emma");
+    check(await delivered(), ["emma"], "Seulement le pseudo exact");
+
+    // Échanges : proposition, réponse, clôture, avis.
+    const trades = "community/trades";
+    const proposed = await expect(farid, trades + "/propose", 200, "Proposer", {
+      to: emma.id,
+      give: ["sv04.5-029"],
+      want: ["sv03.5-025"],
+    });
+    check(
+      await delivered(),
+      ["emma"],
+      "Proposition : message sur le téléphone",
+    );
+    let got = await only(emma, "trade");
+    check(got.length, 1, "Emma voit la proposition dans la cloche");
+    check(got[0].actor.handle, "farid", "… venant de Farid");
+    check(got[0].ref, proposed.conversationId, "… qui ouvre la conversation");
+    await expect(emma, trades + "/answer", 200, "Emma accepte", {
+      id: proposed.id,
+      action: "accept",
+    });
+    await delivered();
+    got = await only(farid, "trade_accepted");
+    check(got.length, 1, "Farid voit que son échange est accepté");
+    check((await only(emma, "trade_accepted")).length, 0, "Pas chez Emma");
+    await expect(emma, trades + "/answer", 200, "Emma clôture", {
+      id: proposed.id,
+      action: "close",
+    });
+    await delivered();
+    check(
+      (await only(farid, "trade_closed")).map((n) => n.actor.handle),
+      ["emma"],
+      "Farid voit qu'Emma a clôturé",
+    );
+    check((await only(emma, "trade_closed")).length, 0, "Pas pour qui clôture");
+    check(
+      (await only(farid, "trade_accepted")).length,
+      1,
+      "L'acceptation reste après la clôture",
+    );
+    await expect(emma, trades + "/review", 200, "Emma note Farid", {
+      id: proposed.id,
+      stars: 4,
+      text: "Rapide et sympa",
+    });
+    check(await delivered(), ["farid"], "Farid prévenu de l'avis");
+    got = await only(farid, "trade_review");
+    check(
+      [got[0].stars, got[0].excerpt, got[0].actor.handle],
+      [4, "Rapide et sympa", "emma"],
+      "L'avis et ses étoiles dans la cloche",
+    );
+    const refused = await expect(
+      gael,
+      trades + "/propose",
+      200,
+      "Gaël propose",
+      {
+        to: farid.id,
+        give: ["sv04.5-029"],
+        want: ["sv03.5-025"],
+      },
+    );
+    await expect(farid, trades + "/answer", 200, "Farid refuse", {
+      id: refused.id,
+      action: "refuse",
+    });
+    await delivered();
+    check(
+      (await only(gael, "trade_refused")).map((n) => n.actor.handle),
+      ["farid"],
+      "Gaël voit le refus",
+    );
+    const cancelled = await expect(
+      gael,
+      trades + "/propose",
+      200,
+      "Gaël repropose",
+      {
+        to: emma.id,
+        give: ["sv04.5-029"],
+        want: ["sv03.5-025"],
+      },
+    );
+    await expect(gael, trades + "/answer", 200, "Gaël annule", {
+      id: cancelled.id,
+      action: "cancel",
+    });
+    await delivered();
+    check(
+      (await only(emma, "trade")).map((n) => n.actor.handle),
+      ["farid"],
+      "Une proposition annulée disparaît",
+    );
+
+    // Authentification : avis sur ma demande, fin du vote avec verdict.
+    const jpeg =
+      "/9j/4AAQSkZJRgABAQAAAQABAAD/4QA2RXhpZgAATU0AKgAAAAgAAQEPAAIAAAAUAAAAGgAAAABURVNULVBSSVZBVEUtQ0FNRVJBAP/bAEMACAYGBwYFCAcHBwkJCAoMFA0MCwsMGRITDxQdGh8eHRocHCAkLicgIiwjHBwoNyksMDE0NDQfJzk9ODI8LjM0Mv/bAEMBCQkJDAsMGA0NGDIhHCEyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMv/AABEIAAgADAMBIgACEQEDEQH/xAAVAAEBAAAAAAAAAAAAAAAAAAAABv/EABQQAQAAAAAAAAAAAAAAAAAAAAD/xAAUAQEAAAAAAAAAAAAAAAAAAAAG/8QAFBEBAAAAAAAAAAAAAAAAAAAAAP/aAAwDAQACEQMRAD8AowAY3f/Z";
+    const photo = "data:image/jpeg;base64," + jpeg;
+    const { id: check1 } = await expect(
+      emma,
+      "community/legit/create",
+      201,
+      "Demande d'authentification",
+      { caption: "Vraie ?", duration: "24h", photos: [photo, photo] },
+    );
+    await expect(gael, "community/legit/vote", 200, "Gaël vote", {
+      id: check1,
+      verdict: "fake",
+    });
+    await expect(farid, "community/legit/vote", 200, "Farid vote", {
+      id: check1,
+      verdict: "fake",
+    });
+    await expect(gael, "community/legit/review", 201, "Gaël donne son avis", {
+      id: check1,
+      body: "Le holo est trop terne",
+    });
+    check(await delivered(), ["emma"], "Emma prévenue de l'avis");
+    await expect(emma, "community/legit/review", 201, "Emma répond", {
+      id: check1,
+      body: "Merci",
+    });
+    check(await delivered(), [], "Pas pour son propre avis");
+    got = await only(emma, "legit_review");
+    check(
+      got.map((n) => [n.actor.handle, n.excerpt, n.ref]),
+      [["gael", "Le holo est trop terne", check1]],
+      "L'avis de Gaël dans la cloche, qui ouvre la demande",
+    );
+    check((await only(emma, "legit_done")).length, 0, "Vote encore en cours");
+    await asOwner(() =>
+      db.query(
+        "UPDATE myvault.legit_checks SET created_at=now()-interval '2 days', ends_at=now()-interval '1 day' WHERE id=$1",
+        [check1],
+      ),
+    );
+    got = await only(emma, "legit_done");
+    check(
+      got.map((n) => [n.verdict, n.ref, n.actor.handle]),
+      [["fake", check1, "emma"]],
+      "Fin du vote : Contrefaçon",
+    );
+    check(
+      (await only(gael, "legit_done")).length,
+      0,
+      "Seulement pour l'auteur",
+    );
+
+    // Les appareils ne se demandent pas à la main pour n'importe qui.
+    check(
+      (
+        await asPlayer(
+          farid,
+          "SELECT * FROM myvault.event_push_targets('reply',$1,NULL)",
+          [emmaPost],
+        )
+      ).rows.length,
+      0,
+      "Pas d'appareil sans réponse écrite par soi",
+    );
+    await expect(emma, "players/block", 200, "Emma bloque Gaël", {
+      id: gael.id,
+    });
+    await post(emma, "Pour @gael");
+    check(await delivered(), [], "Un joueur bloqué n'est pas prévenu");
+    check(
+      (await only(emma, "legit_review")).length,
+      0,
+      "Ni ses avis dans la cloche",
+    );
+
+    // Textes envoyés au téléphone.
+    const sender = { displayName: "Emma", handle: "emma" };
+    check(
+      pushEvent("reply", sender, { text: "Super !", postId: "p1" }),
+      {
+        title: "💬 Nouvelle réponse",
+        body: "Emma a répondu à ta publication : « Super ! »",
+        url: "/?vue=communaute&post=p1",
+        tag: "post-p1",
+      },
+      "Texte d'une réponse",
+    );
+    check(
+      pushEvent("reply", sender, {
+        text: "Écris-moi au 06 12 34 56 78",
+        postId: "p1",
+      }).body,
+      "Emma a répondu à ta publication.",
+      "Un numéro n'est jamais cité",
+    );
+    check(
+      pushEvent("trade_review", sender, { stars: 4 }).body,
+      "Emma t’a donné ★★★★☆ après votre échange.",
+      "Étoiles d'un avis",
+    );
+    check(
+      pushEvent("legit_review", sender, { text: "Vraie", checkId: "c1" }).url,
+      "/?vue=communaute&authentification=c1",
+      "Un avis ouvre la demande",
+    );
+
     console.log(
-      `PASS: Notifications — ${checks} vérifications (j'aime, réponses, abonnés, mentions, vues, blocages, 30 jours).`,
+      `PASS: Notifications — ${checks} vérifications (j'aime, réponses, abonnés, mentions, échanges, authentification, téléphone, vues, blocages, 30 jours).`,
     );
   } finally {
     server?.close();

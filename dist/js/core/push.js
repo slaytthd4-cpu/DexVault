@@ -1,6 +1,7 @@
 /**
- * Notifications sur le téléphone, même appli fermée (demande d'ami,
- * acceptation). Activées par le joueur dans ⚙ → Notifications, appareil par
+ * Notifications sur le téléphone, même appli fermée : messages, échanges,
+ * nouvel abonné, réponse ou @mention, avis (échange, authentification).
+ * Activées par le joueur dans Paramètres → Notifications, appareil par
  * appareil. Le serveur (/api/push) garde seulement l'adresse du service de
  * notification du navigateur et ses clés publiques.
  *
@@ -126,12 +127,12 @@ const Push = {
 };
 
 const pushLabels = {
-  on: "Activées sur cet appareil",
-  off: "Désactivées sur cet appareil",
+  on: "Activées sur ce téléphone",
+  off: "Coupées sur ce téléphone",
   denied: "Bloquées dans les réglages du téléphone",
-  "install-ios": "Installe d’abord DexVault sur l’écran d’accueil",
+  "install-ios": "DexVault doit d’abord être sur l’écran d’accueil",
   unsupported: "Pas disponibles sur ce navigateur",
-  server: "Bientôt disponibles",
+  server: "Pas encore activées sur le serveur",
 };
 
 // Ligne « Notifications » de la fenêtre Réglages : son texte se met à jour.
@@ -142,79 +143,65 @@ async function drawPushRow(button) {
   button.querySelector("small").textContent = pushLabels[state];
 }
 
-// Fenêtre « Notifications » : explications et boutons selon l'appareil.
+// Volet « Notifications » (Paramètres) : l'état sur ce téléphone et les
+// boutons qui vont avec. Une phrase seulement quand il faut agir ailleurs
+// (réglages du téléphone, installation sur iPhone).
+const pushHints = {
+  denied: "Autorise DexVault dans les réglages du téléphone.",
+  "install-ios":
+    "Sur iPhone : Partager → « Sur l’écran d’accueil », puis ouvre DexVault depuis son icône.",
+  unsupported: "Essaie avec Chrome, Edge, Firefox ou Safari.",
+};
+
 async function openPushSettings() {
   const state = await Push.state().catch(() => "unsupported");
-  const explain = {
-    on: "Tu es prévenu sur ce téléphone quand quelqu’un veut te suivre ou accepte ta demande, même quand DexVault est fermé.",
-    off: "Sois prévenu sur ce téléphone quand quelqu’un veut te suivre ou accepte ta demande, même quand DexVault est fermé.",
-    denied:
-      "Les notifications de DexVault sont bloquées sur ce téléphone. Autorise-les dans les réglages du téléphone (Notifications → DexVault, ou réglages du site dans le navigateur), puis reviens ici.",
-    "install-ios":
-      "Sur iPhone et iPad, Apple n’autorise les notifications que pour les applis installées. Installe DexVault : dans Safari, bouton Partager (le carré avec une flèche vers le haut) → « Sur l’écran d’accueil », puis ouvre DexVault depuis son icône et reviens ici.",
-    unsupported:
-      "Ce navigateur ne gère pas les notifications. Essaie avec Chrome, Edge, Firefox ou Safari récent.",
-    server:
-      "Les notifications seront disponibles très bientôt : elles sont en cours d’activation sur le serveur.",
-  }[state];
-  modal(`<div class="auth-panel push-settings">
-    <h2>Notifications</h2>
-    <p class="push-state ${state}">${state === "on" ? "🔔" : state === "off" ? "🔕" : "ℹ️"} ${pushLabels[state]}</p>
-    <p>${explain}</p>
-    <p class="auth-error" id="push-error" role="alert"></p>
-    ${
-      state === "off"
-        ? '<button type="button" class="primary" id="push-enable">Activer les notifications</button>'
-        : state === "on"
-          ? '<button type="button" class="secondary" id="push-test">Envoyer une notification d’essai</button><button type="button" class="secondary" id="push-disable">Désactiver sur cet appareil</button>'
-          : ""
-    }
-  </div>`);
-  const fail = (button, e) => {
-    $("#push-error").textContent = e.message;
-    if (button) button.disabled = false;
-  };
-  if ($("#push-enable"))
-    $("#push-enable").onclick = async (event) => {
-      const button = event.currentTarget;
-      button.disabled = true;
-      try {
-        if (!(await Push.enable())) return (button.disabled = false);
-        toast("Notifications activées.");
-        openPushSettings();
-      } catch (e) {
-        fail(button, e);
-      }
-    };
-  if ($("#push-test"))
-    $("#push-test").onclick = async (event) => {
-      const button = event.currentTarget;
-      button.disabled = true;
-      try {
-        const { sent } = await Push.test();
-        toast(
-          sent
-            ? "Notification envoyée : elle arrive dans un instant."
-            : "Aucun appareil n’a pu être joint. Désactive puis réactive les notifications.",
-          sent ? undefined : "warning",
-        );
-        button.disabled = false;
-      } catch (e) {
-        fail(button, e);
-      }
-    };
-  if ($("#push-disable"))
-    $("#push-disable").onclick = async (event) => {
-      const button = event.currentTarget;
-      button.disabled = true;
-      try {
-        await Push.disable();
-        toast("Notifications désactivées sur cet appareil.");
-        openPushSettings();
-      } catch (e) {
-        fail(button, e);
-      }
-    };
+  const actions =
+    state === "off"
+      ? [
+          {
+            icon: "🔔",
+            label: "Activer sur ce téléphone",
+            run: async () => {
+              if (!(await Push.enable())) return true;
+              toast("Notifications activées.");
+            },
+          },
+        ]
+      : state === "on"
+        ? [
+            {
+              icon: "📨",
+              label: "Envoyer une notification d’essai",
+              run: async () => {
+                const { sent } = await Push.test();
+                toast(
+                  sent
+                    ? "Notification envoyée."
+                    : "Aucun appareil joint : coupe puis réactive.",
+                  sent ? undefined : "warning",
+                );
+                return true;
+              },
+            },
+            {
+              icon: "🔕",
+              label: "Couper sur ce téléphone",
+              danger: true,
+              run: async () => {
+                await Push.disable();
+                toast("Notifications coupées sur ce téléphone.");
+              },
+            },
+          ]
+        : [];
+  commuSheet("Notifications", actions, {
+    cancel: "Fermer",
+    html: `<p class="push-sheet-state ${state}">${state === "on" ? "🔔" : "🔕"} ${pushLabels[state]}</p>${
+      pushHints[state]
+        ? `<p class="push-sheet-hint">${esc(pushHints[state])}</p>`
+        : ""
+    }`,
+  });
 }
 
 // Appui sur une notification alors que DexVault est déjà ouvert.
@@ -226,7 +213,11 @@ navigator.serviceWorker?.addEventListener("message", (event) => {
     return;
   }
   if (target.searchParams.get("vue") === "communaute") {
-    if (Account.user && newNavigation()) openCommunity("fil", "friends");
+    if (Account.user) Community.readLink(target.href);
+    return;
+  }
+  if (target.searchParams.get("vue") === "notifications") {
+    Notifications.readLink(target.href);
     return;
   }
   if (target.searchParams.get("vue") === "compte") {

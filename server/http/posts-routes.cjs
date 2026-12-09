@@ -3,10 +3,16 @@ const { HttpError } = require("../security.cjs");
 const posts = require("../posts.cjs");
 const { reportContent } = require("../moderation.cjs");
 const { photoPosition, sendPhoto } = require("../post-photos.cjs");
+const { pushEvent } = require("../notifications.cjs");
 
 // Ce routeur est monté sous /api/community, après la protection contre les
 // envois d'un autre site et le contrôle d'accès aux comptes de test.
-function postsRoutes(db, auth, session, { testers = null, report } = {}) {
+function postsRoutes(
+  db,
+  auth,
+  session,
+  { testers = null, report, push = null } = {},
+) {
   const router = Router();
   router.use((req, res, next) => {
     res.set("Cache-Control", "private, no-store");
@@ -78,6 +84,27 @@ function postsRoutes(db, auth, session, { testers = null, report } = {}) {
         );
         res.status(status).json(result);
         if (alert && report) report(alert).catch(() => {});
+        // Réponse ou @mention : le joueur concerné est prévenu sur son
+        // téléphone, sans faire attendre (migration 035).
+        const kind =
+          name === "reply"
+            ? "reply"
+            : name === "create" && /@/.test(req.body.body || "")
+              ? "mention"
+              : null;
+        if (kind && push && result.id)
+          push
+            .notifyEvent(
+              req.user.id,
+              kind,
+              result.id,
+              testers,
+              pushEvent(kind, req.user, {
+                text: req.body.body,
+                postId: kind === "reply" ? req.body.id : result.id,
+              }),
+            )
+            .catch(() => {});
       },
     );
   return router;

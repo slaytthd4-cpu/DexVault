@@ -88,4 +88,32 @@ with tempfile.TemporaryDirectory() as tmp:
     r = subprocess.run(["bash", "-c", script], capture_output=True, text=True)
     assert r.returncode != 0 and (app / "server" / "start.cjs").exists()
 
-print("PASS: essai beta — garde-fous, myvault.env et installation du code.")
+# Clés des notifications : créées une seule fois dans myvault.env, droits
+# 640 gardés, clé privée jamais affichée, lisibles par server/push.cjs.
+racine = here.parent
+with tempfile.TemporaryDirectory() as tmp:
+    fichier = pathlib.Path(tmp) / "myvault.env"
+    fichier.write_text(beta.fichier_env("mdp", "b" * 64))
+    os.chmod(fichier, 0o640)
+    commande = ["node", "-e", beta.SCRIPT_CLES_NOTIFICATIONS, str(fichier)]
+    r = subprocess.run(commande, capture_output=True, text=True, check=True)
+    assert r.stdout.startswith("CREE "), r.stdout
+    texte = fichier.read_text()
+    privee = next(l for l in texte.splitlines() if l.startswith("VAPID_PRIVATE_KEY="))
+    assert privee.split("=", 1)[1] not in r.stdout, "clé privée jamais affichée"
+    assert "VAPID_SUBJECT=https://beta.dexvault.fr\n" in texte
+    assert "ACCES_DEVELOPPEMENT=*\n" in texte, "le reste du fichier est gardé"
+    assert (fichier.stat().st_mode & 0o777) == 0o640, "droits 640 gardés"
+    r = subprocess.run(commande, capture_output=True, text=True, check=True)
+    assert r.stdout.strip() == "DEJA" and fichier.read_text() == texte, "une seule fois"
+    verifier = (
+        "const fs=require('fs');const env=Object.fromEntries(fs.readFileSync(process.argv[1],'utf8')"
+        ".split('\\n').filter(l=>l.includes('=')&&!l.startsWith('#')).map(l=>[l.slice(0,l.indexOf('=')),l.slice(l.indexOf('=')+1)]));"
+        "const k=require(process.argv[2]).vapidKeys(env);console.log(k&&k.subject)"
+    )
+    r = subprocess.run(["node", "-e", verifier, str(fichier), str(racine / "server" / "push.cjs")],
+                       capture_output=True, text=True, check=True)
+    assert r.stdout.strip() == "https://beta.dexvault.fr", r.stdout + r.stderr
+    assert "bash" not in beta.commande_cles_notifications() and str(fichier) not in beta.commande_cles_notifications()
+
+print("PASS: essai beta — garde-fous, myvault.env, installation du code et clés des notifications.")

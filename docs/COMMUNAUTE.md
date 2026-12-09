@@ -239,8 +239,9 @@ modérateurs).
   page Modération (types « Authentification » et « Avis sur une
   authentification », photos comprises) et par e-mail ; un modérateur peut
   masquer la demande ou l'avis. Tout part avec le compte.
-- Pas encore de notification quand quelqu'un donne son avis ou que le vote
-  se termine.
+- Notifications (migration 035) : un avis sur ma demande arrive dans la
+  cloche et sur le téléphone ; la fin du vote et son verdict arrivent dans la
+  cloche.
 - Site d'essai : l'action « faux-joueurs » ajoute quatre demandes fictives
   (Léa, Tom, Jade, Noah), deux votes terminés, avec votes et avis des autres
   faux joueurs. Elles n'ont pas de photo : elles gardent une carte du
@@ -608,3 +609,10 @@ Demandée par le propriétaire le 4 décembre 2026, avec une capture de PokéIte
 Depuis le 8 décembre 2026 (demande d'Evan) : une cloche à côté du bouton des messages, en haut de l'écran sur téléphone, et « Notifications » dans le menu sur ordinateur, dans les deux espaces (`core/notifications.js`). La page liste les 60 dernières notifications des 30 derniers jours, groupées en « Nouveau », « Cette semaine » et « Plus ancien » : quelqu'un a aimé ou commenté une de mes publications, s'est abonné à moi, ou m'a mentionné (`@pseudo`). Toucher une notification ouvre la publication, ou le profil pour un abonné. Une pastille rouge compte les nouveautés depuis la dernière ouverture de la page ; l'ouvrir les marque comme vues.
 
 Rien n'est stocké à part : `myvault.my_notifications` (migration 023) relit les j'aime (qui ont désormais une date, `post_likes.created_at`), les réponses, les abonnements et les publications, avec les mêmes règles que le reste (blocages, suspensions, contenus masqués, comptes d'essai). La date de dernière visite est `profiles.notifications_seen_at`, modifiable seulement par le joueur lui-même (RLS). Routes : `GET /api/community/notifications` et `POST /api/community/notifications/vues`. Test : `scripts/test-notifications.cjs`.
+
+Depuis le 9 décembre 2026 (« On va pouvoir faire les notifications », migration **035**), la cloche montre aussi :
+
+- **Échanges** : une proposition reçue (sauf si elle a été annulée), ma proposition acceptée ou refusée, un échange clôturé par l'autre joueur, un avis reçu (étoiles et texte). Toucher ouvre la conversation de l'échange, ou l'onglet Avis de mon profil pour un avis. `trades.answered_at` et `trades.closed_by` (remplis par `trade_answer`) retiennent qui a répondu et clôturé.
+- **Authentification** : un avis sur ma demande, et la fin du vote avec le verdict (« Authentique ✅ » dès la moitié des votes, « Contrefaçon ❌ », ou aucun vote), avec la photo recto de la demande. Toucher ouvre la demande.
+
+Les messages privés restent sur la pastille 💬 et le Marché passe par les messages : ils ne sont pas répétés dans la cloche.

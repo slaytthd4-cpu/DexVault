@@ -2,6 +2,7 @@ const { Router, json } = require("express");
 const { HttpError } = require("../security.cjs");
 const trades = require("../trades.cjs");
 const messages = require("../messages.cjs");
+const { pushEvent } = require("../notifications.cjs");
 
 // Échanges et avis (server/trades.cjs). Ce routeur est monté sous
 // /api/community, après la protection contre les envois d'un autre site et le
@@ -60,6 +61,17 @@ function tradesRoutes(db, auth, session, push = null, { testers = null } = {}) {
               req.user.id,
               notify.conversation,
               messages.pushMessage(req.user, notify),
+            )
+            .catch(() => {});
+        // Avis après l'échange : le joueur noté est prévenu (migration 035).
+        if (name === "review" && push && result.done)
+          push
+            .notifyEvent(
+              req.user.id,
+              "trade_review",
+              req.body.id,
+              testers,
+              pushEvent("trade_review", req.user, { stars: req.body.stars }),
             )
             .catch(() => {});
       },

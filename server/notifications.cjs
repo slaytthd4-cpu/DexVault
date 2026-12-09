@@ -38,4 +38,53 @@ async function markSeen(db, me) {
   });
 }
 
-module.exports = { list, markSeen };
+// Notification sur le téléphone d'un événement de l'Espace Commu (migration
+// 035) : le texte cité est retiré s'il contient un moyen de contact, comme
+// dans la cloche.
+function quote(text) {
+  const clean = String(text || "")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (!clean || containsContact(clean)) return "";
+  return clean.length > 100 ? clean.slice(0, 99) + "…" : clean;
+}
+
+function pushEvent(kind, sender, details = {}) {
+  const name = communityName(sender.displayName, sender.handle);
+  const said = quote(details.text);
+  const post = "/?vue=communaute&post=" + details.postId;
+  switch (kind) {
+    case "reply":
+      return {
+        title: "💬 Nouvelle réponse",
+        body: `${name} a répondu à ta publication${said ? " : « " + said + " »" : "."}`,
+        url: post,
+        tag: "post-" + details.postId,
+      };
+    case "mention":
+      return {
+        title: "@ Tu es mentionné",
+        body: `${name} t’a mentionné${said ? " : « " + said + " »" : " dans une publication."}`,
+        url: post,
+        tag: "post-" + details.postId,
+      };
+    case "trade_review":
+      return {
+        title: "⭐ Nouvel avis",
+        body: `${name} t’a donné ${"★".repeat(details.stars)}${"☆".repeat(5 - details.stars)} après votre échange.`,
+        url: "/?vue=notifications",
+        tag: "avis",
+      };
+    case "legit_review":
+      return {
+        title: "🔍 Avis sur ta demande",
+        body: `${name}${said ? " : « " + said + " »" : " a donné son avis."}`,
+        url: "/?vue=communaute&authentification=" + details.checkId,
+        tag: "legit-" + details.checkId,
+      };
+    default:
+      throw Error("Notification inconnue : " + kind);
+  }
+}
+
+module.exports = { list, markSeen, pushEvent };

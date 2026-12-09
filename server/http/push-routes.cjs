@@ -57,6 +57,18 @@ function createPushService(db, settings) {
       );
       return deliver(sender, rows, message);
     },
+    // Prévient le joueur concerné par ce que `sender` vient d'écrire : une
+    // réponse, une @mention, un avis (migration 035, event_push_targets).
+    async notifyEvent(sender, kind, ref, allowed, message) {
+      if (!keys) return 0;
+      const { rows } = await collectionTransaction(db, sender, (tx) =>
+        tx.query(
+          "SELECT endpoint,p256dh,auth FROM myvault.event_push_targets($1,$2,$3)",
+          [kind, ref, allowed],
+        ),
+      );
+      return deliver(sender, rows, message);
+    },
     // Message d'essai vers ses propres appareils.
     async notifySelf(owner, message) {
       if (!keys) return 0;
@@ -161,16 +173,16 @@ function friendMessage(kind, sender) {
   const name = sender.displayName || "Un joueur";
   return kind === "request"
     ? {
-        title: "Nouvelle demande d’abonnement",
-        body: `${name} veut te suivre sur DexVault.`,
-        url: "/?vue=compte",
-        tag: "amis",
+        title: "＋ Nouvel abonné",
+        body: `${name} s’est abonné à toi.`,
+        url: "/?vue=notifications",
+        tag: "abonnes",
       }
     : {
-        title: "Demande acceptée",
-        body: `${name} et toi, vous vous suivez maintenant sur DexVault.`,
-        url: "/?vue=compte",
-        tag: "amis",
+        title: "＋ Nouvel abonné",
+        body: `${name} s’est abonné à toi en retour : vous vous suivez.`,
+        url: "/?vue=notifications",
+        tag: "abonnes",
       };
 }
 
