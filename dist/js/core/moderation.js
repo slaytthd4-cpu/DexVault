@@ -16,6 +16,8 @@ const MODERATION_KINDS = {
   reply: "Commentaire",
   profile: "Profil",
   listing: "Annonce du Marché",
+  legit: "Authentification",
+  legit_review: "Avis sur une authentification",
 };
 
 const Moderation = {

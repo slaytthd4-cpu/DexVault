@@ -1,7 +1,7 @@
 /**
  * Espace Commu (docs/COMMUNAUTE.md) : le Fil, comme dans la maquette validée.
  * - En haut, trois pastilles : Pour toi (les publications), Authentification
- *   de cartes et Échanges (bientôt). La loupe de la barre du haut ouvre
+ *   de cartes (core/legit.js) et Échanges (bientôt). La loupe de la barre du haut ouvre
  *   Explorer (core/explorer.js), une page avec « ‹ » pour revenir au Fil.
  * - Un #hashtag ou une publication seule s'ouvrent aussi avec « ‹ ».
  * - Après chaque modification enregistrée de la collection, l'appli envoie
@@ -18,8 +18,11 @@ const COMMUNITY_TABS = [
 ];
 // Pastilles pas encore construites : un simple « Bientôt ».
 const COMMUNITY_SOON = {
-  vraifaux: ["🔍", "Authentification de cartes"],
   echanges: ["🔄", "Échanges"],
+};
+// Pastilles construites dans leur propre fichier : (main) => dessine la page.
+const COMMUNITY_VIEWS = {
+  vraifaux: (main) => legitView(main),
 };
 
 const Community = {
@@ -209,7 +212,10 @@ function communityNews(before, after) {
 }
 
 function openCommunity(tab = "fil", feed = "all", postFilter = {}) {
-  Community.tab = tab === "explorer" || COMMUNITY_SOON[tab] ? tab : "fil";
+  Community.tab =
+    tab === "explorer" || COMMUNITY_SOON[tab] || COMMUNITY_VIEWS[tab]
+      ? tab
+      : "fil";
   Community.feed = feed;
   Community.postFilter = postFilter || {};
   Community.failed = false;
@@ -259,8 +265,15 @@ function communityAgo(at) {
 
 function communityView() {
   const main = $("#main");
-  if (Community.tab !== "explorer" && !COMMUNITY_SOON[Community.tab])
+  if (
+    Community.tab !== "explorer" &&
+    !COMMUNITY_SOON[Community.tab] &&
+    !COMMUNITY_VIEWS[Community.tab]
+  )
     Community.tab = "fil";
+  // La page d'une authentification ne se rouvre que depuis sa pastille.
+  if (Community.tab !== "vraifaux" && typeof Legit === "object")
+    Legit.open = null;
   const filter = Community.postFilter || {};
   // Explorer, un #hashtag ou une publication seule : page avec « ‹ ».
   if (Community.tab === "explorer") {
@@ -280,6 +293,8 @@ function communityView() {
     return;
   }
   $("#title").textContent = "DexVault";
+  if (COMMUNITY_VIEWS[Community.tab])
+    return COMMUNITY_VIEWS[Community.tab](main);
   if (COMMUNITY_SOON[Community.tab]) {
     const [icon, title] = COMMUNITY_SOON[Community.tab];
     main.innerHTML = `<section class="cm-page" aria-label="${title}">
