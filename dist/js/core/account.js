@@ -135,7 +135,6 @@ const Account = {
           ${handle ? `<p class="cv-pseudo">@${esc(handle)}</p>` : p ? '<button type="button" class="cv-pseudo cv-lien" id="profile-handle-cta">Choisir mon pseudo ›</button>' : ""}
           ${mine?.bio ? `<p class="cv-bio">${esc(mine.bio)}</p>` : ""}
           <p class="cv-coll">${line}</p>
-          ${p && typeof badgeShowcase === "function" ? badgeShowcase(myBadgeMetrics(), p.showcase || []) : ""}
         </div>
         <div class="cv-actions">
           <button type="button" class="cv-bouton" id="cv-edit">Modifier le profil</button>

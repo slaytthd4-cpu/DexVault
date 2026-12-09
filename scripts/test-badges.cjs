@@ -1,6 +1,7 @@
-// Badges à niveaux (dist/js/collection/badges.js) : seuils, niveau atteint,
+// Badges (dist/js/collection/badges.js) : seuils, niveau atteint,
 // progression vers le suivant, comptage des cartes (copies, différentes,
-// extensions commencées et complètes, raretés spéciales).
+// extensions commencées et complètes, raretés spéciales, souhaits obtenus),
+// secrets, médailles, rappel et grille.
 const fs = require("node:fs"),
   vm = require("node:vm"),
   assert = require("node:assert/strict");
@@ -19,6 +20,7 @@ const ctx = {
   ]),
   setLogo: (set) => `<span class="set-logo">${set.id}</span>`,
   esc: (s) => String(s),
+  document: { addEventListener: () => {} },
   catalogSetId: (id) => id,
   cardRarities: () => new Map(cards.map((c) => [c.id, c.rarity])),
   rarityHolo: (r) =>
@@ -32,7 +34,7 @@ const ctx = {
 vm.createContext(ctx);
 vm.runInContext(
   fs.readFileSync("dist/js/collection/badges.js", "utf8") +
-    "\nthis.badgeMetrics = badgeMetrics; this.badgeLevel = badgeLevel; this.badgeSummary = badgeSummary; this.BADGE_FAMILIES = BADGE_FAMILIES; this.badgeGrid = badgeGrid; this.badgeEntries = badgeEntries; this.badgeShowcase = badgeShowcase; this.badgeNudge = badgeNudge; this.medalFrame = medalFrame;",
+    "\nthis.badgeMetrics = badgeMetrics; this.badgeLevel = badgeLevel; this.badgeSummary = badgeSummary; this.BADGE_FAMILIES = BADGE_FAMILIES; this.badgeGrid = badgeGrid; this.badgeEntries = badgeEntries; this.badgeNudge = badgeNudge; this.badgeMedal = badgeMedal; this.BADGE_SECRETS = BADGE_SECRETS;",
   ctx,
 );
 let checks = 0;
@@ -54,9 +56,18 @@ const m = ctx.badgeMetrics({
   filed: 4,
   value: 120,
   topValue: 150,
-  friends: null,
+  wished: ["a-2", "b-2", "a-2"],
 });
-const { sets, ...plain } = m;
+const { sets, ...rest } = m;
+const plain = JSON.parse(JSON.stringify(rest));
+check(
+  JSON.stringify([...sets]),
+  JSON.stringify([
+    ["a", 2],
+    ["b", 1],
+  ]),
+  "Cartes différentes par extension (extensions complétées du fil)",
+);
 check(
   plain,
   {
@@ -67,7 +78,7 @@ check(
     special: 2,
     filed: 4,
     value: 120,
-    friends: null,
+    wishes: 1,
     perfectBinder: true,
     maxSame: 4,
     bothVersions: true,
@@ -75,14 +86,6 @@ check(
     topValue: 150,
   },
   "Chiffres de la collection",
-);
-check(
-  JSON.stringify([...sets]),
-  JSON.stringify([
-    ["a", 2],
-    ["b", 1],
-  ]),
-  "Cartes différentes par extension",
 );
 const collector = family("collector");
 check(ctx.badgeLevel(collector, { copies: 0 }).tier, -1, "Aucun niveau");
@@ -121,6 +124,16 @@ check(
   "Une extension complète : bronze",
 );
 check(ctx.badgeLevel(family("hunter"), m).tier, 0, "Cartes spéciales comptées");
+check(
+  ctx.badgeLevel(family("wishes"), m).tier,
+  0,
+  "Un souhait obtenu : bronze",
+);
+check(
+  ctx.badgeMetrics({ cards: [{ cardId: "a-1" }] }).wishes,
+  null,
+  "Souhaits inconnus : pas de niveau",
+);
 const summary = ctx.badgeSummary({
   copies: 5000,
   distinct: 0,
@@ -129,19 +142,24 @@ const summary = ctx.badgeSummary({
   special: 0,
   filed: 0,
   value: 0,
-  friends: 0,
+  wishes: 0,
+  maxSame: 10,
 });
-check([summary.earned, summary.total], [4, 32], "4 niveaux sur 32");
-
-// Badges d'extension : 25 / 50 / 75 / 100 % (arrondi au-dessus).
-const entries = ctx.badgeEntries(m);
-const setA = entries.find((e) => e.key === "s:a"),
-  setB = entries.find((e) => e.key === "s:b");
-check([setA.tier, setA.level.next], [3, null], "Extension complète : diamant");
 check(
-  [setB.tier, setB.level.next],
-  [-1, 2],
-  "1 carte sur 5 : 2 cartes (25 %) pour le bronze",
+  [summary.earned, summary.total],
+  [5, 37],
+  "4 niveaux + 1 secret sur 37 (8 badges × 4 + 5 secrets)",
+);
+check(
+  ctx.BADGE_FAMILIES.map((f) => f.name).join(", "),
+  "Collectionneur, Pokédex, Voyageur, Complétiste, Chasseur de raretés, Archiviste, Trésorier, Vœux exaucés",
+  "Les 8 badges de la collection",
+);
+const entries = ctx.badgeEntries(m);
+check(
+  entries.some((e) => e.kind === "set" || e.key === "f:social"),
+  false,
+  "Plus de badges d'extension ni de badge Sociable",
 );
 // Badges secrets.
 const found = entries
@@ -171,15 +189,6 @@ assert(
   "Valeur inconnue : pas de Pépite",
 );
 checks++;
-// Vitrine : seulement les badges obtenus, dans l'ordre choisi.
-const showcase = ctx.badgeShowcase(m, ["x:vintage", "f:collector", "s:a"]);
-assert(
-  showcase.includes("🕰️") &&
-    showcase.includes("set-logo") &&
-    !showcase.includes("🗂️"),
-  "Vitrine : badge non obtenu ignoré",
-);
-checks++;
 // Rappel : 48 cartes → plus que 2 pour Collectionneur bronze.
 const nudge = ctx.badgeNudge({
   ...ctx.badgeMetrics({ cards: [{ cardId: "zz", qty: 48 }] }),
@@ -190,33 +199,51 @@ assert(
   nudge,
 );
 checks++;
-// Médailles : un dessin différent par niveau.
-const frames = ["bronze", "silver", "gold", "diamond", "secret", "locked"].map(
-  (k) => ctx.medalFrame(k),
+// Médailles : une couleur d'anneau par niveau, dessin maison (pas d'emoji).
+const collectorEntry = entries.find((e) => e.key === "f:collector");
+const medals = [-1, 0, 1, 2, 3].map((tier) =>
+  ctx.badgeMedal({ ...collectorEntry, tier }),
 );
 assert(
-  new Set(frames.map((f) => f.replace(/medal\d+/g, ""))).size === 6,
-  "6 médailles différentes",
+  new Set(medals.map((f) => f.replace(/medal\d+/g, ""))).size === 5,
+  "5 médailles différentes (pas gagné, bronze, argent, or, diamant)",
 );
 assert(
-  frames[2].includes("<ellipse") &&
-    frames[3].includes("<polygon") &&
-    !frames[0].includes('<path d="M33'),
-  "Lauriers pour l'or, pierre pour le diamant, pas de ruban pour le bronze",
+  medals[4].includes("medal-shine") && !medals[3].includes("medal-shine"),
+  "Seul le diamant a son anneau qui scintille",
 );
-checks += 2;
+assert(
+  medals.every((html) => html.includes("medal-icon")) &&
+    !/\p{Extended_Pictographic}/u.test(medals.join("")),
+  "Dessin au centre, sans emoji",
+);
+const hidden = ctx.badgeMedal(
+  entries.find((e) => e.kind === "secret" && !e.found),
+);
+assert(
+  hidden.includes(">?<") && !hidden.includes("medal-icon"),
+  "Secret pas découvert : « ? »",
+);
+checks += 4;
 for (const f of ctx.BADGE_FAMILIES)
   assert(
     f.steps.every((s, i) => i === 0 || s > f.steps[i - 1]),
     "Seuils croissants : " + f.id,
   );
 checks++;
-const friendGrid = ctx.badgeGrid({ ...m, friends: null }, { self: false });
+const friendGrid = ctx.badgeGrid(m);
 assert(
-  !friendGrid.includes("Sociable"),
-  "Le nombre d'amis d'un ami n'est pas affiché",
+  friendGrid.includes("Ma collection") &&
+    friendGrid.includes("Secrets") &&
+    (friendGrid.match(/data-badge=/g) || []).length === 13,
+  "Grille complète : 8 badges + 5 secrets",
 );
-checks++;
+const tab = ctx.badgeGrid(m, { tab: "secret" });
+assert(
+  (tab.match(/data-badge=/g) || []).length === 5 && tab.includes("???"),
+  "Onglet Secrets : 5 badges, les cachés en « ??? »",
+);
+checks += 2;
 console.log(
-  `PASS: badges — ${checks} contrôles (seuils, niveaux, progression, comptage, extensions, secrets, vitrine, rappel, médailles, vue d'un ami).`,
+  `PASS: badges — ${checks} contrôles (seuils, niveaux, progression, comptage, extensions, secrets, souhaits, rappel, médailles, grille).`,
 );

@@ -348,30 +348,6 @@ html[data-theme="sombre"] .friend-slot.reserved small {
 html[data-theme="sombre"] .friend-binder-nav button {
   background: #0e1a30;
 }
-/* badges.css */
-html[data-theme="sombre"] .medal-face.set {
-  background: #0e192ed9;
-}
-html[data-theme="sombre"] .badges-hero {
-  background: radial-gradient(circle at 100% 0%, #f5c36b26, transparent 55%),
-    linear-gradient(135deg, #152033, #0c1a31);
-}
-html[data-theme="sombre"] .badge-card {
-  background: linear-gradient(160deg, #132545, #0c1a31);
-}
-html[data-theme="sombre"] .badge-unlock {
-  background: linear-gradient(135deg, #132035, #131f33);
-}
-html[data-theme="sombre"] .badge-card.secret.earned {
-  background: linear-gradient(160deg, #192843, #0c1a31);
-}
-html[data-theme="sombre"] .badge-pin {
-  background: #0e1a30;
-}
-html[data-theme="sombre"] .badge-nudge {
-  background: radial-gradient(circle at 0% 50%, #ffd45c1f, transparent 50%),
-    linear-gradient(160deg, #1b2a43, #0c1a31);
-}
 /* valeur.css */
 html[data-theme="sombre"] .value-hero {
   background: radial-gradient(circle at 100% 0%, #ffffff26, transparent 55%),
