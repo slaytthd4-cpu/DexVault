@@ -1006,6 +1006,14 @@ html[data-moment][data-theme] .cv-profil .handle-field input {
   border: 0;
   background: none;
 }
+html[data-moment][data-theme] .cv-profil .handle-field input:focus {
+  outline: none;
+  box-shadow: none;
+}
+html[data-moment][data-theme] .cv-profil .handle-field:focus-within {
+  border-color: rgb(255 255 255 / 85%);
+  outline: none;
+}
 html[data-moment][data-theme] .cv-profil .cm-search.pf-search {
   flex: none;
   min-height: 0;
