@@ -85,8 +85,8 @@ function initialOf(name) {
 
 const PROFILE_EDITOR_TABS = [
   ["identity", "Identité"],
+  ["about", "Présentation"],
   ["showcase", "Vitrine"],
-  ["visibility", "Visibilité"],
 ];
 
 function bindProfileEditorTabs(form) {
@@ -166,19 +166,19 @@ async function openProfileEditor(focus = null, onBack = null) {
     <div class="profile-editor-content">
     <div class="profile-editor-group"${player ? ' id="profile-panel-identity" role="tabpanel" aria-labelledby="profile-tab-identity" tabindex="0"' : ""}>
     <div class="profile-preview" id="profile-preview"></div>
+    ${
+      owned.length
+        ? `<fieldset class="avatar-picker">
+      <legend class="pf-titre">Avatar</legend>
+      <label class="cm-search pf-search"><span aria-hidden="true">${COMMU_ICONS.search}</span><input type="search" id="avatar-search" placeholder="Chercher une de mes cartes" aria-label="Chercher une carte pour l’avatar" autocomplete="off"></label>
+      <div class="avatar-rail" id="avatar-grid"></div>
+    </fieldset>`
+        : ""
+    }
     <label for="profile-display-name">Nom affiché</label>
     <input id="profile-display-name" maxlength="70" autocomplete="nickname" value="${esc(Account.user.displayName)}" required>
     <label for="profile-handle">Pseudo</label>
     <div class="handle-field"><span aria-hidden="true">@</span><input id="profile-handle" maxlength="21" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="ton_pseudo" value="${esc(current.handle || "")}"></div>
-    <fieldset class="avatar-picker">
-      <legend>Avatar</legend>
-      ${
-        owned.length
-          ? `<input type="search" id="avatar-search" placeholder="Chercher une de mes cartes" aria-label="Chercher une carte pour l’avatar">
-      <div class="avatar-grid" id="avatar-grid"></div>`
-          : '<p class="cv-vide">Pas encore de carte dans ta collection.</p>'
-      }
-    </fieldset>
     </div>
     ${player ? playerProfileFields(player) : ""}
     </div>
@@ -206,8 +206,10 @@ async function openProfileEditor(focus = null, onBack = null) {
   const drawGrid = () => {
     if (!grid) return;
     const query = norm($("#avatar-search").value);
+    // Rangée qui défile sur le côté : l'avatar choisi en premier.
     const list = owned
       .filter((c) => !query || norm(c.name).includes(query))
+      .sort((a, b) => (b.id === avatar) - (a.id === avatar))
       .slice(0, 60);
     grid.innerHTML = `<button type="button" class="avatar-choice initial" data-avatar="" aria-pressed="${!avatar}" aria-label="Initiale de mon nom">${esc(initialOf(name.value || Account.user.displayName))}</button>${list
       .map(
@@ -253,6 +255,7 @@ async function openProfileEditor(focus = null, onBack = null) {
       }
       if (form.isConnected && $("#modal").open) (onBack || closeModal)();
       if (page === "Compte") Account.profile();
+      if (page === "Profil") render();
       toast("Profil mis à jour");
     } catch (e) {
       error.textContent = e.message;

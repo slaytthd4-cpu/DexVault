@@ -889,8 +889,7 @@ html[data-moment][data-theme] .cv-profil textarea {
   font-weight: 700;
   box-sizing: border-box;
 }
-html[data-moment][data-theme] .cv-profil .avatar-choice[aria-pressed="true"],
-html[data-moment][data-theme] .cv-profil [data-banner][aria-pressed="true"] {
+html[data-moment][data-theme] .cv-profil .avatar-choice[aria-pressed="true"] {
   outline: 3px solid #fff;
   outline-offset: 2px;
 }
@@ -941,4 +940,387 @@ html[data-moment][data-theme] .cv-profil .profile-actions .cv-blanc {
 html[data-moment][data-theme] .cv-profil .profile-actions .cv-verre-bouton {
   background: rgb(255 255 255 / 22%);
   color: #fff;
+}
+
+/* Modifier mon profil, version simplifiée : titre centré, titres de blocs
+   identiques, avatars en une rangée qui défile, décors nommés, visibilité en
+   trois tuiles, vitrine en six cases (comme « Gérer ma vitrine »). */
+html[data-moment][data-theme] #profile-form.cv-profil h2 {
+  padding-inline: 6px;
+}
+html[data-moment][data-theme] .cv-profil .profile-editor-content {
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 18px), transparent);
+  mask-image: linear-gradient(#000 calc(100% - 18px), transparent);
+  padding-bottom: 14px;
+}
+html[data-moment][data-theme] .cv-profil .profile-editor-group {
+  gap: 6px;
+}
+html[data-moment][data-theme] .cv-profil fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  margin-top: 6px;
+}
+html[data-moment][data-theme] .cv-profil :is(label, legend, .pf-titre) {
+  margin: 4px 0 0;
+  padding: 0 6px;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 900;
+}
+html[data-moment][data-theme] .cv-profil legend.pf-titre {
+  float: left;
+  width: 100%;
+  margin-bottom: 0;
+}
+html[data-moment][data-theme] .cv-profil input:not([type="radio"]),
+html[data-moment][data-theme] .cv-profil textarea {
+  border: 1.5px solid var(--ds-glass-border);
+  border-radius: 16px;
+  background: var(--ds-glass-field);
+  color: #fff;
+}
+html[data-moment][data-theme] .cv-profil textarea {
+  min-height: 0;
+  resize: none;
+}
+html[data-moment][data-theme] .cv-profil :is(input, textarea)::placeholder {
+  color: rgb(255 255 255 / 62%);
+}
+html[data-moment][data-theme] .cv-profil .handle-field {
+  gap: 0;
+  padding: 0 0 0 16px;
+  border-color: var(--ds-glass-border);
+  border-radius: 16px;
+  background: var(--ds-glass-field);
+}
+html[data-moment][data-theme] .cv-profil .handle-field span {
+  padding: 0;
+  color: rgb(255 255 255 / 80%);
+  font-size: 16px;
+}
+html[data-moment][data-theme] .cv-profil .handle-field input {
+  padding-left: 2px;
+  border: 0;
+  background: none;
+}
+html[data-moment][data-theme] .cv-profil .cm-search.pf-search {
+  flex: none;
+  min-height: 0;
+}
+html[data-moment][data-theme] .cv-profil .cm-search.pf-search input {
+  min-height: 42px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+/* Aperçu en haut de l'onglet Identité */
+html[data-moment][data-theme] .cv-profil .profile-preview {
+  padding: 2px 0 4px;
+}
+html[data-moment][data-theme] .cv-profil .profile-preview .account-avatar {
+  width: 84px;
+  height: 84px;
+}
+
+/* Avatars : une seule rangée qui défile sur le côté. */
+html[data-moment][data-theme] .cv-profil .avatar-rail {
+  display: flex;
+  gap: 10px;
+  margin: 0;
+  padding: 4px 4px 6px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+.cv-profil .avatar-rail::-webkit-scrollbar {
+  display: none;
+}
+html[data-moment][data-theme] .cv-profil .avatar-rail .avatar-choice {
+  flex: none;
+  width: 58px;
+  height: 58px;
+  border: 2px solid rgb(255 255 255 / 45%);
+  background: var(--ds-glass-tint);
+  scroll-snap-align: start;
+}
+html[data-moment][data-theme] .cv-profil .avatar-rail .avatar-choice.initial {
+  background: var(--ds-glass-blue);
+  color: #fff;
+}
+html[data-moment][data-theme]
+  .cv-profil
+  .avatar-rail
+  .avatar-choice[aria-pressed="true"] {
+  border-color: #fff;
+  outline: 0;
+  box-shadow: 0 0 0 3px rgb(255 255 255 / 55%);
+}
+
+/* Décors : 5 par ligne, avec leur nom dessous (comme la maquette). */
+.cv-profil .pf-decors {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px 6px;
+}
+html[data-moment][data-theme] .cv-profil .pf-decors button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: #fff;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 900;
+  text-shadow: var(--ds-text-shadow);
+}
+.cv-profil .pf-decor-image {
+  display: block;
+  width: 100%;
+  height: 54px;
+  overflow: hidden;
+  border: 2px solid rgb(255 255 255 / 35%);
+  border-radius: 12px;
+  box-sizing: border-box;
+}
+.cv-profil .pf-decor-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.cv-profil .pf-decor-image .nuit,
+html[data-moment="nuit"] .cv-profil .pf-decor-image .jour {
+  display: none;
+}
+html[data-moment="nuit"] .cv-profil .pf-decor-image .nuit {
+  display: block;
+}
+html[data-moment][data-theme]
+  .cv-profil
+  .pf-decors
+  button:focus-visible
+  .pf-decor-image {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+.cv-profil .pf-decor-nom {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+html[data-moment][data-theme]
+  .cv-profil
+  .pf-decors
+  button[aria-pressed="true"]
+  .pf-decor-image {
+  border: 3px solid #fff;
+  box-shadow: 0 0 0 3px rgb(255 255 255 / 35%);
+}
+
+/* Qui peut voir mon profil : trois tuiles, celle choisie en blanc. */
+.cv-profil .pf-visibilite {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+html[data-moment][data-theme] .cv-profil .pf-visibilite label {
+  position: relative;
+  margin: 0;
+  padding: 0;
+}
+.cv-profil .pf-visibilite input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.cv-profil .pf-visibilite span {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 100%;
+  min-height: 74px;
+  padding: 8px 4px;
+  border: 1.5px solid var(--ds-glass-line);
+  border-radius: 18px;
+  background: rgb(255 255 255 / 12%);
+  box-sizing: border-box;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 900;
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+}
+.cv-profil .pf-visibilite i {
+  font-size: 20px;
+  font-style: normal;
+  text-shadow: none;
+}
+.cv-profil .pf-visibilite input:checked + span {
+  border-color: #fff;
+  background: #fff;
+  color: #13204a;
+  text-shadow: none;
+}
+.cv-profil .pf-visibilite input:focus-visible + span {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+
+/* Vitrine : six cases et la carte Graal */
+.cv-profil :is(.pf-vitrine, .pf-picker) {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.cv-profil :is(.pf-vitrine, .pf-picker)[hidden] {
+  display: none;
+}
+.cv-profil .pf-titre-ligne {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 4px;
+}
+.cv-profil .pf-titre-ligne .pf-titre {
+  margin: 0;
+}
+.cv-profil .pf-compte {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 20%);
+  font-size: 12px;
+  font-weight: 900;
+}
+html[data-moment][data-theme] .cv-profil .pf-slots {
+  gap: 12px 12px;
+  padding: 8px 10px 4px;
+}
+html[data-moment][data-theme] .cv-profil .cm-slot.add {
+  margin: 0;
+  min-height: 0;
+  cursor: pointer;
+}
+.cv-profil .pf-graal {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1.5px solid var(--ds-glass-line);
+  border-radius: 20px;
+  background: rgb(255 255 255 / 10%);
+}
+html[data-moment][data-theme] .cv-profil .pf-graal-carte {
+  flex: none;
+  width: 56px;
+  aspect-ratio: 63 / 88;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 8px;
+  background: rgb(255 255 255 / 10%);
+  box-shadow: none;
+}
+.cv-profil .pf-graal-carte img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+html[data-moment][data-theme] .cv-profil .pf-graal-carte.add {
+  border: 2px dashed rgb(255 255 255 / 55%);
+}
+html[data-moment][data-theme] .cv-profil .pf-graal-nom {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: #fff;
+  font: inherit;
+  font-size: 15px;
+  text-align: left;
+  text-shadow: var(--ds-text-shadow);
+}
+.cv-profil .pf-graal-nom :is(b, small) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cv-profil .pf-graal-nom b {
+  font-weight: 900;
+}
+.cv-profil .pf-graal-nom small {
+  font-size: 12px;
+  font-weight: 800;
+  opacity: 0.9;
+}
+html[data-moment][data-theme] .cv-profil .pf-graal .cm-round {
+  font-size: 20px;
+  font-weight: 900;
+}
+
+/* Choix d'une carte, dans l'onglet Vitrine */
+.cv-profil .pf-picker-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 4px;
+}
+html[data-moment][data-theme] .cv-profil .pf-picker-head .pf-titre {
+  margin: 0;
+  font-size: 15px;
+}
+html[data-moment][data-theme] .cv-profil .pf-picker-head .cm-round {
+  font-size: 20px;
+  font-weight: 900;
+}
+.cv-profil .pf-pick-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  padding: 2px;
+}
+html[data-moment][data-theme] .cv-profil .pf-pick-grid .cm-card {
+  overflow: hidden;
+  margin: 0;
+  background: rgb(255 255 255 / 10%);
+}
+.cv-profil .pf-pick-grid .cm-card img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.cv-profil .pf-pick-grid .cv-vide {
+  grid-column: 1 / -1;
+}
+/* La recherche garde son contour de pilule quand on écrit dedans. */
+html[data-moment][data-theme] .cv-profil .cm-search.pf-search input:focus {
+  outline: none;
+}
+html[data-moment][data-theme] .cv-profil .cm-search.pf-search:focus-within {
+  border-color: #fff;
 }

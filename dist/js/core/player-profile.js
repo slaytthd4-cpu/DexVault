@@ -733,29 +733,38 @@ function playerMenu(p, refresh = null) {
   ]);
 }
 
+// Onglets « Présentation » et « Vitrine » de « Modifier mon profil »
+// (l'onglet Identité est dans core/profile.js).
+const PLAYER_VISIBILITY_ICONS = { friends: "👥", players: "🎮", public: "🌍" };
+
 function playerProfileFields(p) {
-  return `<div class="profile-editor-group" id="profile-panel-showcase" role="tabpanel" aria-labelledby="profile-tab-showcase" tabindex="0" hidden>
+  const decorName = (b) =>
+    (typeof PREMIER_LANCEMENT_DECORS === "object" &&
+      PREMIER_LANCEMENT_DECORS[b]) ||
+    b;
+  return `<div class="profile-editor-group" id="profile-panel-about" role="tabpanel" aria-labelledby="profile-tab-about" tabindex="0" hidden>
     <label for="player-bio">Bio</label>
-    <textarea id="player-bio" maxlength="160" rows="3">${esc(p.bio)}</textarea>
+    <textarea id="player-bio" maxlength="160" rows="2" placeholder="Quelques mots sur toi">${esc(p.bio)}</textarea>
     <label for="player-pokemon">Pokémon préféré</label>
-    <input id="player-pokemon" maxlength="30" value="${esc(p.favoritePokemon)}">
-    <fieldset><legend>Décor du profil</legend><div class="player-banners" id="player-banners"></div></fieldset>
-    <fieldset><legend>Carte Graal <small>(la carte dont tu rêves)</small></legend>
-      <input type="search" id="player-grail-search" placeholder="Chercher une carte du catalogue" aria-label="Chercher ma carte Graal">
-      <div class="player-pick" id="player-grail-pick"></div>
-    </fieldset>
-    <fieldset><legend>Vitrine <small>(${PLAYER_SHOWCASE_MAX} cartes de ta collection)</small></legend>
-      <input type="search" id="player-showcase-search" placeholder="Chercher une de mes cartes" aria-label="Chercher une carte pour la vitrine">
-      <div class="player-pick" id="player-showcase-pick"></div>
+    <input id="player-pokemon" maxlength="30" placeholder="Pikachu" value="${esc(p.favoritePokemon)}">
+    <fieldset><legend class="pf-titre">Décor</legend><div class="pf-decors" id="player-banners">${PLAYER_BANNERS.map(
+      (b) =>
+        `<button type="button" data-banner="${b}" aria-pressed="${p.banner === b}"><span class="pf-decor-image"><img class="jour" src="img/entetes/${b}.webp" alt="" loading="lazy"><img class="nuit" src="img/entetes/${b}-nuit.webp" alt="" loading="lazy"></span><span class="pf-decor-nom">${esc(decorName(b))}</span></button>`,
+    ).join("")}</div></fieldset>
+    <fieldset><legend class="pf-titre">Qui peut voir mon profil ?</legend>
+      <div class="pf-visibilite">${PLAYER_VISIBILITIES.map(
+        ([key, label]) =>
+          `<label><input type="radio" name="player-visibility" value="${key}"${p.visibility === key ? " checked" : ""}><span><i aria-hidden="true">${PLAYER_VISIBILITY_ICONS[key]}</i>${label}</span></label>`,
+      ).join("")}</div>
     </fieldset>
   </div>
-  <div class="profile-editor-group" id="profile-panel-visibility" role="tabpanel" aria-labelledby="profile-tab-visibility" tabindex="0" hidden>
-    <fieldset class="privacy-options"><legend>Qui peut voir mon profil ?</legend>
-      ${PLAYER_VISIBILITIES.map(
-        ([key, label]) =>
-          `<label class="privacy-option"><input type="radio" name="player-visibility" value="${key}"${p.visibility === key ? " checked" : ""}><span><b>${label}</b></span></label>`,
-      ).join("")}
-    </fieldset>
+  <div class="profile-editor-group" id="profile-panel-showcase" role="tabpanel" aria-labelledby="profile-tab-showcase" tabindex="0" hidden>
+    <div class="pf-vitrine" id="player-showcase"></div>
+    <div class="pf-picker" id="player-picker" hidden>
+      <div class="pf-picker-head"><b class="pf-titre" id="player-picker-title"></b><button type="button" class="cm-round small" id="player-picker-close" aria-label="Fermer">×</button></div>
+      <label class="cm-search pf-search"><span aria-hidden="true">${COMMU_ICONS.search}</span><input type="search" id="player-picker-search" autocomplete="off"></label>
+      <div class="pf-pick-grid" id="player-picker-list"></div>
+    </div>
   </div>`;
 }
 
@@ -763,82 +772,125 @@ function bindPlayerProfileFields(p, owned) {
   let banner = p.banner;
   let grail = p.grailCardId;
   let showcase = [...p.showcaseCards];
-  const thumb = (c, attr, on) =>
-    `<button type="button" class="player-cardimg" ${attr}="${esc(c.id)}" aria-pressed="${on}" aria-label="${esc(c.name)}, ${esc(c.setName)}"><img src="${esc(avatarSource(c))}" alt="" loading="lazy" referrerpolicy="no-referrer" data-on-error="remove"></button>`;
-  const drawBanners = () => {
-    $("#player-banners").innerHTML = PLAYER_BANNERS.map(
-      (b) =>
-        `<button type="button" data-banner="${b}" aria-pressed="${banner === b}" aria-label="Décor ${b}"><img src="img/entetes/${b}.webp" alt="" loading="lazy"></button>`,
-    ).join("");
-    $("#player-banners")
-      .querySelectorAll("[data-banner]")
-      .forEach(
-        (b) =>
-          (b.onclick = () => {
-            banner = b.dataset.banner;
-            drawBanners();
-          }),
-      );
-  };
-  const drawGrail = () => {
-    const q = norm($("#player-grail-search").value);
-    const chosen = grail ? byCard.get(grail) : null;
-    const list = q
-      ? [...byCard.values()]
-          .filter((c) => avatarSource(c) && norm(c.name).includes(q))
-          .slice(0, 30)
-      : [];
-    const shown = [chosen, ...list.filter((c) => c.id !== grail)].filter(
-      Boolean,
-    );
-    $("#player-grail-pick").innerHTML = shown.length
-      ? shown.map((c) => thumb(c, "data-grail", c.id === grail)).join("")
+  let picking = null; // « showcase » ou « grail » quand le choix est ouvert
+  const cardImage = (c) => {
+    const src = c ? avatarSource(c) : null;
+    return src
+      ? `<img src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-on-error="remove">`
       : "";
-    $("#player-grail-pick")
-      .querySelectorAll("[data-grail]")
-      .forEach(
-        (b) =>
-          (b.onclick = () => {
-            grail = grail === b.dataset.grail ? null : b.dataset.grail;
-            drawGrail();
-          }),
-      );
   };
+  $("#player-banners")
+    .querySelectorAll("[data-banner]")
+    .forEach(
+      (b) =>
+        (b.onclick = () => {
+          banner = b.dataset.banner;
+          $("#player-banners")
+            .querySelectorAll("[data-banner]")
+            .forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+        }),
+    );
+  // Vitrine : 6 cases (× pour retirer, + pour choisir) et la carte Graal.
   const drawShowcase = () => {
-    const q = norm($("#player-showcase-search").value);
-    const chosen = showcase.map((id) => byCard.get(id)).filter(Boolean);
-    const list = owned
-      .filter((c) => !showcase.includes(c.id))
-      .filter((c) => !q || norm(c.name).includes(q))
-      .slice(0, 40);
-    $("#player-showcase-pick").innerHTML =
-      [...chosen, ...list]
-        .map((c) => thumb(c, "data-showcase", showcase.includes(c.id)))
-        .join("") ||
-      `<p class="note">Ajoute des cartes à ta collection pour remplir ta vitrine.</p>`;
-    $("#player-showcase-pick")
-      .querySelectorAll("[data-showcase]")
-      .forEach(
-        (b) =>
-          (b.onclick = () => {
-            const id = b.dataset.showcase;
-            if (showcase.includes(id))
-              showcase = showcase.filter((x) => x !== id);
-            else if (showcase.length >= PLAYER_SHOWCASE_MAX)
-              return toast(
-                `${PLAYER_SHOWCASE_MAX} cartes au plus dans la vitrine.`,
-                "warning",
-              );
-            else showcase.push(id);
-            drawShowcase();
-          }),
-      );
+    const slots = Array.from({ length: PLAYER_SHOWCASE_MAX }, (_, k) => {
+      const c = byCard.get(showcase[k]);
+      if (!c)
+        return `<button type="button" class="cm-slot add" data-pick-open="showcase" aria-label="Ajouter une carte à la vitrine">${COMMU_ICONS.plus}</button>`;
+      return `<span class="cm-slot">${cardImage(c) || esc(c.name)}<button type="button" class="cm-slot-remove" data-slot-remove="${k}" aria-label="Retirer ${esc(c.name)} de la vitrine">×</button></span>`;
+    }).join("");
+    const g = grail ? byCard.get(grail) : null;
+    $("#player-showcase").innerHTML =
+      `<div class="pf-titre-ligne"><span class="pf-titre">Ma vitrine</span><span class="pf-compte">${showcase.length}/${PLAYER_SHOWCASE_MAX}</span></div>
+      <div class="cm-slots pf-slots">${slots}</div>
+      <span class="pf-titre">Carte Graal</span>
+      <div class="pf-graal">${
+        g || grail
+          ? `<button type="button" class="pf-graal-carte" data-pick-open="grail" aria-label="Changer de carte Graal">${cardImage(g)}</button>
+        <span class="pf-graal-nom"><b>${esc(g?.name || grail)}</b><small>${esc(g?.setName || "")}</small></span>
+        <button type="button" class="cm-round small" data-grail-remove aria-label="Retirer la carte Graal">×</button>`
+          : `<button type="button" class="cm-slot add pf-graal-carte" data-pick-open="grail" aria-label="Choisir ma carte Graal">${COMMU_ICONS.plus}</button>
+        <button type="button" class="pf-graal-nom" data-pick-open="grail"><b>Choisir une carte</b></button>`
+      }</div>`;
+    const root = $("#player-showcase");
+    root.querySelectorAll("[data-slot-remove]").forEach(
+      (b) =>
+        (b.onclick = () => {
+          showcase.splice(Number(b.dataset.slotRemove), 1);
+          drawShowcase();
+        }),
+    );
+    root
+      .querySelectorAll("[data-pick-open]")
+      .forEach((b) => (b.onclick = () => openPicker(b.dataset.pickOpen)));
+    const remove = root.querySelector("[data-grail-remove]");
+    if (remove)
+      remove.onclick = () => {
+        grail = null;
+        drawShowcase();
+      };
   };
-  drawBanners();
-  drawGrail();
+  // Choix d'une carte, dans l'onglet : sa collection pour la vitrine, tout
+  // le catalogue pour la carte Graal (ses souhaits en premier).
+  const drawPicker = () => {
+    const q = norm($("#player-picker-search").value);
+    let list;
+    if (picking === "showcase")
+      list = owned
+        .filter((c) => !showcase.includes(c.id))
+        .filter((c) => !q || norm(c.name).includes(q));
+    else if (q)
+      list = [...byCard.values()].filter(
+        (c) => avatarSource(c) && norm(c.name).includes(q),
+      );
+    else
+      list = [...myWishCards(), ...owned.map((c) => c.id)]
+        .map((id) => byCard.get(id))
+        .filter((c) => c && avatarSource(c));
+    list = [...new Set(list)].slice(0, 40);
+    const box = $("#player-picker-list");
+    box.innerHTML = list.length
+      ? list
+          .map(
+            (c) =>
+              `<button type="button" class="cm-card" data-pick="${esc(c.id)}" aria-label="${esc(c.name)}, ${esc(c.setName || "")}">${cardImage(c) || `<span>${esc(c.name)}</span>`}</button>`,
+          )
+          .join("")
+      : '<p class="cv-vide">Aucune carte.</p>';
+    box.querySelectorAll("[data-pick]").forEach(
+      (b) =>
+        (b.onclick = () => {
+          if (picking === "grail") grail = b.dataset.pick;
+          else showcase.push(b.dataset.pick);
+          closePicker();
+        }),
+    );
+  };
+  const openPicker = (kind) => {
+    picking = kind;
+    $("#player-picker-title").textContent =
+      kind === "grail" ? "Ma carte Graal" : "Choisir une carte";
+    const search = $("#player-picker-search");
+    search.value = "";
+    search.placeholder =
+      kind === "grail"
+        ? "Chercher dans le catalogue"
+        : "Chercher une de mes cartes";
+    search.setAttribute("aria-label", search.placeholder);
+    $("#player-showcase").hidden = true;
+    $("#player-picker").hidden = false;
+    $("#profile-panel-showcase").scrollTop = 0;
+    $("#profile-form").querySelector(".profile-editor-content").scrollTop = 0;
+    drawPicker();
+  };
+  const closePicker = () => {
+    picking = null;
+    $("#player-picker").hidden = true;
+    $("#player-showcase").hidden = false;
+    drawShowcase();
+  };
+  $("#player-picker-search").oninput = drawPicker;
+  $("#player-picker-close").onclick = closePicker;
   drawShowcase();
-  $("#player-grail-search").oninput = drawGrail;
-  $("#player-showcase-search").oninput = drawShowcase;
   return () => ({
     visibility:
       $("#profile-form").elements["player-visibility"].value || "friends",
