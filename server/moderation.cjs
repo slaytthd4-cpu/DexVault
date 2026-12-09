@@ -21,6 +21,8 @@ const POST_KINDS = new Set([
   "listing",
   "legit",
   "legit_review",
+  "trade_offer",
+  "trade_review",
 ]);
 const KINDS = {
   message: "message_reports",
@@ -31,6 +33,8 @@ const KINDS = {
   listing: "content_reports",
   legit: "content_reports",
   legit_review: "content_reports",
+  trade_offer: "content_reports",
+  trade_review: "content_reports",
 };
 const MAX_REASON = 300;
 
@@ -145,10 +149,15 @@ async function reportContent(db, me, { kind, id, reason, block }, testers) {
                 "SELECT * FROM myvault.legit_report($1,$2,$3,$4)",
                 [kind, id, reason, testers],
               ]
-            : [
-                "SELECT * FROM myvault.new_content_report($1,$2,$3,$4)",
-                [kind, id, reason, testers],
-              ]),
+            : kind === "trade_offer" || kind === "trade_review"
+              ? [
+                  "SELECT * FROM myvault.trade_report($1,$2,$3,$4)",
+                  [kind, id, reason, testers],
+                ]
+              : [
+                  "SELECT * FROM myvault.new_content_report($1,$2,$3,$4)",
+                  [kind, id, reason, testers],
+                ]),
       )
       .catch((error) => {
         if (error.code === "P0002")

@@ -493,6 +493,8 @@ function openPostReport({ kind, id, name }, refresh) {
     reply: "une réponse",
     profile: "un profil",
     listing: "une annonce",
+    trade_offer: "une proposition d’échange",
+    trade_review: "un avis",
   }[kind];
   modal(`<form class="auth-panel privacy-form chat-report-form" data-post-report-form>
     <h2>Signaler ${label}</h2>

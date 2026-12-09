@@ -96,6 +96,7 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
       "031_envoyer_post.sql",
       "032_authentification_photos.sql",
       "036_notifications_completes.sql",
+      "037_signaler_echanges.sql",
     ])
       await db.exec(read(file));
     await db.exec("RESET ROLE");
@@ -462,6 +463,103 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
       [4, "Rapide et sympa", "emma"],
       "L'avis et ses étoiles dans la cloche",
     );
+
+    // Signaler un avis ou une proposition d'échange (migration 037) : la
+    // modération peut les masquer partout (profil, note, cloche, fil).
+    const reviewsOfFarid = await expect(
+      gael,
+      trades + "/reviews/" + farid.id,
+      200,
+      "Avis sur Farid",
+    );
+    const emmaReview = reviewsOfFarid.items[0];
+    check(
+      [typeof emmaReview.id, reviewsOfFarid.rating.count],
+      ["string", 1],
+      "Un avis a un identifiant pour être signalé",
+    );
+    await expect(emma, "community/posts/report", 404, "Pas son propre avis", {
+      kind: "trade_review",
+      id: emmaReview.id,
+      reason: "harcelement",
+    });
+    const reportedReview = await expect(
+      farid,
+      "community/posts/report",
+      200,
+      "Farid signale l'avis d'Emma",
+      { kind: "trade_review", id: emmaReview.id, reason: "harcelement" },
+    );
+    check(
+      reportedReview.status,
+      "reported",
+      "Signalement de l'avis enregistré",
+    );
+    const emmaOffer = await expect(
+      emma,
+      trades + "/publish",
+      201,
+      "Emma publie une proposition",
+      { give: ["sv03.5-025"], want: ["sv04.5-029"], text: "Qui échange ?" },
+    );
+    await expect(gael, "community/posts/report", 200, "Gaël la signale", {
+      kind: "trade_offer",
+      id: emmaOffer.id,
+      reason: "spam",
+    });
+    await asOwner(() =>
+      db.query("INSERT INTO myvault.moderators(user_id) VALUES ($1)", [dan.id]),
+    );
+    const modQueue = await expect(dan, "moderation", 200, "File de modération");
+    const reviewReport = modQueue.reports.find(
+      (r) => r.kind === "trade_review",
+    );
+    const offerReport = modQueue.reports.find((r) => r.kind === "trade_offer");
+    check(
+      [
+        reviewReport?.reported?.handle,
+        reviewReport?.excerpt,
+        offerReport?.reported?.handle,
+        offerReport?.excerpt.split("\n")[1],
+      ],
+      [
+        "emma",
+        "[Avis après un échange] 4/5\nRapide et sympa",
+        "emma",
+        "Qui échange ?",
+      ],
+      "La file montre l'avis et la proposition signalés",
+    );
+    for (const r of [reviewReport, offerReport])
+      await expect(dan, "moderation/decide", 200, "Masquer", {
+        id: r.id,
+        kind: r.kind,
+        decision: "hide",
+      });
+    const afterHide = await expect(
+      gael,
+      trades + "/reviews/" + farid.id,
+      200,
+      "Avis après modération",
+    );
+    check(
+      [afterHide.items.length, afterHide.rating.count],
+      [0, 0],
+      "Un avis masqué disparaît du profil et de la note",
+    );
+    check((await only(farid, "trade_review")).length, 0, "… et de la cloche");
+    check(
+      (await expect(gael, trades, 200, "Fil Échanges")).items.some(
+        (o) => o.id === emmaOffer.id,
+      ),
+      false,
+      "Une proposition masquée disparaît du fil Échanges",
+    );
+    await expect(gael, "community/posts/report", 404, "Plus signalable", {
+      kind: "trade_offer",
+      id: emmaOffer.id,
+      reason: "spam",
+    });
     const refused = await expect(
       gael,
       trades + "/propose",

@@ -18,6 +18,8 @@ const MODERATION_KINDS = {
   listing: "Annonce du Marché",
   legit: "Authentification",
   legit_review: "Avis sur une authentification",
+  trade_offer: "Proposition d’échange",
+  trade_review: "Avis après un échange",
 };
 
 const Moderation = {
