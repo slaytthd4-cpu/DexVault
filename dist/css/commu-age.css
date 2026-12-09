@@ -1,0 +1,150 @@
+/* Âge à l'entrée de l'Espace Commu (core/commu-age.js) : même écran que
+   l'inscription (css/connexion.css), en tuile de verre sur le décor. */
+.ca-page {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: min(100%, 440px);
+  margin: 12px auto 32px;
+  color: #fff;
+}
+.ca-form {
+  display: contents;
+}
+html[data-moment] .ca-message,
+html[data-moment] .ca-card {
+  border: 1.5px solid var(--ds-glass-border);
+  background: var(--ds-glass-sheen), var(--ds-glass-tint);
+  -webkit-backdrop-filter: var(--ds-glass-blur);
+  backdrop-filter: var(--ds-glass-blur);
+  box-shadow: var(--ds-glass-shadow);
+  color: #fff;
+}
+.ca-message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 26px 20px;
+  border-radius: 30px;
+  text-align: center;
+}
+.ca-emoji {
+  font-size: 54px;
+  line-height: 1.1;
+  animation: ca-pop 0.6s ease both;
+}
+.ca-message > b {
+  font-size: 22px;
+  font-weight: 900;
+}
+.ca-message > span:not(.ca-emoji) {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+.ca-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px;
+  border-radius: 24px;
+}
+.ca-card > b {
+  font-size: 16px;
+  font-weight: 900;
+}
+.ca-birth {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.5fr;
+  gap: var(--ds-space-2);
+}
+html[data-moment] .ca-card input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 50px;
+  margin: 0;
+  padding: 14px 16px;
+  border: 0;
+  border-radius: 16px;
+  outline: 0;
+  background: rgb(255 255 255 / 88%);
+  box-shadow: none;
+  color: #13204a;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 800;
+}
+html[data-moment] .ca-birth input {
+  padding-inline: 8px;
+  text-align: center;
+}
+html[data-moment] .ca-card input::placeholder {
+  color: rgb(19 32 74 / 45%);
+}
+html[data-moment] .ca-card input:focus-visible {
+  outline: 3px solid #ffe08a;
+  outline-offset: 1px;
+}
+.ca-error {
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: #d51821;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 900;
+  line-height: 1.35;
+  text-align: center;
+}
+.ca-error:empty {
+  display: none;
+}
+html[data-moment] .ca-btn {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 54px;
+  margin: 0;
+  padding: 16px;
+  border: 0;
+  border-radius: 18px;
+  font: inherit;
+  font-size: 17px;
+  font-weight: 900;
+  cursor: pointer;
+}
+html[data-moment] .ca-btn.white {
+  background: #fff;
+  color: #13204a;
+}
+html[data-moment] .ca-btn.glass {
+  border: 1.5px solid rgb(255 255 255 / 70%);
+  background: rgb(255 255 255 / 20%);
+  -webkit-backdrop-filter: var(--ds-glass-blur);
+  backdrop-filter: var(--ds-glass-blur);
+  color: #fff;
+}
+html[data-moment] .ca-btn.link {
+  min-height: 44px;
+  padding: 10px;
+  background: none;
+  color: #fff;
+  font-size: 15px;
+  text-shadow: var(--ds-text-shadow);
+}
+html[data-moment] .ca-btn:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+@keyframes ca-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ca-emoji {
+    animation: none;
+  }
+}

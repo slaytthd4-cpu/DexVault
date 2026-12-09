@@ -255,6 +255,10 @@ function device() {
     await db.exec(read(file));
   await db.exec("RESET ROLE");
   await db.exec(read("021_age.sql"));
+  await db.exec(read("038_age_espace_commu.sql"));
+  await db.exec("SET ROLE proprio");
+  await db.exec(read("039_commu_ferme_visibilite.sql"));
+  await db.exec("RESET ROLE");
   await db.exec("SET ROLE myvault_authapp");
   const adapter = {
     query: (q, p) => db.query(q, p),

@@ -32,27 +32,29 @@ Le rôle PostgreSQL lit et écrit les champs nécessaires aux comptes et les tab
 
 ## Routes
 
-| Méthode | Route                         | Usage                                                            |
-| ------- | ----------------------------- | ---------------------------------------------------------------- |
-| GET     | `/api/auth/session`           | Identité actuelle, token anti-CSRF et disponibilité des e-mails  |
-| POST    | `/api/auth/register`          | Inscription et ouverture d'une nouvelle session                  |
-| POST    | `/api/auth/login`             | Connexion (e-mail ou pseudo) et renouvellement de session        |
-| POST    | `/api/auth/logout`            | Révocation de la session courante                                |
-| POST    | `/api/auth/forgot`            | Demande d'un lien de récupération, réponse générique             |
-| POST    | `/api/auth/reset`             | Changement du mot de passe avec un lien valide                   |
-| POST    | `/api/auth/resend`            | Renvoi de la confirmation pour le compte connecté                |
-| POST    | `/api/auth/verify`            | Confirmation de l'adresse                                        |
-| POST    | `/api/auth/parent`            | Accord du parent (lien de son e-mail)                            |
-| POST    | `/api/auth/resend-parent`     | Renvoi de l'e-mail au parent (compte en attente)                 |
-| GET     | `/api/collection`             | Lecture de la collection du compte connecté                      |
-| POST    | `/api/collection`             | Sauvegarde de la collection si la révision correspond            |
-| GET     | `/api/profile`                | Profil du compte connecté (nom, pseudo, avatar, confidentialité) |
-| POST    | `/api/profile`                | Modification du profil (session, CSRF, 30 par heure)             |
-| GET     | `/api/friends`                | Amis, demandes reçues et envoyées, joueurs bloqués               |
-| POST    | `/api/friends/…`              | `request`, `respond`, `remove`, `block`, `unblock` (voir Amis)   |
-| GET     | `/api/friends/:id/collection` | Collection d'un ami, en lecture seule (voir Amis)                |
-| GET     | `/api/push/key`               | Clé publique des notifications (ou `null` si non configurées)    |
-| POST    | `/api/push/…`                 | `subscribe`, `unsubscribe`, `test` (voir Notifications)          |
+| Méthode | Route                           | Usage                                                            |
+| ------- | ------------------------------- | ---------------------------------------------------------------- |
+| GET     | `/api/auth/session`             | Identité actuelle, token anti-CSRF et disponibilité des e-mails  |
+| POST    | `/api/auth/register`            | Inscription et ouverture d'une nouvelle session                  |
+| POST    | `/api/auth/login`               | Connexion (e-mail ou pseudo) et renouvellement de session        |
+| POST    | `/api/auth/logout`              | Révocation de la session courante                                |
+| POST    | `/api/auth/forgot`              | Demande d'un lien de récupération, réponse générique             |
+| POST    | `/api/auth/reset`               | Changement du mot de passe avec un lien valide                   |
+| POST    | `/api/auth/resend`              | Renvoi de la confirmation pour le compte connecté                |
+| POST    | `/api/auth/verify`              | Confirmation de l'adresse                                        |
+| POST    | `/api/auth/parent`              | Accord du parent (lien de son e-mail)                            |
+| POST    | `/api/auth/resend-parent`       | Renvoi de l'e-mail au parent (compte en attente)                 |
+| POST    | `/api/auth/age`                 | Date de naissance d'un ancien compte (entrée de l'Espace Commu)  |
+| POST    | `/api/auth/resend-parent-commu` | Renvoi de l'e-mail au parent (Espace Commu, 13-14 ans)           |
+| GET     | `/api/collection`               | Lecture de la collection du compte connecté                      |
+| POST    | `/api/collection`               | Sauvegarde de la collection si la révision correspond            |
+| GET     | `/api/profile`                  | Profil du compte connecté (nom, pseudo, avatar, confidentialité) |
+| POST    | `/api/profile`                  | Modification du profil (session, CSRF, 30 par heure)             |
+| GET     | `/api/friends`                  | Amis, demandes reçues et envoyées, joueurs bloqués               |
+| POST    | `/api/friends/…`                | `request`, `respond`, `remove`, `block`, `unblock` (voir Amis)   |
+| GET     | `/api/friends/:id/collection`   | Collection d'un ami, en lecture seule (voir Amis)                |
+| GET     | `/api/push/key`                 | Clé publique des notifications (ou `null` si non configurées)    |
+| POST    | `/api/push/…`                   | `subscribe`, `unsubscribe`, `test` (voir Notifications)          |
 
 ## Installation alwaysdata
 
@@ -93,7 +95,20 @@ L'inscription se fait en trois étapes (`dist/js/core/auth-page.js`) : date de n
 - 13 et 14 ans : l'adresse d'un parent est obligatoire (différente de celle du compte). Le compte est créé mais reste **en attente** (`parentPending`) : toutes les routes `/api/…` sauf `/api/auth/…` répondent 403 (`requireParentConsent` dans `server/http/session.cjs`) et l'appli affiche l'écran « Plus qu'une étape ! » (renvoyer l'e-mail, se déconnecter). Le parent reçoit un lien valable 7 jours (`purpose = 'parent'`) qui active le compte ;
 - 15 ans et plus : compte actif tout de suite.
 
-`myvault.users` garde `birth_date`, `parent_email` et `parent_consent_at`. Les comptes créés avant la migration n'ont pas de date et ne sont pas concernés. Sans SMTP (site d'essai), l'e-mail au parent ne part pas : le compte reste en attente.
+`myvault.users` garde `birth_date`, `parent_email` et `parent_consent_at`. Sans SMTP (site d'essai), l'e-mail au parent ne part pas : le compte reste en attente.
+
+## Âge à l'entrée de l'Espace Commu (migrations 038 et 039)
+
+Les comptes créés avant la migration 021 (ceux de dexvault.fr) n'ont pas de date de naissance. Choix d'Evan (audit du 9 décembre 2026) : on la leur demande **la première fois qu'ils entrent dans l'Espace Commu**, avec les règles de l'inscription. La collection reste ouverte à tous.
+
+- La session donne `commuAge` : `ok`, `missing` (date jamais donnée), `too_young` (moins de 13 ans) ou `parent` (13-14 ans sans accord ; `parentAsked` dit si l'adresse du parent est déjà donnée).
+- Tant que ce n'est pas `ok`, `/api/community`, `/api/messages`, les profils des autres et les abonnements (`/api/players`, sauf son propre profil, ses réglages, sa photo, bloquer et se désabonner) et la collection d'un abonné répondent 403 avec `commuAge` (`requireCommuAge` dans `server/http/session.cjs`).
+- L'appli (`dist/js/core/commu-age.js`) remplace alors les pages de l'Espace Commu par un écran en verre : date de naissance (JJ/MM/AAAA), e-mail d'un parent entre 13 et 14 ans (`POST /api/auth/age`). Moins de 13 ans : 🎂 « Encore un peu de patience ! » ; 13-14 ans : 👨‍👩‍👧 « Plus qu'une étape ! » (Renvoyer l'e-mail, Mon parent a accepté ✓). « Retour à ma collection » partout.
+- Le parent reçoit un e-mail propre à l'Espace Commu (`parentCommu` dans `server/emails.cjs`) ; son lien est le même que celui de l'inscription.
+- `users.age_asked_at` marque une date donnée ainsi : pour ces comptes, l'attente du parent ne ferme que l'Espace Commu (`parentPending` reste faux). Un nouveau compte de 13-14 ans reste entièrement en attente, comme avant.
+- Une date de naissance donnée ne change plus (déclencheur `users_birth_date_locked`) ; seule l'adresse d'un parent peut s'ajouter, pour un joueur de moins de 13 ans qui a eu 13 ans depuis.
+- Migration 039 : `myvault.commu_closed(compte)` ; `profile_visible`, `public_profile`, `post_actor_visible` et `can_follow` cachent aux autres le profil et les publications d'un compte à qui l'Espace Commu est fermé. Rien n'est effacé : tout réapparaît quand l'âge est donné (et l'accord reçu).
+- Sur le site d'essai, les faux joueurs ont une date de naissance (`scripts/beta-database.cjs`).
 
 ## Validation
 

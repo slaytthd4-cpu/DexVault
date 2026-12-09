@@ -51,6 +51,9 @@ const { createApp } = require("../server/app.cjs");
   );
   await db.exec(fs.readFileSync("database/migrations/021_age.sql", "utf8"));
   await db.exec(
+    fs.readFileSync("database/migrations/038_age_espace_commu.sql", "utf8"),
+  );
+  await db.exec(
     fs.readFileSync("database/migrations/022_dresseurs.sql", "utf8"),
   );
   await db.exec(
@@ -98,6 +101,12 @@ const { createApp } = require("../server/app.cjs");
   );
   await db.exec(
     fs.readFileSync("database/migrations/037_signaler_echanges.sql", "utf8"),
+  );
+  await db.exec(
+    fs.readFileSync(
+      "database/migrations/039_commu_ferme_visibilite.sql",
+      "utf8",
+    ),
   );
   // Aperçu seulement : le compte qui choisit le pseudo « slaytthd » devient
   // modérateur, pour essayer la page Modération.

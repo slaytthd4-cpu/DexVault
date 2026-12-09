@@ -230,7 +230,10 @@ function render() {
       : page === "Illustrateur"
         ? currentIllustrator
         : titles[page] || page;
-  if (page === "Accueil") home();
+  // Espace Commu fermé selon l'âge : écran de date de naissance
+  // (core/commu-age.js).
+  if (typeof CommuAge !== "undefined" && CommuAge.blocks(page)) CommuAge.view();
+  else if (page === "Accueil") home();
   else if (
     ["Catalogue", "Extension", "Mes cartes", "Illustrateur"].includes(page)
   )

@@ -18,11 +18,13 @@ Account.init()
         Friends.readInvite();
         Community.readLink();
         // Messagerie (comptes de test) : pastille 💬 et lien de notification.
+        // Espace Commu fermé selon l'âge : rien à surveiller avant que la
+        // date soit donnée (core/commu-age.js les lance ensuite).
         if (newNavigation()) {
-          Messages.watch();
+          if (CommuAge.open()) Messages.watch();
           Messages.readLink();
           Notifications.readLink();
-          Notifications.watch();
+          if (CommuAge.open()) Notifications.watch();
         }
         Friends.watch();
         const welcome = () => {

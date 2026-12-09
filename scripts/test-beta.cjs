@@ -173,8 +173,8 @@ const local = (sql) =>
   await db.exec("ROLLBACK");
   assert.throws(() => beta.compteDemo("x'; DROP TABLE"), /non valide/);
   const { id: testId } =
-    await one(`INSERT INTO myvault.users(email, display_name, password_hash)
-    VALUES ('test@exemple.invalid', 'Test', 'compte-de-test-sans-mot-de-passe') RETURNING id`);
+    await one(`INSERT INTO myvault.users(email, display_name, password_hash, birth_date)
+    VALUES ('test@exemple.invalid', 'Test', 'compte-de-test-sans-mot-de-passe', '2000-01-01') RETURNING id`);
   await db.exec(`SELECT set_config('myvault.user_id', '${testId}', false);
     INSERT INTO myvault.profiles(user_id, handle, profile_visibility) VALUES ('${testId}', 'testeur', 'public');
     INSERT INTO myvault.collection_snapshots(owner_id, revision, content) VALUES ('${testId}', 4,

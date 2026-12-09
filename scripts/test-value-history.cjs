@@ -26,6 +26,7 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
     "009_friend_collection.sql",
     "010_push_subscriptions.sql",
     "021_age.sql",
+    "038_age_espace_commu.sql",
     "011_badge_showcase.sql",
   ])
     await db.exec(read(file));

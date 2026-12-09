@@ -206,7 +206,9 @@ const Tutorial = {
       !document.getElementById("portes") &&
       !document.getElementById("premier-lancement") &&
       !document.querySelector("dialog[open]") &&
-      !["Conversation", "Classeur"].includes(page)
+      !["Conversation", "Classeur"].includes(page) &&
+      // Espace Commu fermé selon l'âge (core/commu-age.js) : pas de tuto.
+      !(typeof CommuAge !== "undefined" && CommuAge.blocks(page))
     );
   },
 
@@ -214,6 +216,7 @@ const Tutorial = {
   // lance la première fois, dès que l'écran est libre.
   check() {
     if (this.root || this.timer || !Account.user) return;
+    if (typeof CommuAge !== "undefined" && CommuAge.blocks(page)) return;
     if (this.seen(this.current())) return;
     const wait = () => {
       this.timer = null;
