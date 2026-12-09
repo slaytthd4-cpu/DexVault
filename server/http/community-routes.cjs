@@ -5,6 +5,7 @@ const moderation = require("../moderation.cjs");
 const { postsRoutes } = require("./posts-routes.cjs");
 const { marketRoutes } = require("./market-routes.cjs");
 const { tradesRoutes } = require("./trades-routes.cjs");
+const { legitRoutes } = require("./legit-routes.cjs");
 const { explorerRoutes } = require("./explorer-routes.cjs");
 const { notificationsRoutes } = require("./notifications-routes.cjs");
 
@@ -17,6 +18,7 @@ function communityRoutes(db, auth, session, push = null, options = {}) {
   router.use("/posts", postsRoutes(db, auth, session, options));
   router.use("/market", marketRoutes(db, auth, session, options));
   router.use("/trades", tradesRoutes(db, auth, session, push, options));
+  router.use("/legit", legitRoutes(db, auth, session, options));
   router.use("/explore", explorerRoutes(db, auth, session, options));
   router.use("/notifications", notificationsRoutes(db, auth, session, options));
   router.get("/feed", session.requireAccount, async (req, res) => {

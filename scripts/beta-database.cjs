@@ -316,6 +316,99 @@ const OFFRES_ECHANGE = [
   },
 ];
 
+// Authentifications de cartes (migration 029), comme la maquette : deux
+// votes en cours et deux votes terminés, avec des votes et des avis des
+// autres faux joueurs. Sans photo : la page montre l'image de la carte du
+// catalogue et un dos dessiné. heures : il y a combien de temps la demande a
+// été lancée ; duree : durée du vote, en heures.
+const AUTHENTIFICATIONS = [
+  {
+    handle: "lea_dresseuse",
+    card: ["sv03-223", "Dracaufeu-ex"],
+    caption:
+      "Achetée sur une brocante 30 €… le holo me paraît un peu terne, vous en pensez quoi ?",
+    heures: 0.5,
+    duree: 24,
+    votes: {
+      noah_collec: "ok",
+      jade_holo: "fake",
+      tom_echanges: "ok",
+      sam_vintage: "ok",
+      max_pokedex: "ok",
+    },
+    avis: [
+      ["tom_echanges", "J’ai la même, le dos est identique."],
+      ["jade_holo", "La police des PV me paraît un peu trop épaisse 🤔"],
+      [
+        "noah_collec",
+        "Le holo un peu terne, c’est normal sur cette série. Regarde la texture sous une lampe.",
+      ],
+    ],
+  },
+  {
+    handle: "tom_echanges",
+    card: ["swsh12-186", "Lugia V"],
+    caption:
+      "Reçue dans un échange. La police du nom me semble bizarre, comparez avec la vôtre !",
+    heures: 26,
+    duree: 72,
+    votes: {
+      lea_dresseuse: "fake",
+      sam_vintage: "ok",
+      jade_holo: "fake",
+      noah_collec: "ok",
+      kev_cartes_pascheres: "fake",
+    },
+    avis: [
+      ["jade_holo", "Fais le test de la lumière, on verra mieux."],
+      [
+        "sam_vintage",
+        "Les vraies de cette série ont ce petit décalage, rien d’anormal.",
+      ],
+      ["lea_dresseuse", "Le « V » n’a pas le bon dégradé, méfiance."],
+    ],
+  },
+  {
+    handle: "jade_holo",
+    card: ["sv03.5-205", "Mew-ex"],
+    caption: "Lot acheté en ligne, le dos est un peu trop bleu à mon goût.",
+    heures: 40,
+    duree: 24,
+    votes: {
+      lea_dresseuse: "fake",
+      noah_collec: "fake",
+      max_pokedex: "fake",
+      tom_echanges: "fake",
+      sam_vintage: "ok",
+    },
+    avis: [
+      ["lea_dresseuse", "Le bleu du dos est bien trop clair."],
+      ["noah_collec", "Pas de texture sur l’illustration, c’est une fausse."],
+      ["kev_cartes_pascheres", "Désolé Jade… 😢"],
+    ],
+  },
+  {
+    handle: "noah_collec",
+    card: ["swsh8-271", "Ectoplasma VMAX"],
+    caption:
+      "Ma plus grosse carte, je voulais être sûr avant de la mettre en vitrine 😅",
+    heures: 72,
+    duree: 24,
+    votes: {
+      lea_dresseuse: "ok",
+      jade_holo: "ok",
+      tom_echanges: "ok",
+      max_pokedex: "ok",
+      kev_cartes_pascheres: "ok",
+      sam_vintage: "ok",
+    },
+    avis: [
+      ["lea_dresseuse", "Elle est magnifique, rien à redire !"],
+      ["jade_holo", "Texture parfaite, bravo 👏"],
+    ],
+  },
+];
+
 const q = (text) => "'" + String(text).replaceAll("'", "''") + "'";
 const sqlArray = (ids) => `ARRAY[${ids.map(q).join(", ")}]::text[]`;
 
@@ -395,6 +488,35 @@ INSERT INTO faux SELECT ${q(handle)}, id FROM u;`,
   SELECT id, ${q(o.body)}, ${sqlArray(o.give)}, ${sqlArray(o.want)}, now() - interval '${(i + 1) * 70} minutes'
   FROM faux WHERE handle = ${q(o.handle)}
     AND NOT EXISTS (SELECT 1 FROM myvault.trade_offers x WHERE x.author_id = faux.id AND x.give_ids = ${sqlArray(o.give)});`,
+    );
+  });
+  AUTHENTIFICATIONS.forEach((a) => {
+    const check = `(SELECT l.id FROM myvault.legit_checks l JOIN faux f ON f.id = l.author_id
+    WHERE f.handle = ${q(a.handle)} AND l.card_id = ${q(a.card[0])} ORDER BY l.created_at LIMIT 1)`;
+    lines.push(
+      as(a.handle),
+      `INSERT INTO myvault.legit_checks(author_id, card_id, card_name, caption, created_at, ends_at)
+  SELECT id, ${q(a.card[0])}, ${q(a.card[1])}, ${q(a.caption)}, now() - interval '${a.heures * 60} minutes',
+    now() - interval '${a.heures * 60} minutes' + interval '${a.duree} hours'
+  FROM faux WHERE handle = ${q(a.handle)}
+    AND NOT EXISTS (SELECT 1 FROM myvault.legit_checks l WHERE l.author_id = faux.id AND l.card_id = ${q(a.card[0])});`,
+    );
+    for (const [handle, verdict] of Object.entries(a.votes))
+      lines.push(
+        as(handle),
+        `INSERT INTO myvault.legit_votes(check_id, user_id, verdict, created_at)
+  SELECT ${check}, id, ${q(verdict)}, now() - interval '${a.heures * 60 - 5} minutes'
+  FROM faux WHERE handle = ${q(handle)} AND ${check} IS NOT NULL
+  ON CONFLICT DO NOTHING;`,
+      );
+    a.avis.forEach(([handle, body], i) =>
+      lines.push(
+        as(handle),
+        `INSERT INTO myvault.legit_reviews(check_id, author_id, body, created_at)
+  SELECT ${check}, id, ${q(body)}, now() - interval '${Math.max(1, a.heures * 60 - 10 - 4 * i)} minutes'
+  FROM faux WHERE handle = ${q(handle)} AND ${check} IS NOT NULL
+    AND NOT EXISTS (SELECT 1 FROM myvault.legit_reviews r WHERE r.author_id = faux.id AND r.body = ${q(body)});`,
+      ),
     );
   });
   lines.push("SELECT set_config('myvault.user_id', '', true);", "COMMIT;", "");

@@ -14,7 +14,14 @@ const DECISIONS = {
   suspend: "suspended",
   dismiss: "dismissed",
 };
-const POST_KINDS = new Set(["post", "reply", "profile", "listing"]);
+const POST_KINDS = new Set([
+  "post",
+  "reply",
+  "profile",
+  "listing",
+  "legit",
+  "legit_review",
+]);
 const KINDS = {
   message: "message_reports",
   activity: "content_reports",
@@ -22,6 +29,8 @@ const KINDS = {
   reply: "content_reports",
   profile: "content_reports",
   listing: "content_reports",
+  legit: "content_reports",
+  legit_review: "content_reports",
 };
 const MAX_REASON = 300;
 
@@ -131,10 +140,15 @@ async function reportContent(db, me, { kind, id, reason, block }, testers) {
               "SELECT * FROM myvault.market_report($1,$2,$3)",
               [id, reason, testers],
             ]
-          : [
-              "SELECT * FROM myvault.new_content_report($1,$2,$3,$4)",
-              [kind, id, reason, testers],
-            ]),
+          : kind === "legit" || kind === "legit_review"
+            ? [
+                "SELECT * FROM myvault.legit_report($1,$2,$3,$4)",
+                [kind, id, reason, testers],
+              ]
+            : [
+                "SELECT * FROM myvault.new_content_report($1,$2,$3,$4)",
+                [kind, id, reason, testers],
+              ]),
       )
       .catch((error) => {
         if (error.code === "P0002")
@@ -195,7 +209,7 @@ async function queue(db, me) {
       "SELECT * FROM myvault.moderation_suspended()",
     );
     const postReportIds = rows
-      .filter((row) => row.kind === "post" || row.kind === "listing")
+      .filter((row) => ["post", "listing", "legit"].includes(row.kind))
       .map((row) => row.id);
     const photoCounts = new Map();
     if (postReportIds.length) {

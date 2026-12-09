@@ -144,6 +144,18 @@ const local = (sql) =>
     beta.JOUEURS.length * 2,
   );
   assert.equal(await n("SELECT count(*) n FROM myvault.posts"), 5);
+  // Authentifications fictives : 4 demandes (2 votes terminés), leurs votes
+  // et leurs avis, sans doublon au second passage.
+  assert.equal(await n("SELECT count(*) n FROM myvault.legit_checks"), 4);
+  assert.equal(
+    await n(
+      "SELECT count(*) n FROM myvault.legit_checks WHERE ends_at < now()",
+    ),
+    2,
+    "deux votes terminés",
+  );
+  assert.equal(await n("SELECT count(*) n FROM myvault.legit_votes"), 21);
+  assert.equal(await n("SELECT count(*) n FROM myvault.legit_reviews"), 11);
   assert.equal(
     await n(
       "SELECT count(*) n FROM myvault.users WHERE email NOT LIKE '%@faux-joueur.invalid'",

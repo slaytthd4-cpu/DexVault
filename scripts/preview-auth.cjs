@@ -67,6 +67,9 @@ const { createApp } = require("../server/app.cjs");
     fs.readFileSync("database/migrations/028_reactions_messages.sql", "utf8"),
   );
   await db.exec(
+    fs.readFileSync("database/migrations/029_authentification.sql", "utf8"),
+  );
+  await db.exec(
     fs.readFileSync("database/migrations/030_echanges.sql", "utf8"),
   );
   await db.exec(

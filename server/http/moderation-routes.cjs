@@ -19,7 +19,8 @@ function moderationRoutes(db, auth, session) {
     async (req, res) => {
       res.set("Cache-Control", "private, no-store");
       await auth.limit("moderation-photo", req.user.id, 600, 3600);
-      const position = photoPosition(req.params.position);
+      // Jusqu'à trois photos (authentification : recto, verso, gros plan).
+      const position = photoPosition(req.params.position, 3);
       sendPhoto(
         res,
         await moderation.reportPhoto(db, req.user.id, req.params.id, position),
