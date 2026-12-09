@@ -285,8 +285,13 @@ volet « Ton échange avec … », onglet Avis du profil). Fichiers :
   cas de blocage. (L'onglet **Échanges** du profil a été retiré le 9 décembre
   2026, comme la maquette : les propositions restent dans Fil → Échanges.)
 - Visibilité, blocages, suspensions et comptes d'essai comme les
-  publications. Les propositions et les avis ne se signalent pas encore. Tout
-  part avec le compte.
+  publications. Tout part avec le compte.
+- Signaler (migration 037, audit du 9 décembre 2026) : ⋯ sur la proposition
+  d'un autre joueur (Fil → Échanges) ou sur un avis reçu (onglet Avis du
+  profil) → Signaler (motifs de la messagerie, « Bloquer aussi ») ou Bloquer.
+  Les signalements arrivent dans Modération (« Proposition d'échange », « Avis
+  après un échange ») ; masquer retire le contenu du fil, du profil, de la
+  note moyenne et de la cloche.
 - Site d'essai : « faux-joueurs » ajoute quatre propositions ; « compte-demo »
   ajoute des échanges (en attente, accepté, terminé) et des avis.
 

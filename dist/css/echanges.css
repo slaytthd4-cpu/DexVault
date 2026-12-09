@@ -574,3 +574,28 @@ html[data-moment][data-theme] .post-composer .tr-finder-search input {
   gap: 12px 10px;
   padding: 2px 16px calc(24px + env(safe-area-inset-bottom));
 }
+
+/* ⋯ d'une proposition ou d'un avis : Signaler ou Bloquer. */
+html[data-moment][data-theme] .tr-more {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  min-height: 0;
+  margin: 0 0 0 auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: #fff;
+  opacity: 0.85;
+}
+.tr-more svg {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+html[data-moment][data-theme] :is(.tr-match, .tr-given) + .tr-more {
+  margin-left: 0;
+}

@@ -96,6 +96,39 @@ function tradeAuthor(player, when) {
   return `<button type="button" class="tr-author"${player?.handle ? ` data-trade-player="${esc(player.handle)}"` : ""}>${profileAvatar(player?.displayName, player?.avatarCardId, "small")}<span><b>${esc(player?.displayName || "Joueur")}</b><small>${esc(communityAgo(when))}</small></span></button>`;
 }
 
+// ⋯ d'une proposition ou d'un avis d'un autre joueur : Signaler ou Bloquer.
+const tradeMoreButton = (label) =>
+  `<button type="button" class="tr-more" data-trade-options aria-label="${label}">${COMMU_ICONS.more}</button>`;
+
+function tradeOthersMenu(author, target, refresh) {
+  const name = author?.displayName || "ce joueur";
+  commuSheet(name, [
+    {
+      icon: "⚑",
+      label:
+        target.kind === "trade_offer"
+          ? "Signaler la proposition"
+          : "Signaler l’avis",
+      danger: true,
+      keep: true,
+      run: () => Posts.openReport({ ...target, name }, refresh),
+    },
+    {
+      icon: "⛔",
+      label: "Bloquer " + name,
+      keep: true,
+      run: () =>
+        commuConfirm(`Bloquer ${name} ?`, "Bloquer", async () => {
+          const done = await Players.act("block", { id: author.id });
+          if (!done) return false;
+          toast(`${name} est bloqué.`);
+          Friends.load();
+          refresh();
+        }),
+    },
+  ]);
+}
+
 const tradeStars = (n) => "★".repeat(n) + "☆".repeat(5 - n);
 const tradeNames = (ids) =>
   ids.map((id) => byCard.get(id)?.name || "Carte").join(", ");
@@ -105,7 +138,7 @@ const tradeNames = (ids) =>
 function tradeOfferHtml(o) {
   const mine = o.mine;
   return `<article class="cm-tile tr-item" data-offer="${esc(o.id)}">
-    <div class="tr-head">${tradeAuthor(o.author, o.createdAt)}${o.match ? '<span class="tr-match">★ Dans tes souhaits</span>' : ""}</div>
+    <div class="tr-head">${tradeAuthor(o.author, o.createdAt)}${o.match ? '<span class="tr-match">★ Dans tes souhaits</span>' : ""}${mine ? "" : tradeMoreButton("Options de la proposition")}</div>
     ${o.body ? `<p class="tr-text">${esc(o.body)}</p>` : ""}
     ${tradeSides(o.give, o.want, mine ? "JE PROPOSE" : "PROPOSE", mine ? "JE CHERCHE" : "CHERCHE")}
     ${mine ? '<p class="tr-status">En ligne · en attente de propositions</p>' : ""}
@@ -290,6 +323,21 @@ function bindTradeList(box, redraw) {
         pages.flatMap((p) => p.trades || []).find((t) => t.id === trade),
     };
   };
+  box.querySelectorAll("[data-offer] [data-trade-options]").forEach(
+    (b) =>
+      (b.onclick = () => {
+        const { offer } = find(b);
+        if (offer)
+          tradeOthersMenu(
+            offer.author,
+            { kind: "trade_offer", id: offer.id },
+            () => {
+              Trades.changed();
+              redraw();
+            },
+          );
+      }),
+  );
   box.querySelectorAll("[data-offer-withdraw]").forEach(
     (b) =>
       (b.onclick = () => {
@@ -710,7 +758,7 @@ function drawPlayerReviews(panel, p) {
           ? items
               .map(
                 (r) => `<article class="cm-tile tr-review-item">
-        <div class="tr-head">${tradeAuthor(r.author, r.createdAt)}<span class="tr-given" aria-label="${r.stars} étoiles sur 5">${tradeStars(r.stars)}</span></div>
+        <div class="tr-head">${tradeAuthor(r.author, r.createdAt)}<span class="tr-given" aria-label="${r.stars} étoiles sur 5">${tradeStars(r.stars)}</span>${r.id && r.author?.id !== Account.user?.id ? tradeMoreButton("Options de l’avis") : ""}</div>
         <small class="tr-swap">${esc(tradeNames(r.give))} ⇄ ${esc(tradeNames(r.want))}</small>
         ${r.body ? `<p class="tr-text">${esc(r.body)}</p>` : ""}
       </article>`,
@@ -721,6 +769,21 @@ function drawPlayerReviews(panel, p) {
       panel
         .querySelectorAll("[data-trade-player]")
         .forEach((b) => (b.onclick = () => openPlayer(b.dataset.tradePlayer)));
+      panel.querySelectorAll("[data-trade-options]").forEach((b, i) => {
+        const r = items.filter(
+          (x) => x.id && x.author?.id !== Account.user?.id,
+        )[i];
+        if (r)
+          b.onclick = () =>
+            tradeOthersMenu(
+              r.author,
+              { kind: "trade_review", id: r.id },
+              () => {
+                TradeReviews.cache.delete(p.id);
+                drawPlayerReviews(panel, p);
+              },
+            );
+      });
     })
     .catch((e) => {
       if (panel.isConnected)
