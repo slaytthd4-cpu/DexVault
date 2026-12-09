@@ -64,6 +64,7 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
       "024_abonnes_vitrine.sql",
       "027_messages_en_ligne.sql",
       "028_reactions_messages.sql",
+      "034_photo_profil.sql",
     ])
       await db.exec(read(file));
     await db.exec("RESET ROLE");
@@ -415,6 +416,127 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
       combined.bio,
       "La nouvelle identité ouvre le profil actualisé",
     );
+
+    // Photo de profil importée (migration 034).
+    {
+      const jpeg =
+        "/9j/4AAQSkZJRgABAQAAAQABAAD/4QA2RXhpZgAATU0AKgAAAAgAAQEPAAIAAAAUAAAAGgAAAABURVNULVBSSVZBVEUtQ0FNRVJBAP/bAEMACAYGBwYFCAcHBwkJCAoMFA0MCwsMGRITDxQdGh8eHRocHCAkLicgIiwjHBwoNyksMDE0NDQfJzk9ODI8LjM0Mv/bAEMBCQkJDAsMGA0NGDIhHCEyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMv/AABEIAAgADAMBIgACEQEDEQH/xAAVAAEBAAAAAAAAAAAAAAAAAAAABv/EABQQAQAAAAAAAAAAAAAAAAAAAAD/xAAUAQEAAAAAAAAAAAAAAAAAAAAG/8QAFBEBAAAAAAAAAAAAAAAAAAAAAP/aAAwDAQACEQMRAD8AowAY3f/Z";
+      const image = async (token, who = null) => {
+        const response = await fetch(config.origin + "/api/avatars/" + token, {
+          headers: who
+            ? {
+                Cookie: [...who.cookies]
+                  .map(([k, v]) => k + "=" + v)
+                  .join("; "),
+              }
+            : {},
+        });
+        return {
+          status: response.status,
+          bytes: Buffer.from(await response.arrayBuffer()),
+        };
+      };
+      r = await alice.call("players/avatar", {
+        photo: "data:image/jpeg;base64," + jpeg,
+      });
+      check(r.status, 200, "Photo de profil importée");
+      const avatar = r.data.avatarCardId;
+      check(/^photo-[0-9a-f]{32}$/.test(avatar), true, "Avatar photo-<jeton>");
+      const token = avatar.slice(6);
+      check(
+        (await alice.call("players/me")).data.avatarCardId,
+        avatar,
+        "La photo devient l'avatar",
+      );
+      const seen = await image(token, chloe);
+      check(
+        [seen.status, seen.bytes[0], seen.bytes[1]],
+        [200, 0xff, 0xd8],
+        "Un joueur connecté voit la photo",
+      );
+      check(
+        seen.bytes.includes(Buffer.from("TEST-PRIVATE")),
+        false,
+        "Infos cachées de la photo effacées",
+      );
+      check(
+        (await image(token)).status,
+        404,
+        "Sans compte : photo d'un profil qui n'est pas « Tout le monde » refusée",
+      );
+      check(
+        (
+          await alice.call("players/avatar", {
+            photo: "data:image/png;base64,iVBORw0KGgo=",
+          })
+        ).status,
+        400,
+        "Une image qui n'est pas un JPEG redessiné est refusée",
+      );
+      r = await chloe.call("profile", {
+        displayName: "Chloe",
+        handle: "chloe",
+        avatarCardId: avatar,
+        visibility: "friends",
+        showValue: false,
+      });
+      check(
+        r.status,
+        400,
+        "La photo d'un autre joueur ne peut pas servir d'avatar",
+      );
+      // Un modérateur retire la photo d'un profil signalé.
+      await asOwner(() =>
+        db.query("INSERT INTO myvault.moderators(user_id) VALUES ($1)", [
+          chloe.id,
+        ]),
+      );
+      await sqlRefused(
+        bob,
+        "SELECT myvault.avatar_photo_remove($1)",
+        [alice.id],
+        "Seul un modérateur retire une photo de profil",
+      );
+      await asPlayer(chloe, "SELECT myvault.avatar_photo_remove($1)", [
+        alice.id,
+      ]);
+      check(
+        [
+          (await alice.call("players/me")).data.avatarCardId,
+          (await image(token, chloe)).status,
+        ],
+        [null, 404],
+        "Photo retirée par la modération",
+      );
+      await asOwner(() =>
+        db.query("DELETE FROM myvault.moderators WHERE user_id=$1", [chloe.id]),
+      );
+      // Choisir un autre avatar efface la photo.
+      r = await alice.call("players/avatar", {
+        photo: "data:image/jpeg;base64," + jpeg,
+      });
+      const second = r.data.avatarCardId.slice(6);
+      check(second !== token, true, "Nouvelle photo, nouveau jeton");
+      await alice.call("profile", {
+        displayName: "Alice",
+        handle: "alice",
+        avatarCardId: "me05-001",
+        visibility: "friends",
+        showValue: false,
+      });
+      check(
+        [
+          (await image(second, chloe)).status,
+          (
+            await asOwner(() =>
+              db.query("SELECT count(*)::int AS n FROM myvault.avatar_photos"),
+            )
+          ).rows[0].n,
+        ],
+        [404, 0],
+        "Un autre avatar choisi : la photo est effacée",
+      );
+    }
 
     console.log(
       `PASS: profils publics — ${checks} vérifications (visibilité, chiffres, réglages, liens refusés, Suivre, page publique, blocage).`,

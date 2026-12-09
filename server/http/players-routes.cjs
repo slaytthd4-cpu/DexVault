@@ -26,6 +26,18 @@ function playersRoutes(db, auth, session, push = null) {
       ),
     );
   });
+  // Photo de profil importée (JPEG de 450 Ko au plus, en data: URL).
+  router.post(
+    "/avatar",
+    session.requireAccount,
+    json({ limit: "700kb", strict: true }),
+    async (req, res) => {
+      if (!req.body || Array.isArray(req.body))
+        throw new HttpError(400, "Requête invalide.");
+      await auth.limit("players-avatar", req.user.id, 20, 3600);
+      res.json(await players.saveAvatarPhoto(db, req.user.id, req.body));
+    },
+  );
   const actions = {
     settings: [players.savePlayer, 60],
     follow: [players.follow, 200],

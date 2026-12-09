@@ -283,6 +283,12 @@ async function decide(db, me, body) {
         ON CONFLICT DO NOTHING`,
         [body.kind, report.target_id, me],
       );
+    // Profil masqué ou compte suspendu : sa photo de profil importée est
+    // retirée (migration 034).
+    if (body.kind === "profile" && body.decision !== "dismiss")
+      await tx.query("SELECT myvault.avatar_photo_remove($1)", [
+        report.reported_id || report.target_id,
+      ]);
     if (body.decision === "suspend") {
       if (!report.reported_id || report.reported_id === me)
         throw new HttpError(400, "Ce compte ne peut pas être suspendu.");

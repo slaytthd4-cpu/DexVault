@@ -1006,6 +1006,14 @@ html[data-moment][data-theme] .cv-profil .handle-field input {
   border: 0;
   background: none;
 }
+html[data-moment][data-theme] .cv-profil .handle-field input:focus {
+  outline: none;
+  box-shadow: none;
+}
+html[data-moment][data-theme] .cv-profil .handle-field:focus-within {
+  border-color: rgb(255 255 255 / 85%);
+  outline: none;
+}
 html[data-moment][data-theme] .cv-profil .cm-search.pf-search {
   flex: none;
   min-height: 0;
@@ -1059,6 +1067,24 @@ html[data-moment][data-theme]
   border-color: #fff;
   outline: 0;
   box-shadow: 0 0 0 3px rgb(255 255 255 / 55%);
+}
+
+/* Importer une photo : premier rond de la rangée, en pointillés. */
+html[data-moment][data-theme] .cv-profil .avatar-rail .avatar-choice.upload {
+  display: grid;
+  place-items: center;
+  border: 2px dashed rgb(255 255 255 / 75%);
+  background: rgb(255 255 255 / 14%);
+  color: #fff;
+  cursor: pointer;
+}
+.cv-profil .avatar-choice.upload svg {
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linejoin: round;
 }
 
 /* Décors : 5 par ligne, avec leur nom dessous (comme la maquette). */
@@ -1182,7 +1208,7 @@ html[data-moment][data-theme] .cv-profil .pf-visibilite label {
   outline-offset: 2px;
 }
 
-/* Vitrine : six cases et la carte Graal */
+/* Vitrine : six cases */
 .cv-profil :is(.pf-vitrine, .pf-picker) {
   display: flex;
   flex-direction: column;
@@ -1216,72 +1242,6 @@ html[data-moment][data-theme] .cv-profil .cm-slot.add {
   min-height: 0;
   cursor: pointer;
 }
-.cv-profil .pf-graal {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 12px;
-  border: 1.5px solid var(--ds-glass-line);
-  border-radius: 20px;
-  background: rgb(255 255 255 / 10%);
-}
-html[data-moment][data-theme] .cv-profil .pf-graal-carte {
-  flex: none;
-  width: 56px;
-  aspect-ratio: 63 / 88;
-  height: auto;
-  margin: 0;
-  padding: 0;
-  overflow: hidden;
-  border: 0;
-  border-radius: 8px;
-  background: rgb(255 255 255 / 10%);
-  box-shadow: none;
-}
-.cv-profil .pf-graal-carte img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-html[data-moment][data-theme] .cv-profil .pf-graal-carte.add {
-  border: 2px dashed rgb(255 255 255 / 55%);
-}
-html[data-moment][data-theme] .cv-profil .pf-graal-nom {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  box-shadow: none;
-  color: #fff;
-  font: inherit;
-  font-size: 15px;
-  text-align: left;
-  text-shadow: var(--ds-text-shadow);
-}
-.cv-profil .pf-graal-nom :is(b, small) {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.cv-profil .pf-graal-nom b {
-  font-weight: 900;
-}
-.cv-profil .pf-graal-nom small {
-  font-size: 12px;
-  font-weight: 800;
-  opacity: 0.9;
-}
-html[data-moment][data-theme] .cv-profil .pf-graal .cm-round {
-  font-size: 20px;
-  font-weight: 900;
-}
-
 /* Choix d'une carte, dans l'onglet Vitrine */
 .cv-profil .pf-picker-head {
   display: flex;

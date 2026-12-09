@@ -159,6 +159,22 @@ function createApp(db, config) {
   );
   // Modération : réservée aux modérateurs (vérifié dans la base).
   app.use("/api/moderation", moderationRoutes(db, auth, session));
+  // Photo de profil importée (migration 034) : lue par les comptes connectés,
+  // ou par tout le monde si le profil est « Tout le monde » (page /@pseudo).
+  // Le jeton change à chaque nouvelle photo : l'image peut rester en cache.
+  app.get("/api/avatars/:token", async (req, res) => {
+    const user = await session.currentUser(req, res);
+    await auth.limit("avatars", user?.id || req.ip, 3000, 3600);
+    const bytes = await players.avatarPhoto(db, user?.id, req.params.token);
+    if (!bytes) return res.status(404).json({ error: "Photo introuvable." });
+    const data = Buffer.from(bytes);
+    res.type("image/jpeg").set({
+      "Cache-Control": "private, max-age=604800, immutable",
+      "Cross-Origin-Resource-Policy": "same-origin",
+      "Content-Length": String(data.length),
+    });
+    res.end(data);
+  });
   // Profils publics et abonnements (docs/COMMUNAUTE.md).
   app.use(
     "/api/players",
