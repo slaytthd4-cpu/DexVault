@@ -232,6 +232,21 @@ async function openCommuSettings() {
         },
       ],
     ],
+    [
+      "Aide",
+      [
+        {
+          icon: "💬",
+          label: "Revoir le tuto Espace Commu",
+          run: () => Tutorial.start("commu"),
+        },
+        {
+          icon: "🧭",
+          label: "Revoir le tuto Ma collection",
+          run: () => Tutorial.start("collection"),
+        },
+      ],
+    ],
   ];
   modal(`<aside class="cm-sheet cm-settings" aria-label="Paramètres">
     <div class="cm-settings-head"><h2>Paramètres</h2><button type="button" class="cm-round" data-sheet-cancel aria-label="Fermer">${POST_ICONS.close}</button></div>

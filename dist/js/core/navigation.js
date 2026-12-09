@@ -254,6 +254,8 @@ function render() {
   else if (page === "Souhait") renderWishList();
   else collections();
   AndroidBack.sync();
+  // Premier passage dans un espace : son tuto de bienvenue (core/tutorial.js).
+  if (typeof Tutorial !== "undefined") Tutorial.check();
 }
 
 function renderScanner() {
