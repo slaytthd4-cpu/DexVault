@@ -1089,6 +1089,12 @@ html[data-theme="clair"] .suggest-card small {
   color: #169d71;
 }
 /* scanner.css */
+html[data-theme="clair"] .scanner-deco i {
+  filter: drop-shadow(0 4px 8px #13204a1f);
+}
+html[data-theme="clair"][data-moment="nuit"] .scanner-deco i {
+  filter: brightness(0.72) drop-shadow(0 4px 8px #13204a28);
+}
 html[data-theme="clair"] .scanner-shutter {
   box-shadow: 0 0 0 6px #13204a1f;
 }

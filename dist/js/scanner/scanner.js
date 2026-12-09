@@ -63,6 +63,7 @@ const Scanner = {
       <video id="scanner-video" playsinline muted autoplay></video>
       <div class="scanner-guide" aria-hidden="true"><i></i><i></i><i></i><i></i><span class="scanner-beam"></span></div>
       <div class="scanner-lock" aria-hidden="true" hidden></div>
+      <div class="scanner-deco" aria-hidden="true"><i class="tl"></i><i class="tr"></i><i class="bl"></i><i class="br"></i></div>
       <div class="scanner-flash" aria-hidden="true"></div>
       <div class="scanner-top">
         <button type="button" class="scanner-round" id="scanner-close" aria-label="Fermer le scanner"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>

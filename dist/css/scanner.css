@@ -110,6 +110,49 @@
   }
 }
 
+/* Petits feuillages dessinés dans les coins de l'écran, par-dessus la
+   caméra mais sans gêner le cadre. */
+.scanner-deco i {
+  position: absolute;
+  width: clamp(110px, 32vw, 190px);
+  aspect-ratio: 1;
+  background: url("../img/scanner/feuilles-a.svg") no-repeat center / contain;
+  filter: drop-shadow(0 4px 8px rgb(0 0 0 / 35%));
+  pointer-events: none;
+}
+.scanner-deco .tl {
+  top: 0;
+  left: 0;
+}
+.scanner-deco .tr {
+  top: 0;
+  right: 0;
+  background-image: url("../img/scanner/feuilles-b.svg");
+  transform: scaleX(-1);
+}
+.scanner-deco .bl {
+  bottom: 0;
+  left: 0;
+  background-image: url("../img/scanner/feuilles-b.svg");
+  transform: scaleY(-1);
+}
+.scanner-deco .br {
+  right: 0;
+  bottom: 0;
+  transform: scale(-1);
+}
+/* Téléphone : la barre du haut prend toute la largeur, les feuillages
+   du haut se glissent juste dessous. */
+@media (max-width: 699px) {
+  .scanner-deco :is(.tl, .tr) {
+    top: calc(env(safe-area-inset-top) + 56px);
+    width: clamp(84px, 24vw, 120px);
+  }
+}
+html[data-moment="nuit"] .scanner-deco i {
+  filter: brightness(0.72) drop-shadow(0 4px 8px rgb(0 0 0 / 45%));
+}
+
 /* Barre du haut en verre (comme les autres pages) : ✕, titre, compteur. */
 .scanner-top {
   position: absolute;
