@@ -1,7 +1,7 @@
 /**
  * Espace Commu (docs/COMMUNAUTE.md) : le Fil, comme dans la maquette validée.
  * - En haut, trois pastilles : Pour toi (les publications), Authentification
- *   de cartes (core/legit.js) et Échanges (bientôt). La loupe de la barre du haut ouvre
+ *   de cartes (core/legit.js) et Échanges (core/echanges.js). La loupe ouvre
  *   Explorer (core/explorer.js), une page avec « ‹ » pour revenir au Fil.
  * - Un #hashtag ou une publication seule s'ouvrent aussi avec « ‹ ».
  * - Après chaque modification enregistrée de la collection, l'appli envoie
@@ -17,9 +17,7 @@ const COMMUNITY_TABS = [
   ["echanges", "Échanges"],
 ];
 // Pastilles pas encore construites : un simple « Bientôt ».
-const COMMUNITY_SOON = {
-  echanges: ["🔄", "Échanges"],
-};
+const COMMUNITY_SOON = {};
 // Pastilles construites dans leur propre fichier : (main) => dessine la page.
 const COMMUNITY_VIEWS = {
   vraifaux: (main) => legitView(main),
@@ -213,7 +211,10 @@ function communityNews(before, after) {
 
 function openCommunity(tab = "fil", feed = "all", postFilter = {}) {
   Community.tab =
-    tab === "explorer" || COMMUNITY_SOON[tab] || COMMUNITY_VIEWS[tab]
+    tab === "explorer" ||
+    tab === "echanges" ||
+    COMMUNITY_SOON[tab] ||
+    COMMUNITY_VIEWS[tab]
       ? tab
       : "fil";
   Community.feed = feed;
@@ -266,7 +267,7 @@ function communityAgo(at) {
 function communityView() {
   const main = $("#main");
   if (
-    Community.tab !== "explorer" &&
+    !["explorer", "echanges"].includes(Community.tab) &&
     !COMMUNITY_SOON[Community.tab] &&
     !COMMUNITY_VIEWS[Community.tab]
   )
@@ -302,6 +303,15 @@ function communityView() {
       ${commuSoon(icon, title)}
     </section>`;
     bindCommunityTabs(main);
+    return;
+  }
+  if (Community.tab === "echanges") {
+    main.innerHTML = `<section class="cm-page" aria-label="Échanges">
+      ${communityTabs()}
+      ${tradesSection()}
+    </section>`;
+    bindCommunityTabs(main);
+    drawTrades(main);
     return;
   }
   main.innerHTML = `<section class="cm-page" aria-label="Pour toi">

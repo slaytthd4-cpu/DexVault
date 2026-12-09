@@ -15,9 +15,8 @@ verre (`dist/css/commu.css`, outils communs dans `dist/js/core/commu.js`).
   autre joueur, Demandes, Abonnés, Modération) ; loupe sur le Fil (Explorer) ;
   ☰ Paramètres sur son propre profil.
 - Fil : pastilles « Pour toi / Authentification de cartes / Échanges » (plus de
-  sous-onglets Abonnements/Amis ni de Quêtes). Échanges reste une page
-  « Bientôt » tant que le serveur ne le gère pas ; l'Authentification est
-  décrite plus bas.
+  sous-onglets Abonnements/Amis ni de Quêtes). Authentification et Échanges
+  sont décrits plus bas.
 - Marché : voir la section « Marché » plus bas.
 - Publications façon Instagram : ♡ 💬 ➤, « N j'aime », « Voir les N
   commentaires » ; ⋯ ouvre un volet (Retirer / Suivre, Signaler, Bloquer).
@@ -220,6 +219,44 @@ Fil). Fichiers : `dist/js/core/legit.js`, `dist/css/legit.css`,
   (Léa, Tom, Jade, Noah), deux votes terminés, avec votes et avis des autres
   faux joueurs. Elles n'ont pas de photo : la page montre l'image de la carte
   du catalogue et un dos dessiné.
+
+## Échanges et avis (migration 030, 9 décembre 2026)
+
+Construit d'après la maquette (Fil → Échanges, bulle dans la conversation,
+volet « Ton échange avec … », onglet Avis du profil). Fichiers :
+`dist/js/core/echanges.js`, `dist/css/echanges.css`, `server/trades.cjs`,
+`server/http/trades-routes.cjs` (`/api/community/trades`), migration
+`030_echanges.sql`, tests `scripts/test-trades.cjs`.
+
+- **Pas d'envoi ni de paiement sur DexVault** : les joueurs s'arrangent dans
+  leur conversation.
+- **Proposition publique** (＋ Publier → outil « Échange ») : texte facultatif,
+  de 1 à 3 cartes « Je propose » et de 1 à 3 « Je cherche », choisies dans
+  tout le catalogue (mes cartes ou mes souhaits proposés en premier). Elle
+  arrive dans Fil → Échanges. 20 en ligne au plus, 10 nouvelles par heure.
+- **Fil → Échanges** : pastilles Pour toi (propositions qui contiennent une
+  carte de mes souhaits), Tous, Mes échanges (mes propositions avec
+  « Retirer », et les échanges en cours ou terminés). « ★ Dans tes souhaits »
+  sur une carte que je cherche.
+- **Proposer un échange** (bouton d'une proposition, bouton rouge
+  « ⇄ Échange » d'un profil, ou ＋ de la conversation) : fenêtre « Je propose
+  / Je cherche ». L'envoi écrit un message dans la conversation (ou une
+  demande de message si on ne se suit pas), affiché comme une carte
+  « Proposition d'échange ». 30 échanges sans réponse au plus, 20 par heure.
+- **Réponses** : le destinataire **Accepte** ou **Refuse** ; l'auteur peut
+  **Annuler** tant qu'il n'y a pas de réponse ; une fois accepté, l'un ou
+  l'autre **Clôture** l'échange. Chaque réponse ajoute un petit message dans
+  la conversation (qui sert d'alerte, sans entrée dans la cloche).
+- **Avis** : après la clôture, chacun peut laisser 1 à 5 étoiles et un avis
+  facultatif (300 caractères), modifiable. Le profil montre la pastille
+  « ★ 4,5 · 2 avis » sous la bio et l'onglet **Avis** (note moyenne, barres
+  5 → 1, liste), visible même si le reste du profil est privé, mais jamais en
+  cas de blocage. Onglet **Échanges** du profil : ses propositions en ligne.
+- Visibilité, blocages, suspensions et comptes d'essai comme les
+  publications. Les propositions et les avis ne se signalent pas encore. Tout
+  part avec le compte.
+- Site d'essai : « faux-joueurs » ajoute quatre propositions ; « compte-demo »
+  ajoute des échanges (en attente, accepté, terminé) et des avis.
 
 ## Ce qui existe déjà (à conserver)
 

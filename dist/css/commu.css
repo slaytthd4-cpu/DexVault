@@ -1343,6 +1343,8 @@ html[data-moment] .cm-tabs button {
   stroke-linejoin: round;
 }
 html[data-moment] .cm-tabs button[aria-selected="true"] {
+  flex: none;
+  padding-inline: 12px;
   background: #fff;
   color: var(--cm-ink);
 }

@@ -286,6 +286,36 @@ const ANNONCES = [
   },
 ];
 
+// Propositions d'échange des faux joueurs (migration 030, Fil → Échanges).
+// Les deux premières proposent une carte des souhaits du compte de
+// démonstration (« Pour toi »).
+const OFFRES_ECHANGE = [
+  {
+    handle: "lea_dresseuse",
+    give: ["sv03.5-006"],
+    want: ["sv08.5-167"],
+    body: "Mon Dracaufeu-ex contre un Évoli-ex ? 🔥",
+  },
+  {
+    handle: "jade_holo",
+    give: ["sv03.5-200", "sv04.5-018"],
+    want: ["sv08.5-033"],
+    body: "",
+  },
+  {
+    handle: "noah_collec",
+    give: ["sv03.5-149", "sv03.5-146"],
+    want: ["sv04.5-029"],
+    body: "Je cherche un Gardevoir-ex, je propose ces deux cartes. Écrivez-moi !",
+  },
+  {
+    handle: "tom_echanges",
+    give: ["sv08.5-051"],
+    want: ["sv03.5-205"],
+    body: "Lucario-ex tout juste sorti du booster.",
+  },
+];
+
 // Authentifications de cartes (migration 029), comme la maquette : deux
 // votes en cours et deux votes terminés, avec des votes et des avis des
 // autres faux joueurs. Sans photo : la page montre l'image de la carte du
@@ -380,6 +410,7 @@ const AUTHENTIFICATIONS = [
 ];
 
 const q = (text) => "'" + String(text).replaceAll("'", "''") + "'";
+const sqlArray = (ids) => `ARRAY[${ids.map(q).join(", ")}]::text[]`;
 
 function fauxJoueurs() {
   const lines = [
@@ -450,6 +481,15 @@ INSERT INTO faux SELECT ${q(handle)}, id FROM u;`,
     AND NOT EXISTS (SELECT 1 FROM myvault.listings l WHERE l.seller_id = faux.id AND l.title = ${q(a.title)});`,
     );
   });
+  OFFRES_ECHANGE.forEach((o, i) => {
+    lines.push(
+      as(o.handle),
+      `INSERT INTO myvault.trade_offers(author_id, body, give_ids, want_ids, created_at)
+  SELECT id, ${q(o.body)}, ${sqlArray(o.give)}, ${sqlArray(o.want)}, now() - interval '${(i + 1) * 70} minutes'
+  FROM faux WHERE handle = ${q(o.handle)}
+    AND NOT EXISTS (SELECT 1 FROM myvault.trade_offers x WHERE x.author_id = faux.id AND x.give_ids = ${sqlArray(o.give)});`,
+    );
+  });
   AUTHENTIFICATIONS.forEach((a) => {
     const check = `(SELECT l.id FROM myvault.legit_checks l JOIN faux f ON f.id = l.author_id
     WHERE f.handle = ${q(a.handle)} AND l.card_id = ${q(a.card[0])} ORDER BY l.created_at LIMIT 1)`;
@@ -481,6 +521,101 @@ INSERT INTO faux SELECT ${q(handle)}, id FROM u;`,
   });
   lines.push("SELECT set_config('myvault.user_id', '', true);", "COMMIT;", "");
   return lines.join("\n");
+}
+
+// Échanges du compte de démonstration (migration 030) : une proposition de
+// Noah qui attend sa réponse (dans leur conversation), un échange accepté
+// avec Léa à clôturer, et deux échanges terminés (Jade et Tom) avec leurs
+// avis. Relancé, rien n'est ajouté en double.
+const DEMO_ECHANGES = [
+  {
+    from: "noah_collec",
+    give: ["sv04.5-029"],
+    want: ["sv08.5-033"],
+    status: "pending",
+    minutes: 30,
+    message: true,
+  },
+  {
+    from: "lea_dresseuse",
+    give: ["sv08.5-051"],
+    want: ["sv03.5-026"],
+    status: "accepted",
+    minutes: 300,
+    message: true,
+  },
+  {
+    from: "moi",
+    with: "jade_holo",
+    give: ["sv03.5-025"],
+    want: ["sv08.5-074"],
+    status: "closed",
+    minutes: 4 * 1440,
+    avis: [
+      [
+        "jade_holo",
+        5,
+        "Super échange, carte parfaitement protégée. Je recommande !",
+      ],
+    ],
+  },
+  {
+    from: "tom_echanges",
+    give: ["sv03.5-065"],
+    want: ["base1-3"],
+    status: "closed",
+    minutes: 12 * 1440,
+    avis: [
+      ["tom_echanges", 4, "Carte nickel, envoi un peu long."],
+      ["moi", 5, "Très sympa, je recommande Tom !"],
+    ],
+  },
+];
+
+function echangesDemo(as, testId, fauxId) {
+  const lines = [];
+  const names = new Map(
+    JSON.parse(
+      fs.readFileSync(path.join(root, "dist/data/catalog.json"), "utf8"),
+    ).cards.map((c) => [c.id, c.name]),
+  );
+  const cardNames = (ids) => ids.map((id) => names.get(id) || id).join(", ");
+  for (const e of DEMO_ECHANGES) {
+    const other = fauxId(e.from === "moi" ? e.with : e.from);
+    const [proposer, receiver] =
+      e.from === "moi" ? [testId, other] : [other, testId];
+    const at = `now() - interval '${e.minutes} minutes'`;
+    const missing = `${other} IS NOT NULL AND NOT EXISTS (SELECT 1 FROM myvault.trades t
+    WHERE t.proposer_id = ${proposer} AND t.receiver_id = ${receiver} AND t.give_ids = ${sqlArray(e.give)})`;
+    const closed = e.status === "closed" ? at + " + interval '2 days'" : "NULL";
+    if (e.message) {
+      const conv = `(SELECT x.id FROM myvault.conversations x
+    WHERE x.user_a = least(${other}, ${testId}) AND x.user_b = greatest(${other}, ${testId}))`;
+      lines.push(
+        as(proposer),
+        `WITH m AS (INSERT INTO myvault.messages(conversation_id, sender_id, body, card_id, created_at)
+  SELECT ${conv}, ${proposer}, ${q(`⇄ Proposition d’échange : ${cardNames(e.give)} contre ${cardNames(e.want)}`)}, ${q(e.give[0])}, ${at}
+  WHERE ${conv} IS NOT NULL AND ${missing}
+  RETURNING id, created_at)
+INSERT INTO myvault.trades(proposer_id, receiver_id, message_id, give_ids, want_ids, status, created_at, updated_at)
+  SELECT ${proposer}, ${receiver}, m.id, ${sqlArray(e.give)}, ${sqlArray(e.want)}, ${q(e.status)}, m.created_at, m.created_at FROM m;`,
+      );
+    } else
+      lines.push(`INSERT INTO myvault.trades(proposer_id, receiver_id, give_ids, want_ids, status, created_at, updated_at, closed_at)
+  SELECT ${proposer}, ${receiver}, ${sqlArray(e.give)}, ${sqlArray(e.want)}, ${q(e.status)}, ${at}, coalesce(${closed}, ${at}), ${closed}
+  WHERE ${missing};`);
+    for (const [who, stars, body] of e.avis || []) {
+      const [author, target] =
+        who === "moi" ? [testId, other] : [other, testId];
+      lines.push(`INSERT INTO myvault.trade_reviews(trade_id, author_id, target_id, stars, body, created_at)
+  SELECT t.id, ${author}, ${target}, ${stars}, ${q(body)}, t.closed_at + interval '3 hours'
+  FROM myvault.trades t
+  WHERE t.proposer_id = ${proposer} AND t.receiver_id = ${receiver} AND t.give_ids = ${sqlArray(e.give)}
+    AND t.status = 'closed'
+  ON CONFLICT (trade_id, author_id) DO NOTHING;`);
+    }
+  }
+  return lines;
 }
 
 // Compte de démonstration : remplit UN compte existant de l'essai (choisi par
@@ -969,6 +1104,7 @@ $compte$;`,
     AND NOT EXISTS (SELECT 1 FROM myvault.post_replies r WHERE r.post_id = ${postId(j)} AND r.body = ${q(body)});`);
   });
   lines.push(...conversationsDemo(as, testId, fauxId));
+  lines.push(...echangesDemo(as, testId, fauxId));
   lines.push("SELECT set_config('myvault.user_id', '', true);", "COMMIT;", "");
   return lines.join("\n");
 }

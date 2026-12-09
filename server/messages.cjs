@@ -303,70 +303,76 @@ async function start(
   withPost = false,
 ) {
   const parsed = content(body, withPost);
-  return collectionTransaction(db, me, async (tx) => {
-    await requireHandle(tx, me);
-    const other = await findTarget(tx, me, body);
-    if (!other.access || !(await allowed(other.user_id))) throw refused();
-    if (other.conversation_id) {
-      // La conversation existe : on y écrit. Effacée de sa liste, elle
-      // réapparaît avec ce nouveau message (la base vérifie l'envoi).
-      const id = other.conversation_id;
-      const [visible] = await conversations(tx, me, id);
-      if (visible)
-        return { conversationId: id, ...(await sendIn(tx, me, id, parsed)) };
-      const row = await insertMessage(tx, me, id, parsed);
-      const [now] = await conversations(tx, me, id);
-      return {
-        conversationId: id,
-        message: message(row, me),
-        notify: {
-          conversation: id,
-          request: now?.status === "sent",
-          text: parsed.text,
-          card: parsed.card,
-          post: parsed.post,
-        },
-      };
-    }
-    if (other.access === "request") {
-      const pending = (await conversations(tx, me)).filter(
-        (c) => c.status === "sent",
-      ).length;
-      if (pending >= MAX_PENDING_REQUESTS)
-        throw new HttpError(
-          409,
-          "Trop de demandes en attente. Attends qu’on te réponde.",
-        );
-    }
-    const [a, b] = [me, other.user_id].sort();
-    let id;
-    try {
-      ({
-        rows: [{ id }],
-      } = await tx.query(
-        `INSERT INTO myvault.conversations(user_a,user_b,started_by)
-        VALUES ($1,$2,$3) RETURNING id`,
-        [a, b, me],
-      ));
-    } catch (e) {
-      if (e.code === "42501") throw Object.assign(refused(), { rls: true });
-      if (e.code === "23505")
-        throw new HttpError(409, "Cette conversation existe déjà. Réessaie.");
-      throw e;
-    }
+  return collectionTransaction(db, me, (tx) =>
+    startIn(tx, me, body, parsed, allowed),
+  );
+}
+
+// Même chose dans une transaction déjà ouverte (proposition d'échange,
+// server/trades.cjs).
+async function startIn(tx, me, body, parsed, allowed = async () => true) {
+  await requireHandle(tx, me);
+  const other = await findTarget(tx, me, body);
+  if (!other.access || !(await allowed(other.user_id))) throw refused();
+  if (other.conversation_id) {
+    // La conversation existe : on y écrit. Effacée de sa liste, elle
+    // réapparaît avec ce nouveau message (la base vérifie l'envoi).
+    const id = other.conversation_id;
+    const [visible] = await conversations(tx, me, id);
+    if (visible)
+      return { conversationId: id, ...(await sendIn(tx, me, id, parsed)) };
     const row = await insertMessage(tx, me, id, parsed);
+    const [now] = await conversations(tx, me, id);
     return {
       conversationId: id,
       message: message(row, me),
       notify: {
         conversation: id,
-        request: other.access === "request",
+        request: now?.status === "sent",
         text: parsed.text,
         card: parsed.card,
         post: parsed.post,
       },
     };
-  });
+  }
+  if (other.access === "request") {
+    const pending = (await conversations(tx, me)).filter(
+      (c) => c.status === "sent",
+    ).length;
+    if (pending >= MAX_PENDING_REQUESTS)
+      throw new HttpError(
+        409,
+        "Trop de demandes en attente. Attends qu’on te réponde.",
+      );
+  }
+  const [a, b] = [me, other.user_id].sort();
+  let id;
+  try {
+    ({
+      rows: [{ id }],
+    } = await tx.query(
+      `INSERT INTO myvault.conversations(user_a,user_b,started_by)
+        VALUES ($1,$2,$3) RETURNING id`,
+      [a, b, me],
+    ));
+  } catch (e) {
+    if (e.code === "42501") throw Object.assign(refused(), { rls: true });
+    if (e.code === "23505")
+      throw new HttpError(409, "Cette conversation existe déjà. Réessaie.");
+    throw e;
+  }
+  const row = await insertMessage(tx, me, id, parsed);
+  return {
+    conversationId: id,
+    message: message(row, me),
+    notify: {
+      conversation: id,
+      request: other.access === "request",
+      text: parsed.text,
+      card: parsed.card,
+      post: parsed.post,
+    },
+  };
 }
 
 async function send(db, me, body) {
@@ -737,6 +743,8 @@ module.exports = {
   unread,
   target,
   start,
+  startIn,
+  sendIn,
   send,
   share,
   MAX_SHARE,
