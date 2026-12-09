@@ -232,7 +232,7 @@ Déplacer une carte se fait depuis la carte (« Déplacer / échanger ») ou par
 
 La page Souhaits (`renderWishLists`, `collection/lists-view.js`) présente chaque liste en carte : trois de ses cartes en éventail, nombre de cartes, cartes déjà trouvées (possédées), valeur Cardmarket totale et progression. Écran vide explicatif avec « Créer ma première liste ».
 
-Une liste (`openList`, `wishes/wishes.js`) propose « Ajouter plusieurs cartes », « Renommer la liste » et, dans une zone séparée, « Supprimer la liste » après confirmation. `WishModel` (renommer, supprimer une liste, retirer une carte) ne touche jamais aux cartes possédées ni aux classeurs. Une carte ouverte depuis une liste affiche dans sa fiche l'encadré « Dans « nom de la liste » » avec « Retirer de cette liste » (`wishPlace`). Test : `scripts/test-wishes.cjs`.
+Une liste (`openList`, `wishes/wishes.js`) propose « Ajouter plusieurs cartes », « Renommer la liste » et, dans une zone séparée, « Supprimer la liste » après confirmation. `WishModel` (renommer, supprimer une liste, retirer une carte) ne touche jamais aux cartes possédées ni aux classeurs. Une carte ouverte depuis une liste s'ouvre dans la fiche normale, sans encadré propre à la liste (l'ancien « Retirer de cette liste » faisait doublon avec le ♥ ; retiré le 9 décembre 2026). Test : `scripts/test-wishes.cjs`.
 
 ## Stockage
 

@@ -146,10 +146,7 @@ function renderWishList() {
     const card =
       button && byCard.get(button.dataset.card || button.dataset.unwish);
     if (!card) return;
-    if (button.dataset.card)
-      return cardDetail(card.id, shown, "Collection", null, (c) =>
-        wishPlace(id, c),
-      );
+    if (button.dataset.card) return cardDetail(card.id, shown, "Collection");
     // ♥ rouge : la carte quitte cette liste (les autres listes ne bougent pas).
     button.disabled = true;
     const tile = button.closest(".wl-card");
@@ -232,34 +229,6 @@ const WishModel = {
     list.entries = (list.entries || []).filter((e) => e.cardId !== cardId);
   },
 };
-
-// Encadré de la fiche quand on vient d'une liste de souhaits.
-function wishPlace(listId, card) {
-  const list = state.wishes.find((w) => w.id === listId);
-  if (!list) return null;
-  const inList = (list.entries || []).some((e) => e.cardId === card.id);
-  return {
-    html: `<div class="slot-place"><p class="slot-where"><b>${esc(list.name)}</b><span>${inList ? "Liste de souhaits" : "Retirée de cette liste"}</span></p>${
-      inList
-        ? '<div class="slot-actions"><button class="slot-btn danger" id="wishremove" type="button"><span aria-hidden="true">✕</span>Retirer de la liste</button></div>'
-        : ""
-    }</div>`,
-    bind: () => {
-      const button = $("#wishremove");
-      if (!button) return;
-      button.onclick = async () => {
-        if (
-          await CollectionSync.change(() =>
-            WishModel.removeCard(state, listId, card.id),
-          )
-        ) {
-          toast(`Retirée de « ${list.name} »`);
-          openList("wishes", listId);
-        }
-      };
-    },
-  };
-}
 
 function renameWishList(id) {
   const list = state.wishes.find((w) => w.id === id);
