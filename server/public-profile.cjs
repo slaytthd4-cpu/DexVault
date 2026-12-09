@@ -22,8 +22,12 @@ function cardImage(id, label) {
 }
 
 function avatar(p) {
-  const card = p.avatarCardId ? catalogCard(p.avatarCardId) : null;
   const initial = esc((p.displayName || "?").trim().charAt(0).toUpperCase());
+  // Photo importée de la galerie (migration 034).
+  const photo = /^photo-([0-9a-f]{32})$/.exec(p.avatarCardId || "");
+  if (photo)
+    return `<span class="account-avatar card-avatar photo-avatar big" aria-hidden="true"><img src="/api/avatars/${photo[1]}" alt=""></span>`;
+  const card = p.avatarCardId ? catalogCard(p.avatarCardId) : null;
   return card?.image
     ? `<span class="account-avatar card-avatar big" aria-hidden="true"><img src="${esc(card.image)}/high.webp" alt="" referrerpolicy="no-referrer"></span>`
     : `<span class="account-avatar big" aria-hidden="true">${initial}</span>`;

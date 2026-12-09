@@ -72,7 +72,15 @@ function avatarSource(card, high = false) {
   return imageSources(card)[0] || null;
 }
 // Avatar rond : l'illustration de la carte choisie, sinon l'initiale du nom.
+// Avatar « photo-<jeton> » : photo importée de la galerie (migration 034).
+function avatarPhotoUrl(cardId) {
+  const photo = /^photo-([0-9a-f]{32})$/.exec(cardId || "");
+  return photo ? "/api/avatars/" + photo[1] : null;
+}
 function profileAvatar(name, cardId, extra = "") {
+  const photo = avatarPhotoUrl(cardId);
+  if (photo)
+    return `<span class="account-avatar card-avatar photo-avatar ${extra}" aria-hidden="true"><img src="${esc(photo)}" alt="" data-on-error="fallback"><span hidden>${esc(initialOf(name))}</span></span>`;
   const card = cardId ? byCard.get(cardId) : null;
   const src = avatarSource(card, !extra.includes("small"));
   if (src)
@@ -81,6 +89,54 @@ function profileAvatar(name, cardId, extra = "") {
 }
 function initialOf(name) {
   return (name || "?").trim().charAt(0).toUpperCase() || "?";
+}
+
+// Photo de profil importée de la galerie : carrée, 480 px, en JPEG (le
+// serveur efface ensuite les infos cachées, comme pour les publications).
+const NEW_AVATAR_PHOTO = "nouvelle-photo";
+const AVATAR_CAMERA_ICON =
+  '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+async function prepareAvatarPhoto(file) {
+  if (
+    !["image/jpeg", "image/png", "image/webp"].includes(file.type) ||
+    file.size > 16 * 1024 * 1024
+  )
+    throw Error("Choisis une photo JPEG, PNG ou WebP de 16 Mo maximum.");
+  const url = URL.createObjectURL(file);
+  const image = new Image();
+  image.src = url;
+  try {
+    await image.decode();
+    const side = Math.min(image.naturalWidth, image.naturalHeight);
+    const size = Math.max(1, Math.min(480, side));
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = size;
+    const context = canvas.getContext("2d", { alpha: false });
+    context.fillStyle = "#fff";
+    context.fillRect(0, 0, size, size);
+    context.drawImage(
+      image,
+      (image.naturalWidth - side) / 2,
+      (image.naturalHeight - side) / 2,
+      side,
+      side,
+      0,
+      0,
+      size,
+      size,
+    );
+    for (const quality of [0.85, 0.7, 0.5]) {
+      const photo = canvas.toDataURL("image/jpeg", quality);
+      if (photo.length <= 560000) return photo;
+    }
+    throw Error();
+  } catch {
+    throw Error(
+      "Cette photo n’a pas pu être préparée. Essaie une autre photo.",
+    );
+  } finally {
+    URL.revokeObjectURL(url);
+  }
 }
 
 const PROFILE_EDITOR_TABS = [
@@ -167,11 +223,12 @@ async function openProfileEditor(focus = null, onBack = null) {
     <div class="profile-editor-group"${player ? ' id="profile-panel-identity" role="tabpanel" aria-labelledby="profile-tab-identity" tabindex="0"' : ""}>
     <div class="profile-preview" id="profile-preview"></div>
     ${
-      owned.length
+      owned.length || player
         ? `<fieldset class="avatar-picker">
       <legend class="pf-titre">Avatar</legend>
-      <label class="cm-search pf-search"><span aria-hidden="true">${COMMU_ICONS.search}</span><input type="search" id="avatar-search" placeholder="Chercher une de mes cartes" aria-label="Chercher une carte pour l’avatar" autocomplete="off"></label>
+      ${owned.length ? `<label class="cm-search pf-search"><span aria-hidden="true">${COMMU_ICONS.search}</span><input type="search" id="avatar-search" placeholder="Chercher une de mes cartes" aria-label="Chercher une carte pour l’avatar" autocomplete="off"></label>` : ""}
       <div class="avatar-rail" id="avatar-grid"></div>
+      ${player ? '<input type="file" id="avatar-photo-input" accept="image/jpeg,image/png,image/webp" hidden>' : ""}
     </fieldset>`
         : ""
     }
@@ -198,20 +255,33 @@ async function openProfileEditor(focus = null, onBack = null) {
   const name = $("#profile-display-name"),
     handleInput = $("#profile-handle"),
     error = $("#profile-error");
+  // Photo choisie dans la galerie, envoyée seulement à l'enregistrement.
+  let newPhoto = null;
+  const avatarHtml = (extra) =>
+    avatar === NEW_AVATAR_PHOTO && newPhoto
+      ? `<span class="account-avatar card-avatar photo-avatar ${extra}" aria-hidden="true"><img src="${esc(newPhoto)}" alt=""></span>`
+      : profileAvatar(name.value || Account.user.displayName, avatar, extra);
   const preview = () => {
     $("#profile-preview").innerHTML =
-      `${profileAvatar(name.value || Account.user.displayName, avatar, "big")}<span><b>${esc(name.value.trim() || "Ton nom")}</b><small>${handleInput.value.trim() ? "@" + esc(handleInput.value.trim().replace(/^@/, "").toLowerCase()) : "Pas encore de pseudo"}</small></span>`;
+      `${avatarHtml("big")}<span><b>${esc(name.value.trim() || "Ton nom")}</b><small>${handleInput.value.trim() ? "@" + esc(handleInput.value.trim().replace(/^@/, "").toLowerCase()) : "Pas encore de pseudo"}</small></span>`;
   };
   const grid = $("#avatar-grid");
   const drawGrid = () => {
     if (!grid) return;
-    const query = norm($("#avatar-search").value);
-    // Rangée qui défile sur le côté : l'avatar choisi en premier.
+    const query = norm($("#avatar-search")?.value || "");
+    // Rangée qui défile sur le côté : importer une photo, l'initiale, la
+    // photo importée, puis les cartes (l'avatar choisi en premier).
     const list = owned
       .filter((c) => !query || norm(c.name).includes(query))
       .sort((a, b) => (b.id === avatar) - (a.id === avatar))
       .slice(0, 60);
-    grid.innerHTML = `<button type="button" class="avatar-choice initial" data-avatar="" aria-pressed="${!avatar}" aria-label="Initiale de mon nom">${esc(initialOf(name.value || Account.user.displayName))}</button>${list
+    const photoId = newPhoto
+      ? NEW_AVATAR_PHOTO
+      : avatarPhotoUrl(current.avatarCardId)
+        ? current.avatarCardId
+        : null;
+    const photoSrc = newPhoto || avatarPhotoUrl(photoId);
+    grid.innerHTML = `${$("#avatar-photo-input") ? `<button type="button" class="avatar-choice upload" id="avatar-photo-button" aria-label="Importer une photo de ma galerie">${AVATAR_CAMERA_ICON}</button>` : ""}<button type="button" class="avatar-choice initial" data-avatar="" aria-pressed="${!avatar}" aria-label="Initiale de mon nom">${esc(initialOf(name.value || Account.user.displayName))}</button>${photoId ? `<button type="button" class="avatar-choice photo" data-avatar="${esc(photoId)}" aria-pressed="${avatar === photoId}" aria-label="Ma photo"><img src="${esc(photoSrc)}" alt=""></button>` : ""}${list
       .map(
         (c) =>
           `<button type="button" class="avatar-choice" data-avatar="${esc(c.id)}" aria-pressed="${avatar === c.id}" aria-label="${esc(c.name)}, ${esc(c.setName)}"><img src="${esc(avatarSource(c))}" alt="" loading="lazy" referrerpolicy="no-referrer" data-on-error="remove"></button>`,
@@ -229,7 +299,28 @@ async function openProfileEditor(focus = null, onBack = null) {
     );
   };
   name.oninput = handleInput.oninput = preview;
-  if (grid) $("#avatar-search").oninput = drawGrid;
+  if ($("#avatar-search")) $("#avatar-search").oninput = drawGrid;
+  const photoInput = $("#avatar-photo-input");
+  if (photoInput) {
+    grid.addEventListener("click", (event) => {
+      if (event.target.closest("#avatar-photo-button")) photoInput.click();
+    });
+    photoInput.onchange = async () => {
+      const file = photoInput.files[0];
+      photoInput.value = "";
+      if (!file) return;
+      error.textContent = "";
+      try {
+        newPhoto = await prepareAvatarPhoto(file);
+        avatar = NEW_AVATAR_PHOTO;
+        if ($("#avatar-search")) $("#avatar-search").value = "";
+        drawGrid();
+        preview();
+      } catch (e) {
+        error.textContent = e.message;
+      }
+    };
+  }
   preview();
   drawGrid();
   if (focus === "handle") handleInput.focus();
@@ -245,6 +336,12 @@ async function openProfileEditor(focus = null, onBack = null) {
     };
     submit.disabled = true;
     try {
+      if (avatar === NEW_AVATAR_PHOTO) {
+        const uploaded = await Players.act("avatar", { photo: newPhoto });
+        if (!uploaded) return (submit.disabled = false);
+        avatar = identity.avatarCardId = uploaded.avatarCardId;
+        newPhoto = null;
+      }
       const saved = publicFields
         ? await Players.act("settings", { ...publicFields(), identity })
         : await PlayerProfile.save(identity);

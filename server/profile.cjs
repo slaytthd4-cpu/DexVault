@@ -170,6 +170,7 @@ async function writeProfile(db, userId, body) {
   } catch (e) {
     if (e.code === "23505")
       throw new HttpError(409, "Ce pseudo est déjà pris. Choisis-en un autre.");
+    if (e.code === "22023") throw new HttpError(400, "Avatar non valide.");
     throw e;
   }
 }
