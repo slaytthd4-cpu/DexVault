@@ -525,31 +525,13 @@ function drawPlayerTab(p, mine) {
   if (tab === "vitrine") return drawShowcase(panel, p, mine);
   if (tab === "echanges") return drawPlayerTrades(panel, p, mine);
   if (tab === "avis") return drawPlayerReviews(panel, p);
-  if (mine) {
-    if (tab === "souhaits") panel.innerHTML = playerWishes(myWishCards());
-    else panel.innerHTML = playerBinders(myBinderRows());
-    bindPlayerLists(panel, true);
-    return;
-  }
+  if (mine) return drawShelf(panel, tab, myShelf());
   panel.innerHTML =
     '<span class="skeleton skeleton-row"></span><span class="skeleton skeleton-row"></span>';
   playerCollection(p.id)
     .then((d) => {
       if (Players.tab !== tab || !panel.isConnected) return;
-      panel.innerHTML =
-        tab === "souhaits"
-          ? playerWishes(
-              d.wishes.flatMap((l) => l.cards.map((x) => x.cardId || x)),
-            )
-          : playerBinders(
-              d.binders.map((b) => ({
-                name: b.name,
-                icon: b.icon,
-                filled: b.slots.filter((x) => x && !x.reserved).length,
-                capacity: b.pageSize * b.pageCount,
-              })),
-            );
-      bindPlayerLists(panel, false);
+      drawShelf(panel, tab, d);
     })
     .catch((e) => {
       if (panel.isConnected)
@@ -585,57 +567,163 @@ function myWishCards() {
       }
   return ids;
 }
-function myBinderRows() {
-  return state.binders.map((b) => ({
-    id: b.id,
-    name: b.name,
-    icon: b.icon,
-    filled: b.slots.filter((slot) => slot?.recordId).length,
-    capacity: b.pageSize * b.pageCount,
-  }));
+// Ses classeurs et listes de souhaits, sous la même forme que la collection
+// d'un abonné (server/friends.cjs, publicCollection).
+function myShelf() {
+  return {
+    binders: state.binders.map((b) => ({
+      name: b.name,
+      icon: b.icon,
+      cover: b.cover || null,
+      pageSize: b.pageSize,
+      pageCount: b.pageCount,
+      slots: b.slots.map((s) =>
+        s?.cardId ? { cardId: s.cardId, reserved: !s.recordId } : null,
+      ),
+    })),
+    wishes: state.wishes.map((l) => ({
+      name: l.name,
+      cards: (l.entries || []).map((e) => e.cardId).filter(Boolean),
+    })),
+  };
 }
 
-function playerWishes(ids) {
-  const cards = ids.map((id) => byCard.get(id)).filter(Boolean);
-  if (!cards.length)
-    return '<p class="cm-empty">Aucun souhait pour l’instant.</p>';
-  return `<div class="cm-card-grid">${cards
-    .map((c) => {
-      const src = avatarSource(c);
-      return `<button type="button" class="cm-card" data-card="${esc(c.id)}" aria-label="${esc(c.name)}, ${esc(c.setName || "")}">${src ? `<img src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-on-error="remove">` : `<span>${esc(c.name)}</span>`}</button>`;
-    })
+// Onglets Classeurs et Souhaits : la liste (classeurs avec leur couverture,
+// listes de souhaits avec l'éventail de leurs cartes) ; toucher une ligne
+// l'ouvre dans l'onglet, en lecture seule, avec « ‹ » pour revenir.
+function drawShelf(panel, tab, data) {
+  const binders = tab === "classeurs";
+  const items = binders ? data.binders || [] : data.wishes || [];
+  if (!items.length) {
+    panel.innerHTML = `<p class="cm-empty">${binders ? "Aucun classeur pour l’instant." : "Aucune liste de souhaits pour l’instant."}</p>`;
+    return;
+  }
+  panel.innerHTML = `<div class="cm-shelf">${items
+    .map((item, i) =>
+      binders ? shelfBinderRow(item, i) : shelfWishRow(item, i),
+    )
     .join("")}</div>`;
+  panel.querySelectorAll("[data-shelf]").forEach(
+    (b) =>
+      (b.onclick = () => {
+        const item = items[Number(b.dataset.shelf)];
+        const back = () => drawShelf(panel, tab, data);
+        if (binders) drawShelfBinder(panel, item, 0, back);
+        else drawShelfWish(panel, item, back);
+        panel
+          .closest(".cm-profile")
+          ?.querySelector(".cm-tabs")
+          ?.scrollIntoView({ block: "start", behavior: "smooth" });
+      }),
+  );
 }
 
-function playerBinders(rows) {
-  if (!rows.length)
-    return '<p class="cm-empty">Aucun classeur pour l’instant.</p>';
-  return `<div class="cm-list">${rows
-    .map((b) => {
-      const icon = binderIcons.has(b.icon) ? b.icon : "poke-ball";
-      const percent = b.capacity
-        ? Math.round((100 * b.filled) / b.capacity)
-        : 0;
-      return `<button type="button" class="cm-row cm-binder-row"${b.id ? ` data-binder="${esc(b.id)}"` : " disabled"}>
-        <img src="${binderIconSrc(icon)}" width="40" height="40" alt="">
-        <span class="cm-binder-text"><b>${esc(b.name)}</b><small>${b.filled} / ${b.capacity}</small><span class="cm-bar" role="img" aria-label="Rempli à ${percent} %"><i style="width:${percent}%"></i></span></span>
-      </button>`;
-    })
-    .join("")}</div>`;
+function shelfBinderStats(b) {
+  const filled = b.slots.filter((s) => s && !s.reserved).length;
+  const capacity = b.pageSize * b.pageCount;
+  return {
+    filled,
+    capacity,
+    percent: capacity ? Math.round((100 * filled) / capacity) : 0,
+  };
+}
+function shelfBinderCover(b) {
+  return `data-color="${esc(b.cover?.color || "classic")}" data-pattern="${esc(b.cover?.pattern || "plain")}"`;
+}
+function shelfBinderIcon(b) {
+  const icon = binderIcons.has(b.icon) ? b.icon : "poke-ball";
+  return `<img class="binder-avatar" src="${binderIconSrc(icon)}" width="46" height="46" alt="">`;
+}
+function shelfBinderRow(b, i) {
+  const { filled, capacity, percent } = shelfBinderStats(b);
+  return `<button type="button" class="cm-shelf-binder" ${shelfBinderCover(b)} data-shelf="${i}">
+    ${shelfBinderIcon(b)}
+    <span class="cm-shelf-text"><b>${esc(b.name)}</b><small>${filled} / ${capacity} cartes · ${b.pageCount} ${b.pageCount > 1 ? "pages" : "page"}</small><span class="binder-fill" role="img" aria-label="Rempli à ${percent} %"><i style="width:${percent}%"></i></span></span>
+    <span class="cm-shelf-arrow" aria-hidden="true">${COMMU_ICONS.chevron}</span>
+  </button>`;
+}
+function shelfWishRow(list, i) {
+  const fan = list.cards
+    .map((id) => byCard.get(id))
+    .filter((c) => c?.image && !c.imageUnavailable)
+    .slice(0, 3);
+  const total = list.cards.length;
+  return `<button class="wish-list-card" type="button" data-shelf="${i}">
+    <span class="wish-fan count-${fan.length || 3}" aria-hidden="true">${fan.length ? fan.map((c) => `<img src="${esc(c.image)}/low.webp" alt="" loading="lazy" referrerpolicy="no-referrer" data-on-error="remove">`).join("") : '<i class="wish-blank"></i><i class="wish-blank"></i><i class="wish-blank"><svg class="nav-icon" viewBox="0 0 24 24"><use href="#nav-icon-heart"></use></svg></i>'}</span>
+    <span class="wish-info"><strong>${esc(list.name)}</strong><small>${total} carte${total > 1 ? "s" : ""}</small></span>
+    <span class="arrow" aria-hidden="true">›</span></button>`;
 }
 
-function bindPlayerLists(panel, mine) {
-  panel
+// Une carte (ou une case vide) d'un classeur ou d'une liste ouverte.
+function shelfCard(id, reserved) {
+  const c = id && byCard.get(id);
+  if (!c) return '<span class="cm-shelf-slot" aria-hidden="true"></span>';
+  const src = avatarSource(c);
+  return `<button type="button" class="cm-card${reserved ? " reserved" : ""}" data-card="${esc(c.id)}" aria-label="${esc(c.name)}, ${esc(c.setName || "")}${reserved ? ", à trouver" : ""}">${src ? `<img src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-on-error="remove">` : `<span>${esc(c.name)}</span>`}</button>`;
+}
+function bindShelfCards(root) {
+  root
     .querySelectorAll("[data-card]")
     .forEach((b) => (b.onclick = () => cardDetail(b.dataset.card)));
-  if (mine)
-    panel.querySelectorAll("[data-binder]").forEach(
-      (b) =>
-        (b.onclick = () => {
-          Espace.set("collection");
-          openBinder(b.dataset.binder);
-        }),
+}
+
+// Un classeur ouvert : sa couverture en bannière, puis ses pages une à une.
+function drawShelfBinder(panel, b, page, back) {
+  const { filled, capacity } = shelfBinderStats(b);
+  const last = b.pageCount - 1;
+  page = Math.max(0, Math.min(last, page));
+  const slots = Array.from(
+    { length: b.pageSize },
+    (_, j) => b.slots[page * b.pageSize + j] || null,
+  );
+  panel.innerHTML = `<div class="cm-shelf-open">
+    <div class="cm-shelf-head">
+      <button type="button" class="cm-round" data-shelf-back aria-label="Retour aux classeurs">${COMMU_ICONS.back}</button>
+      <div class="cm-shelf-binder banner" ${shelfBinderCover(b)}>${shelfBinderIcon(b)}<span class="cm-shelf-text"><b>${esc(b.name)}</b><small>${filled} / ${capacity} cartes</small></span></div>
+    </div>
+    <div class="cm-shelf-page cols-${b.pageSize === 12 ? 4 : 3}" ${shelfBinderCover(b)}>${slots
+      .map((s) => shelfCard(s?.cardId, s?.reserved))
+      .join("")}</div>
+    ${
+      last > 0
+        ? `<div class="cm-shelf-pages"><button type="button" class="cm-round" data-shelf-page="-1" aria-label="Page précédente"${page === 0 ? " disabled" : ""}>${COMMU_ICONS.back}</button><span>Page ${page + 1} / ${b.pageCount}</span><button type="button" class="cm-round next" data-shelf-page="1" aria-label="Page suivante"${page === last ? " disabled" : ""}>${COMMU_ICONS.chevron}</button></div>`
+        : ""
+    }
+  </div>`;
+  panel.querySelector("[data-shelf-back]").onclick = back;
+  panel
+    .querySelectorAll("[data-shelf-page]")
+    .forEach(
+      (button) =>
+        (button.onclick = () =>
+          drawShelfBinder(
+            panel,
+            b,
+            page + Number(button.dataset.shelfPage),
+            back,
+          )),
     );
+  bindShelfCards(panel);
+}
+
+// Une liste de souhaits ouverte : ses cartes en grille.
+function drawShelfWish(panel, list, back) {
+  const total = list.cards.length;
+  panel.innerHTML = `<div class="cm-shelf-open">
+    <div class="cm-shelf-head">
+      <button type="button" class="cm-round" data-shelf-back aria-label="Retour aux listes de souhaits">${COMMU_ICONS.back}</button>
+      <div class="cm-shelf-title"><b>${esc(list.name)}</b><small>${total} carte${total > 1 ? "s" : ""}</small></div>
+    </div>
+    ${
+      total
+        ? `<div class="cm-card-grid">${list.cards
+            .map((id) => (byCard.has(id) ? shelfCard(id) : ""))
+            .join("")}</div>`
+        : '<p class="cm-empty">Cette liste est vide.</p>'
+    }
+  </div>`;
+  panel.querySelector("[data-shelf-back]").onclick = back;
+  bindShelfCards(panel);
 }
 
 // ---------- Vitrine : un présentoir, les cartes défilent en boucle ----------

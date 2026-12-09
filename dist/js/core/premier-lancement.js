@@ -1,8 +1,8 @@
 /**
  * Premier lancement (maquette validée) : juste après la création du compte,
  * avant l'écran à deux portes. Une étape par écran, toutes obligatoires sauf
- * « Des dresseurs à suivre » : photo de profil, bio, Pokémon préféré, décor du
- * profil, joueurs à suivre, règles. Le pseudo est déjà choisi à l'inscription.
+ * « Des dresseurs à suivre » : photo de profil, bio, décor du profil, joueurs
+ * à suivre, règles. Le pseudo est déjà choisi à l'inscription.
  * Le profil est enregistré d'un coup à la fin (/api/players/settings), puis
  * les abonnements (/api/players/follow). Tant qu'il n'est pas fini, il revient
  * à la prochaine ouverture (marque dans les préférences de l'appareil).
@@ -90,14 +90,6 @@ const PremierLancement = {
         draw: () => this.drawBio(),
       },
       {
-        kicker: "TES GOÛTS",
-        title: "Ton Pokémon préféré",
-        sub: "Il s’affichera sur ton profil.",
-        ok: d.pokemon.trim().length > 0,
-        hint: "Choisis ton Pokémon préféré.",
-        draw: () => this.drawPokemon(),
-      },
-      {
         kicker: "TON ESPACE",
         title: "Le décor de ton profil",
         sub: "C’est le fond que verront les autres en ouvrant ton profil.",
@@ -133,7 +125,6 @@ const PremierLancement = {
     this.data = {
       avatar: mine?.avatarCardId || PlayerProfile.data?.avatarCardId || null,
       bio: mine?.bio || "",
-      pokemon: mine?.favoritePokemon || "",
       banner: null,
       follows: new Set(),
       rules: false,
@@ -167,10 +158,10 @@ const PremierLancement = {
     const last = this.step === steps.length - 1;
     const label = last
       ? "Valider mon profil"
-      : this.step === 4 && !this.data.follows.size
+      : this.step === 3 && !this.data.follows.size
         ? "Passer"
         : "Suivant";
-    root.dataset.decor = this.step >= 3 ? this.data.banner || "" : "";
+    root.dataset.decor = this.step >= 2 ? this.data.banner || "" : "";
     root.innerHTML = `
       <div class="pl-tete">
         <button type="button" class="pl-retour" aria-label="Étape précédente" ${this.step ? "" : "hidden"}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -201,7 +192,7 @@ const PremierLancement = {
     const current = this.steps()[this.step];
     const button = this.root.querySelector(".pl-suivant");
     button.setAttribute("aria-disabled", String(!current.ok));
-    if (this.step === 4)
+    if (this.step === 3)
       button.textContent = this.data.follows.size ? "Suivant" : "Passer";
     if (current.ok) this.error("");
   },
@@ -297,38 +288,6 @@ const PremierLancement = {
     };
   },
 
-  drawPokemon() {
-    const box = this.contenu();
-    const listed = PREMIER_LANCEMENT_POKEMON.includes(this.data.pokemon);
-    box.innerHTML = `
-      <div class="pl-pokemons">${PREMIER_LANCEMENT_POKEMON.map((name) => {
-        const src = avatarSource(this.pokemonCard(name));
-        return `<button type="button" data-pokemon="${esc(name)}" aria-pressed="${this.data.pokemon === name}"><span class="pl-rond">${src ? `<img src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ""}</span>${esc(name)}</button>`;
-      }).join("")}</div>
-      <label class="pl-recherche"><span class="pl-cache">Un autre Pokémon</span><input type="text" maxlength="30" placeholder="Un autre ? Écris son nom" value="${listed ? "" : esc(this.data.pokemon)}" autocomplete="off"></label>`;
-    const input = box.querySelector("input");
-    const buttons = box.querySelectorAll("[data-pokemon]");
-    const mark = () => {
-      for (const b of buttons)
-        b.setAttribute(
-          "aria-pressed",
-          String(b.dataset.pokemon === this.data.pokemon),
-        );
-    };
-    for (const b of buttons)
-      b.onclick = () => {
-        this.data.pokemon = b.dataset.pokemon;
-        input.value = "";
-        mark();
-        this.refresh();
-      };
-    input.oninput = () => {
-      this.data.pokemon = input.value.trim().slice(0, 30);
-      mark();
-      this.refresh();
-    };
-  },
-
   drawDecors() {
     const box = this.contenu();
     box.innerHTML = `<div class="pl-decors">${Object.entries(
@@ -367,7 +326,7 @@ const PremierLancement = {
       } catch {
         this.players = [];
       }
-      if (this.step !== 4 || this.contenu() !== box) return;
+      if (this.step !== 3 || this.contenu() !== box) return;
     }
     if (!this.players.length) {
       box.innerHTML = `<p class="pl-vide">Personne à te proposer pour l’instant.</p>`;
@@ -377,10 +336,9 @@ const PremierLancement = {
       .slice(0, 8)
       .map((p) => {
         const on = this.data.follows.has(p.id);
-        const why = p.favoritePokemon ? `Aime aussi ${p.favoritePokemon}` : "";
         return `<div class="pl-joueur">
           ${profileAvatar(p.displayName, p.avatarCardId, "small")}
-          <span class="pl-joueur-nom"><b>${esc(p.displayName)}</b><small>@${esc(p.handle)}${why ? ` · ${esc(why)}` : ""}</small></span>
+          <span class="pl-joueur-nom"><b>${esc(p.displayName)}</b><small>@${esc(p.handle)}</small></span>
           <button type="button" data-suivre="${esc(p.id)}" aria-pressed="${on}">${on ? "Suivi ✓" : "Suivre"}</button>
         </div>`;
       })
@@ -424,7 +382,7 @@ const PremierLancement = {
       const saved = await Players.act("settings", {
         visibility: mine.visibility || "players",
         bio: this.data.bio.trim(),
-        favoritePokemon: this.data.pokemon.trim(),
+        favoritePokemon: mine.favoritePokemon || "",
         banner: this.data.banner,
         grailCardId: mine.grailCardId || null,
         showcaseCards: mine.showcaseCards || [],
