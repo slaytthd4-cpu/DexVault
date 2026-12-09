@@ -1,7 +1,7 @@
 /* ---------- Derniers écrans de la collection (maquette) ----------
    Galerie, Séries, Mes doubles, Statistiques, page d'un classeur, scanner
-   et Ajout multiple : tuiles de verre sur le décor, rien de posé sur les
-   cartes, des boutons simples.
+   et Ajout multiple : tuiles de verre sur le décor, des boutons simples.
+   Galerie : ♡ − ＋, numéro et ×N posés sur l'image (card-gallery.css).
    Chargée après fenetres.css, avant cartes.css (qui reste la dernière). */
 
 /* ---------- Galerie : une tuile de verre par carte ---------- */
@@ -22,20 +22,6 @@ html[data-moment][data-theme] .art-tiles .cardtile.selected-card {
 html[data-moment] :is(#cardgrid, .cardgrid) .tile-visual .cardart {
   box-shadow: 0 8px 16px -8px rgb(0 0 0 / 60%);
 }
-/* ×N en coin, comme la maquette. */
-html[data-moment] :is(#cardgrid, .cardgrid) .tile-visual > .tile-count {
-  position: absolute;
-  top: 6px;
-  right: 6px;
-  padding: 2px 8px;
-  border: 1.5px solid #fff;
-  border-radius: 999px;
-  background: #13204a;
-  color: #fff;
-  font-size: 12px;
-  font-weight: 900;
-  pointer-events: none;
-}
 /* Sélection (Ajout multiple) : un rond ＋ / ✓ en coin de l'image. */
 html[data-moment][data-theme] :is(#cardgrid, .cardgrid) .tile-pick {
   position: absolute;
@@ -52,7 +38,7 @@ html[data-moment][data-theme]
   .tile-pick {
   background: #22a559;
 }
-/* Nom, numéro (Poké Ball si rangée) et cote sous l'image. */
+/* Nom et cote sous l’image. */
 html[data-moment] :is(#cardgrid, .cardgrid) .tile-visual + .card-caption {
   padding: 7px 2px 0;
   text-shadow: var(--ds-text-shadow);
@@ -65,76 +51,11 @@ html[data-moment] .art-tiles .tile-visual + .card-caption .cardname {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-html[data-moment][data-theme] .art-tiles .card-number {
-  display: inline-flex;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: #fff;
-  align-items: center;
-  gap: 5px;
-  font-size: 12px;
-  font-weight: 800;
-  opacity: 0.9;
-}
-.compact-tiles .card-number {
-  display: none;
-}
-html[data-moment] :is(#cardgrid, .cardgrid) .card-number .tile-ball {
-  position: static;
-  width: 15px;
-  height: 15px;
-  background: none;
-}
-html[data-moment] :is(#cardgrid, .cardgrid) .card-number .tile-ball svg {
-  width: 15px;
-  height: 15px;
-}
 html[data-moment] .art-tiles .cardtile .tile-price:not([hidden]) {
   margin-top: 1px;
   font-size: 12px;
 }
-/* Barre du bas de la tuile : ♡ à gauche, − ＋ à droite. */
-.tile-controls {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  margin-top: 8px;
-}
-html[data-moment][data-theme]
-  :is(#cardgrid, .cardgrid)
-  .tile-controls
-  .tile-round,
-html[data-moment][data-theme]
-  :is(#cardgrid, .cardgrid)
-  .tile-controls
-  .tile-heart.tile-round {
-  position: static;
-  width: 36px;
-  height: 36px;
-  border: 1.5px solid var(--ds-glass-border);
-  background: rgb(255 255 255 / 14%);
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-  box-shadow: none;
-  font-size: 18px;
-}
-html[data-moment][data-theme]
-  :is(#cardgrid, .cardgrid)
-  .tile-controls
-  .tile-heart[aria-pressed="true"] {
-  border-color: transparent;
-  background: rgb(213 24 33 / 62%);
-  color: #fff;
-}
-html[data-moment] :is(#cardgrid, .cardgrid) .tile-controls .tile-qty-buttons {
-  position: static;
-  display: flex;
-  gap: 6px;
-}
-.compact-tiles :is(.tile-controls, .tile-visual > .tile-count, .tile-pick) {
+.compact-tiles .tile-pick {
   display: none !important;
 }
 
