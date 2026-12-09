@@ -721,14 +721,17 @@ INSERT INTO conv SELECT ${q(c.handle)}, id FROM n;`,
   WHERE conversation_id = ${convId} AND user_id = ${testId};`,
       );
   }
-  // Léa a mis ❤️ au message du compte.
+  // Léa a mis ❤️ au premier message du compte (aussi quand la conversation existait
+  // déjà, avant les réactions).
   const lea = fauxId("lea_dresseuse");
   lines.push(
     as(lea),
     `INSERT INTO myvault.message_reactions(message_id, user_id, emoji)
   SELECT m.id, ${lea}, '❤️' FROM myvault.messages m
-  WHERE m.conversation_id = (SELECT id FROM conv WHERE handle = 'lea_dresseuse')
+  WHERE m.conversation_id = (SELECT x.id FROM myvault.conversations x
+    WHERE x.user_a = least(${lea}, ${testId}) AND x.user_b = greatest(${lea}, ${testId}))
     AND m.sender_id = ${testId}
+  ORDER BY m.created_at LIMIT 1
   ON CONFLICT DO NOTHING;`,
   );
   for (const [handle, quand] of DEMO_EN_LIGNE)
