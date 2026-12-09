@@ -91,8 +91,9 @@ function chooseWishList(card) {
   const error = form.querySelector('[role="alert"]');
   const fresh = form.elements.new;
   const name = form.elements.newName;
-  const chosen = () =>
-    [...form.querySelectorAll('input[name="list"]:checked:not(:disabled)')];
+  const chosen = () => [
+    ...form.querySelectorAll('input[name="list"]:checked:not(:disabled)'),
+  ];
   const sync = () => {
     name.hidden = !fresh.checked;
     submit.disabled = !chosen().length && !fresh.checked;
