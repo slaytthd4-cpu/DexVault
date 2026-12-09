@@ -3,6 +3,7 @@ const { HttpError } = require("../security.cjs");
 const community = require("../community.cjs");
 const moderation = require("../moderation.cjs");
 const { postsRoutes } = require("./posts-routes.cjs");
+const { marketRoutes } = require("./market-routes.cjs");
 const { explorerRoutes } = require("./explorer-routes.cjs");
 const { notificationsRoutes } = require("./notifications-routes.cjs");
 
@@ -13,6 +14,7 @@ const { notificationsRoutes } = require("./notifications-routes.cjs");
 function communityRoutes(db, auth, session, push = null, options = {}) {
   const router = Router();
   router.use("/posts", postsRoutes(db, auth, session, options));
+  router.use("/market", marketRoutes(db, auth, session, options));
   router.use("/explore", explorerRoutes(db, auth, session, options));
   router.use("/notifications", notificationsRoutes(db, auth, session, options));
   router.get("/feed", session.requireAccount, async (req, res) => {

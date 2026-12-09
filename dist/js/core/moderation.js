@@ -15,6 +15,7 @@ const MODERATION_KINDS = {
   post: "Publication",
   reply: "Commentaire",
   profile: "Profil",
+  listing: "Annonce du Marché",
 };
 
 const Moderation = {

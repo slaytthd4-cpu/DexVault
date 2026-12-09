@@ -1,0 +1,798 @@
+/* ---------- Marché de l'Espace Commu (core/market.js) ----------
+   Suit la maquette validée :
+   - recherche en pilule, pastilles de verre (point de couleur du site, la
+     choisie en blanc) ;
+   - annonces en tuiles de verre, 2 par ligne sur téléphone, plus sur
+     ordinateur : photo ou carte, site en haut à gauche, prix, carte, état,
+     vendeur, Contacter (rouge) / ⚙︎ Gérer, ↗ vers le site ;
+   - fiche d'une annonce en volet ; bouton rond (étiquette + ＋) en bas à
+     droite pour la fenêtre « Nouvelle annonce » (mise en page de
+     publier.css).
+   Chargée après commu.css et publier.css. */
+
+:root {
+  --mk-dexvault: #1463e6;
+  --mk-ebay: #e0a800;
+  --mk-vinted: #2aa9a0;
+  --mk-cardmarket: #7d5bb0;
+  --mk-mine: #ffe08a;
+}
+[data-site] {
+  --mk-site: #fff;
+}
+[data-site="dexvault"] {
+  --mk-site: var(--mk-dexvault);
+}
+[data-site="ebay"] {
+  --mk-site: var(--mk-ebay);
+}
+[data-site="vinted"] {
+  --mk-site: var(--mk-vinted);
+}
+[data-site="cardmarket"] {
+  --mk-site: var(--mk-cardmarket);
+}
+[data-site="mine"] {
+  --mk-site: var(--mk-mine);
+}
+
+.mk-page {
+  padding-bottom: 96px;
+}
+
+/* Pastilles des sites : une rangée qui défile sur téléphone. */
+.mk-chips {
+  display: flex;
+  gap: 8px;
+  margin: 0 -14px;
+  padding: 0 14px 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.mk-chips::-webkit-scrollbar {
+  display: none;
+}
+html[data-moment][data-theme] .mk-chips > button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  margin: 0;
+  padding: 8px 14px;
+  border: 1.5px solid var(--ds-glass-border);
+  border-radius: 999px;
+  background: var(--ds-glass-sheen), var(--ds-glass-tint);
+  -webkit-backdrop-filter: var(--ds-glass-blur);
+  backdrop-filter: var(--ds-glass-blur);
+  box-shadow: var(--ds-glass-shadow);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 900;
+  text-shadow: var(--ds-text-shadow);
+  white-space: nowrap;
+}
+html[data-moment][data-theme] .mk-chips > button[aria-pressed="true"] {
+  border-color: #fff;
+  background: #fff;
+  color: var(--cm-ink);
+  text-shadow: none;
+}
+:is(.mk-chips, .mk-sites, .mk-site, .mk-detail-head small) i {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid #fff;
+  border-radius: 50%;
+  background: var(--mk-site);
+}
+.mk-summary {
+  font-size: 14px;
+  font-weight: 900;
+  text-align: center;
+}
+.mk-summary[hidden] {
+  display: none;
+}
+
+/* Grille des annonces. */
+.mk-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+  gap: 10px;
+}
+html[data-moment] .mk-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 8px;
+  border: 1.5px solid var(--ds-glass-border);
+  border-radius: 22px;
+  background: var(--ds-glass-sheen), var(--ds-glass-tint);
+  -webkit-backdrop-filter: var(--ds-glass-blur);
+  backdrop-filter: var(--ds-glass-blur);
+  box-shadow: var(--ds-glass-shadow);
+  color: #fff;
+}
+.mk-skeleton {
+  aspect-ratio: 63 / 118;
+  opacity: 0.6;
+}
+html[data-moment][data-theme] .mk-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 63 / 72;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 14px;
+  background: rgb(255 255 255 / 14%);
+  box-shadow: none;
+}
+.mk-art img.mk-card {
+  width: 58%;
+  box-shadow: 0 10px 18px -8px rgb(0 0 0 / 60%);
+}
+.mk-art img.mk-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.mk-site {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--cm-ink);
+  font-size: 11px;
+  font-weight: 900;
+}
+.mk-site i {
+  width: 8px;
+  height: 8px;
+  border: 0;
+}
+.mk-sold {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgb(8 20 40 / 55%);
+}
+.mk-sold b,
+.mk-sold-pill {
+  padding: 6px 14px;
+  border: 2px solid #fff;
+  border-radius: 999px;
+  background: #157c53;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 900;
+}
+.mk-sold b {
+  transform: rotate(-8deg);
+}
+.mk-wish {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: var(--cm-red);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 900;
+}
+html[data-moment][data-theme] :is(.mk-info, .mk-seller) {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: #fff;
+  text-align: left;
+  text-shadow: var(--ds-text-shadow);
+}
+.mk-info > * {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mk-price {
+  font-size: 19px;
+  font-weight: 900;
+}
+.mk-name {
+  font-size: 14px;
+  font-weight: 900;
+}
+.mk-info small {
+  min-height: 1.3em;
+  font-size: 11px;
+  font-weight: 700;
+  opacity: 0.92;
+}
+html[data-moment][data-theme] .mk-seller {
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 800;
+}
+.mk-seller span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mk-seller .account-avatar {
+  width: 22px;
+  height: 22px;
+  border: 1.5px solid #fff;
+  font-size: 11px;
+}
+.mk-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: auto;
+}
+html[data-moment][data-theme] .mk-act {
+  flex: 1;
+  min-height: 38px;
+  margin: 0;
+  padding: 8px 4px;
+  border: 0;
+  border-radius: 14px;
+  box-shadow: none;
+  font-size: 13px;
+  font-weight: 900;
+}
+html[data-moment][data-theme] .mk-contact {
+  background: var(--cm-red);
+  color: #fff;
+}
+html[data-moment][data-theme] .mk-manage {
+  border: 1.5px solid rgb(255 255 255 / 70%);
+  background: rgb(255 255 255 / 22%);
+  color: #fff;
+}
+html[data-moment][data-theme] .mk-link {
+  flex: none;
+  width: 38px;
+  background: #fff;
+  color: var(--cm-ink);
+  font-size: 14px;
+}
+
+/* Bouton rond « Publier une annonce ». */
+html[data-moment][data-theme] .mk-fab {
+  position: fixed;
+  right: max(18px, env(safe-area-inset-right));
+  bottom: calc(var(--dock-top, 0px) + 16px);
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  margin: 0;
+  padding: 0;
+  border: 1.5px solid var(--ds-glass-border);
+  border-radius: 50%;
+  background: var(--ds-glass-sheen), var(--ds-glass-tint);
+  -webkit-backdrop-filter: var(--ds-glass-blur);
+  backdrop-filter: var(--ds-glass-blur);
+  box-shadow: 0 14px 30px -10px rgb(0 0 0 / 60%);
+  color: #fff;
+}
+.mk-fab svg {
+  width: 28px;
+  height: 28px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.mk-fab > span {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: var(--cm-red);
+}
+.mk-fab > span svg {
+  width: 12px;
+  height: 12px;
+  stroke-width: 4;
+}
+.mk-fab:active {
+  transform: scale(0.94);
+}
+@media (min-width: 651px) {
+  html[data-moment][data-theme] .mk-fab {
+    right: 32px;
+    bottom: 32px;
+  }
+  .mk-chips {
+    flex-wrap: wrap;
+    margin: 0;
+    padding: 0;
+  }
+}
+
+/* ---------- Fiche d'une annonce (volet) ---------- */
+.mk-detail {
+  max-height: calc(100dvh - 48px);
+}
+.mk-detail-body {
+  display: grid;
+  gap: 12px;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.mk-photos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.mk-photos figure {
+  position: relative;
+  margin: 0;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 18px;
+  background: rgb(255 255 255 / 14%);
+}
+.mk-photos img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.mk-photos figcaption {
+  position: absolute;
+  bottom: 8px;
+  left: 8px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 45%);
+  font-size: 11px;
+  font-weight: 900;
+}
+.mk-nophoto {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px;
+  border-radius: 18px;
+  background: rgb(255 255 255 / 14%);
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.4;
+}
+.mk-nophoto img {
+  flex: none;
+  width: 58px;
+}
+/* Annonce DexVault sans photo : la carte du catalogue, au centre. */
+.mk-nophoto:not(:has(span)) {
+  justify-content: center;
+}
+.mk-nophoto:not(:has(span)) img {
+  width: 110px;
+}
+.mk-detail-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.mk-detail-head > div {
+  display: grid;
+  flex: 1;
+  gap: 4px;
+  min-width: 0;
+}
+html[data-moment] #modalbody .mk-detail h2 {
+  margin: 0;
+  font-size: 19px;
+  line-height: 1.2;
+  text-align: left;
+}
+.mk-detail-head small {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 800;
+}
+.mk-detail-head small i {
+  width: 8px;
+  height: 8px;
+  border: 0;
+}
+.mk-detail-head > b {
+  flex: none;
+  font-size: 24px;
+  font-weight: 900;
+}
+.mk-sold-pill {
+  justify-self: start;
+  padding: 5px 12px;
+  font-size: 12px;
+}
+.mk-rows {
+  display: grid;
+  margin: 0;
+  padding: 4px 14px;
+  border-radius: 18px;
+  background: rgb(255 255 255 / 12%);
+}
+.mk-rows > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--cm-line);
+  font-size: 14px;
+}
+.mk-rows > div:last-child {
+  border-bottom: 0;
+}
+.mk-rows dt {
+  font-weight: 800;
+  opacity: 0.9;
+}
+.mk-rows dd {
+  margin: 0;
+  font-weight: 900;
+  text-align: right;
+}
+.mk-desc {
+  margin: 0;
+  padding: 0 4px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.45;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+html[data-moment][data-theme] .mk-seller-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 18px;
+  background: rgb(255 255 255 / 12%);
+  box-shadow: none;
+  color: #fff;
+  font-size: 15px;
+  text-align: left;
+}
+.mk-seller-row b {
+  flex: 1;
+  font-weight: 900;
+}
+.mk-seller-row .account-avatar {
+  width: 36px;
+  height: 36px;
+  border: 2px solid #fff;
+}
+.mk-error {
+  margin: 0;
+  color: #ffb4b4;
+  font-weight: 900;
+  text-align: center;
+}
+.mk-error:empty {
+  display: none;
+}
+.mk-detail-actions {
+  display: flex;
+  gap: 8px;
+}
+html[data-moment][data-theme] .mk-big {
+  flex: 1;
+  min-height: 50px;
+  margin: 0;
+  padding: 12px;
+  border: 0;
+  border-radius: 18px;
+  box-shadow: none;
+  font-size: 15px;
+  font-weight: 900;
+}
+html[data-moment][data-theme] .mk-big.red {
+  background: var(--cm-red);
+  color: #fff;
+}
+html[data-moment][data-theme] .mk-big.white {
+  background: #fff;
+  color: var(--cm-ink);
+}
+
+/* Nouveau prix. */
+.mk-price-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 20px;
+}
+html[data-moment][data-theme] .mk-price-field input {
+  flex: 1;
+  min-width: 0;
+  min-height: 50px;
+  border-radius: 16px;
+  font-size: 17px;
+  font-weight: 900;
+}
+
+/* ---------- Fenêtre « Nouvelle annonce » ---------- */
+.mk-compose [hidden] {
+  display: none !important;
+}
+.mk-compose .mk-modes {
+  flex: none;
+}
+.mk-label {
+  color: #fff;
+  font-size: 15px;
+  font-weight: 900;
+  text-shadow: var(--ds-text-shadow);
+}
+.mk-label small,
+.mk-label-small {
+  font-size: 12px;
+  font-weight: 800;
+  opacity: 0.85;
+}
+html[data-moment] .mk-field {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  color: #fff;
+}
+html[data-moment][data-theme]
+  .mk-compose
+  :is(.mk-field input, .mk-link-row input, .mk-price-input input, textarea) {
+  width: 100%;
+  min-height: 46px;
+  margin: 0;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 14px;
+  background: rgb(255 255 255 / 85%);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+  color: var(--cm-ink);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  text-shadow: none;
+}
+html[data-moment][data-theme] .mk-compose textarea {
+  min-height: 84px;
+  font-weight: 700;
+}
+html[data-theme] .mk-compose :is(input, textarea)::placeholder {
+  color: rgb(19 32 74 / 55%);
+}
+.mk-link-row {
+  display: flex;
+  gap: 8px;
+}
+html[data-moment][data-theme] .mk-paste {
+  flex: none;
+  min-height: 46px;
+  margin: 0;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: none;
+  color: var(--cm-ink);
+  font-size: 13px;
+  font-weight: 900;
+}
+.mk-sites {
+  display: flex;
+  gap: 8px;
+}
+.mk-sites span {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 8px 0;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 18%);
+  font-size: 13px;
+  font-weight: 900;
+}
+.mk-sites span.on {
+  background: #fff;
+  color: var(--cm-ink);
+}
+html[data-moment][data-theme] .mk-find {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0 14px;
+  border-radius: 14px;
+  background: rgb(255 255 255 / 85%);
+  color: var(--cm-ink);
+}
+.mk-find svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 2.4;
+}
+html[data-moment][data-theme] .mk-compose .mk-find input[type="search"] {
+  flex: 1;
+  min-width: 0;
+  min-height: 46px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+  color: var(--cm-ink);
+  font-size: 15px;
+  font-weight: 800;
+}
+.mk-chosen {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px;
+  border-radius: 16px;
+  background: rgb(255 255 255 / 16%);
+}
+.mk-chosen .pc-art {
+  flex: none;
+  width: 52px;
+}
+.mk-chosen-text {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+.mk-chosen-text b {
+  font-size: 15px;
+  font-weight: 900;
+}
+.mk-chosen-text small {
+  font-size: 12px;
+  font-weight: 800;
+  opacity: 0.85;
+}
+.mk-slots {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+html[data-moment][data-theme] .mk-slot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 120px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 2px dashed rgb(255 255 255 / 85%);
+  border-radius: 14px;
+  background: transparent;
+  box-shadow: none;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 900;
+  text-shadow: var(--ds-text-shadow);
+}
+html[data-moment][data-theme] .mk-slot.on {
+  border: 2px solid #fff;
+}
+.mk-slot svg {
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+.mk-slot img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.mk-slot.on span {
+  position: absolute;
+  bottom: 6px;
+  left: 6px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 45%);
+  font-size: 11px;
+}
+.mk-price-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.mk-price-input {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 140px;
+  font-size: 18px;
+}
+html[data-moment][data-theme] .mk-price-input input {
+  text-align: right;
+}
+.mk-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+html[data-moment][data-theme] .mk-choices button {
+  flex: 1 1 28%;
+  min-height: 42px;
+  margin: 0;
+  padding: 8px 4px;
+  border: 0;
+  border-radius: 14px;
+  background: rgb(255 255 255 / 18%);
+  box-shadow: none;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 900;
+}
+html[data-moment][data-theme] .mk-choices button[aria-pressed="true"] {
+  background: #fff;
+  color: var(--cm-ink);
+}
+.mk-dex-extra {
+  display: grid;
+  gap: 10px;
+}
+.mk-dex-extra .cm-switch {
+  min-height: 44px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mk-fab:active {
+    transform: none;
+  }
+}

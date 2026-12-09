@@ -15,8 +15,9 @@ verre (`dist/css/commu.css`, outils communs dans `dist/js/core/commu.js`).
   autre joueur, Demandes, Abonnés, Modération) ; loupe sur le Fil (Explorer) ;
   ☰ Paramètres sur son propre profil.
 - Fil : pastilles « Pour toi / Authentification de cartes / Échanges » (plus de
-  sous-onglets Abonnements/Amis ni de Quêtes). Authentification, Échanges et
-  Marché sont des pages « Bientôt » tant que le serveur ne les gère pas.
+  sous-onglets Abonnements/Amis ni de Quêtes). Authentification et Échanges
+  sont des pages « Bientôt » tant que le serveur ne les gère pas.
+- Marché : voir la section « Marché » plus bas.
 - Publications façon Instagram : ♡ 💬 ➤, « N j'aime », « Voir les N
   commentaires » ; ⋯ ouvre un volet (Retirer / Suivre, Signaler, Bloquer).
 - Messages : recherche + crayon « Nouveau message », pastilles Tous / Non lus,
@@ -31,6 +32,50 @@ verre (`dist/css/commu.css`, outils communs dans `dist/js/core/commu.js`).
 - « Amis » n'apparaît plus : on parle d'abonnés. Côté serveur, « Vous vous
   suivez » correspond encore aux amitiés acceptées (`are_friends`) ; le passage
   aux abonnements réciproques demandera une migration de la base.
+
+## Marché (décembre 2026)
+
+Construit d'après la maquette et les choix du propriétaire (6 décembre 2026).
+Fichiers : `dist/js/core/market.js`, `dist/css/marche.css`,
+`server/market.cjs`, `server/http/market-routes.cjs`, migration
+`026_marche.sql`, tests `scripts/test-market.cjs`.
+
+- **Pas de paiement sur DexVault** : chaque annonce a un bouton
+  **Contacter**, qui ouvre la conversation avec le vendeur (carte jointe et
+  premier message déjà écrit, modifiables).
+- **Deux sortes d'annonces** (fenêtre « Nouvelle annonce », bouton rond
+  étiquette + ＋ en bas à droite du Marché) :
+  - **🔗 Partager un lien** : adresse d'une annonce **eBay, Vinted ou
+    Cardmarket** (https, sites vérifiés aussi par la base), plus le nom de
+    l'annonce, la carte du catalogue, le prix et l'état, obligatoires. Pas de
+    photo : la fiche dit « Les photos sont sur l'annonce … » et propose
+    « Voir sur … ↗ ».
+  - **📷 Annonce DexVault** : la carte, une photo du **recto** et une du
+    **verso** (obligatoires, nettoyées comme les photos des publications),
+    le prix, l'état, la remise (Envoi, Main propre, Les deux) et « Échange
+    possible aussi ».
+  - États en anglais : Mint, Near Mint (par défaut), Good, Played, Poor.
+    Description facultative (500 caractères). Pas de lien, d'e-mail ni de
+    numéro de téléphone dans le nom ni la description.
+  - Champ manquant : message rouge dans la fenêtre ; annonce publiée :
+    pop-up « Ton annonce est en ligne dans le Marché ! ».
+- **Page Marché** : recherche « Chercher une carte à acheter… » (nom de
+  l'annonce ou de la carte, sans tenir compte des accents), pastilles Tout ·
+  DexVault · eBay · Vinted · Cardmarket · Mes annonces, tuiles de verre
+  (photo du recto ou image de la carte, site, prix, carte, état, vendeur,
+  « ♡ Tes souhaits » si la carte est dans mes souhaits). Toucher une annonce
+  ouvre sa **fiche** (photos, détails, description, vendeur, Contacter, Voir
+  sur … ↗, ⋯ Signaler).
+- **Mes annonces** : « N en vente · N vendues », ⚙︎ Gérer → Marquer comme
+  vendue / Remettre en vente, Modifier le prix, Retirer l'annonce. Une
+  annonce vendue ne se voit plus que de son vendeur.
+- **Règles** : 60 annonces en vente au plus par joueur, 20 nouvelles par
+  heure ; prix de 0,01 € à 100 000 €. Visibilité, blocages, suspensions et
+  liste des comptes d'essai comme les publications. Signalement (motifs de la
+  messagerie, « Bloquer aussi ») vers la page Modération, avec les photos ;
+  un modérateur peut masquer l'annonce. Tout part avec le compte.
+- Site d'essai : l'action « faux-joueurs » ajoute six annonces fictives
+  (leurs liens mènent à une recherche sur le site, pas à une vraie annonce).
 
 ## Ce qui existe déjà (à conserver)
 

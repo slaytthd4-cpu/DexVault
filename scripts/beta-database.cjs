@@ -226,6 +226,66 @@ const POSTS = [
   ],
 ];
 
+// Annonces du Marché (migration 026). Les annonces DexVault des faux joueurs
+// n'ont pas de photo : la fiche montre l'image de la carte du catalogue.
+// Les liens mènent à une recherche sur le site, pas à une vraie annonce.
+const ANNONCES = [
+  {
+    handle: "lea_dresseuse",
+    card: ["sv03.5-199", "Dracaufeu-ex"],
+    title: "Dracaufeu-ex 199/165 illustration spéciale",
+    price: 8900,
+    condition: "near_mint",
+    delivery: "deux",
+    trade: true,
+    description: "Sortie du booster et mise direct en sleeve + toploader.",
+  },
+  {
+    handle: "tom_echanges",
+    card: ["sv08.5-051", "Lucario-ex"],
+    url: "https://www.ebay.fr/sch/i.html?_nkw=lucario+ex+051",
+    title: "Lucario-ex 051/131 – enchère",
+    price: 1250,
+    condition: "near_mint",
+    description: "Enchère qui se termine dans 2 jours. Envoi suivi.",
+  },
+  {
+    handle: "jade_holo",
+    card: ["sv03.5-205", "Mew-ex"],
+    url: "https://www.vinted.fr/catalog?search_text=mew%20ex%20205",
+    title: "Mew-ex 205/165 Gold",
+    price: 4500,
+    condition: "near_mint",
+  },
+  {
+    handle: "noah_collec",
+    card: ["sv08.5-156", "Nymphali-ex"],
+    url: "https://www.cardmarket.com/fr/Pokemon/Products/Search?searchString=Nymphali-ex",
+    title: "Nymphali-ex 156/131 – FR",
+    price: 12000,
+    condition: "mint",
+    description: "Carte française, jamais jouée.",
+  },
+  {
+    handle: "noah_collec",
+    card: ["sv03.5-025", "Pikachu"],
+    title: "Pikachu 025/165",
+    price: 600,
+    condition: "good",
+    delivery: "main",
+    trade: false,
+    description: "Petite marque blanche au dos.",
+  },
+  {
+    handle: "kev_cartes_pascheres",
+    card: ["sv04.5-029", "Gardevoir-ex"],
+    url: "https://www.vinted.fr/catalog?search_text=gardevoir%20ex",
+    title: "Gardevoir-ex 029/91",
+    price: 300,
+    condition: "played",
+  },
+];
+
 const q = (text) => "'" + String(text).replaceAll("'", "''") + "'";
 
 function fauxJoueurs() {
@@ -283,6 +343,18 @@ INSERT INTO faux SELECT ${q(handle)}, id FROM u;`,
   SELECT id, 'text', ${q(body)}, '{}', ARRAY[${tags.map(q).join(", ")}]::text[], '{}', now() - interval '${(i + 1) * 3} hours'
   FROM faux WHERE handle = ${q(handle)}
     AND NOT EXISTS (SELECT 1 FROM myvault.posts p WHERE p.author_id = faux.id AND p.body = ${q(body)});`,
+    );
+  });
+  ANNONCES.forEach((a, i) => {
+    const source = a.url
+      ? ["ebay", "vinted", "cardmarket"].find((site) => a.url.includes(site))
+      : "dexvault";
+    lines.push(
+      as(a.handle),
+      `INSERT INTO myvault.listings(seller_id, source, url, title, card_id, card_name, price_cents, condition, delivery, trade, description, created_at)
+  SELECT id, ${q(source)}, ${a.url ? q(a.url) : "NULL"}, ${q(a.title)}, ${q(a.card[0])}, ${q(a.card[1])}, ${a.price}, ${q(a.condition)}, ${a.delivery ? q(a.delivery) : "NULL"}, ${a.trade ? "true" : "false"}, ${q(a.description || "")}, now() - interval '${(i + 1) * 5} hours'
+  FROM faux WHERE handle = ${q(a.handle)}
+    AND NOT EXISTS (SELECT 1 FROM myvault.listings l WHERE l.seller_id = faux.id AND l.title = ${q(a.title)});`,
     );
   });
   lines.push("SELECT set_config('myvault.user_id', '', true);", "COMMIT;", "");

@@ -478,6 +478,7 @@ function openPostReport({ kind, id, name }, refresh) {
     post: "une publication",
     reply: "une réponse",
     profile: "un profil",
+    listing: "une annonce",
   }[kind];
   modal(`<form class="auth-panel privacy-form chat-report-form" data-post-report-form>
     <h2>Signaler ${label}</h2>
