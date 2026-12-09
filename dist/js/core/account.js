@@ -213,7 +213,13 @@ const Account = {
             : "") +
           `<a class="cv-ligne" href="/confidentialite" target="_blank" rel="noopener"><span class="cv-ico" aria-hidden="true">📄</span><span class="cv-txt">Politique de confidentialité</span><span class="cv-val"></span><i aria-hidden="true">›</i></a>`,
       )}
-      ${section("Aide", this.row("tutorial-replay", "🧭", "Revoir la visite guidée"))}
+      ${section(
+        "Aide",
+        this.row("tuto-collection", "🧭", "Revoir le tuto Ma collection") +
+          (newNavigation()
+            ? this.row("tuto-commu", "💬", "Revoir le tuto Espace Commu")
+            : ""),
+      )}
       ${section(
         "Mon compte",
         (this.moderator
@@ -282,10 +288,15 @@ const Account = {
     $("#privacy-edit").onclick = () => openPrivacySettings(back);
     if ($("#messages-setting"))
       $("#messages-setting").onclick = () => openMessageSettings();
-    $("#tutorial-replay").onclick = () => {
+    $("#tuto-collection").onclick = () => {
       closeModal();
-      Tutorial.start();
+      Tutorial.start("collection");
     };
+    if ($("#tuto-commu"))
+      $("#tuto-commu").onclick = () => {
+        closeModal();
+        Tutorial.start("commu");
+      };
     if ($("#moderation-open"))
       $("#moderation-open").onclick = () => {
         closeModal();

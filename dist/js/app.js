@@ -24,7 +24,8 @@ Account.init()
         }
         Friends.watch();
         const welcome = () => {
-          // Nouveau compte : visite guidée des rubriques (le pseudo est déjà choisi).
+          // Nouveau compte : tuto de bienvenue de l'espace ouvert (le pseudo
+          // est déjà choisi). Les autres le voient aussi à leur premier passage.
           if (Tutorial.pending) Tutorial.startAfterIntro();
           // Laisse l'animation d'ouverture se terminer avant de proposer.
           else window.setTimeout(() => askForHandle().catch(() => {}), 2500);
