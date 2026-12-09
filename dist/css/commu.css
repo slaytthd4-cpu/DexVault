@@ -2228,3 +2228,288 @@ html[data-moment] .chat-who small.chat-seen {
     display: none;
   }
 }
+
+/* ---------- Intérieur d'une conversation (maquette) ---------- */
+html[data-moment] .chat-page {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+html[data-moment] .chat-page .chat-messages {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  list-style: none;
+}
+html[data-moment] .chat-page .chat-bubble {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: min(80%, 460px);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  cursor: default;
+}
+html[data-moment] .chat-page .chat-bubble.mine {
+  align-self: flex-end;
+  align-items: flex-end;
+  background: none;
+}
+html[data-moment] .chat-page .chat-bubble.theirs {
+  align-self: flex-start;
+  align-items: flex-start;
+  border: 0;
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.chat-body {
+  position: relative;
+  display: grid;
+  gap: 6px;
+  max-width: 100%;
+  padding: 10px 14px;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.chat-bubble.mine .chat-body {
+  border-radius: 22px 22px 6px 22px;
+  background: #fff;
+  color: var(--cm-ink);
+}
+.chat-bubble.theirs .chat-body {
+  border: 1.5px solid var(--ds-glass-border);
+  border-radius: 22px 22px 22px 6px;
+  background: var(--ds-glass-tint);
+  -webkit-backdrop-filter: var(--ds-glass-blur);
+  backdrop-filter: var(--ds-glass-blur);
+  color: #fff;
+  text-shadow: var(--ds-text-shadow);
+}
+html[data-moment] .chat-page .chat-body p {
+  margin: 0;
+  white-space: pre-wrap;
+}
+.chat-bubble.mine .chat-card {
+  border-color: rgb(19 32 74 / 18%);
+  background: rgb(19 32 74 / 6%);
+  color: var(--cm-ink);
+}
+.chat-bubble.has-react {
+  margin-bottom: 12px;
+}
+.chat-react {
+  position: absolute;
+  bottom: -14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 4px 10px -4px rgb(0 0 0 / 50%);
+  font-size: 15px;
+  line-height: 1.4;
+  text-shadow: none;
+}
+.chat-react small {
+  color: var(--cm-ink);
+  font-size: 11px;
+  font-weight: 900;
+}
+.chat-bubble.mine .chat-react {
+  left: 10px;
+}
+.chat-bubble.theirs .chat-react {
+  right: 10px;
+}
+.chat-time {
+  display: none;
+  padding: 0 6px;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  text-shadow: var(--ds-text-shadow);
+}
+.chat-bubble.show-time .chat-time {
+  display: block;
+}
+.chat-bubble.has-react.show-time .chat-time {
+  margin-top: 12px;
+}
+/* Réactions (appui long) : la rangée blanche de la maquette. */
+.chat-picker {
+  display: flex;
+  gap: 2px;
+  padding: 6px 8px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 10px 24px -10px rgb(0 0 0 / 60%);
+  animation: chat-pop 0.18s ease-out;
+}
+html[data-moment] .chat-picker button {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  font-size: 24px;
+  line-height: 1;
+}
+html[data-moment] .chat-picker button[aria-pressed="true"] {
+  background: rgb(19 32 74 / 12%);
+}
+html[data-moment] .chat-picker .chat-picker-report {
+  color: var(--cm-red);
+  font-size: 19px;
+  font-weight: 900;
+}
+@keyframes chat-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chat-picker {
+    animation: none;
+  }
+}
+html[data-moment] .chat-page .chat-day {
+  align-self: center;
+  margin: 6px 0;
+}
+.chat-day span {
+  display: block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgb(8 20 40 / 45%);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 900;
+}
+.chat-seen-mark {
+  align-self: flex-end;
+  padding-right: 6px;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  text-shadow: var(--ds-text-shadow);
+}
+
+/* Zone de saisie : pilule de verre, ＋ carte, 😊, flèche rouge. */
+html[data-moment] .chat-page .chat-composer {
+  position: sticky;
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+html[data-moment] .chat-page .chat-input-row {
+  align-items: center;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 30px;
+}
+html[data-moment] .chat-page .chat-input-row textarea {
+  min-height: 40px;
+  padding: 9px 4px;
+  font-size: 16px;
+  font-weight: 700;
+  text-shadow: var(--ds-text-shadow);
+}
+.chat-input-row textarea::placeholder {
+  color: rgb(255 255 255 / 75%);
+}
+html[data-moment] .chat-page .chat-input-row textarea:focus,
+html[data-moment] .chat-page .chat-input-row textarea:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+html[data-moment] .chat-page .chat-input-row:focus-within {
+  box-shadow:
+    0 0 0 2px rgb(255 255 255 / 55%),
+    var(--ds-glass-shadow, 0 10px 30px rgb(0 0 0 / 18%));
+}
+html[data-moment] .chat-page .chat-tool {
+  width: 40px;
+  height: 40px;
+  background: rgb(255 255 255 / 22%);
+  color: #fff;
+  font-size: 20px;
+}
+.chat-tool svg,
+.chat-send svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+html[data-moment] .chat-page .chat-send {
+  width: 44px;
+  height: 44px;
+  box-shadow: 0 8px 16px -8px rgb(0 0 0 / 60%);
+}
+html[data-moment] .chat-emojis {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 10px;
+  border: 1.5px solid var(--ds-glass-border);
+  border-radius: 999px;
+  background: var(--ds-glass-sheen), var(--ds-glass-tint);
+  -webkit-backdrop-filter: var(--ds-glass-blur);
+  backdrop-filter: var(--ds-glass-blur);
+}
+html[data-moment] .chat-emojis[hidden] {
+  display: none;
+}
+html[data-moment] .chat-emojis button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 22px;
+}
+/* Téléphone : collée au bas de l'écran, juste au-dessus du clavier. */
+@media (max-width: 650px) {
+  html[data-moment] .chat-page .chat-composer {
+    position: fixed;
+    right: max(12px, env(safe-area-inset-right));
+    bottom: calc(14px + env(safe-area-inset-bottom) + var(--chat-kb, 0px));
+    left: max(12px, env(safe-area-inset-left));
+    z-index: 5;
+  }
+  html[data-moment] .chat-page:has(.chat-composer) {
+    padding-bottom: 92px;
+  }
+  html[data-moment] .chat-page:has(.chat-attach) {
+    padding-bottom: 170px;
+  }
+  html[data-moment] .chat-page:has(.chat-emojis:not([hidden])) {
+    padding-bottom: 150px;
+  }
+}

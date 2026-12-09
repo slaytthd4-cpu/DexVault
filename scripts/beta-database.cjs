@@ -721,6 +721,16 @@ INSERT INTO conv SELECT ${q(c.handle)}, id FROM n;`,
   WHERE conversation_id = ${convId} AND user_id = ${testId};`,
       );
   }
+  // Léa a mis ❤️ au message du compte.
+  const lea = fauxId("lea_dresseuse");
+  lines.push(
+    as(lea),
+    `INSERT INTO myvault.message_reactions(message_id, user_id, emoji)
+  SELECT m.id, ${lea}, '❤️' FROM myvault.messages m
+  WHERE m.conversation_id = (SELECT id FROM conv WHERE handle = 'lea_dresseuse')
+    AND m.sender_id = ${testId}
+  ON CONFLICT DO NOTHING;`,
+  );
   for (const [handle, quand] of DEMO_EN_LIGNE)
     lines.push(
       as(fauxId(handle)),

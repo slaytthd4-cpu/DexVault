@@ -65,6 +65,7 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
       "018_posts.sql",
       "024_abonnes_vitrine.sql",
       "027_messages_en_ligne.sql",
+      "028_reactions_messages.sql",
     ])
       await db.exec(read(file));
     await db.exec("RESET ROLE");
@@ -327,6 +328,71 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
       ),
       [chloe.id],
       "SQL : chacun ne lit que sa propre présence",
+    );
+    // Réactions et « Vu » (migration 028).
+    const bobMessage = (await thread(alice, ab)).data.messages.find(
+      (m) => !m.mine,
+    );
+    check(
+      (await alice.call("messages/react", { id: bobMessage.id, emoji: "❤️" }))
+        .status,
+      200,
+      "Alice réagit ❤️",
+    );
+    check(
+      (await alice.call("messages/react", { id: bobMessage.id, emoji: "🔥" }))
+        .data.emoji,
+      "🔥",
+      "Une seule réaction par joueur : elle est remplacée",
+    );
+    check(
+      (await thread(bob, ab)).data.reactions[bobMessage.id],
+      [{ emoji: "🔥", mine: false }],
+      "Bob voit la réaction d'Alice",
+    );
+    check(
+      (await thread(alice, ab)).data.reactions[bobMessage.id],
+      [{ emoji: "🔥", mine: true }],
+      "Alice voit sa réaction",
+    );
+    check(
+      (await alice.call("messages/react", { id: bobMessage.id, emoji: "💩" }))
+        .status,
+      400,
+      "Emoji hors de la liste refusé",
+    );
+    check(
+      (await chloe.call("messages/react", { id: bobMessage.id, emoji: "❤️" }))
+        .status,
+      403,
+      "Pas de réaction hors de sa conversation",
+    );
+    await sqlRefused(
+      chloe,
+      "INSERT INTO myvault.message_reactions(message_id,user_id,emoji) VALUES ($1,$2,'❤️')",
+      [bobMessage.id, chloe.id],
+      "SQL : réaction hors de sa conversation refusée",
+    );
+    check(
+      (await asPlayer(chloe, "SELECT * FROM myvault.message_reactions")).rows
+        .length,
+      0,
+      "SQL : réactions des autres conversations invisibles",
+    );
+    await alice.call("messages/react", { id: bobMessage.id, emoji: null });
+    check((await thread(bob, ab)).data.reactions, {}, "Réaction retirée");
+    await bob.call("messages/read", { id: ab });
+    const seenBy = (await thread(alice, ab)).data;
+    const aliceLast = seenBy.messages.filter((m) => m.mine).pop();
+    check(
+      new Date(seenBy.seenAt) >= new Date(aliceLast.at),
+      true,
+      "« Vu » : Alice sait que Bob a lu",
+    );
+    check(
+      (await thread(chloe, ab)).status,
+      404,
+      "Pas de « Vu » ni de réactions pour une conversation d'autrui",
     );
     await sqlRefused(
       chloe,
@@ -752,6 +818,16 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
       ],
       [[], null],
       "Blocage : plus de « En ligne » ni de « Vu »",
+    );
+    check(
+      (
+        await bob.call("messages/react", {
+          id: (await thread(bob, ab)).data.messages[0].id,
+          emoji: "👍",
+        })
+      ).status,
+      403,
+      "Blocage : plus de réaction",
     );
     check((await bob.list()).friends.length, 0, "Blocage : amitié retirée");
     check(

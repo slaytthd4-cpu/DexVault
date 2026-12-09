@@ -520,33 +520,136 @@ function messageCard(cardId) {
   return `<button type="button" class="chat-card" data-card="${esc(card.id)}" aria-label="Voir la carte ${esc(card.name)}">${src ? `<img src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-on-error="remove">` : ""}<span><b>${esc(card.name)}</b><small>${esc(card.setName || "")}</small></span></button>`;
 }
 
-function messageBubbles(list) {
+// Bulles (maquette) : les siennes blanches à droite, celles de l'autre en
+// verre à gauche ; la date en pastille ; un appui montre l'heure, un appui
+// long ouvre les réactions ; « Vu » sous son dernier message lu.
+const MESSAGE_REACTIONS = ["❤️", "😂", "😮", "😢", "🔥", "👍"];
+const MESSAGE_EMOJIS = ["😀", "😂", "😍", "🔥", "👍", "🙏", "😮", "⚡"];
+
+function messageReactions(list = []) {
+  if (!list.length) return "";
+  const emojis = [...new Set(list.map((r) => r.emoji))].join("");
+  const label = list.map((r) => (r.mine ? "Toi : " : "") + r.emoji).join(", ");
+  return `<span class="chat-react" aria-label="Réactions : ${esc(label)}">${emojis}${list.length > 1 && emojis.length < 3 ? "<small>2</small>" : ""}</span>`;
+}
+
+function messageBubbles(list, cur = Messages.current) {
   let day = "";
-  return list
-    .map((m) => {
-      const thisDay = new Date(m.at).toDateString();
-      const separator =
-        thisDay !== day
-          ? `<li class="chat-day" aria-hidden="true"><span>${esc(messageDay(m.at))}</span></li>`
-          : "";
-      day = thisDay;
-      return `${separator}<li class="chat-bubble ${m.mine ? "mine" : "theirs"}" data-message="${esc(m.id)}">
-        ${m.text ? `<p>${esc(m.text)}</p>` : ""}
-        ${m.cardId ? messageCard(m.cardId) : ""}
-        <span class="chat-meta"><time datetime="${esc(m.at)}">${esc(messageTime(m.at))}</time>${m.mine ? "" : `<button type="button" class="chat-report" data-report="${esc(m.id)}">Signaler</button>`}</span>
+  const reactions = cur?.reactions || {};
+  const last = list[list.length - 1];
+  const seen =
+    last?.mine &&
+    cur?.seenAt &&
+    new Date(cur.seenAt).getTime() >= new Date(last.at).getTime();
+  return (
+    list
+      .map((m) => {
+        const thisDay = new Date(m.at).toDateString();
+        const separator =
+          thisDay !== day
+            ? `<li class="chat-day" aria-hidden="true"><span>${esc(messageDay(m.at))}</span></li>`
+            : "";
+        day = thisDay;
+        const react = reactions[m.id] || [];
+        return `${separator}<li class="chat-bubble ${m.mine ? "mine" : "theirs"}${react.length ? " has-react" : ""}" data-message="${esc(m.id)}">
+        <div class="chat-body">
+          ${m.text ? `<p>${esc(m.text)}</p>` : ""}
+          ${m.cardId ? messageCard(m.cardId) : ""}
+          ${messageReactions(react)}
+        </div>
+        <time class="chat-time" datetime="${esc(m.at)}">${esc(messageTime(m.at))}</time>
       </li>`;
-    })
-    .join("");
+      })
+      .join("") + (seen ? '<li class="chat-seen-mark">Vu</li>' : "")
+  );
+}
+
+// Choix d'une réaction au-dessus de la bulle (appui long).
+function openReactionPicker(li) {
+  closeReactionPicker();
+  const cur = Messages.current;
+  const canReact = !!cur?.conversation?.canSend;
+  const theirs = li.classList.contains("theirs");
+  if (!canReact && !theirs) return;
+  const id = li.dataset.message;
+  const mine = (cur.reactions?.[id] || []).find((r) => r.mine)?.emoji;
+  const picker = document.createElement("div");
+  picker.className = "chat-picker";
+  picker.setAttribute("role", "group");
+  picker.setAttribute("aria-label", "Réagir");
+  picker.innerHTML =
+    (canReact
+      ? MESSAGE_REACTIONS.map(
+          (e) =>
+            `<button type="button" data-react="${e}" aria-pressed="${e === mine}" aria-label="Réagir ${e}">${e}</button>`,
+        ).join("")
+      : "") +
+    (theirs
+      ? `<button type="button" class="chat-picker-report" data-report="${esc(id)}" aria-label="Signaler ce message" title="Signaler">⚑</button>`
+      : "");
+  li.prepend(picker);
+  li.classList.add("picking");
+  navigator.vibrate?.(8);
+  picker.querySelectorAll("[data-react]").forEach(
+    (b) =>
+      (b.onclick = (event) => {
+        event.stopPropagation();
+        reactToMessage(id, b.dataset.react === mine ? null : b.dataset.react);
+      }),
+  );
+  const report = picker.querySelector("[data-report]");
+  if (report)
+    report.onclick = (event) => {
+      event.stopPropagation();
+      closeReactionPicker();
+      reportMessage(id);
+    };
+  setTimeout(
+    () => document.addEventListener("pointerdown", outsidePicker, true),
+    0,
+  );
+}
+function outsidePicker(event) {
+  if (event.target.closest(".chat-picker")) return;
+  closeReactionPicker();
+}
+function closeReactionPicker() {
+  document.removeEventListener("pointerdown", outsidePicker, true);
+  for (const p of document.querySelectorAll(".chat-picker")) {
+    p.parentElement?.classList.remove("picking");
+    p.remove();
+  }
+}
+
+async function reactToMessage(id, emoji) {
+  const cur = Messages.current;
+  closeReactionPicker();
+  const before = cur.reactions?.[id] || [];
+  const others = before.filter((r) => !r.mine);
+  cur.reactions = {
+    ...cur.reactions,
+    [id]: emoji ? [...others, { emoji, mine: true }] : others,
+  };
+  drawConversation();
+  try {
+    await Messages.act("react", { id, emoji });
+  } catch (e) {
+    cur.reactions = { ...cur.reactions, [id]: before };
+    drawConversation();
+    toast(e.message, "warning");
+  }
 }
 
 function chatComposer(cur) {
   const attached = Messages.attach ? byCard.get(Messages.attach) : null;
   return `<form class="chat-composer" id="chat-form" novalidate>
     ${attached ? `<div class="chat-attach">${messageCard(attached.id)}<button type="button" class="chat-attach-remove" id="chat-attach-remove" aria-label="Retirer la carte">✕</button></div>` : ""}
+    <div class="chat-emojis" id="chat-emojis" hidden>${MESSAGE_EMOJIS.map((e) => `<button type="button" data-emoji="${e}" aria-label="${e}">${e}</button>`).join("")}</div>
     <div class="chat-input-row">
-      <button type="button" class="chat-tool" id="chat-card" aria-label="Joindre une carte" title="Joindre une carte"><span aria-hidden="true">🃏</span></button>
-      <textarea id="chat-text" rows="1" maxlength="${MESSAGE_MAX}" placeholder="Ton message…" aria-label="Ton message" enterkeyhint="send">${esc(Messages.drafts.get(cur.id || cur.player?.id) || "")}</textarea>
-      <button type="submit" class="chat-send" id="chat-send" aria-label="Envoyer"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 20.5 21 12 3 3.5l2.7 7.3L14 12l-8.3 1.2z" fill="currentColor"/></svg></button>
+      <button type="button" class="chat-tool chat-plus" id="chat-card" aria-label="Joindre une carte" title="Joindre une carte"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+      <textarea id="chat-text" rows="1" maxlength="${MESSAGE_MAX}" placeholder="Écris un message…" aria-label="Ton message" enterkeyhint="send">${esc(Messages.drafts.get(cur.id || cur.player?.id) || "")}</textarea>
+      <button type="button" class="chat-tool chat-emoji" id="chat-emoji" aria-label="Emojis" aria-expanded="false"><span aria-hidden="true">😊</span></button>
+      <button type="submit" class="chat-send" id="chat-send" aria-label="Envoyer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
     </div>
     <p class="auth-error" id="chat-error" role="alert"></p>
   </form>`;
@@ -562,6 +665,8 @@ async function loadConversation() {
     cur.player = result.conversation.player;
     cur.messages = result.messages;
     cur.more = result.more;
+    cur.reactions = result.reactions || {};
+    cur.seenAt = result.seenAt || null;
     cur.failed = false;
     markConversationRead(cur);
   } catch (e) {
@@ -579,6 +684,21 @@ function markConversationRead(cur) {
     .catch(() => {});
   const listed = Messages.data?.conversations.find((x) => x.id === cur.id);
   if (listed) listed.unread = 0;
+}
+
+// Clavier du téléphone : la zone de saisie reste juste au-dessus
+// (--chat-kb, la hauteur cachée par le clavier).
+if (window.visualViewport) {
+  const keyboard = () => {
+    const v = window.visualViewport;
+    const hidden = Math.max(0, window.innerHeight - v.height - v.offsetTop);
+    document.documentElement.style.setProperty(
+      "--chat-kb",
+      Math.round(hidden) + "px",
+    );
+  };
+  window.visualViewport.addEventListener("resize", keyboard);
+  window.visualViewport.addEventListener("scroll", keyboard);
 }
 
 // Nouveaux messages pendant que la conversation est ouverte (toutes les
@@ -605,11 +725,20 @@ function watchConversation() {
       const changed =
         result.conversation.status !== cur.conversation?.status ||
         result.conversation.canSend !== cur.conversation?.canSend;
+      // Réactions et « Vu » : redessinés sans faire défiler.
+      const details =
+        JSON.stringify(result.reactions || {}) !==
+          JSON.stringify(cur.reactions || {}) ||
+        (result.seenAt || null) !== (cur.seenAt || null);
       cur.conversation = result.conversation;
-      if (!fresh.length && !changed) return;
+      cur.reactions = result.reactions || {};
+      cur.seenAt = result.seenAt || null;
+      if (!fresh.length && !changed && !details) return;
+      if (!fresh.length && !changed && document.querySelector(".chat-picker"))
+        return;
       cur.messages.push(...fresh);
       markConversationRead(cur);
-      drawConversation(true);
+      drawConversation(fresh.length > 0 || changed);
     } catch {
       /* Nouvel essai au prochain tour. */
     }
@@ -708,16 +837,39 @@ function bindConversation(cur) {
   main
     .querySelectorAll("[data-card]")
     .forEach((b) => (b.onclick = () => cardDetail(b.dataset.card)));
-  main.querySelectorAll(".chat-bubble.theirs").forEach(
-    (li) =>
-      (li.onclick = (event) => {
-        if (event.target.closest("button")) return;
-        li.classList.toggle("show-actions");
-      }),
-  );
-  main
-    .querySelectorAll("[data-report]")
-    .forEach((b) => (b.onclick = () => reportMessage(b.dataset.report)));
+  // Un appui : l'heure. Un appui long (ou clic droit) : les réactions.
+  main.querySelectorAll(".chat-bubble").forEach((li) => {
+    let timer = 0,
+      x = 0,
+      y = 0,
+      long = false;
+    const body = li.querySelector(".chat-body");
+    body.addEventListener("pointerdown", (event) => {
+      long = false;
+      x = event.clientX;
+      y = event.clientY;
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        long = true;
+        openReactionPicker(li);
+      }, 450);
+    });
+    body.addEventListener("pointermove", (event) => {
+      if (Math.abs(event.clientX - x) + Math.abs(event.clientY - y) > 10)
+        clearTimeout(timer);
+    });
+    for (const type of ["pointerup", "pointerleave", "pointercancel"])
+      body.addEventListener(type, () => clearTimeout(timer));
+    body.addEventListener("contextmenu", (event) => {
+      event.preventDefault();
+      clearTimeout(timer);
+      if (!long) openReactionPicker(li);
+    });
+    body.addEventListener("click", (event) => {
+      if (long || event.target.closest("button")) return;
+      li.classList.toggle("show-time");
+    });
+  });
   if ($("#chat-more")) $("#chat-more").onclick = () => conversationOptions();
   if ($("#chat-older"))
     $("#chat-older").onclick = async (event) => {
@@ -787,6 +939,24 @@ function bindConversation(cur) {
     }
   };
   $("#chat-card").onclick = () => pickMessageCard();
+  const emojis = $("#chat-emojis");
+  $("#chat-emoji").onclick = () => {
+    emojis.hidden = !emojis.hidden;
+    $("#chat-emoji").setAttribute("aria-expanded", String(!emojis.hidden));
+  };
+  emojis.querySelectorAll("[data-emoji]").forEach(
+    (b) =>
+      (b.onclick = () => {
+        const at = text.selectionStart ?? text.value.length;
+        text.value =
+          text.value.slice(0, at) + b.dataset.emoji + text.value.slice(at);
+        const next = at + b.dataset.emoji.length;
+        text.focus({ preventScroll: true });
+        text.setSelectionRange(next, next);
+        Messages.drafts.set(cur.id || cur.player?.id, text.value);
+        grow();
+      }),
+  );
   if ($("#chat-attach-remove"))
     $("#chat-attach-remove").onclick = () => {
       Messages.attach = null;
@@ -824,6 +994,8 @@ function bindConversation(cur) {
         ).catch(() => null);
         if (fresh) {
           cur.conversation = fresh.conversation;
+          cur.reactions = fresh.reactions || {};
+          cur.seenAt = fresh.seenAt || null;
           const known = new Set(cur.messages.map((m) => m.id));
           cur.messages.push(...fresh.messages.filter((m) => !known.has(m.id)));
         }

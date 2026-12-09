@@ -29,6 +29,7 @@ function messagesRoutes(db, auth, session, push = null, options = {}) {
     start: [(db, me, body) => messages.start(db, me, body, allowed), 30],
     send: [messages.send, 300],
     read: [messages.markRead, 1200],
+    react: [messages.react, 600],
     accept: [messages.accept, 120],
     remove: [messages.remove, 120],
     block: [messages.block, 60],
