@@ -60,6 +60,12 @@ const REPORT_CONTENT = {
   ],
   reply: ["réponse signalée", "une réponse", "de la réponse", "Réponse"],
   profile: ["profil signalé", "un profil", "du profil", "Profil"],
+  listing: [
+    "annonce signalée",
+    "une annonce du Marché",
+    "de l’annonce",
+    "Annonce",
+  ],
   message: ["message signalé", "un message", "du message", "Message"],
 };
 function reportMessage(report = {}, origin = "") {
