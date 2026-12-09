@@ -7,7 +7,10 @@
  * centre (icônes maison, pas d'emoji). Page en deux onglets (Ma collection,
  * Secrets) ; toucher un badge ouvre sa fiche avec les 4 niveaux.
  * Un badge gagné pendant un ajout s'annonce par une petite fenêtre en verre
- * en haut de l'écran, qui disparaît seule (même chose pour tous les niveaux).
+ * en haut de l'écran, qui disparaît seule (bronze et argent). Les grands
+ * badges (or, diamant, secrets) ont droit à une vraie fête plein écran
+ * (demande d'Evan, 09/12/2026) : médaille qui arrive en tournant, onde de
+ * choc, rayons, confettis, tuile en verre.
  * Pas de vitrine de badges sous le pseudo (choix d'Evan, 07/12/2026).
  */
 const BADGE_TIERS = [
@@ -508,9 +511,15 @@ const Badges = {
   },
 };
 
-// Petite fenêtre en verre en haut de l'écran, pour tous les badges.
+// Grand badge : niveau or ou diamant, ou badge secret.
+const isBigBadge = (entry) =>
+  entry.kind === "secret" || (entry.kind === "family" && entry.tier >= 2);
+
+// Petite fenêtre en verre en haut de l'écran (bronze, argent) ; fête plein
+// écran pour les grands badges.
 function showBadgeUnlock(entry, count) {
-  document.querySelector(".badge-unlock")?.remove();
+  document.querySelector(".badge-unlock, .badge-party")?.remove();
+  if (isBigBadge(entry)) return showBadgeParty(entry, count);
   navigator.vibrate?.([30, 50, 30]);
   const host =
     [...document.querySelectorAll("dialog[open]")].pop() || document.body;
@@ -530,4 +539,90 @@ function showBadgeUnlock(entry, count) {
   host.append(box);
   setTimeout(() => box.classList.add("leaving"), 3000);
   setTimeout(() => box.remove(), 3400);
+}
+
+// Fête d'un grand badge. Tout est animé en CSS (transform et opacity
+// seulement, fluide sur téléphone) ; les confettis partent du centre de la
+// médaille dans des directions tirées au hasard.
+function showBadgeParty(entry, count) {
+  const kind = medalKind(entry);
+  navigator.vibrate?.([40, 60, 40, 60, 90]);
+  const host =
+    [...document.querySelectorAll("dialog[open]")].pop() || document.body;
+  const label =
+    entry.kind === "secret"
+      ? "Badge secret"
+      : "Niveau " + BADGE_TIERS[entry.tier].label;
+  const detail =
+    entry.kind === "secret"
+      ? entry.secret.hint
+      : `${badgeNumber(entry.family, entry.family.steps[entry.tier])} ${badgeUnit(entry.family, entry.family.steps[entry.tier])}`;
+  const confetti = Array.from({ length: 34 }, (_, i) => {
+    // Gerbe vers le haut et les côtés, puis chute.
+    const angle = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 1.7;
+    const reach = 110 + Math.random() * 150;
+    const x = Math.round(Math.cos(angle) * reach);
+    const y = Math.round(Math.sin(angle) * reach);
+    const turn = Math.round((Math.random() - 0.5) * 1080);
+    const delay = Math.round(Math.random() * 120);
+    return `<i style="--x:${x}px;--y:${y}px;--r:${turn}deg;--d:${delay}ms" class="c${i % 4}"></i>`;
+  }).join("");
+  const layer = document.createElement("div");
+  layer.className = "badge-party " + kind;
+  layer.setAttribute("role", "dialog");
+  layer.setAttribute("aria-modal", "true");
+  layer.setAttribute("aria-labelledby", "badge-party-name");
+  layer.innerHTML = `<div class="badge-party-stage" aria-hidden="true">
+      <span class="badge-party-rays"></span>
+      <span class="badge-party-glow"></span>
+      <span class="badge-party-wave"></span><span class="badge-party-wave late"></span>
+      <span class="badge-party-medal">${badgeMedal(entry, "party")}<span class="badge-party-shine"></span></span>
+      <span class="badge-party-sparks">${"<i></i>".repeat(8)}</span>
+      <span class="badge-party-confetti">${confetti}</span>
+    </div>
+    <div class="glass badge-party-card">
+      <span class="badge-party-tier"></span>
+      <h2 id="badge-party-name"></h2>
+      <p></p>
+      <div class="badge-party-actions">
+        <button type="button" class="primary" data-go>Voir mes badges</button>
+        <button type="button" class="badge-party-later" data-close>Continuer</button>
+      </div>
+    </div>`;
+  layer.querySelector(".badge-party-tier").textContent = label;
+  layer.querySelector("h2").textContent = entry.name;
+  layer.querySelector("p").textContent =
+    detail +
+    (count > 1 ? ` · et ${count - 1} autre${count > 2 ? "s" : ""}` : "");
+  const shownAt = Date.now();
+  const close = () => {
+    if (layer.classList.contains("leaving")) return;
+    document.removeEventListener("keydown", onKey);
+    layer.classList.add("leaving");
+    setTimeout(() => layer.remove(), 320);
+  };
+  const onKey = (event) => {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      close();
+    }
+  };
+  document.addEventListener("keydown", onKey);
+  layer.querySelector("[data-close]").onclick = close;
+  layer.querySelector("[data-go]").onclick = () => {
+    close();
+    closeModal?.();
+    go("Badges");
+  };
+  // Toucher le fond ferme, sauf juste après l'arrivée (doigt encore posé).
+  layer.onclick = (event) =>
+    !event.target.closest(".badge-party-card") &&
+    Date.now() - shownAt > 900 &&
+    close();
+  // Les confettis ne servent plus une fois tombés.
+  layer
+    .querySelector(".badge-party-confetti")
+    .addEventListener("animationend", (event) => event.target.remove());
+  host.append(layer);
+  layer.querySelector("[data-go]").focus({ preventScroll: true });
 }

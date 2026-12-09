@@ -929,6 +929,43 @@ html[data-theme="clair"] .medal {
 html[data-theme="clair"] .medal.small {
   filter: drop-shadow(0 2px 4px #13204a28);
 }
+html[data-theme="clair"] .badge-party {
+  color: #141d34;
+}
+html[data-theme="clair"] .badge-party::before {
+  background: radial-gradient(
+    circle at 50% 38%,
+    #ebeef5cc,
+    #f9fafcf2 70%
+  );
+}
+html[data-theme="clair"] .badge-party-rays {
+  background: repeating-conic-gradient(
+    from 0deg,
+    #7e8eb400 0deg 7deg,
+    color-mix(in srgb, var(--party) 34%, transparent) 9deg 13deg,
+    #7e8eb400 15deg 22.5deg
+  );
+  -webkit-mask: radial-gradient(circle, #ffffff 12%, transparent 62%);
+  mask: radial-gradient(circle, #ffffff 12%, transparent 62%);
+}
+html[data-theme="clair"] .medal.party {
+  filter: drop-shadow(0 14px 26px #13204a2e)
+    drop-shadow(0 0 22px color-mix(in srgb, var(--party) 55%, transparent));
+}
+html[data-theme="clair"] .badge-party.secret .badge-party-tier {
+  color: #141d34;
+}
+html[data-theme="clair"] .badge-party-card h2 {
+  color: #141d34;
+}
+html[data-theme="clair"] .badge-party-card p {
+  color: #141d34d1;
+}
+html[data-theme="clair"] .badge-party-later {
+  background: #7e8eb41f;
+  color: #141d34;
+}
 /* valeur.css */
 html[data-theme="clair"] .value-hero {
   border: 1px solid #7e8eb440;

@@ -7,6 +7,7 @@
   --badge-silver: #dfe7f2;
   --badge-gold: #ffcf3d;
   --badge-diamond: #7fd6ff;
+  --badge-secret: #c39bff;
   --badge-progress: #ffcf3d;
 }
 
@@ -358,4 +359,450 @@
   color: var(--muted);
   font-size: 20px;
   font-style: normal;
+}
+
+/* ---------- Fête d'un grand badge (or, diamant, secret) ----------
+   Plein écran : voile, rayons qui tournent, médaille qui arrive en
+   tournant, onde de choc, étincelles, confettis, puis la tuile en verre.
+   Seulement transform et opacity : tout reste sur la carte graphique. */
+.badge-party {
+  --party: var(--badge-gold);
+  --party-deep: #f0b623;
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--ds-space-4);
+  padding: calc(env(safe-area-inset-top) + var(--ds-space-4)) var(--ds-space-4)
+    calc(env(safe-area-inset-bottom) + var(--ds-space-4));
+  overflow: hidden;
+  color: #fff;
+  contain: strict;
+  isolation: isolate;
+}
+.badge-party.diamond {
+  --party: var(--badge-diamond);
+  --party-deep: #3a8fd6;
+}
+.badge-party.secret {
+  --party: var(--badge-secret);
+  --party-deep: #7b4dff;
+}
+/* Voile : bleu nuit, plus clair autour de la médaille. */
+.badge-party::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(
+    circle at 50% 38%,
+    rgb(16 28 60 / 80%),
+    rgb(3 7 18 / 95%) 70%
+  );
+  content: "";
+  animation: party-fade 0.35s ease-out both;
+}
+.badge-party.leaving {
+  animation: party-out 0.3s ease-in forwards;
+}
+
+.badge-party-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--party-medal);
+  height: calc(var(--party-medal) + 24px);
+  --party-medal: clamp(150px, 46vw, 210px);
+  perspective: 700px;
+}
+.badge-party-stage > * {
+  position: absolute;
+  pointer-events: none;
+}
+
+/* Rayons de lumière qui tournent lentement derrière la médaille. */
+.badge-party-rays {
+  width: min(170vw, 720px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgb(255 255 255 / 0%) 0deg 7deg,
+    color-mix(in srgb, var(--party) 34%, transparent) 9deg 13deg,
+    rgb(255 255 255 / 0%) 15deg 22.5deg
+  );
+  -webkit-mask: radial-gradient(circle, #000 12%, transparent 62%);
+  mask: radial-gradient(circle, #000 12%, transparent 62%);
+  will-change: transform;
+  animation:
+    party-rays-in 0.7s 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both,
+    party-spin 28s 0.55s linear infinite;
+}
+/* Halo coloré qui respire. */
+.badge-party-glow {
+  width: calc(var(--party-medal) * 1.9);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--party) 70%, transparent),
+    color-mix(in srgb, var(--party-deep) 25%, transparent) 45%,
+    transparent 70%
+  );
+  animation:
+    party-glow-in 0.6s 0.5s ease-out both,
+    party-breathe 2.8s 1.1s ease-in-out infinite;
+}
+/* Onde de choc quand la médaille se pose. */
+.badge-party-wave {
+  width: var(--party-medal);
+  aspect-ratio: 1;
+  border: 3px solid var(--party);
+  border-radius: 50%;
+  opacity: 0;
+  animation: party-wave 0.9s 0.58s cubic-bezier(0.1, 0.6, 0.3, 1) both;
+}
+.badge-party-wave.late {
+  border-width: 2px;
+  border-color: #fff;
+  animation-delay: 0.72s;
+}
+
+/* La médaille arrive de loin en tournant sur elle-même, puis flotte. */
+.badge-party-medal {
+  display: grid;
+  place-items: center;
+  transform-style: preserve-3d;
+  will-change: transform;
+  animation: party-medal-in 0.75s 0.08s cubic-bezier(0.2, 0.75, 0.25, 1.15) both;
+}
+.medal.party {
+  --size: var(--party-medal);
+  filter: drop-shadow(0 14px 26px rgb(0 0 0 / 55%))
+    drop-shadow(0 0 22px color-mix(in srgb, var(--party) 55%, transparent));
+  animation: party-float 3.2s 1.2s ease-in-out infinite;
+}
+.medal.party .medal-icon {
+  stroke-width: 1.6;
+}
+/* Reflet qui passe sur la médaille. */
+.badge-party-shine {
+  position: absolute;
+  inset: 4%;
+  overflow: hidden;
+  border-radius: 50%;
+}
+.badge-party-shine::after {
+  position: absolute;
+  inset: -20% auto -20% -60%;
+  width: 45%;
+  background: linear-gradient(
+    100deg,
+    transparent,
+    rgb(255 255 255 / 75%),
+    transparent
+  );
+  content: "";
+  transform: translateX(0) skewX(-18deg);
+  animation: party-shine 3.6s 0.95s ease-in-out infinite;
+}
+
+/* Étincelles en étoile autour de la médaille. */
+.badge-party-sparks {
+  inset: -30%;
+}
+.badge-party-sparks i {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  background: #fff;
+  clip-path: polygon(
+    50% 0,
+    61% 39%,
+    100% 50%,
+    61% 61%,
+    50% 100%,
+    39% 61%,
+    0 50%,
+    39% 39%
+  );
+  opacity: 0;
+  animation: party-twinkle 1.8s ease-in-out infinite;
+}
+.badge-party-sparks i:nth-child(1) {
+  top: 8%;
+  left: 18%;
+  animation-delay: 0.7s;
+}
+.badge-party-sparks i:nth-child(2) {
+  top: 4%;
+  right: 22%;
+  width: 16px;
+  height: 16px;
+  animation-delay: 1.1s;
+}
+.badge-party-sparks i:nth-child(3) {
+  top: 40%;
+  right: 2%;
+  animation-delay: 0.85s;
+}
+.badge-party-sparks i:nth-child(4) {
+  bottom: 12%;
+  right: 14%;
+  width: 16px;
+  height: 16px;
+  animation-delay: 1.4s;
+}
+.badge-party-sparks i:nth-child(5) {
+  bottom: 4%;
+  left: 26%;
+  animation-delay: 1s;
+}
+.badge-party-sparks i:nth-child(6) {
+  top: 46%;
+  left: 0;
+  width: 16px;
+  height: 16px;
+  animation-delay: 1.25s;
+}
+.badge-party-sparks i:nth-child(7) {
+  top: 22%;
+  left: 2%;
+  width: 14px;
+  height: 14px;
+  background: var(--party);
+  animation-delay: 1.55s;
+}
+.badge-party-sparks i:nth-child(8) {
+  bottom: 30%;
+  right: 0;
+  width: 14px;
+  height: 14px;
+  background: var(--party);
+  animation-delay: 1.7s;
+}
+
+/* Confettis : gerbe depuis la médaille, puis chute en tournant. */
+.badge-party-confetti {
+  top: 50%;
+  left: 50%;
+}
+.badge-party-confetti i {
+  position: absolute;
+  width: 8px;
+  height: 13px;
+  margin: -6px 0 0 -4px;
+  border-radius: 2px;
+  background: var(--party);
+  opacity: 0;
+  animation: party-confetti 2.2s calc(0.6s + var(--d))
+    cubic-bezier(0.15, 0.7, 0.35, 1) both;
+}
+.badge-party-confetti i.c1 {
+  background: #fff;
+}
+.badge-party-confetti i.c2 {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--party-deep);
+}
+.badge-party-confetti i.c3 {
+  background: #d51821;
+}
+
+/* Tuile en verre : niveau, nom, ce qui a été réussi, boutons. */
+.badge-party-card {
+  display: grid;
+  justify-items: center;
+  gap: var(--ds-space-2);
+  width: min(calc(100vw - 2 * var(--ds-space-4)), 380px);
+  padding: var(--ds-space-5) var(--ds-space-4) var(--ds-space-4);
+  border: 1.5px solid var(--ds-glass-border);
+  border-radius: var(--ds-radius-glass);
+  background: var(--ds-glass-sheen), var(--ds-glass-tint);
+  -webkit-backdrop-filter: var(--ds-glass-blur);
+  backdrop-filter: var(--ds-glass-blur);
+  box-shadow: var(--ds-glass-shadow);
+  text-align: center;
+  animation: party-rise 0.55s 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
+}
+.badge-party-card > * {
+  animation: party-rise 0.45s ease-out both;
+}
+.badge-party-tier {
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--party), var(--party-deep));
+  color: #1a1204;
+  font-size: var(--ds-font-size-xs, 12px);
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  animation-delay: 0.85s;
+}
+.badge-party.diamond .badge-party-tier {
+  color: #04223f;
+}
+.badge-party.secret .badge-party-tier {
+  color: #fff;
+}
+.badge-party-card h2 {
+  margin: 2px 0 0;
+  color: #fff;
+  font-size: clamp(26px, 7.5vw, 32px);
+  font-weight: 900;
+  line-height: 1.1;
+  text-shadow: var(--ds-text-shadow);
+  animation-delay: 0.95s;
+}
+.badge-party-card p {
+  margin: 0;
+  color: rgb(255 255 255 / 82%);
+  font-weight: 700;
+  animation-delay: 1.05s;
+}
+.badge-party-actions {
+  display: grid;
+  gap: var(--ds-space-2);
+  width: 100%;
+  margin-top: var(--ds-space-2);
+  animation-delay: 1.15s;
+}
+.badge-party-actions button {
+  min-height: 50px;
+  margin: 0;
+  border-radius: var(--ds-radius-lg);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 900;
+}
+.badge-party-later {
+  border: 1.5px solid var(--ds-glass-border);
+  background: rgb(255 255 255 / 12%);
+  color: #fff;
+}
+.badge-party-actions button:active {
+  transform: scale(0.97);
+}
+
+@keyframes party-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes party-out {
+  to {
+    opacity: 0;
+    transform: scale(1.04);
+  }
+}
+@keyframes party-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes party-rays-in {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+}
+@keyframes party-glow-in {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+@keyframes party-breathe {
+  50% {
+    opacity: 0.7;
+    transform: scale(1.08);
+  }
+}
+@keyframes party-wave {
+  0% {
+    opacity: 0.95;
+    transform: scale(0.75);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.6);
+  }
+}
+@keyframes party-medal-in {
+  0% {
+    opacity: 0;
+    transform: translateY(-40px) scale(0.15) rotateY(-540deg);
+  }
+  55% {
+    opacity: 1;
+  }
+  75% {
+    transform: translateY(0) scale(1.14) rotateY(12deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes party-float {
+  50% {
+    transform: translateY(-7px);
+  }
+}
+@keyframes party-shine {
+  0% {
+    transform: translateX(0) skewX(-18deg);
+  }
+  35%,
+  100% {
+    transform: translateX(420%) skewX(-18deg);
+  }
+}
+@keyframes party-twinkle {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.3) rotate(0);
+  }
+  45% {
+    opacity: 1;
+    transform: scale(1) rotate(45deg);
+  }
+}
+@keyframes party-confetti {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) scale(0.4) rotate(0);
+  }
+  30% {
+    opacity: 1;
+    transform: translate(var(--x), var(--y)) scale(1) rotate(calc(var(--r) / 3));
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--x) * 1.35), calc(var(--y) + 320px))
+      scale(0.9) rotate(var(--r));
+  }
+}
+@keyframes party-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+
+/* Sans animations : la fête s'affiche directement, sans confettis. */
+@media (prefers-reduced-motion: reduce) {
+  .badge-party,
+  .badge-party *,
+  .badge-party::before {
+    animation: none !important;
+  }
+  .badge-party-confetti,
+  .badge-party-sparks,
+  .badge-party-wave {
+    display: none;
+  }
 }

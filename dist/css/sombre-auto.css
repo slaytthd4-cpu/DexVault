@@ -348,6 +348,14 @@ html[data-theme="sombre"] .friend-slot.reserved small {
 html[data-theme="sombre"] .friend-binder-nav button {
   background: #0e1a30;
 }
+/* badges.css */
+html[data-theme="sombre"] .badge-party::before {
+  background: radial-gradient(
+    circle at 50% 38%,
+    #132647cc,
+    #060d19f2 70%
+  );
+}
 /* valeur.css */
 html[data-theme="sombre"] .value-hero {
   background: radial-gradient(circle at 100% 0%, #ffffff26, transparent 55%),
