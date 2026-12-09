@@ -171,46 +171,45 @@ html[data-moment][data-theme] .wish-empty-heart {
   font-size: 18px;
   letter-spacing: -1px;
 }
+/* Seulement la liste ouverte, en pastille blanche (pas les autres listes). */
 .wl-tabs {
   display: flex;
   flex: 1;
-  gap: 8px;
+  justify-content: center;
   min-width: 0;
-  padding: 2px;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-.wl-tabs::-webkit-scrollbar {
-  display: none;
 }
 .wl-tab {
   display: inline-flex;
-  flex: none;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
+  max-width: 100%;
   min-height: 44px;
-  padding: 0 16px;
-  border: 1.5px solid var(--ds-glass-border);
+  padding: 0 18px;
   border-radius: 999px;
-  background: var(--ds-glass-sheen), var(--ds-glass-tint);
-  -webkit-backdrop-filter: var(--ds-glass-blur);
-  backdrop-filter: var(--ds-glass-blur);
-  color: #fff;
-  font: inherit;
-  font-size: 15px;
-  font-weight: 900;
-  white-space: nowrap;
-  text-shadow: 0 1px 6px rgb(0 0 0 / 45%);
-  cursor: pointer;
-}
-.wl-tab span {
-  opacity: 0.8;
-}
-.wl-tab[aria-pressed="true"] {
-  border-color: #fff;
   background: #fff;
   color: #13204a;
-  text-shadow: none;
+  font-size: 15px;
+  font-weight: 900;
+  box-shadow: 0 10px 20px -12px rgb(0 0 0 / 60%);
+}
+.wl-tab b {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wl-tab span {
+  flex: none;
+  opacity: 0.6;
+}
+#back.wl-round svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 .wl-sum {
   display: flex;

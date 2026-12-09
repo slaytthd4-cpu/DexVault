@@ -68,13 +68,8 @@ function renderWishList() {
   const wishFilters = readCardFilters(scope);
   $("#title").textContent = list.name;
   $("#main").innerHTML = `<div class="wl-top">
-      <button type="button" id="back" class="wl-round" aria-label="Retour aux listes de souhaits"><span aria-hidden="true">‹</span></button>
-      <div class="wl-tabs">${state.wishes
-        .map(
-          (w) =>
-            `<button type="button" class="wl-tab" data-wish-tab="${esc(w.id)}" aria-pressed="${w.id === id}">${esc(w.name)}<span>${(w.entries || []).length}</span></button>`,
-        )
-        .join("")}</div>
+      <button type="button" id="back" class="wl-round" aria-label="Retour aux listes de souhaits"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="wl-tabs"><span class="wl-tab"><b>${esc(list.name)}</b><span>${entries.length}</span></span></div>
       <button type="button" id="wishmenu" class="wl-round" aria-label="Options de la liste" aria-haspopup="dialog"><span aria-hidden="true">···</span></button>
     </div>
     ${cardFilterPanel(wishFilters, { wishlist: true, search: `<div class="search"><input type="search" data-wish-search aria-label="Rechercher dans la liste" placeholder="Nom ou numéro…" value="${esc(wishQuery)}"></div>` })}
@@ -85,16 +80,6 @@ function renderWishList() {
   const root = $("#main");
   $("#back").onclick = () => go("Souhaits");
   $("#wishmenu").onclick = () => wishListMenu(id);
-  root.querySelectorAll("[data-wish-tab]").forEach(
-    (b) =>
-      (b.onclick = () => {
-        if (b.dataset.wishTab !== id) openList("wishes", b.dataset.wishTab);
-      }),
-  );
-  root.querySelector('.wl-tab[aria-pressed="true"]')?.scrollIntoView({
-    block: "nearest",
-    inline: "center",
-  });
   let shown = [];
   const draw = () => {
     if (!root.querySelector(`[data-wish-list="${CSS.escape(id)}"]`)) return;
