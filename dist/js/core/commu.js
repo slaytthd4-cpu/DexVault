@@ -114,7 +114,11 @@ function bindCommuHeader() {
   const search = document.getElementById("commu-search");
   if (search) search.onclick = () => openCommunity("explorer");
   const settings = document.getElementById("commu-settings");
-  if (settings) settings.onclick = () => openCommuSettings();
+  // ☰ : Paramètres du compte sur Mon compte (collection), de l'Espace Commu
+  // sur son profil.
+  if (settings)
+    settings.onclick = () =>
+      page === "Compte" ? Account.openSettings() : openCommuSettings();
   const write = document.getElementById("commu-write");
   if (write) write.onclick = () => newMessage();
   const publish = document.querySelectorAll("[data-commu-publish]");

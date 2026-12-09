@@ -70,82 +70,36 @@ const Account = {
     button.innerHTML = profileAvatar(this.user.displayName, card, "small");
     if (badge) button.append(badge);
   },
-  // Page « Mon compte » (maquette DexVault) : une tuile de verre avec
-  // l'avatar, les chiffres, le nom, le pseudo, la bio et la ligne de la
-  // collection, puis « Mes badges » et la porte vers l'Espace Commu.
-  // Le décor de fond est celui choisi pour son profil (css/compte.css).
+  // Page « Mon compte » (maquette DexVault) : le même haut de profil que sur
+  // l'Espace Commu (player-profile.js, profileTopHtml), puis la porte vers
+  // l'Espace Commu. Le pseudo est le titre de la barre du haut, où se trouve
+  // aussi le ☰ des Paramètres. Le décor de fond est celui choisi pour son
+  // profil (css/compte.css).
   profile() {
-    const copies = state.cards.reduce((n, r) => n + Number(r.qty || 1), 0);
-    const wishCount = new Set(
-      state.wishes.flatMap((list) => (list.entries || []).map((e) => e.cardId)),
-    ).size;
-    const p = PlayerProfile.data;
+    const saved = PlayerProfile.data;
     const attention = this.emailAvailable && !this.user.emailVerified;
     // Nouveautés en cours : visibles seulement des comptes autorisés
     // (server/dev-access.cjs).
     const dev = this.devAccess;
     const mine = dev ? Players.mine : null;
-    const versions = new Map();
-    for (const r of state.cards)
-      if (r.cardId) {
-        const key =
-          r.cardId + "|" + (r.variant || "").trim().toLocaleLowerCase("fr");
-        versions.set(key, (versions.get(key) || 0) + Number(r.qty || 1));
-      }
-    let doubles = 0;
-    for (const q of versions.values()) doubles += Math.max(q - 1, 0);
-    const sets = new Set(
-      state.cards.map((r) => byCard.get(r.cardId)?.setId).filter(Boolean),
-    ).size;
-    const fr = (n) => Number(n || 0).toLocaleString("fr-FR");
-    const plural = (n, one, many) => `${fr(n)} ${n > 1 ? many : one}`;
-    const handle = p?.handle ?? mine?.handle;
-    const counts = [
-      [copies, copies > 1 ? "Cartes" : "Carte"],
-      ...(dev
-        ? [
-            [mine?.followers, mine?.followers > 1 ? "Abonnés" : "Abonné"],
-            [
-              mine?.following,
-              mine?.following > 1 ? "Abonnements" : "Abonnement",
-            ],
-          ]
-        : []),
-    ];
-    const line = [
-      plural(sets, "extension", "extensions"),
-      plural(doubles, "doublon", "doublons"),
-      plural(wishCount, "souhait", "souhaits"),
-    ].join(" · ");
+    const handle = saved?.handle ?? mine?.handle;
+    $("#title").textContent = handle || this.user.displayName;
+    const settings = $("#commu-settings");
+    if (settings) settings.toggleAttribute("data-dot", attention);
+    const p = {
+      id: this.user.id,
+      displayName: mine?.displayName || this.user.displayName,
+      avatarCardId: saved?.avatarCardId ?? mine?.avatarCardId,
+      bio: mine?.bio || "",
+      followers: mine?.followers,
+      following: mine?.following,
+    };
+    const actions = `<button type="button" class="cm-button" data-player-edit>Modifier le profil</button>
+      ${handle && dev ? '<button type="button" class="cm-button" data-player-share>Partager le profil</button>' : ""}`;
     document.body.dataset.decorProfil = mine?.banner || "";
     $("#main").innerHTML =
-      `<section class="account-page account-social cv-compte" aria-labelledby="profile-name">
-      <div class="cv-carte">
-        <div class="cv-haut">
-          <button type="button" class="cv-avatar" id="profile-avatar" aria-label="Modifier mon profil">${profileAvatar(this.user.displayName, p?.avatarCardId ?? mine?.avatarCardId, "big")}</button>
-          <div class="cv-chiffres">${counts
-            .map(
-              ([n, label]) =>
-                `<span><b>${mine || label.startsWith("Carte") ? fr(n) : "…"}</b>${label}</span>`,
-            )
-            .join("")}</div>
-        </div>
-        <div class="cv-qui">
-          <h2 id="profile-name">${esc(this.user.displayName)}</h2>
-          ${handle ? `<p class="cv-pseudo">@${esc(handle)}</p>` : p ? '<button type="button" class="cv-pseudo cv-lien" id="profile-handle-cta">Choisir mon pseudo ›</button>' : ""}
-          ${mine?.bio ? `<p class="cv-bio">${esc(mine.bio)}</p>` : ""}
-          <p class="cv-coll">${line}</p>
-        </div>
-        <div class="cv-actions">
-          <button type="button" class="cv-bouton" id="cv-edit">Modifier le profil</button>
-          ${handle && dev ? '<button type="button" class="cv-bouton" id="cv-share">Partager le profil</button>' : ""}
-          <button type="button" class="cv-bouton cv-rond" id="account-gear" aria-label="Paramètres"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>${attention ? '<i class="account-gear-dot" aria-label="Une action à faire"></i>' : ""}</button>
-        </div>
-      </div>
-      <button type="button" class="cv-ligne cv-verre" id="badges-open">
-        <span class="cv-ico" aria-hidden="true">🏅</span><span class="cv-txt">Mes badges</span>
-        <span class="cv-val" id="account-badge-count"></span><i aria-hidden="true">›</i>
-      </button>
+      `<section class="account-page account-social cv-compte cm-profile" aria-labelledby="profile-name">
+      ${profileTopHtml(p, { coll: myCollectionStats(), actions })}
       ${
         dev
           ? `<button type="button" class="cv-commu cv-verre" id="cv-commu">
@@ -155,24 +109,42 @@ const Account = {
           : ""
       }
       </section>`;
+    const root = $("#main");
     const edit = () => {
       if (PlayerProfile.data) openProfileEditor();
     };
-    $("#profile-avatar").onclick = edit;
-    $("#cv-edit").onclick = edit;
-    if ($("#profile-handle-cta"))
-      $("#profile-handle-cta").onclick = () => openProfileEditor("handle");
-    if ($("#cv-share"))
-      $("#cv-share").onclick = () =>
-        sharePlayer({ ...mine, handle, displayName: this.user.displayName });
-    $("#account-gear").onclick = () => this.openSettings();
-    $("#badges-open").onclick = () => go("Badges");
+    root.querySelector("[data-player-edit]").onclick = edit;
+    const avatar = root.querySelector(".cm-profile-avatar");
+    avatar.setAttribute("role", "button");
+    avatar.tabIndex = 0;
+    avatar.setAttribute("aria-label", "Modifier mon profil");
+    avatar.onclick = edit;
+    avatar.onkeydown = (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        edit();
+      }
+    };
+    const share = root.querySelector("[data-player-share]");
+    if (share)
+      share.onclick = () =>
+        sharePlayer({ ...mine, handle, displayName: p.displayName });
+    // Chiffres et note : ouvrent son profil de l'Espace Commu.
+    if (dev)
+      bindProfileTop(p, root, {
+        mine: true,
+        openPosts: () => openMyProfile("posts"),
+        openReviews: () => openMyProfile("avis"),
+      });
+    else
+      root
+        .querySelectorAll(".cm-counts button")
+        .forEach((b) => (b.disabled = true));
     if ($("#cv-commu"))
       $("#cv-commu").onclick = () =>
         typeof Portes !== "undefined"
           ? Portes.enter(PORTES[1])
           : go("Communauté");
-    this.refreshCounts();
     // Profil chargé à l'ouverture, puis la page se redessine (au plus une
     // fois toutes les 30 secondes, pour suivre les nouveaux abonnés).
     if (!this.loadingSocial && Date.now() - (this.socialAt || 0) > 30000)
@@ -185,6 +157,7 @@ const Account = {
         if (page === "Compte" && $(".cv-compte")) this.profile();
       });
   },
+  // Nombre de badges, sur la ligne « Mes badges » des Paramètres.
   refreshCounts() {
     const counter = $("#account-badge-count");
     if (!counter) return;
@@ -218,7 +191,7 @@ const Account = {
       `<h3 class="cv-section">${title}</h3><div class="cv-groupe">${rows}</div>`;
     modal(`<div class="cv-fenetre cv-reglages">
       <div class="cv-tete"><h2>Paramètres</h2><button type="button" class="cv-fermer" id="cv-close" aria-label="Fermer">✕</button></div>
-      ${section("Mon profil", this.row("profile-edit", "✎", "Modifier mon profil", "", off))}
+      ${section("Mon profil", this.row("profile-edit", "✎", "Modifier mon profil", "", off) + this.row("badges-open", "🏅", "Mes badges", '<span id="account-badge-count"></span>'))}
       ${section("Notifications", this.row("push-row", "🔔", "Notifications sur ce téléphone", "…"))}
       ${section("Apparence", this.row("theme-row", themeIcon[Theme.get()], "Mode nuit", theme[Theme.get()]))}
       ${section(
@@ -281,6 +254,11 @@ const Account = {
     $("#cv-close").onclick = closeModal;
     const back = () => this.openSettings();
     $("#profile-edit").onclick = () => openProfileEditor(null, back);
+    $("#badges-open").onclick = () => {
+      closeModal();
+      go("Badges");
+    };
+    this.refreshCounts();
     $("#push-row").onclick = () => openPushSettings();
     Push.state()
       .catch(() => "unsupported")

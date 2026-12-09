@@ -651,16 +651,19 @@ const TradeReviews = {
 const tradeAverage = (value) =>
   value == null ? "–" : Number(value).toFixed(1).replace(".", ",");
 
-// Pastille « ★ 4,9 · 23 avis » sous la bio (seulement s'il y a des avis).
+// Pastille « ★ 4,9 · 23 avis » sous la bio (« ★ – · 0 avis » sans avis,
+// comme la maquette).
 function drawTradeRating(button, playerId, open) {
   if (!button) return;
   TradeReviews.load(playerId)
     .then(({ rating }) => {
-      if (!button.isConnected || !rating?.count) return;
-      button.innerHTML = `<b>★ ${tradeAverage(rating.average)}</b><span>· ${rating.count} avis</span>`;
+      if (!button.isConnected) return;
+      const count = rating?.count || 0;
+      const average = tradeAverage(count ? rating.average : null);
+      button.innerHTML = `<b>★ ${average}</b><span>· ${count} avis</span>`;
       button.setAttribute(
         "aria-label",
-        `Note ${tradeAverage(rating.average)} sur 5, ${rating.count} avis`,
+        count ? `Note ${average} sur 5, ${count} avis` : "Pas encore d’avis",
       );
       button.hidden = false;
       button.onclick = open;
