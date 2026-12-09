@@ -551,10 +551,12 @@ function messageBubbles(list, cur = Messages.current) {
             : "";
         day = thisDay;
         const react = reactions[m.id] || [];
-        return `${separator}<li class="chat-bubble ${m.mine ? "mine" : "theirs"}${react.length ? " has-react" : ""}" data-message="${esc(m.id)}">
+        // Proposition d'échange : sa carte à la place du texte (core/echanges.js).
+        const trade = cur?.trades?.get(m.id);
+        return `${separator}<li class="chat-bubble ${m.mine ? "mine" : "theirs"}${react.length ? " has-react" : ""}${trade ? " is-trade" : ""}" data-message="${esc(m.id)}">
         <div class="chat-body">
-          ${m.text ? `<p>${esc(m.text)}</p>` : ""}
-          ${m.cardId ? messageCard(m.cardId) : ""}
+          ${trade ? tradeBubble(trade) : m.text ? `<p>${esc(m.text)}</p>` : ""}
+          ${m.cardId && !trade ? messageCard(m.cardId) : ""}
           ${messageReactions(react)}
         </div>
         <time class="chat-time" datetime="${esc(m.at)}">${esc(messageTime(m.at))}</time>
@@ -646,7 +648,7 @@ function chatComposer(cur) {
     ${attached ? `<div class="chat-attach">${messageCard(attached.id)}<button type="button" class="chat-attach-remove" id="chat-attach-remove" aria-label="Retirer la carte">✕</button></div>` : ""}
     <div class="chat-emojis" id="chat-emojis" hidden>${MESSAGE_EMOJIS.map((e) => `<button type="button" data-emoji="${e}" aria-label="${e}">${e}</button>`).join("")}</div>
     <div class="chat-input-row">
-      <button type="button" class="chat-tool chat-plus" id="chat-card" aria-label="Joindre une carte" title="Joindre une carte"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+      <button type="button" class="chat-tool chat-plus" id="chat-card" aria-label="Joindre une carte ou proposer un échange" title="Joindre une carte ou proposer un échange"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
       <textarea id="chat-text" rows="1" maxlength="${MESSAGE_MAX}" placeholder="Écris un message…" aria-label="Ton message" enterkeyhint="send">${esc(Messages.drafts.get(cur.id || cur.player?.id) || "")}</textarea>
       <button type="button" class="chat-tool chat-emoji" id="chat-emoji" aria-label="Emojis" aria-expanded="false"><span aria-hidden="true">😊</span></button>
       <button type="submit" class="chat-send" id="chat-send" aria-label="Envoyer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
@@ -668,6 +670,7 @@ async function loadConversation() {
     cur.reactions = result.reactions || {};
     cur.seenAt = result.seenAt || null;
     cur.failed = false;
+    await loadConversationTrades(cur); // core/echanges.js
     markConversationRead(cur);
   } catch (e) {
     cur.failed = e.message;
@@ -737,6 +740,7 @@ function watchConversation() {
       if (!fresh.length && !changed && document.querySelector(".chat-picker"))
         return;
       cur.messages.push(...fresh);
+      if (fresh.length) await loadConversationTrades(cur);
       markConversationRead(cur);
       drawConversation(fresh.length > 0 || changed);
     } catch {
@@ -870,6 +874,7 @@ function bindConversation(cur) {
       li.classList.toggle("show-time");
     });
   });
+  bindTradeBubbles(main, cur);
   if ($("#chat-more")) $("#chat-more").onclick = () => conversationOptions();
   if ($("#chat-older"))
     $("#chat-older").onclick = async (event) => {
@@ -938,7 +943,7 @@ function bindConversation(cur) {
       form.requestSubmit();
     }
   };
-  $("#chat-card").onclick = () => pickMessageCard();
+  $("#chat-card").onclick = () => chatPlusMenu(cur);
   const emojis = $("#chat-emojis");
   $("#chat-emoji").onclick = () => {
     emojis.hidden = !emojis.hidden;

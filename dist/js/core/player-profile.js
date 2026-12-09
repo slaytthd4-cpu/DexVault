@@ -264,6 +264,11 @@ const PLAYER_TABS = [
     '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>',
   ],
   [
+    "echanges",
+    "Échanges",
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>',
+  ],
+  [
     "souhaits",
     "Souhaits",
     '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.4-9.2-9.3C1.7 7.9 3.9 4.5 7.3 4.5c2 0 3.5 1.1 4.7 2.8 1.2-1.7 2.7-2.8 4.7-2.8 3.4 0 5.6 3.4 4.5 6.7-1.7 4.9-9.2 9.3-9.2 9.3z"/></svg>',
@@ -272,6 +277,12 @@ const PLAYER_TABS = [
     "classeurs",
     "Classeurs",
     '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3v18M12 8h4M12 12h4"/></svg>',
+  ],
+  // Avis après échange : toujours visibles (core/echanges.js).
+  [
+    "avis",
+    "Avis",
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m12 7 1.5 3.2 3.5.4-2.6 2.4.7 3.5L12 14.8l-3.1 1.7.7-3.5L7 10.6l3.5-.4z"/></svg>',
   ],
 ];
 
@@ -325,6 +336,8 @@ function playerView() {
       mine ||
       key === "posts" ||
       key === "vitrine" ||
+      key === "echanges" ||
+      key === "avis" ||
       (p.friends && p.collection),
   );
   if (!tabs.some(([key]) => key === Players.tab)) Players.tab = "posts";
@@ -336,6 +349,7 @@ function playerView() {
        <button type="button" class="cm-button" data-player-share>Partager le profil</button>`
     : `<button type="button" class="cm-button${p.iFollow ? "" : " white"}" data-player-follow aria-pressed="${p.iFollow}">${p.iFollow ? "Abonné ✓" : "Suivre"}</button>
        <button type="button" class="cm-button" data-player-message>Message</button>
+       <button type="button" class="cm-button red" data-player-trade>⇄ Échange</button>
        <button type="button" class="cm-round" data-player-more aria-label="Signaler le profil ou bloquer ${esc(p.displayName)}">${COMMU_ICONS.more}</button>`;
   main.innerHTML = `<section class="cm-page cm-profile" aria-label="Profil de ${esc(p.displayName)}">
     <div class="cm-tile cm-profile-card">
@@ -348,6 +362,7 @@ function playerView() {
       </div>
       <h2 class="cm-profile-name">${esc(p.displayName)}</h2>
       ${p.bio ? `<p class="cm-profile-bio">${esc(p.bio)}</p>` : ""}
+      <button type="button" class="tr-rating" data-player-rating hidden></button>
       ${c ? `<p class="cm-profile-stats">${plural(c.copies, "carte", "cartes")} · ${plural(c.sets, "extension", "extensions")} · ${plural(c.doubles, "doublon", "doublons")}</p>` : ""}
       <div class="cm-profile-actions${mine ? "" : " other"}">${actions}</div>
     </div>
@@ -383,6 +398,10 @@ function bindPlayerPage(p, root, mine) {
         (b.onclick = () =>
           friendsView(b.dataset.playerFollowers, mine ? "me" : p.handle)),
     );
+  // Note après échange (core/echanges.js) : ouvre l'onglet Avis.
+  drawTradeRating(one("[data-player-rating]"), p.id, () =>
+    one('[data-player-tab="avis"]')?.click(),
+  );
   if (mine) {
     one("[data-player-edit]").onclick = () =>
       openProfileEditor(null, null).then?.(() => {});
@@ -412,6 +431,7 @@ function bindPlayerPage(p, root, mine) {
       toast(e.message, "warning");
     }
   };
+  one("[data-player-trade]").onclick = () => openTradeProposal(p);
   one("[data-player-more]").onclick = () => playerMenu(p);
 }
 
@@ -426,6 +446,8 @@ function drawPlayerTab(p, mine) {
     return;
   }
   if (tab === "vitrine") return drawShowcase(panel, p, mine);
+  if (tab === "echanges") return drawPlayerTrades(panel, p, mine);
+  if (tab === "avis") return drawPlayerReviews(panel, p);
   if (mine) {
     if (tab === "souhaits") panel.innerHTML = playerWishes(myWishCards());
     else panel.innerHTML = playerBinders(myBinderRows());

@@ -207,7 +207,8 @@ const local = (sql) =>
     5,
     "conversations",
   );
-  assert.equal(await n("SELECT count(*) n FROM myvault.messages"), 10);
+  // + 2 messages qui portent une proposition d'échange (Noah, Léa).
+  assert.equal(await n("SELECT count(*) n FROM myvault.messages"), 12);
   assert.equal(
     await n(
       `SELECT count(*) n FROM myvault.conversation_members WHERE user_id = '${testId}' AND accepted`,
@@ -216,6 +217,30 @@ const local = (sql) =>
     "3 conversations ouvertes, 2 demandes",
   );
   assert.equal(await n("SELECT count(*) n FROM myvault.presence"), 4);
+  // Échanges : 4 propositions des faux joueurs, 4 échanges avec le compte
+  // (en attente, accepté, 2 terminés), 3 avis ; rien en double.
+  assert.equal(await n("SELECT count(*) n FROM myvault.trade_offers"), 4);
+  assert.deepEqual(
+    (
+      await db.query(
+        "SELECT status, count(*)::int n, count(message_id)::int m FROM myvault.trades GROUP BY status ORDER BY status",
+      )
+    ).rows,
+    [
+      { status: "accepted", n: 1, m: 1 },
+      { status: "closed", n: 2, m: 0 },
+      { status: "pending", n: 1, m: 1 },
+    ],
+    "échanges de démonstration",
+  );
+  assert.equal(
+    await n(
+      `SELECT count(*) n FROM myvault.trade_reviews WHERE target_id = '${testId}'`,
+    ),
+    2,
+    "avis reçus par le compte",
+  );
+  assert.equal(await n("SELECT count(*) n FROM myvault.trade_reviews"), 3);
 
   // Le rôle du site garde ses limites : pas de lecture directe des collections.
   await db.exec("RESET ROLE; SET ROLE myvault_betaapp;");

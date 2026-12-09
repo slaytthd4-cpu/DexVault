@@ -569,6 +569,7 @@ function openPostComposer(done, preset = {}) {
           <button type="button" data-post-tool="photos" aria-pressed="false">${POST_ICONS.photos}<span>Photos</span></button>
           <button type="button" data-post-tool="cards" aria-pressed="false">${POST_ICONS.cards}<span>Cartes</span></button>
           <button type="button" data-post-tool="poll" aria-pressed="false">${POST_ICONS.poll}<span>Sondage</span></button>
+          <button type="button" data-post-tool="trade" aria-pressed="false">${TRADE_ICON}<span>Échange</span></button>
         </div>
         <input id="post-photos" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden>
       </section>
@@ -591,6 +592,10 @@ function openPostComposer(done, preset = {}) {
         ).join("")}
         <button type="button" class="pc-add-choice" data-post-add-choice>＋ Ajouter un choix</button>
       </section>
+      <section class="pc-tile tr-proposal" data-post-tile="trade" aria-label="Proposition d’échange" hidden>
+        ${tileHead("Proposition d’échange", "trade")}
+        <div class="tr-editor" data-post-trade></div>
+      </section>
       <p class="auth-error pc-error" role="alert"></p>
     </div>
     <div class="pc-foot"><button class="pc-publish" type="submit">Publier</button></div>
@@ -610,6 +615,10 @@ function openPostComposer(done, preset = {}) {
   const submit = select(".pc-publish");
   const cards = [];
   const photos = [];
+  // Proposition d'échange (core/echanges.js) : seule pièce jointe possible.
+  const swap = { give: [], want: [] };
+  let swapReady = false;
+  const isTrade = () => !tile("trade").hidden;
   let loadingPhoto = false;
   let sending = false;
   const isPoll = () => !tile("poll").hidden;
@@ -619,7 +628,11 @@ function openPostComposer(done, preset = {}) {
         "aria-pressed",
         String(!tile(button.dataset.postTool).hidden),
       );
-    textField.placeholder = isPoll() ? "Ta question" : "Quoi de neuf ?";
+    textField.placeholder = isTrade()
+      ? "Décris ton échange…"
+      : isPoll()
+        ? "Ta question"
+        : "Quoi de neuf ?";
     const shown = pollInputs.filter((input) => !input.hidden).length;
     addChoice.hidden = shown >= 4;
   };
@@ -723,6 +736,19 @@ function openPostComposer(done, preset = {}) {
     button.onclick = () => {
       const key = button.dataset.postTool;
       error.textContent = "";
+      // Échange : remplace les autres pièces jointes, et inversement.
+      if (key === "trade" && tile("trade").hidden) {
+        for (const other of ["cards", "photos", "poll"])
+          if (!tile(other).hidden)
+            select(`[data-post-clear="${other}"]`).click();
+        if (!swapReady) {
+          swapReady = true;
+          tradeEditor(select("[data-post-trade]"), swap, () => {
+            error.textContent = "";
+          });
+        }
+      } else if (key !== "trade" && isTrade())
+        select('[data-post-clear="trade"]').click();
       if (key === "photos") {
         if (!photos.length) return photosInput.click();
         return tile("photos").scrollIntoView({ block: "nearest" });
@@ -731,6 +757,7 @@ function openPostComposer(done, preset = {}) {
       showTile(key, open);
       if (!open) return;
       tile(key).scrollIntoView({ block: "nearest" });
+      if (key === "trade") return;
       (key === "cards" ? cardSearchField : pollInputs[0]).focus({
         preventScroll: true,
       });
@@ -753,6 +780,13 @@ function openPostComposer(done, preset = {}) {
           input.value = "";
           input.hidden = i >= 2;
         });
+      if (key === "trade" && swapReady) {
+        swap.give.length = 0;
+        swap.want.length = 0;
+        tradeEditor(select("[data-post-trade]"), swap, () => {
+          error.textContent = "";
+        });
+      }
       showTile(key, false);
     };
   addChoice.onclick = () => {
@@ -801,6 +835,7 @@ function openPostComposer(done, preset = {}) {
     event.preventDefault();
     if (loadingPhoto || sending) return;
     error.textContent = "";
+    if (isTrade()) return publishTrade();
     const kind = isPoll() ? "poll" : "text";
     const body = textField.value.trim();
     const options = isPoll()
@@ -832,6 +867,33 @@ function openPostComposer(done, preset = {}) {
       if (form.isConnected && form.closest("dialog").open) leave();
       toast("Ta publication a été ajoutée.");
       done();
+    } catch (e) {
+      error.textContent = e.message;
+    } finally {
+      sending = false;
+      syncSubmit();
+    }
+  };
+  // Publier → Échange : la proposition part dans Fil → Échanges.
+  const publishTrade = async () => {
+    if (!swap.give.length || !swap.want.length) {
+      error.textContent = "Choisis au moins une carte de chaque côté.";
+      return;
+    }
+    sending = true;
+    syncSubmit();
+    try {
+      const result = await Trades.act("publish", {
+        give: swap.give,
+        want: swap.want,
+        text: textField.value.trim(),
+      });
+      if (!result) return;
+      Trades.changed();
+      Trades.scope = "mes";
+      if (form.isConnected && form.closest("dialog").open) closeModal();
+      toast("Ta proposition d’échange est en ligne !");
+      openCommunity("echanges");
     } catch (e) {
       error.textContent = e.message;
     } finally {

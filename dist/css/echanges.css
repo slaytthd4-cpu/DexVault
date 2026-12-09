@@ -1,0 +1,505 @@
+/* ---------- Échanges et avis de l'Espace Commu (core/echanges.js) ----------
+   Suit la maquette validée :
+   - pastilles de verre Pour toi / Tous / Mes échanges (la choisie en blanc) ;
+   - une proposition = tuile de verre : joueur, « ★ Dans tes souhaits »,
+     texte, cartes PROPOSE ⇄ CHERCHE, statut, boutons (rouge pour proposer,
+     vert pour clôturer, jaune pour noter) ;
+   - la même carte dans une bulle de conversation ;
+   - volet « Ton échange avec … » : 5 grandes étoiles jaunes, avis ;
+   - profil : pastille « ★ 4,9 · 23 avis », onglet Avis (moyenne, barres).
+   Chargée après commu.css, publier.css et messages.css. */
+
+:root {
+  --tr-yellow: #ffe08a;
+  --tr-green: #157c53;
+}
+
+.tr-page,
+.tr-list {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.tr-page {
+  padding-bottom: 96px;
+}
+
+/* Pastilles */
+.tr-chips {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tr-chips::-webkit-scrollbar {
+  display: none;
+}
+html[data-moment][data-theme] .tr-chips > button {
+  flex: none;
+  min-height: 40px;
+  margin: 0;
+  padding: 8px 14px;
+  border: 1.5px solid var(--ds-glass-border);
+  border-radius: 999px;
+  background: var(--ds-glass-sheen), var(--ds-glass-tint);
+  -webkit-backdrop-filter: var(--ds-glass-blur);
+  backdrop-filter: var(--ds-glass-blur);
+  box-shadow: var(--ds-glass-shadow);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 900;
+  text-shadow: var(--ds-text-shadow);
+  white-space: nowrap;
+}
+html[data-moment][data-theme] .tr-chips > button[aria-pressed="true"] {
+  border-color: #fff;
+  background: #fff;
+  color: var(--cm-ink);
+  text-shadow: none;
+}
+
+/* Une proposition, un échange */
+html[data-moment] .tr-item {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: 14px;
+  border-radius: 28px;
+  text-shadow: var(--ds-text-shadow);
+}
+.tr-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+html[data-moment][data-theme] .tr-author {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: #fff;
+  text-align: left;
+}
+.tr-author .account-avatar {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border: 2px solid #fff;
+}
+.tr-author > span:last-child {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.15;
+}
+.tr-author b {
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 900;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tr-author small {
+  font-size: 12px;
+  font-weight: 700;
+}
+.tr-match {
+  flex: none;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--cm-ink);
+  font-size: 11px;
+  font-weight: 900;
+  text-shadow: none;
+}
+.tr-text {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+/* Cartes PROPOSE ⇄ CHERCHE */
+.tr-sides {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.tr-side {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.tr-label {
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.5px;
+}
+.tr-cards {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  max-width: 100%;
+}
+html[data-moment][data-theme] .tr-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 0 1 58px;
+  gap: 3px;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: #fff;
+}
+.tr-art {
+  display: block;
+  width: min(44px, 100%);
+  aspect-ratio: 63 / 88;
+  overflow: hidden;
+  border: 2px solid #fff;
+  border-radius: 7px;
+  background: rgb(255 255 255 / 18%);
+  box-shadow: 0 6px 12px -8px rgb(0 0 0 / 60%);
+}
+.tr-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.tr-card small {
+  display: -webkit-box;
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 11px;
+  font-weight: 900;
+  line-height: 1.1;
+  text-align: center;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.tr-arrow {
+  display: grid;
+  flex: none;
+  place-items: center;
+}
+.tr-arrow svg {
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.tr-status {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 900;
+  text-align: center;
+}
+.tr-actions {
+  display: flex;
+  gap: 8px;
+}
+html[data-moment] .tr-actions .cm-button {
+  flex: 1;
+  min-width: 0;
+  min-height: 46px;
+  border-radius: 16px;
+}
+html[data-moment][data-theme] .tr-big {
+  width: 100%;
+  min-height: 46px;
+  margin: 0;
+  padding: 12px;
+  border: 0;
+  border-radius: 16px;
+  font-size: 15px;
+  font-weight: 900;
+  text-shadow: none;
+}
+html[data-moment][data-theme] .tr-close {
+  background: var(--tr-green);
+  color: #fff;
+}
+html[data-moment][data-theme] .tr-rate {
+  background: var(--tr-yellow);
+  color: var(--cm-ink);
+}
+
+/* Dans une conversation : la proposition remplace le texte de la bulle. */
+html[data-moment] .chat-page .chat-bubble.is-trade {
+  width: min(310px, 88%);
+  max-width: min(310px, 88%);
+}
+.chat-bubble.is-trade .chat-body {
+  width: 100%;
+  padding: 12px;
+  box-sizing: border-box;
+}
+.tr-bubble {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.chat-bubble.mine .tr-bubble {
+  color: var(--cm-ink);
+}
+.chat-bubble.mine .tr-bubble .tr-art {
+  border-color: var(--cm-ink);
+}
+.chat-bubble.mine .tr-bubble .tr-arrow svg {
+  stroke: var(--cm-ink);
+}
+html[data-moment][data-theme] .chat-bubble.mine .tr-card {
+  color: var(--cm-ink);
+}
+html[data-moment] .chat-bubble.mine .tr-bubble .cm-button {
+  border-color: rgb(19 32 74 / 30%);
+  background: rgb(19 32 74 / 8%);
+  color: var(--cm-ink);
+}
+
+/* Volet « Ton échange avec … » */
+.tr-review {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  color: #fff;
+  text-shadow: var(--ds-text-shadow);
+}
+.tr-review-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.tr-review-head .account-avatar {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border: 2px solid #fff;
+}
+.tr-review-head > span:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.tr-review-head b {
+  font-size: 18px;
+  font-weight: 900;
+}
+.tr-review-head small {
+  font-size: 13px;
+  font-weight: 800;
+}
+.tr-stars {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+html[data-moment][data-theme] .tr-stars button {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: rgb(255 255 255 / 40%);
+  font-size: 38px;
+  line-height: 1;
+  text-shadow: none;
+}
+html[data-moment][data-theme] .tr-stars button.on {
+  color: var(--tr-yellow);
+  text-shadow: 0 2px 10px rgb(0 0 0 / 40%);
+}
+.tr-word {
+  min-height: 18px;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 900;
+  text-align: center;
+}
+html[data-moment][data-theme] .tr-review textarea {
+  min-height: 76px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 16px;
+  outline: 0;
+  background: rgb(255 255 255 / 14%);
+  color: #fff;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.4;
+  resize: none;
+}
+.tr-review textarea::placeholder {
+  color: rgb(255 255 255 / 75%);
+}
+.tr-review .auth-error:empty {
+  display: none;
+}
+html[data-moment] .tr-review .cm-button {
+  min-height: 50px;
+  border-radius: 18px;
+  font-size: 16px;
+  font-weight: 900;
+}
+
+/* Profil : pastille de note, quatre boutons, onglet Avis */
+html[data-moment][data-theme] .tr-rating {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  justify-self: start;
+  gap: 6px;
+  width: fit-content;
+  min-height: 0;
+  margin: 2px 0 0;
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 18%);
+  box-shadow: none;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 900;
+}
+html[data-moment][data-theme] .tr-rating[hidden] {
+  display: none;
+}
+.tr-rating b {
+  color: var(--tr-yellow);
+}
+.cm-profile-actions.other:has([data-player-trade]) {
+  grid-template-columns: 1fr 1fr 1fr auto;
+}
+html[data-moment] .tr-score {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+  border-radius: 24px;
+  text-shadow: var(--ds-text-shadow);
+}
+.tr-average {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 76px;
+}
+.tr-average b {
+  font-size: 38px;
+  font-weight: 900;
+  line-height: 1;
+}
+.tr-average span,
+.tr-given {
+  color: var(--tr-yellow);
+  font-size: 15px;
+  letter-spacing: 1px;
+}
+.tr-bars {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.tr-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 900;
+}
+.tr-bar b {
+  width: 10px;
+}
+.tr-bar > span {
+  flex: 1;
+  height: 7px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: rgb(255 255 255 / 25%);
+}
+.tr-bar i {
+  display: block;
+  height: 100%;
+  background: var(--tr-yellow);
+}
+.tr-bars small {
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 800;
+}
+html[data-moment] .tr-review-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 22px;
+  text-shadow: var(--ds-text-shadow);
+}
+.tr-given {
+  flex: none;
+  font-size: 14px;
+}
+.tr-swap {
+  font-size: 12px;
+  font-weight: 800;
+}
+
+@media (min-width: 900px) {
+  .tr-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+
+/* Publier → Échange : les deux côtés dans la même tuile, sans cadre en plus. */
+.post-composer .tr-proposal .tr-editor {
+  display: grid;
+  gap: 14px;
+}
+html[data-moment][data-theme] .post-composer .tr-proposal .tr-pick {
+  padding: 0;
+  border: 0;
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+.post-composer .tr-editor {
+  display: grid;
+  gap: 12px;
+}

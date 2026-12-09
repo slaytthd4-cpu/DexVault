@@ -1,7 +1,7 @@
 /**
  * Espace Commu (docs/COMMUNAUTE.md) : le Fil, comme dans la maquette validée.
  * - En haut, trois pastilles : Pour toi (les publications), Authentification
- *   de cartes et Échanges (bientôt). La loupe de la barre du haut ouvre
+ *   de cartes (bientôt) et Échanges (core/echanges.js). La loupe ouvre
  *   Explorer (core/explorer.js), une page avec « ‹ » pour revenir au Fil.
  * - Un #hashtag ou une publication seule s'ouvrent aussi avec « ‹ ».
  * - Après chaque modification enregistrée de la collection, l'appli envoie
@@ -19,7 +19,6 @@ const COMMUNITY_TABS = [
 // Pastilles pas encore construites : un simple « Bientôt ».
 const COMMUNITY_SOON = {
   vraifaux: ["🔍", "Authentification de cartes"],
-  echanges: ["🔄", "Échanges"],
 };
 
 const Community = {
@@ -209,7 +208,10 @@ function communityNews(before, after) {
 }
 
 function openCommunity(tab = "fil", feed = "all", postFilter = {}) {
-  Community.tab = tab === "explorer" || COMMUNITY_SOON[tab] ? tab : "fil";
+  Community.tab =
+    tab === "explorer" || tab === "echanges" || COMMUNITY_SOON[tab]
+      ? tab
+      : "fil";
   Community.feed = feed;
   Community.postFilter = postFilter || {};
   Community.failed = false;
@@ -259,7 +261,10 @@ function communityAgo(at) {
 
 function communityView() {
   const main = $("#main");
-  if (Community.tab !== "explorer" && !COMMUNITY_SOON[Community.tab])
+  if (
+    !["explorer", "echanges"].includes(Community.tab) &&
+    !COMMUNITY_SOON[Community.tab]
+  )
     Community.tab = "fil";
   const filter = Community.postFilter || {};
   // Explorer, un #hashtag ou une publication seule : page avec « ‹ ».
@@ -287,6 +292,15 @@ function communityView() {
       ${commuSoon(icon, title)}
     </section>`;
     bindCommunityTabs(main);
+    return;
+  }
+  if (Community.tab === "echanges") {
+    main.innerHTML = `<section class="cm-page" aria-label="Échanges">
+      ${communityTabs()}
+      ${tradesSection()}
+    </section>`;
+    bindCommunityTabs(main);
+    drawTrades(main);
     return;
   }
   main.innerHTML = `<section class="cm-page" aria-label="Pour toi">
