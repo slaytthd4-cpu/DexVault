@@ -424,7 +424,7 @@ html[data-moment] #scanner::backdrop {
 }
 html[data-moment] #scanner .scanner-guide {
   border-radius: 18px;
-  box-shadow: 0 0 0 100vmax rgb(4 10 24 / 55%);
+  box-shadow: 0 0 0 100vmax rgb(4 10 24 / 42%);
 }
 html[data-moment] #scanner .scanner-guide i {
   width: 40px;
@@ -448,12 +448,17 @@ html[data-moment] #scanner .scanner-beam {
   background: #ff5a5f;
   box-shadow: 0 0 14px #ff5a5f;
 }
-html[data-moment] #scanner .scanner-round {
+html[data-moment] #scanner :is(.scanner-top, .scanner-side, .scanner-hint) {
   border: 1.5px solid var(--ds-glass-border);
   background: var(--ds-glass-sheen), var(--ds-glass-tint);
   -webkit-backdrop-filter: var(--ds-glass-blur);
   backdrop-filter: var(--ds-glass-blur);
+  box-shadow: var(--ds-glass-shadow);
   color: #fff;
+}
+html[data-moment] #scanner .scanner-title {
+  color: #fff;
+  text-shadow: var(--ds-text-shadow);
 }
 html[data-moment] #scanner .scanner-round[aria-pressed="true"] {
   background: #fff;
@@ -463,13 +468,7 @@ html[data-moment] #scanner .scanner-count {
   color: #13204a;
   font-weight: 900;
 }
-html[data-moment] #scanner :is(.scanner-hint, .scanner-manual) {
-  border: 1.5px solid var(--ds-glass-border);
-  border-radius: 999px;
-  background: var(--ds-glass-sheen), var(--ds-glass-tint);
-  -webkit-backdrop-filter: var(--ds-glass-blur);
-  backdrop-filter: var(--ds-glass-blur);
-  color: #fff;
+html[data-moment] #scanner .scanner-hint {
   font-weight: 800;
 }
 html[data-moment] #scanner .scanner-hint {
@@ -483,11 +482,6 @@ html[data-moment] #scanner .scanner-hint.error {
 html[data-moment] #scanner .scanner-hint.success {
   background: #fff;
   color: #13204a;
-}
-html[data-moment] #scanner .scanner-manual {
-  min-height: 46px;
-  padding: 0 20px;
-  font-size: 15px;
 }
 /* Fiche de la carte reconnue : une tuile de verre posée en bas. */
 html[data-moment][data-theme] #scanner .scanner-sheet {
@@ -532,7 +526,17 @@ html[data-moment][data-theme] #scanner .scanner-sheet .secondary {
   color: #fff;
 }
 html[data-moment][data-theme] #scanner .scanner-add {
+  border-radius: 16px;
   background: #d51821;
+  font-weight: 900;
+}
+html[data-moment][data-theme] #scanner .scanner-price strong {
+  background: none;
+  color: #9be7b4;
+  font-weight: 900;
+}
+html[data-moment][data-theme] #scanner .scanner-price strong.none {
+  color: rgb(255 255 255 / 75%);
 }
 html[data-moment][data-theme] #scanner .scanner-sheet select,
 html[data-moment][data-theme] #scanner .scanner-qty button {

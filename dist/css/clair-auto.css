@@ -1089,6 +1089,9 @@ html[data-theme="clair"] .suggest-card small {
   color: #169d71;
 }
 /* scanner.css */
+html[data-theme="clair"] .scanner-shutter {
+  box-shadow: 0 0 0 6px #13204a1f;
+}
 html[data-theme="clair"] .scanner-price {
   border: 1px solid #7e8eb433;
   background: #7e8eb40f;
