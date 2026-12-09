@@ -18,6 +18,11 @@ function postsRoutes(db, auth, session, { testers = null, report } = {}) {
     await auth.limit("posts-read", req.user.id, 600, 3600);
     res.json(await posts.feed(db, req.user.id, req.query, testers));
   });
+  // Avant « /:id » : compteur « Publications » du haut du profil.
+  router.get("/count", async (req, res) => {
+    await auth.limit("posts-read", req.user.id, 600, 3600);
+    res.json(await posts.count(db, req.user.id, req.query.author, testers));
+  });
   router.get("/:id", async (req, res) => {
     await auth.limit("posts-read", req.user.id, 600, 3600);
     res.json(await posts.detail(db, req.user.id, req.params.id, testers));

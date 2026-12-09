@@ -49,8 +49,12 @@ verre (`dist/css/commu.css`, outils communs dans `dist/js/core/commu.js`).
   toucher ouvre la publication. Elle n'est jamais copiée : le site la relit
   avec les droits de celui qui lit (`post_detail`), sinon « Publication plus
   disponible ». « Partager le lien » passe dans le ⋯ de la publication.
-- Profil : avatar, Abonnés / Abonnements, bio, chiffres de la collection,
-  onglets Posts · Vitrine (présentoir, 6 cartes) · Souhaits · Classeurs.
+- Profil : le même haut que Mon compte (`profileTopHtml`, 9 décembre 2026) :
+  avatar à liseré, Publications · Abonnés · Abonnements (migration 033,
+  `myvault.post_count`, `GET /api/community/posts/count`), nom, bio, ligne
+  dorée de la collection, pastille ★ des avis ; onglets (icône au-dessus du
+  nom) Posts · Vitrine (présentoir, 6 cartes) · Échanges · Souhaits ·
+  Classeurs · Avis.
   ☰ Paramètres : visibilité, mode nuit, messages, partage des doubles,
   abonnés, comptes bloqués, modération, premier lancement, retour à
   l'accueil, déconnexion.

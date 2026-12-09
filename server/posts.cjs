@@ -134,6 +134,21 @@ async function feed(db, me, query, allowed) {
   });
 }
 
+// Nombre de publications d'un joueur (compteur « Publications » du profil),
+// avec les règles de visibilité de son onglet Posts (migration 033).
+async function count(db, me, author, allowed) {
+  if (!uuid(author)) throw new HttpError(400, "Joueur inconnu.");
+  return run(db, me, async (tx) => {
+    const {
+      rows: [row],
+    } = await tx.query("SELECT myvault.post_count($1,$2) AS n", [
+      author,
+      allowed,
+    ]);
+    return { count: row?.n || 0 };
+  });
+}
+
 async function detail(db, me, id, allowed) {
   return run(db, me, async (tx) => {
     const {
@@ -300,6 +315,7 @@ module.exports = {
   uuid,
   cleanAuthor,
   feed,
+  count,
   detail,
   replies,
   photo,

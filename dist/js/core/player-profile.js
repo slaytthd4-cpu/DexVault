@@ -74,6 +74,19 @@ const Players = {
     })();
     return this.mineLoading;
   },
+  // Compteur « Publications » du haut du profil (migration 033). Le dernier
+  // nombre connu s'affiche tout de suite, puis il est relu.
+  postCounts: new Map(),
+  async postCount(id) {
+    const response = await fetch(
+      "/api/community/posts/count?author=" + encodeURIComponent(id),
+      { credentials: "same-origin", signal: AbortSignal.timeout(15000) },
+    );
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) throw Error(result.error || "");
+    this.postCounts.set(id, Number(result.count) || 0);
+    return this.postCounts.get(id);
+  },
   async act(action, body) {
     if (!Offline.canWrite()) return null;
     const response = await fetch("/api/players/" + action, {
@@ -286,6 +299,89 @@ const PLAYER_TABS = [
   ],
 ];
 
+// Ligne dorée de sa propre collection (« 84 cartes · 1 extension · 3
+// doublons »), calculée sur l'appareil : elle s'affiche même si la
+// collection est privée pour les autres.
+function myCollectionStats() {
+  const versions = new Map();
+  let copies = 0;
+  for (const r of state.cards) {
+    const qty = Number(r.qty || 1);
+    copies += qty;
+    if (!r.cardId) continue;
+    const key =
+      r.cardId + "|" + (r.variant || "").trim().toLocaleLowerCase("fr");
+    versions.set(key, (versions.get(key) || 0) + qty);
+  }
+  let doubles = 0;
+  for (const q of versions.values()) doubles += Math.max(q - 1, 0);
+  const sets = new Set(
+    state.cards.map((r) => byCard.get(r.cardId)?.setId).filter(Boolean),
+  ).size;
+  return { copies, sets, doubles };
+}
+
+// Haut du profil (maquette DexVault), le même dans Mon compte (collection)
+// et sur le Profil de l'Espace Commu : avatar à liseré, Publications ·
+// Abonnés · Abonnements, nom, bio, ligne dorée de la collection, note des
+// échanges, puis les boutons (`actions`).
+function profileTopHtml(
+  p,
+  { coll = p.collection, actions = "", other = false },
+) {
+  const n = (v) => (v == null ? "…" : Number(v).toLocaleString("fr-FR"));
+  const plural = (v, one, many) => `${n(v)} ${Number(v) > 1 ? many : one}`;
+  const posts = Players.postCounts.get(p.id);
+  return `<div class="cm-tile cm-profile-card">
+      <div class="cm-profile-top">
+        <span class="cm-profile-avatar">${profileAvatar(p.displayName, p.avatarCardId, "big")}</span>
+        <div class="cm-counts">
+          <button type="button" data-player-posts><b>${n(posts)}</b><small>Publications</small></button>
+          <button type="button" data-player-followers="abonnes"><b>${n(p.followers)}</b><small>Abonnés</small></button>
+          <button type="button" data-player-followers="abonnements"><b>${n(p.following)}</b><small>Abonnements</small></button>
+        </div>
+      </div>
+      <div class="cm-profile-who">
+        <h2 class="cm-profile-name" id="profile-name">${esc(p.displayName)}</h2>
+        ${p.bio ? `<p class="cm-profile-bio">${esc(p.bio)}</p>` : ""}
+        ${coll ? `<p class="cm-profile-stats">${plural(coll.copies, "carte", "cartes")} · ${plural(coll.sets, "extension", "extensions")} · ${plural(coll.doubles, "doublon", "doublons")}</p>` : ""}
+        <button type="button" class="tr-rating" data-player-rating hidden></button>
+      </div>
+      <div class="cm-profile-actions${other ? " other" : ""}">${actions}</div>
+    </div>`;
+}
+
+// Chiffres et note du haut du profil. `openPosts` : « Publications » ;
+// `openReviews` : la pastille ★ (onglet Avis).
+function bindProfileTop(p, root, { mine, openPosts, openReviews }) {
+  const one = (sel) => root.querySelector(sel);
+  root
+    .querySelectorAll("[data-player-followers]")
+    .forEach(
+      (b) =>
+        (b.onclick = () =>
+          friendsView(b.dataset.playerFollowers, mine ? "me" : p.handle)),
+    );
+  const posts = one("[data-player-posts]");
+  if (posts) posts.onclick = openPosts;
+  drawTradeRating(one("[data-player-rating]"), p.id, openReviews);
+  Players.postCount(p.id)
+    .then((count) => {
+      const b = posts?.querySelector("b");
+      if (b?.isConnected) b.textContent = count.toLocaleString("fr-FR");
+    })
+    .catch(() => {});
+}
+
+// Ouvre son profil de l'Espace Commu sur un onglet (depuis Mon compte).
+function openMyProfile(tab = "posts") {
+  Espace.set("commu");
+  openPlayer("me");
+  if (tab === Players.tab) return;
+  Players.tab = tab;
+  if (page === "Profil") render();
+}
+
 function playerView() {
   const main = $("#main");
   const mine = Players.target === "me";
@@ -341,9 +437,6 @@ function playerView() {
       (p.friends && p.collection),
   );
   if (!tabs.some(([key]) => key === Players.tab)) Players.tab = "posts";
-  const n = (v) => Number(v || 0).toLocaleString("fr-FR");
-  const plural = (v, one, many) => `${n(v)} ${Number(v) > 1 ? many : one}`;
-  const c = p.collection;
   const actions = mine
     ? `<button type="button" class="cm-button" data-player-edit>Modifier le profil</button>
        <button type="button" class="cm-button" data-player-share>Partager le profil</button>`
@@ -351,21 +444,10 @@ function playerView() {
        <button type="button" class="cm-button" data-player-message>Message</button>
        <button type="button" class="cm-button red" data-player-trade>⇄ Échange</button>
        <button type="button" class="cm-round" data-player-more aria-label="Signaler le profil ou bloquer ${esc(p.displayName)}">${COMMU_ICONS.more}</button>`;
+  // Sa propre collection : comptée sur l'appareil (même privée).
+  const coll = mine ? myCollectionStats() : p.collection;
   main.innerHTML = `<section class="cm-page cm-profile" aria-label="Profil de ${esc(p.displayName)}">
-    <div class="cm-tile cm-profile-card">
-      <div class="cm-profile-top">
-        <span class="cm-profile-avatar">${profileAvatar(p.displayName, p.avatarCardId, "big")}</span>
-        <div class="cm-counts">
-          <button type="button" data-player-followers="abonnes"><b>${n(p.followers)}</b><small>Abonnés</small></button>
-          <button type="button" data-player-followers="abonnements"><b>${n(p.following)}</b><small>Abonnements</small></button>
-        </div>
-      </div>
-      <h2 class="cm-profile-name">${esc(p.displayName)}</h2>
-      ${p.bio ? `<p class="cm-profile-bio">${esc(p.bio)}</p>` : ""}
-      <button type="button" class="tr-rating" data-player-rating hidden></button>
-      ${c ? `<p class="cm-profile-stats">${plural(c.copies, "carte", "cartes")} · ${plural(c.sets, "extension", "extensions")} · ${plural(c.doubles, "doublon", "doublons")}</p>` : ""}
-      <div class="cm-profile-actions${mine ? "" : " other"}">${actions}</div>
-    </div>
+    ${profileTopHtml(p, { coll, actions, other: !mine })}
     <div class="cm-tabs" role="tablist" aria-label="Profil">${tabs
       .map(
         ([key, label, icon]) =>
@@ -391,17 +473,12 @@ function bindPlayerPage(p, root, mine) {
         drawPlayerTab(p, mine);
       }),
   );
-  root
-    .querySelectorAll("[data-player-followers]")
-    .forEach(
-      (b) =>
-        (b.onclick = () =>
-          friendsView(b.dataset.playerFollowers, mine ? "me" : p.handle)),
-    );
-  // Note après échange (core/echanges.js) : ouvre l'onglet Avis.
-  drawTradeRating(one("[data-player-rating]"), p.id, () =>
-    one('[data-player-tab="avis"]')?.click(),
-  );
+  // Publications → onglet Posts ; note après échange → onglet Avis.
+  bindProfileTop(p, root, {
+    mine,
+    openPosts: () => one('[data-player-tab="posts"]')?.click(),
+    openReviews: () => one('[data-player-tab="avis"]')?.click(),
+  });
   if (mine) {
     one("[data-player-edit]").onclick = () =>
       openProfileEditor(null, null).then?.(() => {});

@@ -95,6 +95,33 @@ html[data-moment]
 html[data-moment] body.new-nav[data-espace="commu"][data-own] #commu-settings {
   display: grid;
 }
+/* Mon compte (collection) : ☰ des Paramètres dans la barre du haut, à côté
+   des messages, comme la maquette (pas de cloche sur cette page). Pastille
+   rouge quand une action attend (adresse e-mail à confirmer). */
+html[data-moment] body.new-nav[data-page="Compte"] #commu-settings {
+  display: grid;
+}
+@media (max-width: 650px) {
+  html[data-moment] body.new-nav[data-page="Compte"] #commu-settings {
+    position: relative;
+    top: auto;
+    right: auto;
+  }
+}
+html[data-moment] body.new-nav[data-page="Compte"] #notifications-button {
+  display: none;
+}
+body[data-page="Compte"] #commu-settings[data-dot]::after {
+  content: "";
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 10px;
+  height: 10px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: var(--cm-red);
+}
 /* Le retour de la Modération ouverte depuis la collection. */
 html[data-moment] body.new-nav[data-page="Modération"] #commu-back {
   display: grid;
@@ -1231,106 +1258,165 @@ html[data-moment] .cm-mosaic-item {
 }
 
 /* ---------- Profil ---------- */
+/* Haut du profil (maquette), le même dans Mon compte et sur le Profil :
+   player-profile.js, profileTopHtml. */
 .cm-profile-card {
-  display: grid;
-  gap: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 .cm-profile-top {
   display: flex;
   align-items: center;
   gap: 16px;
 }
+/* Avatar avec un liseré doré, rouge et violet, puis un trait blanc. */
 .cm-profile-avatar {
   flex: none;
-}
-.cm-profile-avatar .profile-avatar {
+  display: grid;
+  place-items: center;
   width: 86px;
   height: 86px;
+  padding: 3px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ffe08a, var(--cm-red) 55%, #7d5bb0);
+  box-sizing: border-box;
+}
+html[data-moment] .cm-profile-avatar[role="button"] {
+  cursor: pointer;
+}
+html[data-moment] .cm-profile-avatar .profile-avatar {
+  width: 100%;
+  height: 100%;
   border: 3px solid #fff;
+  box-sizing: border-box;
+  font-size: 34px;
+  font-weight: 900;
 }
 .cm-counts {
-  display: grid;
+  display: flex;
   flex: 1;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px;
+  justify-content: space-around;
+  min-width: 0;
+  text-align: center;
 }
 html[data-moment] .cm-counts button {
-  display: grid;
-  justify-items: center;
-  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  min-height: 0;
+  padding: 2px 4px;
   border: 0;
+  border-radius: 12px;
   background: transparent;
+  box-shadow: none;
   color: #fff;
+  text-shadow: var(--ds-text-shadow);
 }
 .cm-counts button:disabled {
   cursor: default;
   opacity: 1;
 }
 .cm-counts b {
-  font-size: 22px;
-  font-weight: 900;
-}
-.cm-counts small {
-  color: var(--cm-soft);
-  font-size: 12.5px;
-  font-weight: 800;
-}
-html[data-moment] .cm-profile-name {
-  margin: 0;
-  color: #fff;
   font-size: 19px;
   font-weight: 900;
+  line-height: 1.25;
+}
+.cm-counts small {
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.cm-profile-who {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  min-width: 0;
+  text-shadow: var(--ds-text-shadow);
+}
+html[data-moment] .cm-profile-name {
+  max-width: 100%;
+  margin: 0;
+  overflow: hidden;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 900;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .cm-profile-bio {
-  margin: -4px 0 0;
-  font-size: 14.5px;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
   line-height: 1.4;
   white-space: pre-line;
   overflow-wrap: anywhere;
 }
 .cm-profile-stats {
   margin: 0;
-  color: var(--cm-soft);
+  color: #ffe08a;
   font-size: 13px;
   font-weight: 800;
+}
+html[data-moment][data-theme] .cm-profile-who .tr-rating {
+  margin-top: 3px;
+  text-shadow: none;
 }
 .cm-profile-actions {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
 }
+.cm-profile-actions:has(> :only-child) {
+  grid-template-columns: 1fr;
+}
 .cm-profile-actions.other {
   grid-template-columns: 1fr 1fr auto;
 }
 html[data-moment] .cm-profile-actions .cm-button {
   min-width: 0;
-  padding-inline: 10px;
+  padding-inline: 6px;
+  font-size: 14px;
+  font-weight: 900;
 }
+/* Onglets : l'icône au-dessus du nom, l'onglet choisi en blanc. */
 html[data-moment] .cm-tabs {
   display: flex;
-  gap: 4px;
-  padding: 5px;
+  gap: 2px;
+  padding: 4px;
   border: 1.5px solid var(--ds-glass-border);
-  border-radius: 999px;
+  border-radius: 20px;
   background: var(--ds-glass-sheen), var(--ds-glass-tint);
   -webkit-backdrop-filter: var(--ds-glass-blur);
   backdrop-filter: var(--ds-glass-blur);
 }
 html[data-moment] .cm-tabs button {
-  display: inline-flex;
+  display: flex;
   flex: 1;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 2px;
   min-width: 0;
-  min-height: 40px;
-  padding: 0 8px;
+  min-height: 0;
+  padding: 8px 0 6px;
   border: 0;
-  border-radius: 999px;
+  border-radius: 16px;
   background: transparent;
+  box-shadow: none;
   color: #fff;
-  font-size: 13px;
-  font-weight: 800;
+  font-size: 10.5px;
+  font-weight: 900;
+  text-shadow: var(--ds-text-shadow);
+}
+.cm-tabs button span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .cm-tabs svg {
   flex: none;
@@ -1343,20 +1429,29 @@ html[data-moment] .cm-tabs button {
   stroke-linejoin: round;
 }
 html[data-moment] .cm-tabs button[aria-selected="true"] {
-  flex: none;
-  padding-inline: 12px;
-  background: #fff;
+  background: rgb(255 255 255 / 95%);
   color: var(--cm-ink);
+  text-shadow: none;
 }
-/* Sur téléphone, seules les icônes (sauf l'onglet choisi). */
-@media (max-width: 650px) {
-  .cm-tabs button:not([aria-selected="true"]) span {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
+@media (min-width: 651px) {
+  html[data-moment] .cm-tabs button {
+    font-size: 12px;
   }
+}
+/* « Aucune publication à afficher. » du profil : une tuile, comme la
+   maquette. */
+html[data-moment] .cm-profile-panel .posts-status:not(:empty) {
+  margin: 0;
+  padding: 18px;
+  border: 1.5px solid var(--ds-glass-border);
+  border-radius: 24px;
+  background: var(--ds-glass-sheen), var(--ds-glass-tint);
+  -webkit-backdrop-filter: var(--ds-glass-blur);
+  backdrop-filter: var(--ds-glass-blur);
+  color: #fff;
+  font-weight: 800;
+  text-align: center;
+  text-shadow: var(--ds-text-shadow);
 }
 .cm-profile-panel {
   display: grid;

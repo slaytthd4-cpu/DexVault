@@ -67,6 +67,7 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
       "027_messages_en_ligne.sql",
       "028_reactions_messages.sql",
       "031_envoyer_post.sql",
+      "033_publications_profil.sql",
     ])
       await db.exec(read(file));
     await db.exec("RESET ROLE");
@@ -504,6 +505,37 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
       ),
       [],
       "Le filtre par auteur ne contourne pas la confidentialité",
+    );
+    // Compteur « Publications » du haut du profil (migration 033).
+    check(
+      (
+        await expect(
+          alice,
+          posts + "/count?author=" + bob.id,
+          200,
+          "Nombre de publications",
+        )
+      ).count,
+      1,
+      "Le compteur compte les publications visibles du profil",
+    );
+    check(
+      (
+        await expect(
+          chloe,
+          posts + "/count?author=" + bob.id,
+          200,
+          "Nombre de publications d'un profil privé",
+        )
+      ).count,
+      0,
+      "Le compteur ne contourne pas la confidentialité",
+    );
+    await expect(
+      alice,
+      posts + "/count?author=pas-un-joueur",
+      400,
+      "Compteur pour un joueur inconnu",
     );
     check(
       await list(alice, "?tag=dracaufeu", "Publications du hashtag"),
@@ -977,6 +1009,18 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
       "Première page du profil",
     );
     check(firstPage.items.length, 20, "Vingt publications par page");
+    check(
+      (
+        await expect(
+          alice,
+          posts + "/count?author=" + alice.id,
+          200,
+          "Compteur",
+        )
+      ).count,
+      22,
+      "Le compteur va au-delà d'une page",
+    );
     check(
       typeof firstPage.next,
       "string",
