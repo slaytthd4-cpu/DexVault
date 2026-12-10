@@ -38,6 +38,10 @@ Account.init()
         // (photo, bio, décor, règles…), puis on choisit sa porte.
         if (PremierLancement.wanted())
           PremierLancement.open(() => Portes.open(welcome));
+        // Ancien compte (créé avant la nouvelle version) : la fenêtre « Le
+        // nouveau DexVault » une seule fois, puis les deux portes.
+        else if (newNavigation() && !commuLink && NouveauDexVault.wanted())
+          NouveauDexVault.open(() => Portes.open(welcome));
         else if (newNavigation() && !commuLink) Portes.open(welcome);
         else welcome();
       }

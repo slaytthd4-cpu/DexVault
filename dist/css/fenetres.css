@@ -385,3 +385,17 @@ html[data-moment][data-theme] .slot-place .slot-btn.danger {
 html[data-moment][data-theme] .slot-place .slot-btn:active {
   transform: scale(0.97);
 }
+
+/* Lignes d'information (« Le nouveau DexVault ») : pas de clic, texte sur
+   plusieurs lignes ; un seul bouton en bas, sur toute la largeur. */
+html[data-moment][data-theme] .pop .pop-row.pop-info {
+  cursor: default;
+  font-weight: 700;
+  line-height: 1.35;
+}
+html[data-moment][data-theme] .pop .pop-row.pop-info:active {
+  background: rgb(255 255 255 / 10%);
+}
+.pop-actions.seul {
+  grid-template-columns: 1fr;
+}
