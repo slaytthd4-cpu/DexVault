@@ -1,0 +1,64 @@
+name: Surveillance du site (chaque heure)
+
+# Vérifie chaque heure que DexVault répond (page de connexion, serveur et base
+# de données), sans compte ni mot de passe. En cas de panne : une alerte
+# « 🚨 DexVault ne répond plus » est ouverte dans les Issues du dépôt (GitHub
+# prévient par e-mail) et l'exécution échoue. Quand le site répond de nouveau,
+# l'alerte est fermée automatiquement. Voir deployment/surveiller.py.
+# Toutes les heures plutôt que plus souvent : le dépôt est privé et les
+# minutes gratuites de GitHub sont limitées. Toutes les heures seulement une
+# fois DexVault sur dexvault.fr (variable du dépôt DEXVAULT_EN_PRODUCTION =
+# oui) ; avant, c'est l'ancien dépôt qui surveille.
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: dexvault-surveillance
+  cancel-in-progress: false
+
+jobs:
+  verifier:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.DEXVAULT_EN_PRODUCTION == 'oui')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Vérifier le site
+        id: site
+        continue-on-error: true
+        run: python3 -I deployment/surveiller.py https://dexvault.fr rapport.md
+      - name: Ouvrir ou fermer l'alerte
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OUTCOME: ${{ steps.site.outcome }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          open=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --label surveillance --json number --jq '.[0].number // empty')
+          when=$(TZ=Europe/Paris date '+%d/%m/%Y à %H:%M')
+          if [ "$OUTCOME" != "success" ]; then
+            if [ -z "$open" ]; then
+              gh label create surveillance --repo "$GITHUB_REPOSITORY" --color B60205 --description "Alertes de la surveillance du site" --force
+              {
+                echo "La vérification du $when a échoué (3 essais) :"
+                echo
+                cat rapport.md 2>/dev/null || echo "- aucun détail"
+                echo
+                echo "Que faire : ouvrir https://dexvault.fr et regarder le site dans l'administration alwaysdata. Cette alerte se fermera toute seule quand le site répondra de nouveau."
+                echo
+                echo "Détail : $RUN_URL"
+              } > alerte.md
+              gh issue create --repo "$GITHUB_REPOSITORY" --title "🚨 DexVault ne répond plus" --label surveillance --body-file alerte.md
+            fi
+            exit 1
+          fi
+          if [ -n "$open" ]; then
+            gh issue close "$open" --repo "$GITHUB_REPOSITORY" --comment "✅ DexVault répond de nouveau ($when)."
+          fi

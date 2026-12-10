@@ -97,6 +97,7 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
       "032_authentification_photos.sql",
       "036_notifications_completes.sql",
       "037_signaler_echanges.sql",
+      "040_anciens_jaime.sql",
     ])
       await db.exec(read(file));
     await db.exec("RESET ROLE");
@@ -714,6 +715,36 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
       "/?vue=communaute&authentification=c1",
       "Un avis ouvre la demande",
     );
+
+    // Migration 040 : les j'aime que 023 vient de dater (même transaction)
+    // prennent la date de leur publication ; ailleurs, rien ne change.
+    const update040 = read("040_anciens_jaime.sql").match(
+      /^UPDATE myvault\.post_likes[\s\S]*?;$/m,
+    )[0];
+    await asOwner(async () => {
+      const likes = () =>
+        db
+          .query(
+            "SELECT post_id, user_id, created_at FROM myvault.post_likes ORDER BY 1, 2",
+          )
+          .then((r) => r.rows);
+      const before = await likes();
+      check(before.length > 0, true, "Des j'aime à corriger");
+      await db.exec(update040);
+      check(await likes(), before, "040 seule : rien ne change");
+      await db.exec(
+        "UPDATE myvault.posts SET created_at = created_at - interval '90 days'",
+      );
+      await db.transaction(async (tx) => {
+        await tx.query("UPDATE myvault.post_likes SET created_at = now()");
+        await tx.query(update040);
+      });
+      const fixed = await db.query(
+        `SELECT count(*)::int AS n FROM myvault.post_likes l JOIN myvault.posts p ON p.id = l.post_id
+        WHERE l.created_at <> p.created_at OR l.created_at > now() - interval '30 days'`,
+      );
+      check(fixed.rows[0].n, 0, "Anciens j'aime à la date de leur publication");
+    });
 
     console.log(
       `PASS: Notifications — ${checks} vérifications (j'aime, réponses, abonnés, mentions, échanges, authentification, téléphone, vues, blocages, 30 jours).`,

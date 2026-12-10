@@ -2,7 +2,8 @@
  * Premier lancement (maquette validée) : juste après la création du compte,
  * avant l'écran à deux portes. Une étape par écran, toutes obligatoires sauf
  * « Des dresseurs à suivre » : photo de profil, bio, décor du profil, joueurs
- * à suivre, règles. Le pseudo est déjà choisi à l'inscription.
+ * à suivre, règles. Le pseudo est déjà choisi à l'inscription ; un ancien
+ * compte qui n'en a pas le choisit en premier (sinon l'enregistrement échoue).
  * Le profil est enregistré d'un coup à la fin (/api/players/settings), puis
  * les abonnements (/api/players/follow). Tant qu'il n'est pas fini, il revient
  * à la prochaine ouverture (marque dans les préférences de l'appareil).
@@ -73,7 +74,21 @@ const PremierLancement = {
   steps() {
     const d = this.data;
     return [
+      ...(d.askHandle
+        ? [
+            {
+              key: "pseudo",
+              kicker: "PROFIL",
+              title: "Ton pseudo",
+              sub: "C’est ton nom dans l’Espace Commu.",
+              ok: /^@?[A-Za-z0-9_]{3,20}$/.test(d.handle.trim()),
+              hint: "3 à 20 lettres, chiffres ou _, sans accent ni espace.",
+              draw: () => this.drawHandle(),
+            },
+          ]
+        : []),
       {
+        key: "photo",
         kicker: "PROFIL",
         title: "Ta photo de profil",
         sub: "Choisis la carte qui te représente.",
@@ -82,6 +97,7 @@ const PremierLancement = {
         draw: () => this.drawPhoto(),
       },
       {
+        key: "bio",
         kicker: "PROFIL",
         title: "Présente-toi",
         sub: "Quelques mots sur toi et ta collection.",
@@ -90,6 +106,7 @@ const PremierLancement = {
         draw: () => this.drawBio(),
       },
       {
+        key: "decor",
         kicker: "TON ESPACE",
         title: "Le décor de ton profil",
         sub: "C’est le fond que verront les autres en ouvrant ton profil.",
@@ -98,6 +115,7 @@ const PremierLancement = {
         draw: () => this.drawDecors(),
       },
       {
+        key: "joueurs",
         kicker: "TES ABONNEMENTS",
         title: "Des dresseurs à suivre",
         sub: "Suis des joueurs pour remplir ton fil.",
@@ -106,6 +124,7 @@ const PremierLancement = {
         draw: () => this.drawPlayers(),
       },
       {
+        key: "regles",
         kicker: "LES RÈGLES",
         title: "Les règles de DexVault",
         sub: "Pour que tout le monde se sente bien ici.",
@@ -122,7 +141,10 @@ const PremierLancement = {
     // Navigation privée : le navigateur peut refuser, il ne reviendra pas.
     DisplayPreferences.set(PREMIER_LANCEMENT_CLE, Account.user.id);
     const mine = Players.mine || (await Players.loadMine().catch(() => null));
+    const handle = mine?.handle || PlayerProfile.data?.handle || "";
     this.data = {
+      askHandle: !handle,
+      handle: handle || suggestedHandle(Account.user.displayName || ""),
       avatar: mine?.avatarCardId || PlayerProfile.data?.avatarCardId || null,
       bio: mine?.bio || "",
       banner: null,
@@ -158,10 +180,11 @@ const PremierLancement = {
     const last = this.step === steps.length - 1;
     const label = last
       ? "Valider mon profil"
-      : this.step === 3 && !this.data.follows.size
+      : current.key === "joueurs" && !this.data.follows.size
         ? "Passer"
         : "Suivant";
-    root.dataset.decor = this.step >= 2 ? this.data.banner || "" : "";
+    const decorShown = steps.findIndex((s) => s.key === "decor");
+    root.dataset.decor = this.step >= decorShown ? this.data.banner || "" : "";
     root.innerHTML = `
       <div class="pl-tete">
         <button type="button" class="pl-retour" aria-label="Étape précédente" ${this.step ? "" : "hidden"}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -192,7 +215,7 @@ const PremierLancement = {
     const current = this.steps()[this.step];
     const button = this.root.querySelector(".pl-suivant");
     button.setAttribute("aria-disabled", String(!current.ok));
-    if (this.step === 3)
+    if (current.key === "joueurs")
       button.textContent = this.data.follows.size ? "Suivant" : "Passer";
     if (current.ok) this.error("");
   },
@@ -214,6 +237,17 @@ const PremierLancement = {
 
   contenu() {
     return this.root.querySelector(".pl-contenu");
+  },
+
+  // Ancien compte sans pseudo : il le choisit avant tout le reste.
+  drawHandle() {
+    const box = this.contenu();
+    box.innerHTML = `<label class="pl-recherche pl-pseudo"><span class="pl-cache">Ton pseudo</span><span class="pl-arobase" aria-hidden="true">@</span><input maxlength="21" autocapitalize="none" autocomplete="off" spellcheck="false" value="${esc(this.data.handle)}"></label>`;
+    const input = box.querySelector("input");
+    input.oninput = () => {
+      this.data.handle = input.value;
+      this.refresh();
+    };
   },
 
   // Étape 1 : la photo de profil est l'illustration d'une carte du catalogue.
@@ -378,7 +412,10 @@ const PremierLancement = {
     try {
       const mine =
         Players.mine || (await Players.loadMine().catch(() => null)) || {};
-      const handle = mine.handle || PlayerProfile.data?.handle;
+      const handle =
+        mine.handle ||
+        PlayerProfile.data?.handle ||
+        this.data.handle.trim().replace(/^@/, "").toLowerCase();
       const saved = await Players.act("settings", {
         visibility: mine.visibility || "players",
         bio: this.data.bio.trim(),
@@ -395,13 +432,20 @@ const PremierLancement = {
       if (!saved) throw Error("Pas de connexion : réessaie dans un instant.");
       for (const id of this.data.follows)
         await Players.act("follow", { id }).catch(() => null);
-      if (PlayerProfile.data)
+      if (PlayerProfile.data) {
         PlayerProfile.data.avatarCardId = this.data.avatar;
+        PlayerProfile.data.handle = saved.profile?.handle || handle;
+      }
       Players.mine = null;
       Players.loadMine().catch(() => {});
       DisplayPreferences.set(PREMIER_LANCEMENT_CLE, null);
       this.welcome(handle);
     } catch (e) {
+      // Pseudo déjà pris : retour à son étape pour en choisir un autre.
+      if (this.data.askHandle && /pseudo/i.test(e.message || "")) {
+        this.step = 0;
+        this.draw();
+      }
       this.error(e.message || "Ton profil n’a pas pu être enregistré.");
     } finally {
       this.saving = false;

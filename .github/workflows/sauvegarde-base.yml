@@ -1,0 +1,40 @@
+name: Sauvegarder la base de dexvault.fr (chaque nuit)
+
+# Chaque nuit, copie la base PostgreSQL dans ~/sauvegardes-myvault/ sur le
+# serveur alwaysdata (dossier privé, hors du site) et supprime la copie de la
+# veille. Rien n'est envoyé sur GitHub. Voir deployment/sauvegarder-base.py.
+# La nuit, seulement une fois DexVault sur dexvault.fr (variable du dépôt
+# DEXVAULT_EN_PRODUCTION = oui) ; avant, c'est l'ancien dépôt qui la fait.
+on:
+  schedule:
+    - cron: "41 2 * * *" # vers 3 h 41 (heure de Paris en hiver)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dexvault-sauvegarde-base
+  cancel-in-progress: false
+
+jobs:
+  sauvegarder:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.DEXVAULT_EN_PRODUCTION == 'oui')
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Tester l'outil de sauvegarde
+        run: python3 -I deployment/test-sauvegarde.py
+      - name: Installer le client SSH
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq python3-paramiko
+      - name: Sauvegarder la base sur le serveur
+        env:
+          SFTP_USER: ${{ secrets.SSH_USER }}
+          SFTP_PASSWORD: ${{ secrets.SSH_PASSWORD }}
+          BACKUP_PGUSER: ${{ secrets.PROD_PGUSER }}
+          BACKUP_PGPASSWORD: ${{ secrets.PROD_PGPASSWORD }}
+        run: /usr/bin/python3 -I deployment/sauvegarder-base.py

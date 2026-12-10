@@ -18,7 +18,7 @@ jobs:
       - name: Installer Node.js
         uses: actions/setup-node@v6
         with:
-          node-version: '22'
+          node-version: "22"
           cache: npm
       - name: Installer les dépendances
         run: npm ci
@@ -30,3 +30,8 @@ jobs:
         run: python3 -I deployment/test-veille-cartes.py
       - name: Tester l'outil du site d'essai
         run: python3 -I deployment/test-beta.py
+      - name: Tester les outils du vrai site
+        run: |
+          python3 -I deployment/test-production.py
+          python3 -I deployment/test-sauvegarde.py
+          python3 -I deployment/test-surveillance.py
