@@ -7,12 +7,13 @@ on:
   workflow_dispatch:
     inputs:
       action:
-        description: "verifier = lecture seule ; publier = sauvegarde de la base, migrations, nouveau code ; revenir = remet l'ancien code ET la base d'avant la dernière publication"
+        description: "verifier = lecture seule ; repeter = migrations essayées sur une copie privée de la base, effacée ensuite (le site ne change pas) ; publier = sauvegarde de la base, migrations, nouveau code ; revenir = remet l'ancien code ET la base d'avant la dernière publication"
         required: true
         default: verifier
         type: choice
         options:
           - verifier
+          - repeter
           - publier
           - revenir
       confirmation:
@@ -36,7 +37,7 @@ concurrency:
 jobs:
   tests:
     if: >-
-      github.ref == 'refs/heads/main' && (inputs.action == 'verifier' ||
+      github.ref == 'refs/heads/main' && (inputs.action == 'verifier' || inputs.action == 'repeter' ||
       (inputs.action == 'publier' && inputs.confirmation == 'PUBLIER_DEXVAULT') ||
       (inputs.action == 'revenir' && inputs.confirmation == 'REVENIR_ET_PERDRE_LES_DONNEES_RECENTES'))
     runs-on: ubuntu-latest
@@ -78,6 +79,13 @@ jobs:
 
       - name: Contrôler le site, la base et les réglages (lecture seule)
         run: /usr/bin/python3 -I deployment/production.py verifier
+
+      - name: Répéter le passage sur une copie privée de la base (le site et sa base ne changent pas)
+        if: inputs.action == 'repeter'
+        run: |
+          set -euo pipefail
+          node scripts/production-database.cjs migrations myvault_repetition > "$RUNNER_TEMP/repetition.sql"
+          /usr/bin/python3 -I deployment/production.py repeter "$RUNNER_TEMP/repetition.sql"
 
       - name: Préparer le code (dist, server et modules Node) et le SQL
         if: inputs.action == 'publier'
