@@ -1151,7 +1151,7 @@ $compte$;`,
     `UPDATE myvault.users SET password_hash = ${q(empreinte)} WHERE id = (SELECT id FROM cible);`,
     "DELETE FROM myvault_auth.sessions WHERE user_id = (SELECT id FROM cible);",
     "DELETE FROM myvault_auth.rate_limits WHERE bucket LIKE 'login-%';",
-    `SELECT u.email AS adresse, u.display_name AS nom, p.handle AS pseudo
+    `SELECT left(u.email, 1) || '***@' || split_part(u.email, '@', 2) AS adresse, u.display_name AS nom, p.handle AS pseudo
   FROM myvault.users u LEFT JOIN myvault.profiles p ON p.user_id = u.id
   WHERE u.id = (SELECT id FROM cible);`,
     "COMMIT;",

@@ -16,7 +16,7 @@ Commandes, dans l'ordre de la première installation :
   faux-joueurs  ajoute ou remet les comptes fictifs
   compte-demo   remplit un compte existant avec une collection fictive
   mot-de-passe  remet un mot de passe (empreinte seulement) à un compte et
-                affiche son adresse e-mail
+                affiche son adresse e-mail masquée
   droits        rétablit les droits précis du site sur la base (alwaysdata
                 les remplace quand il ouvre la connexion)
   publier       envoie le code (dist/, server/, node_modules) et redémarre
