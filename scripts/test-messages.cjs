@@ -74,6 +74,7 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
     await db.exec(read("038_age_espace_commu.sql"));
     await db.exec("SET ROLE proprio");
     await db.exec(read("039_commu_ferme_visibilite.sql"));
+    await db.exec(read("041_montrer_en_ligne.sql"));
     await db.exec("RESET ROLE");
     await db.exec("SET ROLE myvault_authapp");
 
@@ -326,6 +327,42 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
       (await inbox(chloe)).online,
       [],
       "Chloe (ni abonnée réciproque ni conversation) ne voit personne en ligne",
+    );
+    // « Montrer quand je suis en ligne » (migration 041) : éteint, on n'est
+    // plus vu et on ne voit plus les autres ; rallumé, tout revient.
+    check(box.showOnline, true, "En ligne montré par défaut");
+    check(
+      (await bob.call("messages/settings", { showOnline: false })).data,
+      { messagesFrom: "everyone", showOnline: false },
+      "Bob cache quand il est en ligne (Qui peut m'écrire inchangé)",
+    );
+    box = await inbox(alice);
+    check(
+      [box.online, box.conversations[0].online, box.conversations[0].seenAt],
+      [[], false, null],
+      "Alice ne voit plus Bob en ligne ni « Vu il y a… »",
+    );
+    box = await inbox(bob);
+    check(
+      [box.showOnline, box.online, box.conversations[0].seenAt],
+      [false, [], null],
+      "Bob, caché, ne voit plus Alice non plus",
+    );
+    check(
+      (await bob.call("messages/settings", { showOnline: "non" })).status,
+      400,
+      "Réglage En ligne non valide refusé",
+    );
+    check(
+      (await bob.call("messages/settings", {})).status,
+      400,
+      "Réglage vide refusé",
+    );
+    await bob.call("messages/settings", { showOnline: true });
+    check(
+      (await inbox(alice)).online.map((p) => p.handle),
+      ["bob"],
+      "Rallumé : Alice revoit Bob en ligne",
     );
     check(
       (await asPlayer(chloe, "SELECT user_id FROM myvault.presence")).rows.map(

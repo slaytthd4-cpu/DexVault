@@ -30,6 +30,12 @@ verre (`dist/css/commu.css`, outils communs dans `dist/js/core/commu.js`).
   (téléphone) ou à côté de la recherche (ordinateur). Conversation avec barre
   ‹ nom ⋯, « En ligne » ou « Vu(e) il y a 2 h » sous le nom, et bulles ; tous
   les choix (signaler, bloquer, supprimer, « Qui peut m'écrire ? ») en volets.
+- « Montrer quand je suis en ligne » (☰ Paramètres de l'Espace Commu et de Mon
+  compte, migration 041, demande d'Evan du 10 décembre 2026 après l'audit) :
+  allumé par défaut. Éteint, le joueur n'apparaît plus dans la rangée « En
+  ligne » ni en « Vu(e) il y a… », et ne voit plus celui des autres non plus
+  (`myvault.seen_at()` vérifie `profiles.show_online` des deux côtés). Route :
+  `POST /api/messages/settings { showOnline }`, avec ou sans `messagesFrom`.
 - Intérieur d'une conversation (maquette, 9 décembre 2026) : bulles en verre
   clair légèrement bleuté à droite pour soi (`--ds-glass-mine`, plus de blanc
   plein, demande d'Evan du 9 décembre), en verre bleu nuit à gauche pour

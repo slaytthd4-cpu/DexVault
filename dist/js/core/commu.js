@@ -184,6 +184,13 @@ async function openCommuSettings() {
           run: () => openMessageSettings(),
         },
         {
+          icon: "🟢",
+          label: "Montrer quand je suis en ligne",
+          value: onlineSettingLabel(),
+          keep: true,
+          run: () => openOnlineSetting(),
+        },
+        {
           icon: "📥",
           label: "Demandes de message",
           value: requests ? String(requests) : "",

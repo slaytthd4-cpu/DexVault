@@ -154,12 +154,14 @@ async function setting(tx, me) {
   const {
     rows: [profile],
   } = await tx.query(
-    "SELECT handle, messages_from FROM myvault.profiles WHERE user_id=$1",
+    "SELECT handle, messages_from, show_online FROM myvault.profiles WHERE user_id=$1",
     [me],
   );
   return {
     handle: !!profile?.handle,
     messagesFrom: profile?.messages_from || "everyone",
+    // « Montrer quand je suis en ligne » (migration 041), allumé par défaut.
+    showOnline: profile?.show_online !== false,
   };
 }
 
@@ -694,21 +696,33 @@ async function report(db, me, body) {
   });
 }
 
-// « Qui peut m'écrire ? »
+// « Qui peut m'écrire ? » et « Montrer quand je suis en ligne » : l'un, l'autre
+// ou les deux ; ce qui manque ne change pas.
 async function saveSetting(db, me, body) {
-  if (!SETTINGS.includes(body.messagesFrom))
+  const from = body.messagesFrom;
+  const shown = body.showOnline;
+  if (
+    (from === undefined && shown === undefined) ||
+    (from !== undefined && !SETTINGS.includes(from)) ||
+    (shown !== undefined && typeof shown !== "boolean")
+  )
     throw new HttpError(400, "Réglage non valide.");
   return collectionTransaction(db, me, async (tx) => {
     const { rows } = await tx.query(
-      "UPDATE myvault.profiles SET messages_from=$2, updated_at=now() WHERE user_id=$1 RETURNING messages_from",
-      [me, body.messagesFrom],
+      `UPDATE myvault.profiles SET messages_from=coalesce($2, messages_from),
+        show_online=coalesce($3, show_online), updated_at=now()
+      WHERE user_id=$1 RETURNING messages_from, show_online`,
+      [me, from ?? null, shown ?? null],
     );
     if (!rows.length)
       throw new HttpError(
         400,
         "Choisis d’abord ton pseudo (⚙ → Modifier mon profil).",
       );
-    return { messagesFrom: rows[0].messages_from };
+    return {
+      messagesFrom: rows[0].messages_from,
+      showOnline: rows[0].show_online,
+    };
   });
 }
 

@@ -209,6 +209,12 @@ const Account = {
                 Messages.data
                   ? esc(MESSAGE_SETTINGS[Messages.data.messagesFrom]?.[0] || "")
                   : "",
+              ) +
+              this.row(
+                "online-setting",
+                "🟢",
+                "Montrer quand je suis en ligne",
+                esc(onlineSettingLabel()),
               )
             : "") +
           `<a class="cv-ligne" href="/confidentialite" target="_blank" rel="noopener"><span class="cv-ico" aria-hidden="true">📄</span><span class="cv-txt">Politique de confidentialité</span><span class="cv-val"></span><i aria-hidden="true">›</i></a>`,
@@ -288,6 +294,8 @@ const Account = {
     $("#privacy-edit").onclick = () => openPrivacySettings(back);
     if ($("#messages-setting"))
       $("#messages-setting").onclick = () => openMessageSettings();
+    if ($("#online-setting"))
+      $("#online-setting").onclick = () => openOnlineSetting();
     $("#tuto-collection").onclick = () => {
       closeModal();
       Tutorial.start("collection");

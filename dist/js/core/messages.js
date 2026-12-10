@@ -1279,6 +1279,43 @@ async function openMessageSettings() {
   );
 }
 
+// « Montrer quand je suis en ligne » (☰ Paramètres, migration 041) : éteint,
+// on n'apparaît plus « En ligne » et on ne voit plus celui des autres.
+function onlineSettingLabel() {
+  return Messages.data
+    ? Messages.data.showOnline === false
+      ? "Non"
+      : "Oui"
+    : "";
+}
+async function openOnlineSetting() {
+  if (!Messages.data) await Messages.load();
+  if (Messages.data && !Messages.data.handle)
+    return openProfileEditor("handle");
+  const current = Messages.data?.showOnline !== false;
+  commuSheet(
+    "Montrer quand je suis en ligne",
+    [
+      [true, "Oui"],
+      [false, "Non, et je ne vois pas celui des autres"],
+    ].map(([shown, label]) => ({
+      label,
+      value: current === shown ? "✓" : "",
+      run: async () => {
+        const result = await Messages.act("settings", { showOnline: shown });
+        if (!result) return true;
+        if (Messages.data) Messages.data.showOnline = result.showOnline;
+        Messages.loadedAt = 0;
+        toast(
+          result.showOnline
+            ? "Les autres voient quand tu es en ligne."
+            : "Tu n’apparais plus en ligne.",
+        );
+      },
+    })),
+  );
+}
+
 // « Envoyer à… » (➤ d'une publication, maquette) : recherche, ronds des
 // contacts à cocher (conversations ouvertes et abonnés réciproques), message
 // facultatif, « Envoyer séparément (n) ». La publication arrive dans la
