@@ -34,7 +34,7 @@ Points vérifiés dans le projet :
 - `dist/confidentialite.html`, servie sur `/confidentialite` : données gardées (compte, profil, collection, abonnés, notifications, parties en test, compteurs de sécurité), cookies strictement nécessaires, services utilisés (alwaysdata, TCGdex, Pokécardex, Cardmarket, services de notifications), durées, droits, âge (13 ans et plus).
 - `dist/supprimer-compte.html`, servie sur `/supprimer-compte` : le bouton existant pas à pas, ce qui est effacé, et une demande par e-mail si on ne peut plus se connecter (traitée sous 30 jours, à la main).
 - Liens : pied de la présentation, sous la page de connexion, et Réglages → Confidentialité.
-- Contact : `contact@dexvault.fr` (adresse créée chez alwaysdata).
+- Contact : `support@dexvault.fr` (redirection créée chez alwaysdata).
 - Tests : `scripts/test-auth.cjs` (pages publiques sans compte) et `scripts/check-project.cjs` (fichiers des pages).
 - **À valider par le propriétaire** : relecture du texte, et confirmation que les e-mails du site partent bien par alwaysdata (la page l'affirme).
 
@@ -90,7 +90,7 @@ Points vérifiés dans le projet :
 
 1. **Nom technique de l'appli : `fr.dexvault.app`.** Il ne pourra plus jamais changer. Il n'apparaît que dans l'adresse de la fiche Play Store et dans les réglages avancés d'Android.
 2. **Combats et Aventure** : retirés de DexVault (décision du 6 décembre 2026).
-3. **Adresse de contact** : une adresse sur dexvault.fr créée chez alwaysdata (par exemple `contact@dexvault.fr`), à confirmer par le propriétaire.
+3. **Adresse de contact** : une adresse sur dexvault.fr créée chez alwaysdata : `support@dexvault.fr`.
 
 ## Ce qui peut avancer pendant la validation du compte Google
 

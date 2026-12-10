@@ -145,7 +145,7 @@ const { digest, verifyPassword } = require("../server/security.cjs");
       check(guest.status, 200, "Page publique " + path);
       const html = await guest.text();
       assert(
-        html.includes(text) && html.includes("contact@dexvault.fr"),
+        html.includes(text) && html.includes("support@dexvault.fr"),
         "Contenu de " + path,
       );
       checks++;
