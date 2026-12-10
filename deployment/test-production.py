@@ -39,6 +39,13 @@ assert not prod.site_valide({**bon, "type": "static"})
 assert not prod.site_valide({**bon, "addresses": ["beta.dexvault.fr"]})
 assert not prod.site_valide({**bon, "addresses": ["dexvault.fr", "beta.dexvault.fr"]})
 
+# Variables réglées dans alwaysdata : noms lus, valeurs jamais affichées.
+site_env = prod.env_du_site({"environment": "SMTP_HOST=smtp-x.alwaysdata.net SMTP_PORT=587\nSMTP_PASSWORD='a b'\r\nMAIL_FROM=DexVault <n@d.fr>"})
+assert sorted(site_env) == ["MAIL_FROM", "SMTP_HOST", "SMTP_PASSWORD", "SMTP_PORT"], site_env
+assert prod.env_du_site({}) == {} and prod.env_du_site({"environment": None}) == {}
+commande = prod.resume_commande({"command": "SMTP_PASSWORD=secret node --env-file=/home/x/myvault.env server/start.cjs"})
+assert "secret" not in commande and "--env-file=/home/x/myvault.env" in commande, commande
+
 # Réglages : la base de production, le compte propriétaire des secrets.
 env = prod.lire_env(
     "# commentaire\nPUBLIC_ORIGIN=https://dexvault.fr\nPGHOST=pg.exemple\nPGDATABASE=myvault_v2\n"

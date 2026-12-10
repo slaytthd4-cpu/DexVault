@@ -184,6 +184,22 @@ def controler_site():
     if not site_valide(site):
         raise SystemExit(f"Refusé : le site {SITE} n'est pas le site Node.js de {ADRESSE}.")
     print(f"Site alwaysdata {SITE} ({ADRESSE}, Node.js) vérifié.")
+    return site
+
+
+def env_du_site(site):
+    """Variables d'environnement réglées dans l'administration alwaysdata
+    (champ « environment » du site, une par ligne ou séparées par des
+    espaces). Le site les reçoit en plus de myvault.env."""
+    texte = str(site.get("environment") or "")
+    lignes = [m for m in re.split(r"[\r\n]+|\s+(?=[A-Za-z_][A-Za-z0-9_]*=)", texte) if m.strip()]
+    return lire_env("\n".join(lignes))
+
+
+def resume_commande(site):
+    """La commande de démarrage, sans aucune valeur (KEY=… masqué)."""
+    commande = str(site.get("command") or "")
+    return re.sub(r"\b([A-Za-z_][A-Za-z0-9_]*)=(?!/)\S+", r"\1=…", commande)
 
 
 def redemarrer():
@@ -592,7 +608,8 @@ def etat_base(transport, pg):
 
 
 def verifier():
-    controler_site()
+    site = controler_site()
+    env_site = env_du_site(site)
     with ouvrir_serveur() as transport:
         with transport.open_sftp_client() as sftp:
             env = controler_dossier(sftp)
@@ -601,8 +618,13 @@ def verifier():
         pg = reglages_pg(env, os.environ)
         etat = etat_base(transport, pg)
     print("Version en ligne : " + (f"DexVault {dexvault[:7]}" if dexvault else f"ancienne version ({ancien[:7] or '?'})"))
+    print("Commande du site : " + (resume_commande(site) or "(vide)"))
+    print("Réglages de myvault.env :")
     for ligne in resume_reglages(env):
         print("  " + ligne)
+    print("Variables réglées dans alwaysdata (noms seulement) : " + (", ".join(sorted(env_site)) or "aucune"))
+    # Le site reçoit les deux : les variables d'alwaysdata et myvault.env.
+    env = {**env_site, **env}
     a_faire = migrations_a_faire(etat["versions"], versions_locales())
     print(f"Base {BASE} : version {max(etat['versions'] or [0])}, {etat['comptes']} compte(s).")
     print("Migrations à appliquer : " + (", ".join(f"{v:03d}" for v in a_faire) or "aucune"))
