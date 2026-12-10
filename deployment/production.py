@@ -513,9 +513,12 @@ def rapport_repetition(r, versions_locales_):
             lignes.append(f"  {t} : retirée ({a} ligne(s))")
         else:
             lignes.append(f"  {t} : {a} → {b}" + ("" if a == b else "  (changé)"))
-    # Ce qui ne doit jamais baisser : comptes, collections, classeurs, souhaits.
-    for t in ("myvault.users", "myvault.owned_copies", "myvault.binders", "myvault.binder_slots",
-              "myvault.wishlists", "myvault.wishlist_entries", "myvault.profiles"):
+    # Ce qui ne doit jamais baisser : comptes, collections (enregistrées dans
+    # collection_snapshots), historique de valeur, classeurs, souhaits, amis.
+    for t in ("myvault.users", "myvault.collection_snapshots", "myvault.value_history",
+              "myvault.owned_copies", "myvault.binders", "myvault.binder_slots",
+              "myvault.wishlists", "myvault.wishlist_entries", "myvault.profiles",
+              "myvault.friendships", "myvault.moderators", "myvault.push_subscriptions"):
         if t in avant and apres.get(t, -1) < avant[t]:
             problemes.append(f"{t} a perdu des lignes ({avant[t]} → {apres.get(t)})")
     f = r["faits"]

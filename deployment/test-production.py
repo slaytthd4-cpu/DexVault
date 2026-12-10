@@ -138,6 +138,9 @@ assert "sans date de naissance (date demandée à l'entrée de l'Espace Commu) :
 _, problemes = prod.rapport_repetition(prod.lire_repetition(
     sortie_rep.replace("APRES LIGNES myvault.owned_copies 9000", "APRES LIGNES myvault.owned_copies 8999")), locales)
 assert any("owned_copies a perdu" in p for p in problemes)
+_, problemes = prod.rapport_repetition(prod.lire_repetition(sortie_rep.replace(
+    "AVANT LIGNES myvault.users 120", "AVANT LIGNES myvault.users 120\nAVANT LIGNES myvault.collection_snapshots 9")), locales)
+assert any("collection_snapshots a perdu" in p for p in problemes), "les collections sont surveillées"
 _, problemes = prod.rapport_repetition(prod.lire_repetition(
     sortie_rep.replace("APRES INVISIBLES", "APRES INVISIBLES myvault.binders").replace("FINI", "")), locales)
 assert any("myvault.binders" in p for p in problemes) and any("pas terminée" in p for p in problemes)
