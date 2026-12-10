@@ -1283,7 +1283,16 @@ async function openMessageSettings() {
 // contacts à cocher (conversations ouvertes et abonnés réciproques), message
 // facultatif, « Envoyer séparément (n) ». La publication arrive dans la
 // conversation privée de chacun, puis une pop-up « Envoyé à … » en haut.
-const SendTo = { post: null, chosen: new Set(), query: "" };
+// found : joueurs trouvés par la recherche (tout l'Espace Commu), pour ne
+// pas se limiter aux conversations et aux abonnés réciproques.
+const SendTo = {
+  post: null,
+  chosen: new Set(),
+  query: "",
+  found: new Map(),
+  searching: "",
+  timer: 0,
+};
 
 function sendToContacts() {
   const people = new Map();
@@ -1292,6 +1301,8 @@ function sendToContacts() {
       people.set(c.player.id, c.player);
   for (const p of Friends.data?.friends || [])
     if (!people.has(p.id)) people.set(p.id, p);
+  for (const p of SendTo.found.values())
+    if (!people.has(p.id) && p.id !== Account.user?.id) people.set(p.id, p);
   return people;
 }
 
@@ -1306,6 +1317,8 @@ async function sendPostTo(post) {
   SendTo.post = post;
   SendTo.chosen = new Set();
   SendTo.query = "";
+  SendTo.found = new Map();
+  SendTo.searching = "";
   const root = commuSheet("Envoyer à…", [], {
     cancel: "",
     html: `<label class="cm-search"><span aria-hidden="true">${COMMU_ICONS.search}</span><input type="search" id="sendto-search" placeholder="Chercher un joueur" aria-label="Chercher un joueur" autocomplete="off"></label>
@@ -1318,6 +1331,7 @@ async function sendPostTo(post) {
   $("#sendto-search").oninput = (event) => {
     SendTo.query = event.target.value;
     drawSendToPeople();
+    searchSendTo();
   };
   $("#sendto-go").onclick = () => sendToGo();
   const loading = [];
@@ -1330,16 +1344,39 @@ async function sendPostTo(post) {
   }
 }
 
+// Recherche d'un joueur dans tout l'Espace Commu (Explorer), dès 2 lettres.
+function searchSendTo() {
+  clearTimeout(SendTo.timer);
+  const query = SendTo.query.trim().replace(/^[@#]+/, "");
+  if ([...query].length < 2) return;
+  SendTo.timer = setTimeout(async () => {
+    SendTo.searching = query;
+    drawSendToPeople();
+    try {
+      const result = await explorerRead("/search", { q: query });
+      for (const p of result.collectors || [])
+        if (!SendTo.found.has(p.id)) SendTo.found.set(p.id, p);
+    } catch {
+      // Recherche indisponible : on garde les contacts habituels.
+    }
+    if (SendTo.searching === query) SendTo.searching = "";
+    drawSendToPeople();
+  }, 250);
+}
+
 function drawSendToPeople(loading = false) {
   const grid = $("#sendto-grid");
   if (!grid) return;
   const query = SendTo.query.trim().toLowerCase().replace(/^@/, "");
   const people = [...sendToContacts().values()].filter(
     (p) =>
-      !query ||
-      p.displayName.toLowerCase().includes(query) ||
-      (p.handle || "").includes(query),
+      SendTo.chosen.has(p.id) ||
+      (query
+        ? p.displayName.toLowerCase().includes(query) ||
+          (p.handle || "").includes(query)
+        : !SendTo.found.has(p.id)),
   );
+  loading ||= Boolean(query && SendTo.searching);
   grid.innerHTML = people.length
     ? people
         .map(

@@ -151,19 +151,38 @@ const CollectionSync = {
       this.refreshing = false;
     }
   },
+  // Jeton anti-falsification de moins d'une heure (il vit deux heures) :
+  // on envoie tout de suite, sans relire la session. L'appli reste bloquée
+  // moins longtemps après un appui ; le serveur refuse de toute façon une
+  // collection d'un autre compte (accountId).
+  csrfFresh() {
+    const issued = Number(String(Account.csrf || "").split(".")[0]);
+    return issued > 0 && Date.now() - issued < 3600000;
+  },
   async send(record) {
+    const body = () => ({
+      accountId: record.accountId,
+      revision: record.revision,
+      state: record.state,
+    });
+    if (record.accountId === Account.user?.id && this.csrfFresh()) {
+      try {
+        return await this.request(body());
+      } catch (error) {
+        // Jeton refusé (horloge du téléphone décalée…) : on relit la
+        // session et on réessaie une fois, comme avant.
+        if (error.status !== 403) throw error;
+      }
+    }
     const session = await authRequest("session");
     if (session.user?.id !== record.accountId) {
       window.location.reload();
       throw Error("Le compte actif a changé.");
     }
     Account.csrf = session.csrf;
-    return this.request({
-      accountId: record.accountId,
-      revision: record.revision,
-      state: record.state,
-    });
+    return this.request(body());
   },
+
   failed(error) {
     this.failures++;
     this.blocked =
