@@ -285,6 +285,25 @@ body.premier-lancement-ouvert :is(#bottomnav, #create) {
   font-weight: 800;
 }
 
+/* Pseudo (ancien compte qui n'en a pas) */
+.pl-pseudo {
+  position: relative;
+  display: block;
+}
+.pl-pseudo .pl-arobase {
+  position: absolute;
+  top: 50%;
+  left: 16px;
+  z-index: 1;
+  transform: translateY(-50%);
+  pointer-events: none;
+  font-weight: 800;
+  text-shadow: 0 1px 6px rgb(0 0 0 / 50%);
+}
+.pl-pseudo input {
+  padding-left: 36px;
+}
+
 /* Étape 1 : photo */
 .pl-photo-apercu {
   display: grid;
