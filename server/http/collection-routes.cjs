@@ -1,6 +1,7 @@
 const { Router, json } = require("express");
 const { HttpError } = require("../security.cjs");
 const { readCollection, writeCollection } = require("../collection.cjs");
+const { validateCollection } = require("../collection-validation.cjs");
 
 function collectionRoutes(db, session, history) {
   const router = Router();
@@ -22,6 +23,23 @@ function collectionRoutes(db, session, history) {
       ...(await readCollection(db, req.user.id, knownRevision)),
     });
   });
+  // « Importer ma collection » : vérifie un fichier exporté avant de remplacer
+  // la collection (rien n'est enregistré ici ; l'appli enregistre ensuite
+  // par la route habituelle, qui refait la même vérification).
+  router.post(
+    "/verifier",
+    session.requireAccount,
+    json({ limit: "8mb", strict: true }),
+    async (req, res) => {
+      const state = validateCollection(req.body?.state);
+      res.json({
+        ok: true,
+        cards: state.cards.reduce((n, card) => n + card.qty, 0),
+        binders: state.binders.length,
+        wishes: state.wishes.length,
+      });
+    },
+  );
   router.post(
     "/",
     session.requireAccount,
