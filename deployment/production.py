@@ -20,6 +20,10 @@ Commandes :
   revenir             remet l'ancien code ET la base sauvegardée juste avant la
                       dernière publication (tout ce qui a été fait depuis est
                       perdu)
+  repeter SQL         répétition, sans toucher au site ni à sa base : copie
+                      privée de la base (myvault_repetition, créée pour
+                      l'occasion), migrations dessus, comptes de lignes avant et
+                      après (aucune donnée personnelle), puis copie effacée
 
 Secrets (environnement GitHub « production ») : SSH_USER / SSH_PASSWORD
 (accès SSH du compte), PROD_PGUSER / PROD_PGPASSWORD (propriétaire de la base,
@@ -55,6 +59,10 @@ ADRESSE = "dexvault.fr"
 ORIGINE = "https://" + ADRESSE
 APP = "/home/myvault/MyVault-comptes/myvault-app"
 BASE = "myvault_v2"
+# Copie privée de la vraie base pour la répétition : créée puis effacée par
+# « repeter », jamais lue par le site. La note sert de garde avant d'effacer.
+REPETITION = "myvault_repetition"
+NOTE_REPETITION = "Répétition du passage DexVault (temporaire, effacée à la fin)"
 SAUVEGARDES = "/home/myvault/sauvegardes-myvault"
 # Sauvegarde faite juste avant chaque publication (la sauvegarde de nuit,
 # « myvault-*.sql.gz », ne la touche pas). On garde les 3 dernières.
@@ -73,6 +81,7 @@ def garde_fous():
     """Les cibles de la production ne recoupent jamais celles de l'essai."""
     assert not APP.startswith(BETA_DOSSIER) and not BETA_DOSSIER.startswith(APP)
     assert BASE not in BETA_NOMS
+    assert REPETITION not in BETA_NOMS and REPETITION != BASE
     assert not SAUVEGARDES.startswith(APP) and not SAUVEGARDES.startswith(BETA_DOSSIER)
 
 
@@ -141,12 +150,16 @@ def ajouts_env(env, signalements=""):
 # --- API alwaysdata ----------------------------------------------------------
 
 
-def api(methode, chemin):
+def api(methode, chemin, donnees=None):
     jeton = os.environ["ALWAYSDATA_API_TOKEN"]
+    entetes = {"Authorization": "Basic " + base64.b64encode(f"{jeton} account={COMPTE}:".encode()).decode()}
+    if donnees is not None:
+        entetes["Content-Type"] = "application/json"
     requete = urllib.request.Request(
         "https://api.alwaysdata.com/v1/" + chemin,
         method=methode,
-        headers={"Authorization": "Basic " + base64.b64encode(f"{jeton} account={COMPTE}:".encode()).decode()},
+        data=None if donnees is None else json.dumps(donnees).encode(),
+        headers=entetes,
     )
     try:
         with urllib.request.urlopen(requete, timeout=30) as reponse:
@@ -388,6 +401,134 @@ echo "OK $(psql -X -tA -c 'SELECT max(version) FROM myvault.schema_migrations' <
 """
 
 
+# Répétition : ce qu'on compte dans la copie, avant et après les migrations.
+# Seulement des nombres, jamais une ligne. INVISIBLES : tables protégées que le
+# propriétaire ne peut pas lire en entier (la sauvegarde les perdrait).
+COMPTES_REPETITION = """SELECT 'VERSION ' || max(version) FROM myvault.schema_migrations;
+SELECT 'LIGNES ' || n.nspname || '.' || c.relname || ' ' ||
+  (xpath('/row/n/text()', query_to_xml(format('SELECT count(*) AS n FROM %I.%I', n.nspname, c.relname), false, true, '')))[1]::text
+FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+WHERE c.relkind = 'r' AND n.nspname IN ('myvault', 'myvault_auth') ORDER BY 1;
+SELECT 'INVISIBLES ' || coalesce(string_agg(n.nspname || '.' || c.relname, ',' ORDER BY c.relname), '')
+FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+WHERE c.relkind = 'r' AND n.nspname IN ('myvault', 'myvault_auth') AND c.relrowsecurity
+  AND (c.relforcerowsecurity OR pg_get_userbyid(c.relowner) <> current_user)
+  AND NOT EXISTS (SELECT 1 FROM pg_policies p WHERE p.schemaname = n.nspname AND p.tablename = c.relname
+    AND p.permissive = 'PERMISSIVE' AND p.cmd IN ('SELECT', 'ALL') AND p.qual = 'true'
+    AND (current_user = ANY (p.roles) OR 'public' = ANY (p.roles)));
+"""
+
+# Après les migrations : ce que les anciens comptes vont rencontrer.
+FAITS_REPETITION = """SELECT 'FAIT comptes ' || count(*) FROM myvault.users;
+SELECT 'FAIT sans_date ' || count(*) FROM myvault.users WHERE birth_date IS NULL;
+SELECT 'FAIT sans_pseudo ' || count(*) FROM myvault.users u
+  WHERE NOT EXISTS (SELECT 1 FROM myvault.profiles p WHERE p.user_id = u.id AND p.handle IS NOT NULL);
+SELECT 'FAIT demandes_en_attente ' || count(*) FROM myvault.friendships WHERE status = 'pending';
+SELECT 'FAIT abonnements ' || count(*) FROM myvault.follows;
+"""
+
+
+def script_repetition(pg):
+    """Sur le serveur : copie des deux schémas de la vraie base vers la base
+    de répétition (vide), en une transaction ; comptes ; migrations (le SQL
+    arrive après le mot de passe sur l'entrée standard) ; comptes de nouveau.
+    La vraie base n'est que lue (pg_dump). Les données ne quittent pas le
+    serveur : rien n'est écrit sur disque, tout passe par un tuyau."""
+    exports = " ".join(f"{k}={shlex.quote(pg[k])}" for k in ("PGHOST", "PGPORT", "PGUSER"))
+    vraie, copie = shlex.quote(BASE), shlex.quote(REPETITION)
+    comptes, faits = shlex.quote(COMPTES_REPETITION), shlex.quote(FAITS_REPETITION)
+    return f"""set -euo pipefail
+IFS= read -r PGPASSWORD
+export PGPASSWORD {exports}
+unset PGDATABASE
+test "$(psql -X -tA -d {vraie} -c 'SELECT current_database()' < /dev/null)" = {vraie}
+# La base vient d'être créée par l'API : elle peut mettre un instant à s'ouvrir.
+for essai in $(seq 1 30); do
+  if [ "$(psql -X -tA -d {copie} -c 'SELECT current_database()' < /dev/null 2> /dev/null)" = {copie} ]; then break; fi
+  sleep 2
+done
+test "$(psql -X -tA -d {copie} -c 'SELECT current_database()' < /dev/null)" = {copie}
+test "$(psql -X -tA -d {copie} -c "SELECT count(*) FROM pg_namespace WHERE nspname IN ('myvault', 'myvault_auth')" < /dev/null)" = 0
+debut=$(date +%s)
+pg_dump -d {vraie} -n myvault -n myvault_auth --enable-row-security < /dev/null |
+  psql -X -q -d {copie} -v ON_ERROR_STOP=1 --single-transaction > /dev/null
+echo "COPIE $(( $(date +%s) - debut ))"
+psql -X -tA -d {copie} -v ON_ERROR_STOP=1 -c {comptes} < /dev/null | sed 's/^/AVANT /'
+debut=$(date +%s)
+psql -X -q -tA -d {copie} -v ON_ERROR_STOP=1
+echo "MIGRATIONS $(( $(date +%s) - debut ))"
+psql -X -tA -d {copie} -v ON_ERROR_STOP=1 -c {comptes} < /dev/null | sed 's/^/APRES /'
+psql -X -tA -d {copie} -v ON_ERROR_STOP=1 -c {faits} < /dev/null
+echo FINI
+"""
+
+
+def lire_repetition(sortie):
+    """Résultat de script_repetition → dictionnaire (uniquement des nombres
+    et des noms de tables)."""
+    r = {"avant": {}, "apres": {}, "faits": {}, "migrations": [], "invisibles": {"AVANT": [], "APRES": []}}
+    for ligne in sortie.splitlines():
+        mots = ligne.split()
+        if not mots:
+            continue
+        if mots[0] in ("COPIE", "MIGRATIONS") and len(mots) == 2:
+            r["duree_" + mots[0].lower()] = int(mots[1])
+        elif mots[0] == "Migration" and len(mots) == 2:
+            r["migrations"].append(mots[1])
+        elif mots[0] == "FAIT" and len(mots) == 3:
+            r["faits"][mots[1]] = int(mots[2])
+        elif mots[0] in ("AVANT", "APRES") and len(mots) >= 2:
+            cible = r["avant" if mots[0] == "AVANT" else "apres"]
+            if mots[1] == "VERSION" and len(mots) == 3:
+                cible["version"] = int(mots[2])
+            elif mots[1] == "LIGNES" and len(mots) == 4:
+                cible[mots[2]] = int(mots[3])
+            elif mots[1] == "INVISIBLES":
+                r["invisibles"][mots[0]] = [t for t in (mots[2] if len(mots) > 2 else "").split(",") if t]
+        elif mots[0] == "FINI":
+            r["fini"] = True
+    return r
+
+
+def rapport_repetition(r, versions_locales_):
+    """Lignes à afficher et liste des problèmes trouvés."""
+    lignes, problemes = [], []
+    avant, apres = r["avant"], r["apres"]
+    lignes.append(f"Copie de la base : {r.get('duree_copie', '?')} s ; migrations : {r.get('duree_migrations', '?')} s.")
+    lignes.append(f"Version : {avant.get('version', '?')} → {apres.get('version', '?')} "
+                  f"({len(r['migrations'])} migration(s) appliquée(s)).")
+    if apres.get("version") != max(versions_locales_):
+        problemes.append(f"la copie n'arrive pas à la version {max(versions_locales_)}")
+    for moment, tables in r["invisibles"].items():
+        if tables:
+            problemes.append(f"tables que le propriétaire ne lit pas en entier ({moment.lower()}) : " + ", ".join(tables))
+    tables = sorted((set(avant) | set(apres)) - {"version"})
+    for t in tables:
+        if t == "version":
+            continue
+        a, b = avant.get(t), apres.get(t)
+        if a is None:
+            lignes.append(f"  {t} : nouvelle table, {b} ligne(s)")
+        elif b is None:
+            lignes.append(f"  {t} : retirée ({a} ligne(s))")
+        else:
+            lignes.append(f"  {t} : {a} → {b}" + ("" if a == b else "  (changé)"))
+    # Ce qui ne doit jamais baisser : comptes, collections, classeurs, souhaits.
+    for t in ("myvault.users", "myvault.owned_copies", "myvault.binders", "myvault.binder_slots",
+              "myvault.wishlists", "myvault.wishlist_entries", "myvault.profiles"):
+        if t in avant and apres.get(t, -1) < avant[t]:
+            problemes.append(f"{t} a perdu des lignes ({avant[t]} → {apres.get(t)})")
+    f = r["faits"]
+    if f:
+        lignes.append(f"Comptes : {f.get('comptes')} ; sans date de naissance (date demandée à l'entrée de "
+                      f"l'Espace Commu) : {f.get('sans_date')} ; sans pseudo : {f.get('sans_pseudo')}.")
+        lignes.append(f"Demandes d'ami en attente devenues abonnements : {f.get('demandes_en_attente')} ; "
+                      f"abonnements en tout : {f.get('abonnements')}.")
+    if not r.get("fini"):
+        problemes.append("la répétition ne s'est pas terminée")
+    return lignes, problemes
+
+
 # Clés des notifications sur le téléphone (VAPID) : créées une seule fois, sur
 # le serveur, si myvault.env n'en a pas. La clé privée ne quitte jamais le
 # serveur.
@@ -546,6 +687,50 @@ def revenir():
     redemarrer()
 
 
+def bases_repetition():
+    return [b for b in api("GET", "database/?type=POSTGRESQL") if b.get("name") == REPETITION]
+
+
+def effacer_repetition():
+    """Efface la copie de répétition, et elle seulement (nom et note)."""
+    for base in bases_repetition():
+        if base.get("annotation") != NOTE_REPETITION or base.get("name") != REPETITION:
+            raise SystemExit(f"Refusé : une base {REPETITION} existe sans la note de la répétition ; à regarder à la main.")
+        api("DELETE", f"database/{base['id']}/")
+        print(f"Copie {REPETITION} effacée.")
+
+
+def repeter(fichier_sql):
+    sql = pathlib.Path(fichier_sql).read_bytes()
+    if b"myvault_beta" in sql or f"'{REPETITION}'".encode() not in sql or f"'{BASE}'".encode() in sql:
+        raise SystemExit("Le SQL des migrations n'est pas celui de la répétition.")
+    controler_site()
+    effacer_repetition()  # Reste d'une répétition arrêtée en route.
+    with ouvrir_serveur() as transport:
+        with transport.open_sftp_client() as sftp:
+            env = controler_dossier(sftp)
+        pg = reglages_pg(env, os.environ)
+        api("POST", "database/", {"name": REPETITION, "type": "POSTGRESQL",
+                                  "permissions": {pg["PGUSER"]: "FULL"}, "annotation": NOTE_REPETITION})
+        print(f"Copie privée {REPETITION} créée (le site ne la voit pas).")
+        try:
+            code, sortie, erreurs = commande(transport, script_repetition(pg), (pg["PGPASSWORD"] + "\n").encode() + sql, 1800)
+        finally:
+            effacer_repetition()
+    r = lire_repetition(sortie)
+    lignes, problemes = rapport_repetition(r, versions_locales())
+    for ligne in lignes:
+        print(ligne)
+    if code != 0:
+        print(erreurs.strip()[-2000:])
+        problemes.append("une commande a échoué sur le serveur")
+    for p in problemes:
+        print("::error::" + p)
+    if problemes:
+        raise SystemExit("Répétition ratée : voir ci-dessus. Le site et sa base n'ont pas changé.")
+    print("Répétition réussie : la vraie base passe toutes les migrations, sans perte. Le site et sa base n'ont pas changé.")
+
+
 if __name__ == "__main__":
     garde_fous()
     action = sys.argv[1] if len(sys.argv) > 1 else ""
@@ -555,5 +740,7 @@ if __name__ == "__main__":
         publier(sys.argv[2], sys.argv[3], sys.argv[4], os.environ.get("SIGNALEMENTS", "").strip())
     elif action == "revenir":
         revenir()
+    elif action == "repeter":
+        repeter(sys.argv[2])
     else:
-        raise SystemExit("Usage : production.py verifier | publier ARCHIVE SQL HORODATAGE | revenir")
+        raise SystemExit("Usage : production.py verifier | publier ARCHIVE SQL HORODATAGE | revenir | repeter SQL")

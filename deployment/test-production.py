@@ -86,6 +86,64 @@ assert sql.count("BEGIN;") == 1 and sql.count("COMMIT;") == 1
 assert "current_database() <> 'myvault_v2'" in sql and "myvault_beta" not in sql
 assert "Migration 020_" in sql and "025_" not in sql and "\\if :deja" in sql
 
+# Répétition : SQL de la copie seulement, la vraie base jamais modifiée.
+sql_rep = subprocess.check_output(
+    ["node", str(here.parent / "scripts/production-database.cjs"), "migrations", "myvault_repetition"]).decode()
+assert "current_database() <> 'myvault_repetition'" in sql_rep and "'myvault_v2'" not in sql_rep
+assert subprocess.run(["node", str(here.parent / "scripts/production-database.cjs"), "migrations", "myvault_beta"],
+                      capture_output=True).returncode != 0, "la base d'essai est refusée"
+script_rep = prod.script_repetition(pg)
+assert "mdp" not in script_rep, "mot de passe jamais dans la commande"
+assert "unset PGDATABASE" in script_rep
+assert "pg_dump -d myvault_v2 -n myvault -n myvault_auth" in script_rep
+assert "--single-transaction" in script_rep
+# La vraie base n'est ouverte qu'en lecture : pg_dump et SELECT current_database().
+assert [l for l in script_rep.splitlines() if "-d myvault_v2" in l and "pg_dump" not in l
+        and "SELECT current_database()" not in l] == []
+assert prod.REPETITION == "myvault_repetition" and prod.REPETITION != prod.BASE
+with tempfile.TemporaryDirectory() as tmp:
+    fichier = pathlib.Path(tmp) / "prod.sql"
+    fichier.write_bytes(sql.encode())
+    refuse(prod.repeter, str(fichier))  # SQL de la vraie base : refusé avant tout appel
+sortie_rep = """COPIE 12
+AVANT VERSION 19
+AVANT LIGNES myvault.users 120
+AVANT LIGNES myvault.owned_copies 9000
+AVANT LIGNES myvault.adventures 4
+AVANT INVISIBLES
+Migration 020_retrait_aventure_combats.sql
+Migration 040_anciens_jaime.sql
+MIGRATIONS 3
+APRES VERSION %d
+APRES LIGNES myvault.users 120
+APRES LIGNES myvault.owned_copies 9000
+APRES LIGNES myvault.follows 30
+APRES INVISIBLES
+FAIT comptes 120
+FAIT sans_date 118
+FAIT sans_pseudo 7
+FAIT demandes_en_attente 5
+FAIT abonnements 30
+FINI
+""" % max(locales)
+r = prod.lire_repetition(sortie_rep)
+assert r["avant"]["version"] == 19 and r["apres"]["myvault.follows"] == 30 and r["faits"]["sans_date"] == 118
+assert r["migrations"] == ["020_retrait_aventure_combats.sql", "040_anciens_jaime.sql"]
+lignes, problemes = prod.rapport_repetition(r, locales)
+assert problemes == [], problemes
+texte = "\n".join(lignes)
+assert "myvault.adventures : retirée (4 ligne(s))" in texte and "myvault.follows : nouvelle table, 30" in texte
+assert "sans date de naissance (date demandée à l'entrée de l'Espace Commu) : 118" in texte
+# Pertes, version en retard, tables illisibles, arrêt en route : signalés.
+_, problemes = prod.rapport_repetition(prod.lire_repetition(
+    sortie_rep.replace("APRES LIGNES myvault.owned_copies 9000", "APRES LIGNES myvault.owned_copies 8999")), locales)
+assert any("owned_copies a perdu" in p for p in problemes)
+_, problemes = prod.rapport_repetition(prod.lire_repetition(
+    sortie_rep.replace("APRES INVISIBLES", "APRES INVISIBLES myvault.binders").replace("FINI", "")), locales)
+assert any("myvault.binders" in p for p in problemes) and any("pas terminée" in p for p in problemes)
+_, problemes = prod.rapport_repetition(prod.lire_repetition(sortie_rep.replace(f"APRES VERSION {max(locales)}", "APRES VERSION 30")), locales)
+assert any("version" in p for p in problemes)
+
 commit = "0123456789abcdef0123456789abcdef01234567"
 with tempfile.TemporaryDirectory() as tmp:
     tmp = pathlib.Path(tmp)

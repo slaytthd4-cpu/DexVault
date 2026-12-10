@@ -11,6 +11,7 @@ Tout est dans ce dépôt, lancé à la main depuis GitHub → Actions, sur la br
 | Outil                                                                            | Ce qu'il fait                                                                                                                                                                                                                                                                         |
 | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | « Vrai site dexvault.fr » → `verifier`                                           | Lecture seule : bon site alwaysdata, bon dossier, réglages de `myvault.env` (noms seulement, jamais les valeurs secrètes), version en ligne, version de la base, migrations qui manquent, nombre de comptes.                                                                          |
+| « Vrai site dexvault.fr » → `repeter`                                            | Répétition sur une copie privée de la vraie base, effacée ensuite : migrations, lignes avant/après, sans toucher au site (voir B3).                                                                                                                                                   |
 | « Vrai site dexvault.fr » → `publier` + `PUBLIER_DEXVAULT`                       | Tests, puis : sauvegarde complète de la base, migrations manquantes **en une seule transaction**, nouveau code (l'ancien reste à côté), réglages manquants (`ACCES_DEVELOPPEMENT=*`, clés des notifications, adresse des signalements si donnée), redémarrage, vérification en HTTPS. |
 | « Vrai site dexvault.fr » → `revenir` + `REVENIR_ET_PERDRE_LES_DONNEES_RECENTES` | Remet la base sauvegardée juste avant la dernière publication, puis l'ancien code, et redémarre.                                                                                                                                                                                      |
 | « Sauvegarder la base » (chaque nuit)                                            | Copie de la base dans `~/sauvegardes-myvault/` sur le serveur ; la nuit seulement quand la variable du dépôt `DEXVAULT_EN_PRODUCTION` vaut `oui`.                                                                                                                                     |
@@ -38,6 +39,7 @@ Conseillé : dans l'environnement « production », cocher « Required reviewers
 
 1. **Prévenir les joueurs** quelques jours avant (Combats et Aventure disparaissent, l'Espace Commu arrive).
 2. Lancer `verifier` : tout doit être vert, les migrations à faire doivent aller de 020 à la dernière.
+   Puis `repeter` (la veille) : la répétition sur la copie privée doit être verte.
 3. Ancien dépôt : laisser tourner la sauvegarde de nuit jusqu'au passage.
 4. Lancer `publier` avec `PUBLIER_DEXVAULT` (et l'adresse des signalements). Compter 5 à 10 minutes ; le site est coupé une minute environ.
 5. Vérifier soi-même : connexion avec son compte, sa collection, l'Espace Commu.
@@ -53,7 +55,18 @@ Conseillé : dans l'environnement « production », cocher « Required reviewers
 
 ## Répétition (B3)
 
-Déjà faite en local le 9 décembre 2026 : une base de l'ancienne version (19) remplie par l'ancien code, puis toutes les migrations jusqu'à la dernière, sans erreur. Reste conseillé : la même chose sur une **copie privée de la vraie base**, sur le serveur, jamais sur le site d'essai, avec l'accord d'Evan.
+Déjà faite en local le 9 décembre 2026 : une base de l'ancienne version (19) remplie par l'ancien code, puis toutes les migrations jusqu'à la dernière, sans erreur. Le 10 décembre, même essai avec un vrai PostgreSQL et un propriétaire ni superutilisateur ni BYPASSRLS (comme chez alwaysdata) : copie par `pg_dump` puis rechargement sans perte, migrations 020 à 040 en une transaction.
+
+Sur la **vraie base**, avec l'accord d'Evan (10 décembre 2026) : « Vrai site dexvault.fr » → **`repeter`** (pas de mot de confirmation : le site et sa base ne changent pas). L'outil :
+
+1. contrôle le site et le dossier comme `verifier` ;
+2. crée par l'API alwaysdata une base vide `myvault_repetition` (note « Répétition du passage DexVault… »), que le site ne voit pas ;
+3. sur le serveur, copie les deux schémas de `myvault_v2` dedans avec `pg_dump` (lecture seule de la vraie base ; les données passent par un tuyau, sans fichier, et ne quittent pas le serveur), en une transaction ;
+4. compte les lignes de chaque table, applique les migrations manquantes (le même SQL que `publier`, réservé à `myvault_repetition`), compte de nouveau ;
+5. efface la base de répétition, **même en cas d'erreur** ;
+6. affiche seulement des nombres : durées, version avant → après, lignes par table, comptes sans date de naissance ou sans pseudo, demandes d'ami en attente devenues abonnements.
+
+Elle échoue (en rouge) si une migration casse, si la copie n'arrive pas à la dernière version, si une table de comptes, collections, classeurs ou souhaits perd des lignes, ou si le propriétaire ne peut pas lire une table protégée en entier (la sauvegarde d'avant publication la perdrait). Comme elle recharge une copie faite par `pg_dump`, elle essaie aussi le chemin de `revenir`. À relancer la veille du passage : elle donne aussi la durée à prévoir.
 
 ## Réglages du vrai site (B6)
 
