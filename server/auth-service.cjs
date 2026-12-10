@@ -61,7 +61,7 @@ class AuthService {
   constructor(db, { secret, origin, mailer = null, onError }) {
     Object.assign(this, { db, secret, origin, mailer, onError });
   }
-  async limit(kind, value, max, seconds) {
+  async limit(kind, value, max, seconds, message) {
     const bucket = kind + ":" + mac(this.secret, String(value));
     const r = await this.db.query(
       `INSERT INTO myvault_auth.rate_limits(bucket,hits,expires_at)
@@ -74,7 +74,8 @@ class AuthService {
     if (r.rows[0].hits > max)
       throw new HttpError(
         429,
-        "Trop de tentatives. Patientez quelques minutes avant de réessayer.",
+        message ||
+          "Trop de tentatives. Patientez quelques minutes avant de réessayer.",
       );
   }
   async createSession(tx, userId, oldToken, rememberMe) {
@@ -194,7 +195,17 @@ class AuthService {
       ? typed.replace(/^@/, "").toLowerCase()
       : null;
     const email = pseudo ? null : emailAddress(typed);
-    await this.limit("login-email", email || "@" + pseudo, 10, 900);
+    // Les pseudos sont publics : n'importe qui peut bloquer celui d'un autre.
+    // Le message rappelle alors que l'e-mail, compté à part, marche toujours.
+    await this.limit(
+      "login-email",
+      email || "@" + pseudo,
+      10,
+      900,
+      pseudo
+        ? "Trop d'essais avec ce pseudo. Connecte-toi avec ton e-mail, ou réessaie dans 15 minutes."
+        : undefined,
+    );
     const {
       rows: [user],
     } = await this.db.query(

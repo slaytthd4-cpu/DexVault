@@ -600,6 +600,22 @@ const { digest, verifyPassword } = require("../server/security.cjs");
       401,
       "Pseudo inconnu",
     );
+    // Pseudo public bloqué par des essais ratés : l'e-mail marche toujours.
+    let blocked;
+    for (let i = 0; i < 12 && !blocked; i++)
+      await auth
+        .login({ email: "@alice", password: "faux faux" }, "10.9.9.9")
+        .catch((e) => {
+          if (e.status === 429) blocked = e;
+        });
+    check(blocked?.status, 429, "Pseudo bloqué après 10 essais");
+    assert(/ton e-mail/.test(blocked.message));
+    checks++;
+    const byMail = await auth.login(
+      { email: "a@example.test", password },
+      "10.9.9.9",
+    );
+    check(!!byMail.token, true, "Connexion par e-mail malgré le pseudo bloqué");
     const login = await a.request("login", {
       email: "a@example.test",
       password,
