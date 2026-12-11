@@ -93,11 +93,11 @@ button:disabled {
   color: #64e7cd;
 }
 .binder-slot.moving {
-  outline: 3px solid #46f6bd;
-  box-shadow: 0 0 20px #20ffb433;
+  outline: 3px solid #fff;
+  box-shadow: 0 0 20px rgb(255 255 255 / 35%);
 }
 .binder-slot:hover {
-  border-color: #39edb1;
+  border-color: rgb(255 255 255 / 55%);
 }
 #cancelmove {
   text-decoration: underline;

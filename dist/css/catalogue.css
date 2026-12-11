@@ -38,11 +38,11 @@
 }
 @media (hover: hover) {
   .cardtile:hover {
-    border-color: #3e9c94;
+    border-color: rgb(255 255 255 / 45%);
   }
 }
 .cardtile.owned {
-  border-color: #3b9c82;
+  border-color: rgb(255 255 255 / 45%);
 }
 .cardopen {
   display: flex;
@@ -147,7 +147,7 @@
 }
 .selectionnotice {
   padding: 15px;
-  border: 1px solid #239eab;
+  border: 1px solid rgb(255 255 255 / 55%);
   background: #102c34;
   border-radius: 10px;
   color: #c2fff0;
@@ -345,7 +345,7 @@ dialog.filter-sheet {
 .filter-sheet button[aria-pressed="true"] {
   background: #193e48;
   color: #86f3dd;
-  border-color: #52bdac;
+  border-color: rgb(255 255 255 / 55%);
 }
 .filter-sheet label {
   display: grid;
@@ -403,10 +403,10 @@ dialog.filter-sheet {
   cursor: pointer;
 }
 .home-image-tiles button:focus-visible {
-  outline: 3px solid #72efd9;
+  outline: 3px solid #fff;
 }
 .home-image-tiles button:hover {
-  background: rgb(100 244 220 / 6%);
+  background: rgb(255 255 255 / 6%);
 }
 .active-filter-chips {
   display: flex;

@@ -55,11 +55,6 @@ html[data-theme="sombre"] .cardtile {
   background: #101e35;
   border: 1px solid #293e64;
 }
-@media (hover: hover) {
-  html[data-theme="sombre"] .cardtile:hover {
-    border-color: #456cae;
-  }
-}
 html[data-theme="sombre"] .cardart {
   background: linear-gradient(140deg, #1f3251, #111d32);
 }
@@ -96,7 +91,6 @@ html[data-theme="sombre"] .filter-sheet footer {
 }
 html[data-theme="sombre"] .filter-sheet button[aria-pressed="true"] {
   background: #1d3153;
-  border-color: #678ac5;
 }
 html[data-theme="sombre"] .active-filter-chips button {
   background: #1d3153;
@@ -129,7 +123,6 @@ html[data-theme="sombre"] dialog .secondary {
 }
 html[data-theme="sombre"] .secondary:hover,
 html[data-theme="sombre"] .secondary:focus-visible {
-  border-color: #456cae;
   background: #142645;
 }
 /* classeurs.css */
@@ -201,7 +194,7 @@ html[data-theme="sombre"] .bulk-bar {
   background: #101f3af5;
 }
 html[data-theme="sombre"] .reorder-notice {
-  background: #132646f5;
+  background: #11213ef5;
 }
 html[data-theme="sombre"] #bindertray {
   background: #0c192f;

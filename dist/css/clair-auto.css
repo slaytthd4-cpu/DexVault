@@ -15,7 +15,7 @@ html[data-theme="clair"] input:focus-visible,
 html[data-theme="clair"] select:focus-visible,
 html[data-theme="clair"] textarea:focus-visible,
 html[data-theme="clair"] summary:focus-visible {
-  outline: 3px solid #0d58c9;
+  outline: 2px solid #141d34d9;
 }
 html[data-theme="clair"] .brand {
   color: #0d58c9;
@@ -141,11 +141,11 @@ html[data-theme="clair"] .cardtile {
 }
 @media (hover: hover) {
   html[data-theme="clair"] .cardtile:hover {
-    border-color: #c8cfdf;
+    border-color: #7e8eb473;
   }
 }
 html[data-theme="clair"] .cardtile.owned {
-  border-color: #0e5fd8;
+  border-color: #7e8eb473;
 }
 html[data-theme="clair"] .cardart {
   background: linear-gradient(140deg, #e5e9f2, #f0f3f8);
@@ -175,7 +175,7 @@ html[data-theme="clair"] .cardactions button {
   color: #1d2b4d;
 }
 html[data-theme="clair"] .selectionnotice {
-  border: 1px solid #0e5fd8;
+  border: 1px solid #7e8eb48c;
   background: #edf0f6;
   color: #24355e;
 }
@@ -211,16 +211,16 @@ html[data-theme="clair"] .filter-sheet footer {
 html[data-theme="clair"] .filter-sheet button[aria-pressed="true"] {
   background: #e5e9f2;
   color: #0d58c9;
-  border-color: #bbc3d7;
+  border-color: #7e8eb48c;
 }
 html[data-theme="clair"] .filter-sheet [data-accept] {
   background: #498df3;
 }
 html[data-theme="clair"] .home-image-tiles button:focus-visible {
-  outline: 3px solid #0d58c9;
+  outline: 3px solid #141d34;
 }
 html[data-theme="clair"] .home-image-tiles button:hover {
-  background: #498df30f;
+  background: #7e8eb40f;
 }
 html[data-theme="clair"] .active-filter-chips button {
   color: #0d58c9;
@@ -252,7 +252,7 @@ html[data-theme="clair"] .collectionitem {
 }
 html[data-theme="clair"] .tile:hover,
 html[data-theme="clair"] .collectionitem:hover {
-  border-color: #0e62e1;
+  border-color: #7e8eb48c;
 }
 html[data-theme="clair"] .cardtile.owned {
   box-shadow: 0 0 12px #0f65e71a;
@@ -282,7 +282,7 @@ html[data-theme="clair"] dialog .secondary {
 }
 html[data-theme="clair"] .secondary:hover,
 html[data-theme="clair"] .secondary:focus-visible {
-  border-color: #c8cfdf;
+  border-color: #7e8eb48c;
   background: #ebeef5;
 }
 /* classeurs.css */
@@ -307,8 +307,11 @@ html[data-theme="clair"] .binder-slot.reserved > small {
   color: #0d58c9;
 }
 html[data-theme="clair"] .binder-slot.moving {
-  outline: 3px solid #0da574;
-  box-shadow: 0 0 20px #20ffb41f;
+  outline: 3px solid #141d34;
+  box-shadow: 0 0 20px #13204a1f;
+}
+html[data-theme="clair"] .binder-slot:hover {
+  border-color: #7e8eb48c;
 }
 html[data-theme="clair"] .binder-view .binder-slot {
   background: #f6f8fb;
@@ -563,7 +566,7 @@ html[data-theme="clair"] .cardtile.selected-card {
   box-shadow: 0 0 0 2px #13204a12;
 }
 html[data-theme="clair"] .reorder-notice {
-  background: #ebeef5f5;
+  background: #edf0f6f5;
   box-shadow: 0 4px 20px #13204a1e;
 }
 html[data-theme="clair"] #bindertray {
@@ -655,7 +658,7 @@ html[data-theme="clair"] #auth-form input {
   border: 1px solid #d6dceb;
 }
 html[data-theme="clair"] #auth-form input:focus {
-  outline: 2px solid #0d58c9;
+  outline: 2px solid #141d34d9;
 }
 html[data-theme="clair"] .auth-help {
   color: #375392;
@@ -748,7 +751,7 @@ html[data-theme="clair"] .handle-field span {
   color: #169d71;
 }
 html[data-theme="clair"] .handle-field:focus-within {
-  outline: 2px solid #0d58c9;
+  outline: 2px solid #141d34d9;
 }
 html[data-theme="clair"] .avatar-choice {
   background: #f2f4f8;
@@ -1175,7 +1178,7 @@ html[data-theme="clair"] .series-row {
 }
 html[data-theme="clair"] .series-row:hover,
 html[data-theme="clair"] .series-row:focus-visible {
-  border-color: #498df3;
+  border-color: #7e8eb48c;
 }
 html[data-theme="clair"] .series-identity small,
 html[data-theme="clair"] .series-overview small {
@@ -1287,11 +1290,8 @@ html[data-theme="clair"] .scan-quantity {
   background: #eef1f7ef;
   color: #141d34;
 }
-html[data-theme="clair"] .scan-grid .selected-card::after {
-  border: 3px solid #498df3;
-}
 html[data-theme="clair"] .scan-grid button:focus-visible {
-  outline: 3px solid #0d58c9;
+  outline: 3px solid #141d34;
 }
 html[data-theme="clair"] .art-tiles .tile-price {
   color: #169d71;
@@ -1551,8 +1551,8 @@ html[data-theme="clair"] .navbtn {
 }
 html[data-theme="clair"] .navbtn[aria-current="page"] {
   background: linear-gradient(110deg, #168dff24, #7e8eb424);
-  color: #0d58c9;
-  box-shadow: inset 3px 0 #0f68ed;
+  color: #141d34;
+  box-shadow: inset 3px 0 #13204a2e;
 }
 html[data-theme="clair"] .navbtn.scan .nav-icon {
   background: linear-gradient(115deg, #0e62df, #55efbc);

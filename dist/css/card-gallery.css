@@ -45,7 +45,7 @@
 }
 .series-row:hover,
 .series-row:focus-visible {
-  border-color: #6fdcca;
+  border-color: rgb(255 255 255 / 55%);
 }
 .series-identity {
   display: grid;
@@ -660,7 +660,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  border: 3px solid #65e5c4;
+  border: 3px solid #fff;
   border-radius: inherit;
   pointer-events: none;
 }
@@ -671,7 +671,7 @@
   display: none;
 }
 .scan-grid button:focus-visible {
-  outline: 3px solid #70f7da;
+  outline: 3px solid #fff;
   outline-offset: -3px;
 }
 @media (max-width: 650px) {
