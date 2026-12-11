@@ -242,6 +242,10 @@
   scrollbar-width: none;
   scroll-snap-type: x proximity;
 }
+/* Défilement automatique : l'aimantation gênerait le glissement lent. */
+.suggest-rail.auto-defile {
+  scroll-snap-type: none;
+}
 .suggest-rail::-webkit-scrollbar {
   display: none;
 }
