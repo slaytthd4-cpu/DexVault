@@ -271,7 +271,9 @@ volet « Ton échange avec … », onglet Avis du profil). Fichiers :
 - **Fil → Échanges** : pastilles Pour toi (propositions qui contiennent une
   carte de mes souhaits), Tous, Mes échanges (mes propositions avec
   « Retirer », et les échanges en cours ou terminés). « ★ Dans tes souhaits »
-  sur une carte que je cherche.
+  sur une carte que je cherche. Bouton rond en bas à droite (⇄ avec un ＋
+  rouge, comme le Marché) : ouvre Publier avec la proposition d'échange déjà
+  ouverte.
 - **Proposer un échange** (bouton d'une proposition, bouton rouge
   « ⇄ Échange » d'un profil, ou ＋ de la conversation) : fenêtre « Je propose
   / Je cherche ». Le ＋ d'un côté ouvre la recherche **à la place de la

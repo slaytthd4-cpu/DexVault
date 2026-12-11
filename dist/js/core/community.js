@@ -318,8 +318,10 @@ function communityView() {
     main.innerHTML = `<section class="cm-page" aria-label="Échanges">
       ${communityTabs()}
       ${tradesSection()}
-    </section>`;
+    </section>
+    <button type="button" class="mk-fab tr-fab" id="tr-new" aria-label="Proposer un échange">${TRADE_ICON}<span aria-hidden="true">${COMMU_ICONS.plus}</span></button>`;
     bindCommunityTabs(main);
+    $("#tr-new").onclick = () => openPostComposer(() => {}, { trade: true });
     drawTrades(main);
     return;
   }

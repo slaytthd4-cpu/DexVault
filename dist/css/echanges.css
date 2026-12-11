@@ -599,3 +599,9 @@ html[data-moment][data-theme] .tr-more {
 html[data-moment][data-theme] :is(.tr-match, .tr-given) + .tr-more {
   margin-left: 0;
 }
+
+/* Bouton rond « Proposer un échange » de Fil → Échanges : celui du Marché. */
+.tr-fab > svg {
+  width: 30px;
+  height: 30px;
+}
