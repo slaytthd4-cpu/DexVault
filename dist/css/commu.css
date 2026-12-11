@@ -165,28 +165,16 @@ body[data-espace="commu"] #create {
 html[data-theme] body[data-espace="commu"] #bottomnav:not([hidden]) {
   grid-template-columns: repeat(5, minmax(0, 1fr));
 }
-#bottomnav .dock-publish {
-  display: grid;
-  place-items: center;
-}
+/* Le ＋ rouge porte aussi la classe dock-scanner : même forme et même taille
+   que le Scanner de la collection (carré arrondi, libellé dessous), seule la
+   couleur change. */
 #bottomnav .dock-publish[hidden] {
   display: none;
 }
-#bottomnav .dock-publish .dock-icon {
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  background: var(--cm-red);
+html[data-theme] #bottomnav .dock-publish .dock-icon {
+  background: linear-gradient(160deg, #f0444c, var(--cm-red));
   color: #fff;
-  box-shadow: 0 10px 20px -8px rgb(213 24 33 / 70%);
-}
-#bottomnav .dock-publish .nav-icon {
-  width: 26px;
-  height: 26px;
-  stroke: #fff;
-  stroke-width: 2.6;
+  box-shadow: 0 6px 14px -6px var(--cm-red);
 }
 #desktopnav .commu-publish {
   margin-top: 10px;

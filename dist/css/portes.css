@@ -349,7 +349,3 @@ body[data-espace="commu"] :is(#messages-button, #account) {
 #portes:focus {
   outline: none;
 }
-/* Barre de l'Espace Commu : Fil, Marché, Messages, Profil (➕ viendra plus tard). */
-html[data-theme] body[data-espace="commu"] #bottomnav:not([hidden]) {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-}
