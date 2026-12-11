@@ -682,7 +682,9 @@ html[data-moment] #modal .fiche-carte .detail-price-date {
   text-align: right;
 }
 
-/* Liens de vente : les trois pilules aux couleurs des sites. */
+/* Liens de vente : trois pilules en verre, comme − Retirer et le ❤️. Chaque
+   site garde un reflet de sa couleur (bleu Cardmarket, vert d'eau Vinted) et
+   eBay ses quatre lettres de couleur, éclaircies pour rester lisibles. */
 html[data-moment] #modal .fiche-carte .market-links {
   margin: 14px 0 0;
   padding: 12px 0 0;
@@ -699,6 +701,7 @@ html[data-moment] #modal .fiche-carte .market-links-row {
   gap: 6px;
 }
 html[data-moment] #modal .fiche-carte .market-link {
+  --market-tint: var(--ds-glass-tint);
   display: inline-flex;
   flex: 1 1 0;
   align-items: center;
@@ -707,28 +710,50 @@ html[data-moment] #modal .fiche-carte .market-link {
   min-width: 0;
   min-height: 42px;
   padding: 0 8px;
-  border: 0;
+  border: 1.5px solid var(--ds-glass-border);
   border-radius: 999px;
-  box-shadow: none;
+  background: var(--ds-glass-sheen), var(--market-tint);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
+  box-shadow: var(--ds-glass-shadow);
+  color: #fff;
   font-size: 13.5px;
   font-weight: 900;
   text-decoration: none;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 35%);
+  transition: transform 0.15s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+html[data-moment] #modal .fiche-carte .market-link:hover,
+html[data-moment] #modal .fiche-carte .market-link:focus-visible {
+  filter: brightness(1.12);
+}
+html[data-moment] #modal .fiche-carte .market-link:active {
+  transform: scale(0.95);
 }
 html[data-moment] #modal .fiche-carte .market-link .market-arrow {
   width: 13px;
   height: 13px;
 }
 html[data-moment] #modal .fiche-carte .market-link.cardmarket {
-  background: linear-gradient(135deg, #0b3a8c, #072864);
-  color: #fff;
+  --market-tint: rgb(30 80 200 / 52%);
 }
 html[data-moment] #modal .fiche-carte .market-link.vinted {
-  background: #007782;
-  color: #fff;
+  --market-tint: rgb(0 140 150 / 48%);
 }
-html[data-moment] #modal .fiche-carte .market-link.ebay {
-  background: #fff;
-  color: #333;
+html[data-moment] #modal .fiche-carte .market-link.ebay .brand-name {
+  text-shadow: 0 1px 2px rgb(0 0 0 / 45%);
+}
+html[data-moment] #modal .fiche-carte .market-link.ebay .e {
+  color: #ff6b70;
+}
+html[data-moment] #modal .fiche-carte .market-link.ebay .b {
+  color: #6cb4ff;
+}
+html[data-moment] #modal .fiche-carte .market-link.ebay .a {
+  color: #ffd24a;
+}
+html[data-moment] #modal .fiche-carte .market-link.ebay .y {
+  color: #a8e05a;
 }
 
 /* 4. Partager en rouge, puis la petite mention. */
