@@ -645,6 +645,20 @@ html[data-moment] .cm-sheet-action.danger {
 .cm-sheet-action:disabled {
   opacity: 0.5;
 }
+/* Choix en cours d'un réglage (qui peut voir, qui peut m'écrire…). */
+html[data-moment] .cm-sheet-action.on {
+  background: rgb(255 255 255 / 16%);
+}
+.cm-sheet-action.on small {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--cm-ink);
+  font-size: 13px;
+}
 html[data-moment] .cm-sheet-cancel {
   width: 100%;
   min-height: 50px;

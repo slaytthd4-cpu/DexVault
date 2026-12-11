@@ -65,7 +65,7 @@ function commuSheet(title, actions, { cancel = "Annuler", html = "" } = {}) {
         ? `<div class="cm-sheet-actions">${actions
             .map(
               (a, i) =>
-                `<button type="button" class="cm-sheet-action${a.danger ? " danger" : ""}" data-sheet="${i}"${a.disabled ? " disabled" : ""}>${a.icon ? `<span aria-hidden="true">${a.icon}</span>` : ""}<b>${esc(a.label)}</b>${a.value ? `<small>${esc(a.value)}</small>` : ""}</button>`,
+                `<button type="button" class="cm-sheet-action${a.danger ? " danger" : ""}${a.on ? " on" : ""}" data-sheet="${i}"${a.disabled ? " disabled" : ""}>${a.icon ? `<span aria-hidden="true">${a.icon}</span>` : ""}<b>${esc(a.label)}</b>${a.value ? `<small>${esc(a.value)}</small>` : ""}</button>`,
             )
             .join("")}</div>`
         : ""
@@ -132,10 +132,11 @@ function bindCommuHeader() {
 bindCommuHeader();
 
 // ---------- Paramètres (☰ du profil) ----------
+// Choix de « Qui peut voir mon profil ? » : libellé et icône.
 const COMMU_VISIBILITY = {
-  friends: "Abonnés",
-  players: "Joueurs DexVault",
-  public: "Tout le monde",
+  friends: ["Abonnés", "👥"],
+  players: ["Joueurs DexVault", "🎮"],
+  public: ["Tout le monde", "🌍"],
 };
 const COMMU_THEMES = { auto: "Automatique", jour: "Jour", nuit: "Nuit" };
 
@@ -145,14 +146,59 @@ async function openCommuSettings() {
   const requests = Messages.counts?.requests || 0;
   const rows = [
     [
-      "Qui peut voir mon profil",
+      "Confidentialité",
       [
         {
           icon: "🌍",
-          label: "Mon profil",
-          value: me ? COMMU_VISIBILITY[me.visibility] || "" : "",
+          label: "Qui peut voir mon profil ?",
+          value: me ? COMMU_VISIBILITY[me.visibility]?.[0] || "" : "",
           run: () => openCommuVisibility(),
           keep: true,
+        },
+        {
+          icon: "✉",
+          label: "Qui peut m’écrire ?",
+          value: MESSAGE_SETTINGS[Messages.data?.messagesFrom]?.[0] || "",
+          keep: true,
+          run: () => openMessageSettings(),
+        },
+        {
+          icon: "🟢",
+          label: "Montrer quand je suis en ligne",
+          value: onlineSettingLabel(),
+          keep: true,
+          run: () => openOnlineSetting(),
+        },
+        {
+          icon: "🃏",
+          label: "Partage de mes doubles",
+          value: "",
+          keep: true,
+          run: () => openDoublesSharing(),
+        },
+        {
+          icon: "⛔",
+          label: "Comptes bloqués",
+          value: blocked.length ? String(blocked.length) : "",
+          keep: true,
+          run: () => openBlockedPlayers(),
+        },
+        {
+          icon: "📄",
+          label: "Politique de confidentialité",
+          keep: true,
+          run: () => window.open("/confidentialite", "_blank", "noopener"),
+        },
+      ],
+    ],
+    [
+      "Messages",
+      [
+        {
+          icon: "📥",
+          label: "Demandes de message",
+          value: requests ? String(requests) : "",
+          run: () => openMessages("demandes"),
         },
       ],
     ],
@@ -174,38 +220,6 @@ async function openCommuSettings() {
       ],
     ],
     [
-      "Messages",
-      [
-        {
-          icon: "✉",
-          label: "Qui peut m’écrire",
-          value: MESSAGE_SETTINGS[Messages.data?.messagesFrom]?.[0] || "",
-          keep: true,
-          run: () => openMessageSettings(),
-        },
-        {
-          icon: "🟢",
-          label: "Montrer quand je suis en ligne",
-          value: onlineSettingLabel(),
-          keep: true,
-          run: () => openOnlineSetting(),
-        },
-        {
-          icon: "📥",
-          label: "Demandes de message",
-          value: requests ? String(requests) : "",
-          run: () => openMessages("demandes"),
-        },
-        {
-          icon: "🃏",
-          label: "Partage de mes doubles",
-          value: "",
-          keep: true,
-          run: () => openDoublesSharing(),
-        },
-      ],
-    ],
-    [
       "Compte",
       [
         {
@@ -213,13 +227,6 @@ async function openCommuSettings() {
           label: "Abonnés",
           value: me ? Number(me.followers || 0).toLocaleString("fr-FR") : "",
           run: () => friendsView(),
-        },
-        {
-          icon: "⛔",
-          label: "Comptes bloqués",
-          value: blocked.length ? String(blocked.length) : "",
-          keep: true,
-          run: () => openBlockedPlayers(),
         },
         ...(Account.moderator
           ? [{ icon: "🛡️", label: "Modération", run: () => go("Modération") }]
@@ -310,8 +317,10 @@ function openCommuVisibility() {
   if (!me) return;
   commuSheet(
     "Qui peut voir mon profil ?",
-    Object.entries(COMMU_VISIBILITY).map(([key, label]) => ({
+    Object.entries(COMMU_VISIBILITY).map(([key, [label, icon]]) => ({
+      icon,
       label,
+      on: me.visibility === key,
       value: me.visibility === key ? "✓" : "",
       run: async () => {
         await savePlayerSettings({ visibility: key });

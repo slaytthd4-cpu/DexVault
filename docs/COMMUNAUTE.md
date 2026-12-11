@@ -427,7 +427,7 @@ Le propriétaire a demandé (4 décembre 2026) de **mettre en ligne en ne la mon
 Demandée par le propriétaire le 4 décembre 2026. Ses trois choix :
 
 1. **Tout le monde peut écrire à tout le monde**, pas seulement entre amis.
-2. **Chaque joueur choisit « Qui peut m'écrire ? »** dans ses réglages : **Tout le monde** (par défaut ; le premier message d'un inconnu arrive dans « Demandes »), **Mes amis seulement**, ou **Personne**.
+2. **Chaque joueur choisit « Qui peut m'écrire ? »** dans ses réglages : **Tout le monde** (par défaut ; le premier message d'un inconnu arrive dans « Demandes »), **Mes abonnés**, ou **Personne**.
 3. On envoie **du texte (avec emojis) et des cartes du catalogue** (vignette cliquable). **Pas de photo, pas de lien.**
 
 ### Ce que l'on voit
@@ -562,7 +562,7 @@ Demandée par le propriétaire le 4 décembre 2026, avec une capture de PokéIte
 - **Tuiles** : Valeur (si le joueur l'accepte), Cartes, Extensions, Doublons, Souhaits. « Scellés » de la capture n'existe pas : DexVault ne compte pas les produits scellés. Si la collection est privée, les tuiles sont remplacées par « Collection privée ».
 - **Voir sa collection** : si vous êtes amis et que sa collection est ouverte (page existante « Collection d'un ami »).
 - **Accès** : depuis le fil (avatar ou nom). **Un seul profil** (demande du propriétaire, 4 décembre 2026) : pour les comptes de test, la carte de profil remplace la carte de Dresseur en haut de **Mon compte**. L’avatar, « Modifier » et « Modifier mon profil » dans les Réglages ouvrent le même formulaire. Il comporte « Identité » (avatar : une carte de sa collection ou une photo importée de sa galerie ; nom, pseudo), « Présentation » (bio, décor, qui peut voir le profil et les publications) et « Vitrine » (les 6 cartes de la vitrine). Les changements sont conservés d’un onglet à l’autre et un seul bouton « Enregistrer », visible en bas, les applique ensemble. La puce de confidentialité ouvre le réglage de la collection. Mes souhaits, Mes badges, la Modération et Mes amis figurent sous la carte. Les chiffres viennent de l'appareil et la valeur estimée est toujours affichée (« visible par toi seul » si elle est cachée aux autres).
-- **Réglage « Qui peut voir mon profil ? »** : **Mes amis** (par défaut, rien ne change pour les comptes existants), **Tous les joueurs DexVault**, **Tout le monde (lien public)**.
+- **Réglage « Qui peut voir mon profil ? »** : **Abonnés** (abonnés réciproques, par défaut, rien ne change pour les comptes existants), **Tous les joueurs DexVault**, **Tout le monde (lien public)**.
 - **Mon compte** : le salon sert de décor unique. La bannière choisie dans « Modifier » apparaît sur le profil vu par les autres. Sur téléphone, l’avatar est à côté du nom et les boutons sont alignés. La liste Publications reste ouverte quand Mon compte s’actualise.
 - **Page publique** `dexvault.fr/@pseudo` (si « Tout le monde ») : la même chose sans les boutons, avec « Rejoins-moi sur DexVault » et un aperçu soigné quand on partage le lien.
 
