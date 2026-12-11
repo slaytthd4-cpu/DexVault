@@ -928,6 +928,8 @@ function openPostComposer(done, preset = {}) {
   drawPhotos();
   if (cards.length) tile("cards").hidden = false;
   drawTools();
+  // Bouton rond de Fil → Échanges : la proposition d'échange déjà ouverte.
+  if (preset.trade) select('[data-post-tool="trade"]').click();
 }
 
 async function preparePostPhoto(file) {
