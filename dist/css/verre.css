@@ -17,6 +17,9 @@
   --ds-glass-shadow:
     0 20px 40px -26px rgb(5 15 35 / 70%), inset 0 1px 0 rgb(255 255 255 / 70%);
   --ds-glass-field: rgb(14 28 52 / 52%);
+  /* Verre presque opaque des barres collées en haut (titre, recherche) :
+     reste lisible quand les cartes passent dessous. */
+  --ds-glass-bar: rgb(14 28 52 / 82%);
   /* Verre bleuté du bloc « Ma collection » de l'Accueil. */
   --ds-glass-blue: rgb(20 80 215 / 58%);
   /* Bulles de mes messages : verre clair légèrement bleuté. */
@@ -296,6 +299,7 @@ html[data-moment]
 
 html[data-moment="nuit"] {
   --ds-glass-field: rgb(6 12 32 / 62%);
+  --ds-glass-bar: rgb(6 12 32 / 85%);
 }
 html[data-moment] .view-switch button:not([aria-pressed="true"], .active) {
   color: #fff;

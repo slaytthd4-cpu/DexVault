@@ -481,87 +481,31 @@ function tradeEditor(container, cards, onChange = () => {}) {
     if (add) add.onclick = () => openFinder(side);
   };
 
-  // Recherche plein cadre.
+  // Recherche plein cadre (core/card-finder.js).
   const form = container.closest(".post-composer");
-  const openFinder = (side) => {
-    closeFinder();
-    const finder = document.createElement("section");
-    finder.className = "tr-finder";
-    finder.innerHTML = `<div class="pc-head"><div class="pc-bar">
-        <button type="button" class="pc-round" data-finder-back aria-label="Revenir">${POST_ICONS.back}</button>
-        <h3>${side === "give" ? "Je propose" : "Je cherche"} <span>(${cards[side].length}/3)</span></h3>
-      </div>
-      <label class="tr-finder-search"><span aria-hidden="true">${COMMU_ICONS.search}</span><input type="search" maxlength="100" placeholder="Nom, numéro, extension" aria-label="${side === "give" ? "Chercher une carte à proposer" : "Chercher une carte que tu cherches"}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></label></div>
-      <div class="pc-results tr-finder-results" data-finder-results></div>`;
-    form.prepend(finder);
-    form.classList.add("is-finding");
-    const scroller = form.closest("dialog") || document.scrollingElement;
-    const input = finder.querySelector("input");
-    const box = finder.querySelector("[data-finder-results]");
-    finder.querySelector("[data-finder-back]").onclick = () => {
-      closeFinder();
-      container
-        .querySelector(`[data-trade-side="${side}"]`)
-        ?.scrollIntoView({ block: "center" });
-    };
-    const results = () => {
-      const query = input.value.trim();
-      const taken = new Set([...cards.give, ...cards.want]);
-      let list = [];
-      if (!query) list = suggestions[side]().filter((c) => !taken.has(c.id));
-      else {
-        const search = cardSearch(query);
-        const collect = () => {
-          for (const card of byCard.values()) {
-            if (!taken.has(card.id) && search.test(card)) list.push(card);
-            if (list.length >= 36) break;
-          }
-        };
-        collect();
-        if (!list.length && search.relax()) collect();
-      }
-      list = list.slice(0, 36);
-      box.innerHTML =
-        list
-          .map((card) => {
-            const src = avatarSource(card);
-            return `<button type="button" class="pc-pick" data-trade-pick="${esc(card.id)}" aria-label="${esc(card.name)} (${esc(card.setName || "")} · ${cardNumber(card)})"><span class="pc-art">${src ? `<img src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-on-error="remove">` : ""}</span><small>${esc(card.name)}</small><small class="pc-num">${cardNumber(card)}</small></button>`;
-          })
-          .join("") ||
-        (query ? '<p class="pc-empty">Aucune carte trouvée.</p>' : "");
-      box.querySelectorAll("[data-trade-pick]").forEach(
-        (b) =>
-          (b.onclick = () => {
-            cards[side].push(b.dataset.tradePick);
-            closeFinder();
-            draw(side);
-            onChange();
-            container
-              .querySelector(`[data-trade-side="${side}"]`)
-              ?.scrollIntoView({ block: "center" });
-          }),
-      );
-    };
-    let wait = 0;
-    input.oninput = () => {
-      clearTimeout(wait);
-      wait = setTimeout(results, 120);
-    };
-    // « Rechercher » du clavier : on le ferme pour voir toutes les cartes.
-    input.onkeydown = (event) => {
-      if (event.key !== "Enter") return;
-      event.preventDefault();
-      input.blur();
-    };
-    results();
-    scroller.scrollTop = 0;
-    input.focus({ preventScroll: true });
-  };
-  const closeFinder = () => {
-    form.querySelector(":scope > .tr-finder")?.remove();
-    form.classList.remove("is-finding");
-  };
-  closeFinder();
+  const backTo = (side) =>
+    container
+      .querySelector(`[data-trade-side="${side}"]`)
+      ?.scrollIntoView({ block: "center" });
+  const openFinder = (side) =>
+    openCardFinder(form, {
+      title: side === "give" ? "Je propose" : "Je cherche",
+      count: `(${cards[side].length}/3)`,
+      label:
+        side === "give"
+          ? "Chercher une carte à proposer"
+          : "Chercher une carte que tu cherches",
+      suggest: suggestions[side],
+      exclude: () => [...cards.give, ...cards.want],
+      onPick: (id) => {
+        cards[side].push(id);
+        draw(side);
+        onChange();
+        backTo(side);
+      },
+      onBack: () => backTo(side),
+    });
+  closeCardFinder(form);
   for (const side of ["give", "want"]) draw(side);
 }
 

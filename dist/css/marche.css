@@ -654,34 +654,39 @@ html[data-moment][data-theme] .mk-paste {
   background: #fff;
   color: var(--cm-ink);
 }
-html[data-moment][data-theme] .mk-find {
+/* « Chercher la carte » : ouvre la recherche plein cadre
+   (css/recherche-cartes.css). Même pilule blanche que le champ du lien. */
+html[data-moment][data-theme] .mk-compose .mk-find {
   display: flex;
   align-items: center;
   gap: 8px;
+  width: 100%;
+  min-height: 46px;
   margin: 0;
   padding: 0 14px;
+  border: 0;
   border-radius: 14px;
   background: rgb(255 255 255 / 85%);
+  box-shadow: none;
   color: var(--cm-ink);
+  font-size: 15px;
+  font-weight: 800;
+  text-align: left;
+}
+.mk-compose .mk-find[hidden] {
+  display: none;
+}
+.mk-find > span {
+  display: inline-grid;
+  opacity: 0.75;
+}
+.mk-find > span:first-child {
+  opacity: 1;
 }
 .mk-find svg {
   width: 18px;
   height: 18px;
   stroke-width: 2.4;
-}
-html[data-moment][data-theme] .mk-compose .mk-find input[type="search"] {
-  flex: 1;
-  min-width: 0;
-  min-height: 46px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-  box-shadow: none;
-  color: var(--cm-ink);
-  font-size: 15px;
-  font-weight: 800;
 }
 .mk-chosen {
   display: flex;

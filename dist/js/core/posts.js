@@ -594,8 +594,6 @@ function openPostComposer(done, preset = {}) {
       <section class="pc-tile" data-post-tile="cards" aria-label="Cartes jointes" hidden>
         ${tileHead('Cartes <span data-post-count="cards"></span>', "cards")}
         <div class="pc-thumbs" data-post-selected></div>
-        <input id="post-find-card" type="search" maxlength="100" placeholder="Chercher une carte" aria-label="Chercher une carte du catalogue" autocomplete="off" enterkeyhint="search">
-        <div class="pc-results" data-post-picker></div>
       </section>
       <section class="pc-tile" data-post-tile="photos" aria-label="Photos" hidden>
         ${tileHead('Photos <span data-post-count="photos"></span>', "photos")}
@@ -625,8 +623,6 @@ function openPostComposer(done, preset = {}) {
   const tile = (key) => select(`[data-post-tile="${key}"]`);
   const pollInputs = [...form.querySelectorAll(".pc-choice")];
   const addChoice = select("[data-post-add-choice]");
-  const picker = select("[data-post-picker]");
-  const cardSearchField = select("#post-find-card");
   const photosInput = select("#post-photos");
   const textField = form.elements.body;
   const error = select(".pc-error");
@@ -676,51 +672,34 @@ function openPostComposer(done, preset = {}) {
         ? `<button type="button" class="pc-thumb pc-add" data-post-more-cards aria-label="Ajouter une carte"><span class="pc-art">${POST_ICONS.plus}</span></button>`
         : "");
     select('[data-post-count="cards"]').textContent = `(${cards.length}/4)`;
-    cardSearchField.hidden = cards.length >= 4;
     for (const button of container.querySelectorAll("[data-post-remove-card]"))
       button.onclick = () => {
         cards.splice(cards.indexOf(button.dataset.postRemoveCard), 1);
         drawCards();
-        drawMatches();
       };
     const more = container.querySelector("[data-post-more-cards]");
-    if (more) more.onclick = () => cardSearchField.focus();
+    if (more) more.onclick = findCard;
   };
-  const drawMatches = () => {
-    const query = cardSearchField.value.trim();
-    if (!query || cards.length >= 4) {
-      picker.replaceChildren();
-      return;
-    }
-    const search = cardSearch(query);
-    const matches = [];
-    const collect = () => {
-      for (const card of byCard.values()) {
-        if (!cards.includes(card.id) && search.test(card)) matches.push(card);
-        if (matches.length >= 12) break;
-      }
-    };
-    collect();
-    if (!matches.length && search.relax()) collect();
-    picker.innerHTML =
-      matches
-        .map((card) => {
-          const src = avatarSource(card);
-          return `<button type="button" class="pc-pick" data-post-pick="${esc(card.id)}" aria-label="Joindre ${esc(card.name)} (${esc(card.setName || "")} · ${cardNumber(card)})">
-        <span class="pc-art">${src ? `<img src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-on-error="remove">` : ""}</span>
-        <small>${esc(card.name)}</small><small class="pc-num">${cardNumber(card)}</small>
-      </button>`;
-        })
-        .join("") || '<p class="pc-empty">Aucune carte trouvée.</p>';
-    for (const button of picker.querySelectorAll("[data-post-pick]"))
-      button.onclick = () => {
-        cards.push(button.dataset.postPick);
-        cardSearchField.value = "";
+  // ＋ de la tuile Cartes : la recherche commune, plein cadre
+  // (core/card-finder.js). Choisir une carte l'ajoute et revient ici.
+  const findCard = () =>
+    openCardFinder(form, {
+      title: "Cartes",
+      count: `(${cards.length}/4)`,
+      label: "Chercher une carte du catalogue",
+      suggest: cardFinderOwned,
+      exclude: () => cards,
+      onPick: (id) => {
+        if (cards.length < 4 && !cards.includes(id)) cards.push(id);
         drawCards();
-        drawMatches();
-        if (cards.length < 4) cardSearchField.focus({ preventScroll: true });
-      };
-  };
+        showTile("cards", true);
+        tile("cards").scrollIntoView({ block: "nearest" });
+      },
+      onBack: () => {
+        if (!cards.length) showTile("cards", false);
+        else tile("cards").scrollIntoView({ block: "nearest" });
+      },
+    });
   const drawPhotos = () => {
     const container = select("[data-post-attachments]");
     container.innerHTML =
@@ -774,20 +753,16 @@ function openPostComposer(done, preset = {}) {
       const open = tile(key).hidden;
       showTile(key, open);
       if (!open) return;
+      if (key === "cards" && !cards.length) return findCard();
       tile(key).scrollIntoView({ block: "nearest" });
-      if (key === "trade") return;
-      (key === "cards" ? cardSearchField : pollInputs[0]).focus({
-        preventScroll: true,
-      });
+      if (key === "poll") pollInputs[0].focus({ preventScroll: true });
     };
   for (const button of form.querySelectorAll("[data-post-clear]"))
     button.onclick = () => {
       const key = button.dataset.postClear;
       if (key === "cards") {
         cards.length = 0;
-        cardSearchField.value = "";
         drawCards();
-        drawMatches();
       }
       if (key === "photos") {
         photos.length = 0;
@@ -838,14 +813,6 @@ function openPostComposer(done, preset = {}) {
       loadingPhoto = false;
       syncSubmit();
     }
-  };
-  let lookup;
-  cardSearchField.oninput = () => {
-    clearTimeout(lookup);
-    lookup = setTimeout(drawMatches, 120);
-  };
-  cardSearchField.onkeydown = (event) => {
-    if (event.key === "Enter") event.preventDefault();
   };
   const leave = () => (back ? back() : closeModal());
   select("[data-post-cancel]").onclick = leave;

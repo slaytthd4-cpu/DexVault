@@ -1048,68 +1048,19 @@ function bindConversation(cur) {
   };
 }
 
-// Joindre une carte : ses cartes d'abord, ou tout le catalogue en cherchant.
+// Joindre une carte : la recherche commune de l'Espace Commu
+// (core/card-finder.js), ses cartes d'abord, ou tout le catalogue en cherchant.
 function pickMessageCard() {
-  const owned = [
-    ...new Set(state.cards.map((r) => r.cardId).filter((id) => byCard.has(id))),
-  ]
-    .map((id) => byCard.get(id))
-    .sort((a, b) => (cardTrend(b.id) ?? -1) - (cardTrend(a.id) ?? -1));
-  commuSheet("Joindre une carte", [], {
-    html: `<label class="cm-search"><span aria-hidden="true">${COMMU_ICONS.search}</span><input type="search" id="message-card-search" placeholder="Nom, numéro, extension" aria-label="Chercher une carte" autocomplete="off"></label>
-    <p class="cm-empty small" id="message-card-help"></p>
-    <div class="cm-card-grid message-card-grid" id="message-card-grid"></div>`,
+  openCardFinderWindow({
+    title: "Joindre une carte",
+    suggest: cardFinderOwned,
+    onPick: (id) => {
+      Messages.attach = id;
+      closeModal();
+      drawConversation(true);
+      $("#chat-text")?.focus({ preventScroll: true });
+    },
   });
-  const input = $("#message-card-search"),
-    grid = $("#message-card-grid"),
-    help = $("#message-card-help");
-  const draw = () => {
-    const query = input.value.trim();
-    let list;
-    if (!query) {
-      list = owned.slice(0, 60);
-      help.textContent = "";
-    } else {
-      const search = cardSearch(query);
-      list = [];
-      for (const card of byCard.values()) {
-        if (search.test(card)) list.push(card);
-        if (list.length >= 60) break;
-      }
-      if (!list.length && search.relax())
-        for (const card of byCard.values()) {
-          if (search.test(card)) list.push(card);
-          if (list.length >= 60) break;
-        }
-      help.textContent = list.length
-        ? search.fuzzy
-          ? `Résultats pour « ${search.suggestion} »`
-          : ""
-        : "Aucune carte trouvée.";
-    }
-    grid.innerHTML = list
-      .map((c) => {
-        const src = avatarSource(c);
-        return `<button type="button" class="cm-card message-card-choice" data-pick="${esc(c.id)}" aria-label="${esc(c.name)}, ${esc(c.setName || "")}">${src ? `<img src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-on-error="remove">` : `<span>${esc(c.name)}</span>`}</button>`;
-      })
-      .join("");
-    grid.querySelectorAll("[data-pick]").forEach(
-      (b) =>
-        (b.onclick = () => {
-          Messages.attach = b.dataset.pick;
-          closeModal();
-          drawConversation(true);
-          $("#chat-text")?.focus({ preventScroll: true });
-        }),
-    );
-  };
-  let pending = 0;
-  input.oninput = () => {
-    clearTimeout(pending);
-    pending = setTimeout(draw, 150);
-  };
-  draw();
-  input.focus();
 }
 
 // Confirmation dans un volet (supprimer, refuser, bloquer).
