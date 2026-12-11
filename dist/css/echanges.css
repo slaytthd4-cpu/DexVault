@@ -497,83 +497,8 @@ html[data-moment][data-theme] .post-composer .tr-proposal .tr-pick {
   gap: 12px;
 }
 
-/* Recherche d'une carte (＋ de Je propose / Je cherche) : elle prend la place
-   de la fenêtre, champ collé en haut et cartes juste dessous, pour rester
-   au-dessus du clavier du téléphone. */
-.post-composer.is-finding > :not(.tr-finder) {
-  display: none;
-}
-.tr-finder {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-}
-.post-composer .tr-finder .pc-head {
-  display: grid;
-  gap: 10px;
-}
-html[data-moment][data-theme] #modalbody .tr-finder h3 {
-  flex: 1;
-  min-width: 0;
-  margin: 0;
-  color: #fff;
-  font-size: 20px;
-  font-weight: 900;
-  line-height: 1.1;
-}
-.tr-finder h3 span {
-  font-weight: 700;
-  opacity: 0.8;
-}
-.tr-finder-search {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 0 14px;
-  border: 1.5px solid var(--ds-glass-border);
-  border-radius: 999px;
-  background: var(--ds-glass-sheen), rgb(14 28 52 / 82%);
-  -webkit-backdrop-filter: var(--ds-glass-blur);
-  backdrop-filter: var(--ds-glass-blur);
-  box-shadow: var(--ds-glass-shadow);
-  color: #fff;
-}
-html[data-moment="nuit"] .tr-finder-search {
-  background: var(--ds-glass-sheen), rgb(6 12 32 / 85%);
-}
-.tr-finder-search:focus-within {
-  border-color: #fff;
-}
-.tr-finder-search > span {
-  display: inline-grid;
-  opacity: 0.85;
-}
-.tr-finder-search svg {
-  width: 20px;
-  height: 20px;
-}
-html[data-moment][data-theme] .post-composer .tr-finder-search input {
-  flex: 1;
-  min-width: 0;
-  min-height: 46px;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  outline: 0;
-  background: transparent;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-  box-shadow: none;
-  color: #fff;
-}
-.tr-finder-search input::placeholder {
-  color: rgb(255 255 255 / 70%);
-}
-.post-composer .tr-finder-results {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px 10px;
-  padding: 2px 16px calc(24px + env(safe-area-inset-bottom));
-}
+/* Recherche d'une carte (＋ de Je propose / Je cherche) : la recherche
+   commune de l'Espace Commu (css/recherche-cartes.css). */
 
 /* ⋯ d'une proposition ou d'un avis : Signaler ou Bloquer. */
 html[data-moment][data-theme] .tr-more {

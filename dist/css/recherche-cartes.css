@@ -1,0 +1,279 @@
+/* ---------- Recherche de cartes de l'Espace Commu ----------
+   Une seule recherche partout (js/core/card-finder.js) : Publier, Proposer
+   un échange, Nouvelle annonce, Joindre une carte, Vitrine du profil.
+   Elle prend toute la fenêtre : en-tête en verre (‹ + titre), champ en verre
+   collé en haut, cartes juste dessous (4 par rangée), pour rester au-dessus
+   du clavier du téléphone. Chargée après publier.css et echanges.css. */
+
+/* Le reste de la fenêtre est caché le temps de chercher. */
+html[data-moment] .is-finding > :not(.cf-finder) {
+  display: none;
+}
+
+.cf-finder {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 100%;
+  color: #fff;
+}
+.cf-finder svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* En-tête et champ restent collés en haut quand on fait défiler. */
+.cf-head {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: grid;
+  gap: 10px;
+  padding: max(12px, env(safe-area-inset-top)) 16px 12px;
+}
+.cf-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 7px 16px 7px 7px;
+  border: 1.5px solid var(--ds-glass-border);
+  border-radius: 999px;
+  background: var(--ds-glass-sheen), var(--ds-glass-bar);
+  -webkit-backdrop-filter: var(--ds-glass-blur);
+  backdrop-filter: var(--ds-glass-blur);
+  box-shadow: var(--ds-glass-shadow);
+}
+html[data-moment][data-theme] .cf-finder h3 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  color: #fff;
+  font-size: 20px;
+  font-weight: 900;
+  line-height: 1.1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cf-finder h3 span {
+  font-weight: 700;
+  opacity: 0.8;
+}
+html[data-moment][data-theme] .cf-finder .cf-round {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 1.5px solid var(--ds-glass-border);
+  border-radius: 50%;
+  background: var(--ds-glass-sheen), rgb(255 255 255 / 14%);
+  color: #fff;
+  box-shadow: none;
+}
+
+/* Champ de recherche : une pilule de verre, loupe à gauche, ✕ à droite. */
+.cf-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 50px;
+  padding: 0 6px 0 16px;
+  border: 1.5px solid var(--ds-glass-border);
+  border-radius: 999px;
+  background: var(--ds-glass-sheen), var(--ds-glass-bar);
+  -webkit-backdrop-filter: var(--ds-glass-blur);
+  backdrop-filter: var(--ds-glass-blur);
+  box-shadow: var(--ds-glass-shadow);
+  color: #fff;
+  transition: border-color 0.15s;
+}
+.cf-search:focus-within {
+  border-color: #fff;
+}
+.cf-search-icon {
+  display: inline-grid;
+  flex: none;
+  opacity: 0.85;
+}
+.cf-search-icon svg {
+  width: 20px;
+  height: 20px;
+}
+/* 16 px : Safari ne zoome pas sur le champ. Pas de contour en plus de la
+   pilule (elle s'éclaire en blanc). */
+html[data-moment][data-theme] .cf-finder .cf-search input[type="search"] {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+  min-height: 46px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  outline: 0;
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+  color: #fff;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.cf-search input::placeholder {
+  color: rgb(255 255 255 / 70%);
+  opacity: 1;
+}
+.cf-search input::-webkit-search-cancel-button,
+.cf-search input::-webkit-search-decoration {
+  display: none;
+  -webkit-appearance: none;
+}
+html[data-moment][data-theme] .cf-search .cf-clear {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 18%);
+  color: #fff;
+  box-shadow: none;
+}
+.cf-search .cf-clear[hidden] {
+  display: none;
+}
+.cf-search .cf-clear svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 2.8;
+}
+
+.cf-hint {
+  margin: -2px 16px 8px;
+  font-size: 13px;
+  font-weight: 800;
+  text-shadow: var(--ds-text-shadow);
+  opacity: 0.9;
+}
+.cf-hint[hidden] {
+  display: none;
+}
+
+/* Cartes : 4 par rangée (5 sur ordinateur large), nom et numéro dessous. */
+.cf-results {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-content: start;
+  gap: 14px 10px;
+  padding: 2px 16px calc(24px + env(safe-area-inset-bottom));
+}
+html[data-moment][data-theme] .cf-finder .cf-pick {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fff;
+  box-shadow: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.cf-art {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 63 / 88;
+  overflow: hidden;
+  /* Cadrage commun des cartes (css/cartes.css) : arrondi d'une vraie carte,
+     pas de fond derrière l'image. */
+  border-radius: var(--carte-arrondi);
+  background: rgb(255 255 255 / 14%);
+  box-shadow: 0 6px 14px -6px rgb(0 0 0 / 70%);
+  transition: transform 0.12s;
+}
+.cf-art:has(> img) {
+  background: transparent;
+}
+.cf-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.cf-art b {
+  padding: 4px;
+  font-size: 10px;
+  text-align: center;
+}
+.cf-pick:active .cf-art {
+  transform: scale(0.94);
+}
+.cf-pick small {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 10.5px;
+  font-weight: 900;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-shadow: 0 1px 4px rgb(0 0 0 / 60%);
+}
+.cf-pick .cf-num {
+  font-weight: 700;
+  opacity: 0.8;
+}
+.cf-empty {
+  grid-column: 1 / -1;
+  margin: 8px 0 0;
+  font-weight: 800;
+  text-align: center;
+  text-shadow: var(--ds-text-shadow);
+  opacity: 0.9;
+}
+
+/* Fenêtre à part (Joindre une carte, Gérer ma vitrine) : rien d'autre. */
+.post-composer.cf-window {
+  min-height: min(640px, calc(100dvh - 24px));
+}
+
+/* Recherche ouverte dans « Modifier mon profil » : la fenêtre prend tout
+   l'écran du téléphone, sur le décor, comme les autres. */
+html[data-moment][data-theme] #modal:has(.profile-editor .cf-finder) {
+  background:
+    linear-gradient(
+      180deg,
+      rgb(8 20 40 / 30%),
+      rgb(8 20 40 / 10%) 40%,
+      rgb(8 20 40 / 45%)
+    ),
+    #0e1c34 var(--garden-art) center / cover no-repeat;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cf-art,
+  .cf-search {
+    transition: none;
+  }
+  .cf-pick:active .cf-art {
+    transform: none;
+  }
+}

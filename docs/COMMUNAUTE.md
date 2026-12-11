@@ -14,6 +14,22 @@ verre (`dist/css/commu.css`, outils communs dans `dist/js/core/commu.js`).
   logo + titre ; « ‹ » + titre sur les pages intérieures (Explorer, profil d'un
   autre joueur, Demandes, Abonnés, Modération) ; loupe sur le Fil (Explorer) ;
   ☰ Paramètres sur son propre profil.
+- **Recherche de cartes** (depuis le 11/12/2026) : une seule, la même partout
+  dans l'Espace Commu (`dist/js/core/card-finder.js`,
+  `dist/css/recherche-cartes.css`) : ＋ Publier → Cartes et → Échange,
+  Proposer un échange, Nouvelle annonce du Marché (« Chercher la carte »),
+  🃏 Joindre une carte d'une conversation, Gérer ma vitrine et l'onglet
+  Vitrine de Modifier mon profil (ses cartes seulement). Elle prend toute la
+  fenêtre : en-tête en verre avec ‹ pour revenir, champ en verre collé en
+  haut (✕ pour effacer), cartes juste dessous, 4 par rangée, pour rester
+  au-dessus du clavier de l'iPhone. Champ vide : ses propres cartes (les
+  plus cotées d'abord) ou ses souhaits pour « Je cherche ». Les cartes au nom
+  exact passent avant (« lucario » : Lucario avant Méga-Lucario) ; faute de
+  frappe corrigée avec « Résultats pour « … » ». Faire glisser les cartes ou
+  « Rechercher » du clavier ferme le clavier. Toucher une carte la choisit et
+  revient à l'écran d'avant. `openCardFinder(fenêtre, options)` l'ouvre dans
+  une fenêtre existante, `openCardFinderWindow(options)` dans sa propre
+  fenêtre.
 - Fil : pastilles « Pour toi / Authentification de cartes / Échanges » (plus de
   sous-onglets Abonnements/Amis ni de Quêtes). Authentification et Échanges
   sont décrits plus bas.
@@ -280,7 +296,7 @@ volet « Ton échange avec … », onglet Avis du profil). Fichiers :
   fenêtre** (‹ pour revenir) : champ collé en haut et cartes juste dessous,
   4 par rangée, pour rester au-dessus du clavier de l'iPhone ; toucher une
   carte l'ajoute et ramène à la fenêtre. Même recherche dans ＋ Publier →
-  Échange. L'envoi écrit un message dans la conversation (ou une
+  Échange (voir « Recherche de cartes » plus haut). L'envoi écrit un message dans la conversation (ou une
   demande de message si on ne se suit pas), affiché comme une carte
   « Proposition d'échange ». 30 échanges sans réponse au plus, 20 par heure.
 - **Réponses** : le destinataire **Accepte** ou **Refuse** ; l'auteur peut
@@ -577,7 +593,7 @@ Demandée par le propriétaire le 4 décembre 2026, avec une capture de PokéIte
 ### Ce que l’on verra
 
 - Dans le **Fil** de la Communauté, **Pour toi** montre les publications des joueurs auxquelles tu as accès. **Abonnements** rassemble les publications de tes amis et des joueurs que tu suis, une seule fois si une personne est dans les deux groupes. **Amis** garde le fil actuel, avec ses cartes ajoutées, badges, extensions complétées, réactions et « Coucou ! ». Les nouveautés automatiques restent dans **Amis**, y compris quand elles concernent un joueur suivi. Les notifications « Coucou ! » y conduisent directement.
-- **Publier**, dans la Communauté, ouvre une fenêtre en verre (`openPostComposer`, styles dans `dist/css/publier.css`) : en haut « Publier » et un bouton rond (✕, ou ‹ pour revenir à la carte quand on vient de sa fiche) ; une tuile avec l’auteur, le texte et trois boutons **Photos** (2 au plus, sélecteur de fichiers caché), **Cartes** (4 cartes du catalogue au plus, recherche en petite grille, vignettes avec une croix rouge) et **Sondage** (question = le texte, 2 à 4 choix) ; chaque pièce jointe a sa tuile avec une croix pour la retirer ; le bouton rouge **Publier** reste visible en bas. La fenêtre envoie `poll` quand le sondage est ouvert, sinon `text` : « Ma prise » et « Ouverture de booster » ne se créent plus (les anciens posts de ce type s’affichent toujours). Un appui sur une carte ouvre sa fiche. **+ Souhaits** utilise le parcours habituel d’ajout à tes listes.
+- **Publier**, dans la Communauté, ouvre une fenêtre en verre (`openPostComposer`, styles dans `dist/css/publier.css`) : en haut « Publier » et un bouton rond (✕, ou ‹ pour revenir à la carte quand on vient de sa fiche) ; une tuile avec l’auteur, le texte et trois boutons **Photos** (2 au plus, sélecteur de fichiers caché), **Cartes** (4 cartes du catalogue au plus, choisies avec la recherche commune plein cadre de `core/card-finder.js`, vignettes avec une croix rouge) et **Sondage** (question = le texte, 2 à 4 choix) ; chaque pièce jointe a sa tuile avec une croix pour la retirer ; le bouton rouge **Publier** reste visible en bas. La fenêtre envoie `poll` quand le sondage est ouvert, sinon `text` : « Ma prise » et « Ouverture de booster » ne se créent plus (les anciens posts de ce type s’affichent toujours). Un appui sur une carte ouvre sa fiche. **+ Souhaits** utilise le parcours habituel d’ajout à tes listes.
 - Sous une publication, **J’aime** s’active ou se retire, **Répondre** ouvre les réponses au même endroit et **Partager** copie ou partage un lien DexVault vers la publication. Le lien garde les mêmes droits d’accès que le fil et son aperçu ne dévoile aucun contenu à un visiteur. Un **#hashtag** ouvre un filtre qui affiche les publications visibles portant ce mot-clé.
 - Le nom et l’avatar mènent au profil existant lorsque son réglage le permet. Le bouton **Suivre** réutilise les abonnements déjà enregistrés. La liste **Publications** du profil, dans l’appli connectée, applique les mêmes droits que le fil. L’auteur peut retirer sa propre publication ou sa propre réponse.
 - Le menu **⋯** donne accès à **Signaler** et **Bloquer** sur chaque publication et réponse. Dans ce menu, un appui ouvre le choix du motif ou bloque le joueur. Le menu du profil permet déjà de bloquer. Il proposera aussi de signaler le profil. Les signalements arrivent dans **Mon compte → Modération**, avec le motif et une copie du contenu. L’e-mail de signalement reprend le fonctionnement actuel. Les nouveautés du fil Amis et les messages gardent leurs actions de modération.
