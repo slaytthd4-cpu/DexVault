@@ -532,8 +532,7 @@ function openListingComposer() {
           <input id="mk-title" maxlength="80" autocomplete="off" placeholder="Ex. : Lugia V 186/195 Tempête Argentée"></label>
         <b class="mk-label" data-mk-card-label>Carte</b>
         <div class="mk-chosen" data-mk-chosen hidden></div>
-        <label class="mk-find"><span aria-hidden="true">${COMMU_ICONS.search}</span><input id="mk-find-card" type="search" maxlength="100" autocomplete="off" enterkeyhint="search" placeholder="Chercher la carte" aria-label="Chercher la carte"></label>
-        <div class="pc-results" data-mk-results></div>
+        <button type="button" class="mk-find" data-mk-find><span aria-hidden="true">${COMMU_ICONS.search}</span><span>Chercher la carte</span></button>
       </section>
       <section class="pc-tile" data-mk-only="dex" hidden>
         <div class="mk-slots">${["Photo recto", "Photo verso"]
@@ -566,8 +565,7 @@ function openListingComposer() {
   const select = (s) => form.querySelector(s);
   const error = select(".pc-error");
   const url = select("#mk-url");
-  const find = select("#mk-find-card");
-  const results = select("[data-mk-results]");
+  const find = select("[data-mk-find]");
   const chosen = select("[data-mk-chosen]");
   const photoInput = select("#mk-photo-input");
   let slot = 0;
@@ -621,12 +619,26 @@ function openListingComposer() {
     url.focus();
   };
 
-  // Carte : recherche dans le catalogue, une seule carte.
+  // Carte : la recherche commune, plein cadre (core/card-finder.js), une
+  // seule carte. Ses propres cartes sont proposées d'abord.
+  const findCard = () =>
+    openCardFinder(form, {
+      title: draft.mode === "dex" ? "Ta carte" : "Carte",
+      label: "Chercher la carte",
+      suggest: cardFinderOwned,
+      onPick: (id) => {
+        draft.cardId = id;
+        error.textContent = "";
+        drawChosen();
+        chosen.scrollIntoView({ block: "nearest" });
+      },
+      onBack: () => find.scrollIntoView({ block: "nearest" }),
+    });
+  find.onclick = findCard;
   const drawChosen = () => {
     const card = draft.cardId ? byCard.get(draft.cardId) : null;
     chosen.hidden = !card;
-    select(".mk-find").hidden = !!card;
-    results.hidden = !!card;
+    find.hidden = !!card;
     if (!card) return chosen.replaceChildren();
     const src = avatarSource(card);
     chosen.innerHTML = `<span class="pc-art">${src ? `<img src="${esc(src)}" alt="" referrerpolicy="no-referrer" data-on-error="remove">` : ""}</span>
@@ -635,44 +647,8 @@ function openListingComposer() {
     chosen.querySelector("[data-mk-unpick]").onclick = () => {
       draft.cardId = null;
       drawChosen();
-      find.focus();
+      findCard();
     };
-  };
-  const drawResults = () => {
-    const query = find.value.trim();
-    if (!query) return results.replaceChildren();
-    const search = cardSearch(query);
-    const matches = [];
-    const collect = () => {
-      for (const card of byCard.values()) {
-        if (search.test(card)) matches.push(card);
-        if (matches.length >= 12) break;
-      }
-    };
-    collect();
-    if (!matches.length && search.relax()) collect();
-    results.innerHTML =
-      matches
-        .map((card) => {
-          const src = avatarSource(card);
-          return `<button type="button" class="pc-pick" data-mk-pick="${esc(card.id)}" aria-label="${esc(card.name)} (${esc(card.setName || "")} · ${cardNumber(card)})">
-        <span class="pc-art">${src ? `<img src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-on-error="remove">` : ""}</span>
-        <small>${esc(card.name)}</small><small class="pc-num">${cardNumber(card)}</small></button>`;
-        })
-        .join("") || '<p class="pc-empty">Aucune carte trouvée.</p>';
-    for (const button of results.querySelectorAll("[data-mk-pick]"))
-      button.onclick = () => {
-        draft.cardId = button.dataset.mkPick;
-        find.value = "";
-        results.replaceChildren();
-        error.textContent = "";
-        drawChosen();
-      };
-  };
-  let pending = 0;
-  find.oninput = () => {
-    clearTimeout(pending);
-    pending = setTimeout(drawResults, 150);
   };
 
   // Photos recto et verso.

@@ -832,44 +832,25 @@ function manageShowcase(p, chosen = [...p.showcaseCards]) {
   };
 }
 
+// Choix d'une carte de sa collection : la recherche commune de l'Espace
+// Commu (core/card-finder.js), limitée à ses cartes.
 function pickShowcaseCard(p, chosen) {
-  const owned = [
-    ...new Set(state.cards.map((r) => r.cardId).filter((id) => byCard.has(id))),
-  ]
-    .map((id) => byCard.get(id))
-    .filter((c) => !chosen.includes(c.id));
-  const root = commuSheet("Choisir une carte", [], {
-    cancel: "",
-    html: `<label class="cm-search"><span aria-hidden="true">${COMMU_ICONS.search}</span><input type="search" data-pick-search placeholder="Chercher une de mes cartes" aria-label="Chercher une de mes cartes" autocomplete="off"></label>
-      <div class="cm-card-grid cm-pick" data-pick-list></div>
-      <button type="button" class="cm-sheet-cancel" data-pick-back>Retour</button>`,
+  const owned = cardFinderOwned();
+  openCardFinderWindow({
+    title: "Ma vitrine",
+    count: `(${chosen.length}/${PLAYER_SHOWCASE_MAX})`,
+    label: "Chercher une de mes cartes",
+    placeholder: "Chercher une de mes cartes",
+    cards: owned,
+    suggest: () => owned,
+    exclude: () => chosen,
+    limit: 120,
+    onPick: (id) => {
+      chosen.push(id);
+      manageShowcase(p, chosen);
+    },
+    onBack: () => manageShowcase(p, chosen),
   });
-  const list = root.querySelector("[data-pick-list]");
-  const draw = () => {
-    const q = norm(root.querySelector("[data-pick-search]").value);
-    const shown = owned
-      .filter((c) => !q || norm(c.name).includes(q))
-      .slice(0, 40);
-    list.innerHTML = shown.length
-      ? shown
-          .map((c) => {
-            const src = avatarSource(c);
-            return `<button type="button" class="cm-card" data-pick="${esc(c.id)}" aria-label="${esc(c.name)}, ${esc(c.setName || "")}">${src ? `<img src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-on-error="remove">` : `<span>${esc(c.name)}</span>`}</button>`;
-          })
-          .join("")
-      : '<p class="cm-empty">Aucune carte.</p>';
-    list.querySelectorAll("[data-pick]").forEach(
-      (b) =>
-        (b.onclick = () => {
-          chosen.push(b.dataset.pick);
-          manageShowcase(p, chosen);
-        }),
-    );
-  };
-  root.querySelector("[data-pick-search]").oninput = draw;
-  root.querySelector("[data-pick-back]").onclick = () =>
-    manageShowcase(p, chosen);
-  draw();
 }
 
 function sharePlayer(p) {
@@ -949,11 +930,6 @@ function playerProfileFields(p) {
   </div>
   <div class="profile-editor-group" id="profile-panel-showcase" role="tabpanel" aria-labelledby="profile-tab-showcase" tabindex="0" hidden>
     <div class="pf-vitrine" id="player-showcase"></div>
-    <div class="pf-picker" id="player-picker" hidden>
-      <div class="pf-picker-head"><b class="pf-titre">Choisir une carte</b><button type="button" class="cm-round small" id="player-picker-close" aria-label="Fermer">×</button></div>
-      <label class="cm-search pf-search"><span aria-hidden="true">${COMMU_ICONS.search}</span><input type="search" id="player-picker-search" placeholder="Chercher une de mes cartes" aria-label="Chercher une de mes cartes" autocomplete="off"></label>
-      <div class="pf-pick-grid" id="player-picker-list"></div>
-    </div>
   </div>`;
 }
 
@@ -1000,45 +976,24 @@ function bindPlayerProfileFields(p, owned) {
       .querySelectorAll("[data-pick-open]")
       .forEach((b) => (b.onclick = openPicker));
   };
-  // Choix d'une carte de sa collection, dans l'onglet.
-  const drawPicker = () => {
-    const q = norm($("#player-picker-search").value);
-    const list = owned
-      .filter((c) => !showcase.includes(c.id))
-      .filter((c) => !q || norm(c.name).includes(q))
-      .slice(0, 40);
-    const box = $("#player-picker-list");
-    box.innerHTML = list.length
-      ? list
-          .map(
-            (c) =>
-              `<button type="button" class="cm-card" data-pick="${esc(c.id)}" aria-label="${esc(c.name)}, ${esc(c.setName || "")}">${cardImage(c) || `<span>${esc(c.name)}</span>`}</button>`,
-          )
-          .join("")
-      : '<p class="cv-vide">Aucune carte.</p>';
-    box.querySelectorAll("[data-pick]").forEach(
-      (b) =>
-        (b.onclick = () => {
-          showcase.push(b.dataset.pick);
-          closePicker();
-        }),
-    );
-  };
-  const openPicker = () => {
-    const search = $("#player-picker-search");
-    search.value = "";
-    $("#player-showcase").hidden = true;
-    $("#player-picker").hidden = false;
-    $("#profile-form").querySelector(".profile-editor-content").scrollTop = 0;
-    drawPicker();
-  };
-  const closePicker = () => {
-    $("#player-picker").hidden = true;
-    $("#player-showcase").hidden = false;
-    drawShowcase();
-  };
-  $("#player-picker-search").oninput = drawPicker;
-  $("#player-picker-close").onclick = closePicker;
+  // Choix d'une carte de sa collection : la recherche commune de l'Espace
+  // Commu (core/card-finder.js), à la place de la fenêtre le temps de choisir.
+  const openPicker = () =>
+    openCardFinder($("#profile-form"), {
+      title: "Ma vitrine",
+      count: `(${showcase.length}/${PLAYER_SHOWCASE_MAX})`,
+      label: "Chercher une de mes cartes",
+      placeholder: "Chercher une de mes cartes",
+      cards: owned,
+      suggest: () => owned,
+      exclude: () => showcase,
+      limit: 120,
+      onPick: (id) => {
+        if (showcase.length < PLAYER_SHOWCASE_MAX) showcase.push(id);
+        drawShowcase();
+      },
+      onBack: drawShowcase,
+    });
   drawShowcase();
   // Pokémon préféré et carte Graal ne sont plus dans cette fenêtre : leurs
   // valeurs enregistrées sont gardées telles quelles.
