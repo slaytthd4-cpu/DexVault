@@ -63,7 +63,7 @@ function bulkBar() {
   const icon = (target) =>
     target.key === "binder-slot"
       ? `<img src="${binderIconSrc(binderIcons.has(target.icon) ? target.icon : "poke-ball")}" alt="" width="28" height="28">`
-      : `<span class="bulk-dest-icon" aria-hidden="true">${target.key === "wishes" ? "♡" : "▤"}</span>`;
+      : `<span class="bulk-dest-icon${target.key === "wishes" ? " coeur-bille" : ""}" aria-hidden="true">${target.key === "wishes" ? '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#nav-icon-heart"></use></svg>' : "▤"}</span>`;
   const dest = `${icon(bulkTarget)}<span class="bulk-dest-name">${esc(bulkTarget.name)}</span>`;
   return `<div class="bulk-bar"><div class="bulk-row"><strong id="bulkcount" role="status"></strong><button type="button" id="bulkclear">Tout retirer</button></div><div class="bulk-row">${
     locked
@@ -87,7 +87,7 @@ function chooseBulkDestination() {
     `<button type="button" class="dest-option" data-dest="${i}" aria-pressed="${sameDestination(target, bulkTarget)}">${
       target.key === "binder-slot"
         ? `<img src="${binderIconSrc(binderIcons.has(target.icon) ? target.icon : "poke-ball")}" alt="" width="32" height="32">`
-        : `<span class="bulk-dest-icon" aria-hidden="true">${target.key === "wishes" ? "♡" : "▤"}</span>`
+        : `<span class="bulk-dest-icon${target.key === "wishes" ? " coeur-bille" : ""}" aria-hidden="true">${target.key === "wishes" ? '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#nav-icon-heart"></use></svg>' : "▤"}</span>`
     }<span>${esc(target.name)}</span></button>`;
   const group = (key, title) => {
     const items = targets

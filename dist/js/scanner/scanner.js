@@ -509,7 +509,7 @@ const Scanner = {
       </div>
       <button type="button" class="primary scanner-add" id="scan-add">Ajouter à ma collection</button>
       <div class="scanner-sheet-actions">
-        <button type="button" class="secondary" id="scan-wish">♡ Souhait</button>
+        <button type="button" class="secondary" id="scan-wish"><svg class="coeur-plein" viewBox="0 0 24 24" aria-hidden="true"><use href="#nav-icon-heart"></use></svg>Souhait</button>
         <button type="button" class="secondary" id="scan-next">Carte suivante →</button>
       </div>
       <button type="button" class="scanner-wrong" id="scan-wrong">Ce n’est pas la bonne carte ?</button>`;

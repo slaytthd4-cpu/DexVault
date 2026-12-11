@@ -38,7 +38,7 @@ function celebrateAdd(cards, quantity, before, { place = "", wish = "" } = {}) {
   const complete = total > 0 && to >= total && from < total;
   const fresh = cards.filter((c) => !before.owned.has(c.id)).length;
   const title = wish
-    ? "♡ Ajoutée aux souhaits"
+    ? "❤️ Ajoutée aux souhaits"
     : complete
       ? "Extension complète !"
       : cards.length > 1

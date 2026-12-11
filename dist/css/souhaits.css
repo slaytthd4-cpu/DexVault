@@ -137,7 +137,7 @@ html[data-moment][data-theme] .wish-list-card .arrow {
   line-height: 1;
 }
 html[data-moment][data-theme] .wish-empty-heart {
-  background: rgb(255 255 255 / 18%);
+  font-size: 36px;
 }
 
 /* ---------- Page d'une liste ---------- */
