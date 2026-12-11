@@ -104,6 +104,7 @@ function drawWishSuggestions(host) {
           .join("")}</div></div>`,
       )
       .join("")}`;
+    section.querySelectorAll(".suggest-rail").forEach(autoScrollRail);
     section
       .querySelectorAll("[data-suggest]")
       .forEach(
@@ -129,4 +130,103 @@ function drawWishSuggestions(host) {
   // Les prix (une seule demande pour tout le catalogue) servent à trier.
   draw();
   loadAllTrends().then(draw);
+}
+
+/**
+ * Défilement automatique d'une rangée de suggestions : lent, continu et en
+ * boucle (les cartes sont recopiées une fois à la suite). Il s'arrête dès que
+ * le joueur touche, glisse, survole à la souris ou parcourt au clavier, et
+ * repart tout seul quelques secondes après. Rien ne bouge si le téléphone
+ * demande moins d'animations, ni quand la rangée n'est pas à l'écran.
+ */
+const SUGGEST_SPEED = 26; // pixels par seconde
+const SUGGEST_RESUME = 2500; // millisecondes de calme avant de repartir
+
+function autoScrollRail(rail) {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const cards = [...rail.children];
+  if (cards.length < 2 || rail.scrollWidth <= rail.clientWidth + 4) return;
+  // Copie des cartes pour boucler sans à-coup ; cachée aux lecteurs d'écran.
+  for (const card of cards) {
+    const copy = card.cloneNode(true);
+    copy.setAttribute("aria-hidden", "true");
+    copy.querySelectorAll("button").forEach((b) => (b.tabIndex = -1));
+    rail.append(copy);
+  }
+  rail.classList.add("auto-defile");
+  const loop = () =>
+    rail.children[cards.length].offsetLeft - cards[0].offsetLeft;
+  let pos = rail.scrollLeft;
+  let held = false; // doigt, souris ou clavier dessus
+  let visible = false;
+  let calmUntil = 0;
+  let last = 0;
+  let frame = 0;
+
+  const wrap = () => {
+    const width = loop();
+    if (width > 0 && rail.scrollLeft >= width) rail.scrollLeft -= width;
+  };
+  const tick = (now) => {
+    frame = 0;
+    if (!rail.isConnected) return io.disconnect();
+    if (!visible) return;
+    if (held || now < calmUntil) {
+      last = 0;
+      frame = requestAnimationFrame(tick);
+      return;
+    }
+    if (!last) pos = rail.scrollLeft;
+    const step = last ? Math.min(now - last, 100) : 0;
+    last = now;
+    pos += (SUGGEST_SPEED * step) / 1000;
+    const width = loop();
+    if (width > 0 && pos >= width) pos -= width;
+    rail.scrollLeft = pos;
+    frame = requestAnimationFrame(tick);
+  };
+  const start = () => {
+    if (!frame) frame = requestAnimationFrame(tick);
+  };
+  const hold = () => {
+    held = true;
+  };
+  const release = () => {
+    held = false;
+    calmUntil = performance.now() + SUGGEST_RESUME;
+  };
+
+  rail.addEventListener("touchstart", hold, { passive: true });
+  rail.addEventListener("touchend", release, { passive: true });
+  rail.addEventListener("touchcancel", release, { passive: true });
+  rail.addEventListener("pointerdown", hold);
+  rail.addEventListener("pointerup", release);
+  rail.addEventListener("pointercancel", release);
+  rail.addEventListener(
+    "pointerenter",
+    (e) => e.pointerType === "mouse" && hold(),
+  );
+  rail.addEventListener(
+    "pointerleave",
+    (e) => e.pointerType === "mouse" && release(),
+  );
+  rail.addEventListener("focusin", hold);
+  rail.addEventListener("focusout", release);
+  rail.addEventListener("wheel", release, { passive: true });
+  // Pendant l'élan du doigt, on attend la fin avant de repartir.
+  rail.addEventListener(
+    "scroll",
+    () => {
+      if (last) return; // c'est nous qui faisons défiler
+      wrap();
+      if (!held) calmUntil = performance.now() + SUGGEST_RESUME;
+    },
+    { passive: true },
+  );
+  const io = new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    last = 0;
+    if (visible) start();
+  });
+  io.observe(rail);
 }

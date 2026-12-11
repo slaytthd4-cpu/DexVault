@@ -357,6 +357,8 @@ L'introduction (`#intro` dans `server/collection.html`, `css/intro.css`, `core/i
 
 Jamais une carte déjà possédée ou déjà souhaitée ; 18 cartes au plus par rangée ; une carte sans cote passe en dernier. Un appui sur la carte ouvre sa fiche ; le cœur ♡ l'ajoute aux souhaits (animation cœur) et la retire des suggestions.
 
+Chaque rangée défile toute seule, lentement et en boucle (`autoScrollRail`, 26 px par seconde, cartes recopiées une fois à la suite et cachées aux lecteurs d'écran). Elle s'arrête dès qu'on la touche, la glisse, la survole à la souris ou la parcourt au clavier, et repart 2,5 s après. Rien ne bouge si l'appareil demande moins d'animations (`prefers-reduced-motion`) ni quand la rangée n'est pas à l'écran ; l'aimantation des cartes est coupée pendant ce défilement (`.auto-defile`).
+
 ## Sauvegarde des modifications
 
 Une modification de la collection est conservée dans IndexedDB, par compte, avant son envoi au serveur. Une seule requête peut attendre à la fois, y compris entre onglets. La requête exacte est renvoyée sans recréer les identifiants des cartes ; la révision serveur protège les autres appareils. Les tentatives reprennent au retour du réseau et lors des actualisations périodiques, avec un délai progressif. Les modifications confirmées sont retirées du stockage local.
