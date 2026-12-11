@@ -161,7 +161,7 @@ function marketTile(item, wishes) {
       ${marketImage(item)}
       <span class="mk-site" data-site="${esc(item.source)}"><i aria-hidden="true"></i>${esc(site)}</span>
       ${item.sold ? '<span class="mk-sold"><b>VENDUE</b></span>' : ""}
-      ${wish ? '<span class="mk-wish">♡ Tes souhaits</span>' : ""}
+      ${wish ? '<span class="mk-wish"><svg class="coeur-plein" viewBox="0 0 24 24" aria-hidden="true"><use href="#nav-icon-heart"></use></svg>Tes souhaits</span>' : ""}
     </button>
     <button type="button" class="mk-info" data-mk-open tabindex="-1">
       <b class="mk-price">${esc(marketPrice(item.price))}</b>

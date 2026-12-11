@@ -206,7 +206,7 @@ function renderWishLists() {
               <span class="arrow" aria-hidden="true">›</span></button>`;
           })
           .join("")}</div>`
-      : `<div class="wish-empty"><span class="wish-empty-heart" aria-hidden="true">♡</span><strong>Aucune liste de souhaits</strong></div>`
+      : `<div class="wish-empty"><span class="wish-empty-heart coeur-bille bat" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#nav-icon-heart"></use></svg></span><strong>Aucune liste de souhaits</strong></div>`
   }`;
   if (ready) drawWishSuggestions($("#main"));
   const ids = lists

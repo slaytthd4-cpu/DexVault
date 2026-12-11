@@ -23,6 +23,10 @@
   --ds-glass-mine: rgb(60 125 240 / 44%);
   --ds-text-shadow: 0 2px 8px rgb(0 0 0 / 55%);
   --ds-radius-glass: 26px;
+  /* Cœur rouge en verre (souhaits) : même rouge que le ❤️ de la fiche. */
+  --ds-heart-red: #e5333b;
+  --ds-heart-glass: linear-gradient(145deg, #ff6f84, #e5333b 55%, #b5121f);
+  --ds-heart-glow: rgb(213 24 33 / 60%);
   /* Ronds à initiale (joueur sans photo) : 8 dégradés façon types Pokémon,
      le même pour un même nom (avatarTint, js/core/profile.js). */
   --ds-avatar-0: linear-gradient(145deg, #ff9d4d, #d51821);
@@ -2597,4 +2601,71 @@ html[data-moment] :is(button, input, select, textarea, summary):focus-visible {
 }
 .geste-retour.leaving:not(.ready) {
   transform: translate(-48px, -50%) scale(0.7);
+}
+
+/* ---------- Cœur en bille de verre ----------
+   Remplace partout le grand ♡ fin dessiné au trait dans un rond gris :
+   une bille de verre rouge (reflet en haut à gauche, bord blanc) avec un
+   cœur blanc plein, comme le cœur allumé de la Galerie. Il bat doucement.
+   Taille réglée par font-size (le rond fait 2em, le cœur 1em). */
+:is(html[data-moment], html) .coeur-bille.coeur-bille {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2em;
+  height: 2em;
+  border: 1.5px solid rgb(255 255 255 / 75%);
+  border-radius: 50%;
+  background: var(--ds-avatar-shine), var(--ds-heart-glass);
+  box-shadow:
+    inset 0 -0.18em 0.4em rgb(0 0 0 / 22%),
+    inset 0 0.08em 0 rgb(255 255 255 / 45%),
+    0 0.3em 0.8em -0.25em var(--ds-heart-glow);
+  color: #fff;
+}
+.coeur-bille > svg {
+  width: 1em;
+  height: 1em;
+  margin-top: 0.06em;
+  fill: currentColor;
+  stroke: none;
+  filter: drop-shadow(0 0.05em 0.08em rgb(0 0 0 / 35%));
+}
+.coeur-bille.bat > svg {
+  animation: coeur-bat 2.6s ease-in-out infinite;
+}
+@keyframes coeur-bat {
+  0%,
+  60%,
+  100% {
+    transform: scale(1);
+  }
+  68% {
+    transform: scale(1.14);
+  }
+  76% {
+    transform: scale(0.97);
+  }
+  84% {
+    transform: scale(1.08);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .coeur-bille.bat > svg {
+    animation: none;
+  }
+}
+/* Petit cœur plein dans un texte ou un bouton (au lieu du caractère ♡). */
+.coeur-plein {
+  width: 1em;
+  height: 1em;
+  margin-right: 0.25em;
+  fill: currentColor;
+  stroke: none;
+  vertical-align: -0.12em;
+}
+/* Bouton « Souhait » du scanner : le petit cœur en rouge. */
+#scan-wish .coeur-plein {
+  color: var(--ds-heart-red);
 }

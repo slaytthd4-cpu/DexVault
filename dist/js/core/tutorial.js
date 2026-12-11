@@ -45,9 +45,9 @@ const TUTOS = {
       {
         page: "Souhaits",
         nav: "Souhaits",
-        icon: "♡",
+        icon: "coeur",
         title: "Tes souhaits",
-        text: "Les cartes que tu cherches. Le ♡ d’une carte l’y ajoute.",
+        text: "Les cartes que tu cherches. Le cœur d’une carte l’y ajoute.",
       },
       {
         page: "Compte",
@@ -331,7 +331,13 @@ const Tutorial = {
     const last = index === this.steps.length - 1;
     this.open(s.page);
     const $t = (id) => this.root.querySelector(id);
-    $t("#tuto-icon").textContent = s.icon;
+    // Souhaits : le cœur en bille de verre rouge (plus le ♡ fin au trait).
+    const icon = $t("#tuto-icon");
+    icon.classList.toggle("coeur-bille", s.icon === "coeur");
+    if (s.icon === "coeur")
+      icon.innerHTML =
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#nav-icon-heart"></use></svg>';
+    else icon.textContent = s.icon;
     $t("#tuto-title").textContent = s.title;
     $t("#tuto-text").textContent = s.text;
     $t("#tuto-dots")
