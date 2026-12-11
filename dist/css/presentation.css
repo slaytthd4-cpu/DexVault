@@ -270,58 +270,399 @@ html[data-moment="nuit"] body.lp {
   height: 40px;
   filter: drop-shadow(0 6px 10px rgb(5 20 60 / 45%));
 }
-.lp-legal {
-  max-width: 46em;
-  margin: 16px auto 0;
-  padding: clamp(22px, 5vw, 40px);
-  border: 1.5px solid var(--ds-glass-border);
-  border-radius: var(--ds-radius-glass);
-  /* Verre plus opaque pour lire un long texte. */
-  background:
-    linear-gradient(180deg, rgb(255 255 255 / 12%), rgb(255 255 255 / 4%)),
-    rgb(14 28 52 / 82%);
-  -webkit-backdrop-filter: var(--ds-glass-blur);
-  backdrop-filter: var(--ds-glass-blur);
-  box-shadow: var(--ds-glass-shadow);
+/* Contenu des pages de texte : en-tête en verre (bille, titre, pastilles),
+   sommaire en pastilles, puis une tuile de verre par section avec des
+   petites tuiles, des lignes à étiquette ou des étapes numérotées. Le verre
+   est plus sombre que sur la présentation pour lire un long texte. */
+.lg {
+  --lg-glass: rgb(14 28 52 / 72%);
+  --lg-inner: rgb(255 255 255 / 8%);
+  --lg-inner-line: rgb(255 255 255 / 16%);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  width: min(100% - 24px, 980px);
+  overflow-wrap: break-word;
+  margin: 18px auto 0;
 }
-html[data-moment="nuit"] .lp-legal {
-  background:
-    linear-gradient(180deg, rgb(150 170 255 / 10%), rgb(150 170 255 / 3%)),
-    rgb(6 12 32 / 88%);
+html[data-moment="nuit"] .lg {
+  --lg-glass: rgb(6 12 32 / 78%);
+  --lg-inner: rgb(170 190 255 / 7%);
+  --lg-inner-line: rgb(170 190 255 / 16%);
 }
-.lp-legal h1 {
-  font-size: clamp(30px, 5vw, 42px);
+.lg .lp-glass {
+  background: var(--ds-glass-sheen), var(--lg-glass);
 }
-.lp-legal h2 {
-  margin: 34px 0 10px;
-  font-size: 22px;
-}
-.lp-legal p,
-.lp-legal li {
+.lg p,
+.lg li {
   color: var(--lp-muted);
 }
-.lp-legal b {
+.lg b {
   color: #fff;
 }
-.lp-legal ul,
-.lp-legal ol {
-  padding-left: 1.3em;
-}
-.lp-legal li + li {
-  margin-top: 8px;
-}
-.lp-legal a {
+.lg a:not(.lp-button) {
   color: #fff;
   font-weight: 800;
 }
-.lp-legal-date {
-  margin-top: 8px;
+.lg :is(ul, ol) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lg p {
+  margin: 0;
+}
+
+/* Billes de verre des titres (même rendu que les ronds de l'appli). */
+.lg-bille {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--ds-glass-border);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 30% 22%, rgb(255 255 255 / 45%), transparent 50%),
+    rgb(255 255 255 / 14%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 60%);
+  font-size: 22px;
+  line-height: 1;
+  text-shadow: none;
+}
+.lg-bille-xl {
+  width: 76px;
+  height: 76px;
+  font-size: 38px;
+}
+.lg-bille-rouge {
+  background:
+    radial-gradient(circle at 30% 22%, rgb(255 255 255 / 50%), transparent 50%),
+    var(--lp-red);
+}
+
+/* En-tête */
+.lg-hero {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: clamp(24px, 5vw, 40px) clamp(18px, 5vw, 48px);
+  text-align: center;
+}
+.lg-hero h1 {
+  font-size: clamp(30px, 5vw, 44px);
+  text-wrap: balance;
+}
+.lg-date {
   font-size: 14px;
+}
+.lg-intro {
+  max-width: 36em;
+  font-size: 17px;
+}
+.lg-pills {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 6px !important;
+}
+.lg-pills li {
+  padding: 7px 14px;
+  border: 1px solid var(--lg-inner-line);
+  border-radius: 999px;
+  background: var(--lg-inner);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 900;
+}
+
+/* Sommaire : pastilles qui défilent sur le côté sur téléphone. */
+.lg-sommaire {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px;
+  scrollbar-width: none;
+}
+.lg-sommaire::-webkit-scrollbar {
+  display: none;
+}
+.lg-sommaire a {
+  flex: none;
+  padding: 9px 16px;
+  border: 1px solid var(--ds-glass-border);
+  border-radius: 999px;
+  background: var(--lg-glass);
+  -webkit-backdrop-filter: var(--ds-glass-blur);
+  backdrop-filter: var(--ds-glass-blur);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 900;
+  text-decoration: none;
+}
+.lg-sommaire a:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+@media (min-width: 901px) {
+  .lg-sommaire {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+}
+html {
+  scroll-behavior: smooth;
+}
+.lg-section {
+  scroll-margin-top: 16px;
+  padding: clamp(18px, 4vw, 28px);
+}
+.lg-section > h2 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+  font-size: clamp(21px, 3vw, 26px);
+}
+.lg-lead {
+  margin-top: 14px !important;
+}
+.lg-section > h2 + .lg-lead {
+  margin: 0 0 14px !important;
+}
+.lg-section h3 {
+  color: #fff;
+  font-size: 17px;
+}
+
+/* Petites tuiles à l'intérieur d'une section */
+.lg-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.lg-grid-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.lg-grid-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.lg-grid > li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: start;
+  column-gap: 12px;
+  row-gap: 4px;
+  padding: 16px;
+  border: 1px solid var(--lg-inner-line);
+  border-radius: 20px;
+  background: var(--lg-inner);
+  font-size: 15px;
+}
+.lg-grid > li > :not(.lg-ico) {
+  grid-column: 2;
+}
+.lg-grid > li:not(:has(.lg-ico)) > * {
+  grid-column: 1 / -1;
+}
+.lg-grid > li .lp-button {
+  justify-self: start;
+  margin-top: 8px;
+}
+.lg-wide {
+  grid-column: 1 / -1;
+}
+.lg-ico {
+  grid-row: span 3;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 12%);
+  font-size: 20px;
+  line-height: 1;
+}
+
+/* « Ce que DexVault ne fait pas » : une croix rouge en bille. */
+.lg-non {
+  position: relative;
+  padding-top: 52px !important;
+}
+.lg-non::before {
+  content: "✕";
+  position: absolute;
+  top: 14px;
+  left: 16px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 30% 22%, rgb(255 255 255 / 50%), transparent 55%),
+    var(--lp-red);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 900;
+}
+
+/* Lignes avec une étiquette (qui voit quoi, services, durées). */
+.lg-rows {
+  display: grid;
+  border: 1px solid var(--lg-inner-line);
+  border-radius: 20px;
+  background: var(--lg-inner);
+  overflow: hidden;
+}
+.lg-rows > li {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 16px;
+  font-size: 15px;
+}
+.lg-rows > li + li {
+  border-top: 1px solid var(--lg-inner-line);
+}
+.lg-rows h3 {
+  margin-bottom: 4px;
+}
+.lg-tag {
+  flex: none;
+  max-width: 48%;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--lp-ink);
+  font-size: 13px;
+  font-weight: 900;
+  text-align: center;
+}
+.lg-rows > li > .lg-tag:first-child {
+  order: 0;
+  width: 190px;
+}
+.lg-rows > li > .lg-tag:first-child + p {
+  flex: 1;
+}
+.lg-tag-nom {
+  background: rgb(255 255 255 / 16%);
+  color: #fff;
+  border: 1px solid var(--lg-inner-line);
+}
+
+/* Âge : trois paliers. */
+.lg-age {
+  text-align: left;
+}
+.lg-age-n {
+  justify-self: start;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--lp-ink);
+  font-size: 14px;
+  font-weight: 900;
+}
+.lg-age h3 {
+  margin-top: 6px;
+}
+
+/* Droits : la tuile « Tout supprimer » avec son bouton rouge. */
+.lg-supprimer {
+  align-content: center !important;
+}
+.lg-supprimer .lp-button {
+  grid-column: 2;
+}
+
+/* Fin : deux petites tuiles côte à côte. */
+.lg-duo {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  padding: 0;
+}
+.lg-duo > div {
+  padding: 20px;
+}
+.lg-duo h2 {
+  margin-bottom: 6px;
+  font-size: 19px;
+}
+
+/* Étapes numérotées (suppression du compte). */
+.lg-steps {
+  display: grid;
+  gap: 10px;
+  counter-reset: etape;
+}
+.lg-steps li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--lg-inner-line);
+  border-radius: 20px;
+  background: var(--lg-inner);
+  counter-increment: etape;
+}
+.lg-steps li::before {
+  content: counter(etape);
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--lp-ink);
+  font-size: 17px;
+  font-weight: 900;
+}
+.lg-note {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px !important;
+  padding: 14px 16px;
+  border-radius: 20px;
+  background: var(--ds-glass-blue);
+  color: #fff !important;
+  font-size: 15px;
+}
+.lg-note > span:first-child {
+  font-size: 22px;
+}
+
+/* Ce qui est effacé : pastilles. */
+.lg-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.lg-chips li {
+  padding: 7px 13px;
+  border: 1px solid var(--lg-inner-line);
+  border-radius: 999px;
+  background: var(--lg-inner);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 800;
+}
+.lg-chips li::before {
+  content: "✓ ";
+  color: #7ee2a0;
+  font-weight: 900;
 }
 
 /* Ordinateur et tablette : deux colonnes de tuiles sur tablette. */
 @media (max-width: 900px) {
-  .lp-tiles {
+  .lp-tiles,
+  .lg-grid-4 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
@@ -359,13 +700,42 @@ html[data-moment="nuit"] .lp-legal {
   .lp-actions .lp-button {
     flex: none;
   }
+  .lg-grid,
+  .lg-grid-3,
+  .lg-duo {
+    grid-template-columns: 1fr;
+  }
+  .lg-rows > li {
+    flex-direction: column;
+    gap: 8px;
+  }
+  .lg-tag,
+  .lg-rows > li > .lg-tag:first-child {
+    order: -1;
+    width: auto;
+    max-width: none;
+  }
+  .lg-section {
+    padding: 16px 12px;
+  }
+  .lg-section > h2 {
+    padding-inline: 4px;
+    font-size: 21px;
+  }
+  .lg-grid > li {
+    padding: 14px;
+  }
+  .lg-hero h1 {
+    font-size: 30px;
+  }
 }
 
 /* Navigateurs sans flou : verre plus opaque (comme css/verre.css). */
 @supports not (
   (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
 ) {
-  .lp-footer {
+  .lp-footer,
+  .lg-sommaire a {
     background: rgb(14 28 52 / 86%);
   }
 }
@@ -376,5 +746,8 @@ html[data-moment="nuit"] .lp-legal {
   }
   .lp-button:hover {
     transform: none;
+  }
+  html {
+    scroll-behavior: auto;
   }
 }

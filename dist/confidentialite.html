@@ -13,7 +13,7 @@
     <link rel="canonical" href="https://dexvault.fr/confidentialite" />
     <link rel="stylesheet" href="/fonts/polices.css?v=2" />
     <link rel="stylesheet" href="/css/verre.css?v=22" />
-    <link rel="stylesheet" href="/css/presentation.css?v=4" />
+    <link rel="stylesheet" href="/css/presentation.css?v=5" />
     <script src="/js/core/preferences.js?v=3"></script>
   </head>
   <body class="lp">
@@ -25,265 +25,477 @@
       <a class="lp-button lp-white lp-small" href="/connexion">Se connecter</a>
     </header>
 
-    <main class="lp-legal">
-      <h1>Politique de confidentialité</h1>
-      <p class="lp-legal-date">Mise à jour le 9 décembre 2026</p>
-      <p>
-        DexVault est un projet personnel de fan, gratuit et sans publicité : ta
-        collection de cartes Pokémon d'un côté, l'Espace Commu pour partager
-        avec d'autres collectionneurs de l'autre. Il garde uniquement ce qu'il
-        faut pour faire marcher ton compte, ta collection et l'Espace Commu.
-        Cette page explique quoi, pourquoi et combien de temps.
-      </p>
+    <main class="lg">
+      <section class="lg-hero lp-glass">
+        <span class="lg-bille lg-bille-xl" aria-hidden="true">🔒</span>
+        <h1>Politique de confidentialité</h1>
+        <p class="lg-date">Mise à jour le 11 décembre 2026</p>
+        <p class="lg-intro">
+          DexVault est un projet personnel de fan, gratuit : ta collection de
+          cartes Pokémon d'un côté, l'Espace Commu pour partager avec d'autres
+          collectionneurs de l'autre. Il garde uniquement ce qu'il faut pour
+          faire marcher ton compte, ta collection et l'Espace Commu.
+        </p>
+        <ul class="lg-pills">
+          <li>Gratuit</li>
+          <li>Sans publicité</li>
+          <li>Aucun traceur</li>
+          <li>Hébergé en France</li>
+        </ul>
+      </section>
 
-      <h2>Qui s'occupe de tes données</h2>
-      <p>
-        L'éditeur de DexVault, joignable à
-        <a href="mailto:support@dexvault.fr">support@dexvault.fr</a> pour toute
-        question sur tes données.
-      </p>
+      <nav class="lg-sommaire" aria-label="Sommaire">
+        <a href="#garde">Ce qu'on garde</a>
+        <a href="#qui-voit">Qui voit quoi</a>
+        <a href="#appareil">Ton appareil</a>
+        <a href="#services">Services</a>
+        <a href="#duree">Durées</a>
+        <a href="#age">Âge</a>
+        <a href="#droits">Tes droits</a>
+      </nav>
 
-      <h2>Ce que DexVault garde</h2>
-      <ul>
-        <li>
-          <b>Ton compte</b> : adresse e-mail, pseudo, date de naissance, date de
-          création et confirmation de l'adresse. Ton mot de passe n'est jamais
-          gardé tel quel : seule une empreinte impossible à retransformer en mot
-          de passe est conservée.
-        </li>
-        <li>
-          <b>Si tu as moins de 15 ans</b> : l'adresse e-mail du parent que tu as
-          indiquée et la date de son accord. Elle sert uniquement à lui demander
-          cet accord.
-        </li>
-        <li>
-          <b>Ta collection</b> : cartes et quantités, classeurs et leur
-          couverture, listes de souhaits, et ce que tu choisis d'ajouter (prix
-          d'achat, valeur saisie, notes). Un relevé par jour de la valeur
-          estimée, pour la courbe des statistiques.
-        </li>
-        <li>
-          <b>Ton profil</b> : photo de profil (une de tes cartes ou une photo
-          que tu importes), bio, décor, cartes de ta vitrine, badges, et tes
-          réglages (« Qui peut voir ma collection ? », « Qui peut m'écrire ? »,
-          partage de tes doubles).
-        </li>
-        <li>
-          <b>Tes abonnés</b> : les joueurs que tu suis, ceux qui te suivent, et
-          les joueurs que tu as bloqués.
-        </li>
-        <li>
-          <b>Ce que tu publies dans l'Espace Commu</b> : publications (texte,
-          cartes, photos, sondages), réponses, « j'aime », annonces du Marché,
-          propositions d'échange et avis après un échange, demandes
-          d'authentification de cartes, votes et avis.
-        </li>
-        <li>
-          <b>Tes messages privés</b> : conversations, messages, réactions et
-          l'heure à laquelle un message a été lu (« Vu »).
-        </li>
-        <li>
-          <b>« En ligne »</b> : l'heure de ta dernière visite dans l'Espace
-          Commu, pour afficher qui est en ligne.
-        </li>
-        <li>
-          <b>Les signalements</b> : quand tu signales un contenu, ou quand
-          quelqu'un signale le tien, DexVault garde le motif, une copie du
-          contenu signalé et la suite donnée (masqué, compte suspendu, classé).
-        </li>
-        <li>
-          <b>Les notifications</b> : l'heure de ta dernière visite de la cloche
-          et, seulement si tu les actives sur ton téléphone, l'adresse technique
-          fournie par ton téléphone pour les recevoir.
-        </li>
-        <li>
-          <b>La sécurité</b> : des compteurs de tentatives (connexion, mot de
-          passe oublié…) pour bloquer les abus. Ton adresse e-mail et ton
-          adresse IP y sont transformées en empreinte, jamais gardées en clair.
-          Ils s'effacent tout seuls.
-        </li>
-      </ul>
+      <section class="lg-section lp-glass" id="garde">
+        <h2>
+          <span class="lg-bille" aria-hidden="true">🗂️</span>Ce que DexVault
+          garde
+        </h2>
+        <ul class="lg-grid">
+          <li>
+            <span class="lg-ico" aria-hidden="true">👤</span>
+            <h3>Ton compte</h3>
+            <p>
+              Adresse e-mail, pseudo, date de naissance, date de création et
+              confirmation de l'adresse. Ton mot de passe n'est jamais gardé tel
+              quel : seule une empreinte impossible à retransformer en mot de
+              passe est conservée.
+            </p>
+          </li>
+          <li>
+            <span class="lg-ico" aria-hidden="true">👨‍👩‍👧</span>
+            <h3>Si tu as 13 ou 14 ans</h3>
+            <p>
+              L'adresse e-mail du parent que tu as indiquée et la date de son
+              accord. Elle sert uniquement à lui demander cet accord.
+            </p>
+          </li>
+          <li>
+            <span class="lg-ico" aria-hidden="true">🃏</span>
+            <h3>Ta collection</h3>
+            <p>
+              Cartes et quantités, classeurs et leur couverture, listes de
+              souhaits, et ce que tu choisis d'ajouter (prix d'achat, valeur
+              saisie, notes). Un relevé par jour de la valeur estimée, pour la
+              courbe des statistiques.
+            </p>
+          </li>
+          <li>
+            <span class="lg-ico" aria-hidden="true">🖼️</span>
+            <h3>Ton profil</h3>
+            <p>
+              Photo de profil (une de tes cartes ou une photo que tu importes),
+              bio, décor, cartes de ta vitrine, badges, et tes réglages (« Qui
+              peut voir ma collection ? », « Qui peut voir mon profil ? », « Qui
+              peut m'écrire ? », partage de tes doubles).
+            </p>
+          </li>
+          <li>
+            <span class="lg-ico" aria-hidden="true">👥</span>
+            <h3>Tes abonnés</h3>
+            <p>
+              Les joueurs que tu suis, ceux qui te suivent, et les joueurs que
+              tu as bloqués.
+            </p>
+          </li>
+          <li>
+            <span class="lg-ico" aria-hidden="true">📣</span>
+            <h3>Ce que tu publies</h3>
+            <p>
+              Dans l'Espace Commu : publications (texte, cartes, photos,
+              sondages), réponses, « j'aime », annonces du Marché, propositions
+              d'échange et avis après un échange, demandes d'authentification de
+              cartes, votes et avis.
+            </p>
+          </li>
+          <li>
+            <span class="lg-ico" aria-hidden="true">💬</span>
+            <h3>Tes messages privés</h3>
+            <p>
+              Conversations, messages, réactions et l'heure à laquelle un
+              message a été lu (« Vu »).
+            </p>
+          </li>
+          <li>
+            <span class="lg-ico" aria-hidden="true">🟢</span>
+            <h3>« En ligne »</h3>
+            <p>
+              L'heure de ta dernière visite dans l'Espace Commu, pour afficher
+              qui est en ligne. Tu peux le couper dans les Paramètres.
+            </p>
+          </li>
+          <li>
+            <span class="lg-ico" aria-hidden="true">🚩</span>
+            <h3>Les signalements</h3>
+            <p>
+              Quand tu signales un contenu, ou quand quelqu'un signale le tien :
+              le motif, une copie du contenu signalé et la suite donnée (masqué,
+              compte suspendu, classé).
+            </p>
+          </li>
+          <li>
+            <span class="lg-ico" aria-hidden="true">🔔</span>
+            <h3>Les notifications</h3>
+            <p>
+              L'heure de ta dernière visite de la cloche et, seulement si tu les
+              actives sur ton téléphone, l'adresse technique fournie par ton
+              téléphone pour les recevoir.
+            </p>
+          </li>
+          <li class="lg-wide">
+            <span class="lg-ico" aria-hidden="true">🛡️</span>
+            <h3>La sécurité</h3>
+            <p>
+              Des compteurs de tentatives (connexion, mot de passe oublié…) pour
+              bloquer les abus. Ton adresse e-mail et ton adresse IP y sont
+              transformées en empreinte, jamais gardées en clair. Ils s'effacent
+              tout seuls.
+            </p>
+          </li>
+        </ul>
+      </section>
 
-      <h2>Sur ton appareil</h2>
-      <ul>
-        <li>
-          <b>Cookies</b> : uniquement ceux qui te gardent connecté et protègent
-          tes actions (anti-fraude). Aucun cookie de publicité ou de mesure
-          d'audience, d'où l'absence de bandeau.
-        </li>
-        <li>
-          <b>Réglages</b> (thème, filtres, tutos de bienvenue déjà vus) et une
-          copie de ta collection pour l'utiliser sans réseau. Cette copie est
-          effacée quand tu te déconnectes. Une modification non confirmée est
-          conservée sur cet appareil jusqu'à son enregistrement ou ton abandon
-          explicite.
-        </li>
-        <li>
-          <b>Scanner</b> : l'image de la caméra est analysée directement sur ton
-          appareil. Elle n'est jamais envoyée sur internet.
-        </li>
-        <li>
-          <b>Photos</b> : avant d'être envoyée, chaque photo est redessinée et
-          réduite sur ton appareil, et DexVault retire ses informations cachées
-          (lieu, date, modèle du téléphone).
-        </li>
-      </ul>
+      <section class="lg-section lp-glass" id="jamais">
+        <h2>
+          <span class="lg-bille" aria-hidden="true">🚫</span>Ce que DexVault ne
+          fait pas
+        </h2>
+        <ul class="lg-grid lg-grid-4">
+          <li class="lg-non">
+            <h3>Pas de publicité</h3>
+            <p>Pas de revente ni de location de tes données.</p>
+          </li>
+          <li class="lg-non">
+            <h3>Pas de traceurs</h3>
+            <p>Aucune statistique de visite ni mesure d'audience.</p>
+          </li>
+          <li class="lg-non">
+            <h3>Pas de paiement</h3>
+            <p>
+              Ventes et échanges se règlent entre joueurs : DexVault ne gère ni
+              l'argent ni les envois.
+            </p>
+          </li>
+          <li class="lg-non">
+            <h3>Rien de privé affiché</h3>
+            <p>
+              Ton e-mail, ta date de naissance et l'adresse de ton parent ne
+              sont jamais visibles des autres joueurs.
+            </p>
+          </li>
+        </ul>
+      </section>
 
-      <h2>Ce que DexVault ne fait pas</h2>
-      <ul>
-        <li>
-          Pas de publicité, pas de revente, pas de location de tes données.
-        </li>
-        <li>Pas de statistiques de visite ni de traceurs.</li>
-        <li>
-          Pas de paiement : DexVault ne gère ni l'argent ni les envois des
-          ventes et des échanges, qui se règlent entre joueurs.
-        </li>
-        <li>
-          Ton adresse e-mail, ta date de naissance et l'adresse de ton parent ne
-          sont jamais visibles des autres joueurs.
-        </li>
-      </ul>
+      <section class="lg-section lp-glass" id="qui-voit">
+        <h2>
+          <span class="lg-bille" aria-hidden="true">👀</span>Qui voit quoi
+        </h2>
+        <ul class="lg-rows">
+          <li>
+            <div>
+              <h3>Ta collection</h3>
+              <p>
+                Si tu l'ouvres à tes abonnés, ils voient tes cartes, classeurs
+                et souhaits en lecture seule, mais jamais tes prix d'achat ni
+                tes notes. La valeur en euros n'est montrée que si tu le
+                choisis.
+              </p>
+            </div>
+            <span class="lg-tag">Moi seul par défaut</span>
+          </li>
+          <li>
+            <div>
+              <h3>Ton profil et ce que tu publies</h3>
+              <p>
+                Publications, annonces, échanges, authentifications : selon ton
+                réglage, tes abonnés réciproques (par défaut), tous les joueurs
+                connectés, ou tout le monde avec le lien de ta page publique
+                <i>dexvault.fr/@pseudo</i>.
+              </p>
+            </div>
+            <span class="lg-tag">Abonnés par défaut</span>
+          </li>
+          <li>
+            <div>
+              <h3>Tes doubles</h3>
+              <p>
+                Seulement si tu choisis de les partager, dans « Qui l'a en
+                double ? ».
+              </p>
+            </div>
+            <span class="lg-tag">Si tu le choisis</span>
+          </li>
+          <li>
+            <div>
+              <h3>Tes messages</h3>
+              <p>
+                Seulement toi et la personne avec qui tu parles. Un message
+                signalé est lu par l'équipe de modération.
+              </p>
+            </div>
+            <span class="lg-tag">Toi et ton contact</span>
+          </li>
+          <li>
+            <div>
+              <h3>« En ligne »</h3>
+              <p>
+                Seulement tes abonnés réciproques et les joueurs avec qui tu as
+                une conversation acceptée.
+              </p>
+            </div>
+            <span class="lg-tag">Abonnés réciproques</span>
+          </li>
+          <li>
+            <div>
+              <h3>Les signalements</h3>
+              <p>
+                La personne signalée ne sait pas qui l'a signalée. L'équipe de
+                modération reçoit le signalement par e-mail.
+              </p>
+            </div>
+            <span class="lg-tag">Anonymes</span>
+          </li>
+        </ul>
+      </section>
 
-      <h2>Qui voit quoi</h2>
-      <ul>
-        <li>
-          <b>Ta collection</b> : par défaut, personne. Si tu l'ouvres à tes
-          abonnés, ils voient tes cartes, classeurs et souhaits en lecture
-          seule, mais jamais tes prix d'achat ni tes notes. La valeur en euros
-          n'est montrée que si tu le choisis.
-        </li>
-        <li>
-          <b>Ton profil et ce que tu publies</b> (publications, annonces,
-          échanges, authentifications) : selon ton réglage, tes abonnés
-          réciproques seulement (par défaut), tous les joueurs connectés, ou
-          tout le monde avec le lien de ta page publique
-          <i>dexvault.fr/@pseudo</i>.
-        </li>
-        <li>
-          <b>Tes doubles</b> : seulement si tu choisis de les partager, dans «
-          Qui l'a en double ? ».
-        </li>
-        <li>
-          <b>Tes messages</b> : seulement toi et la personne avec qui tu parles.
-          Un message signalé est lu par l'équipe de modération.
-        </li>
-        <li>
-          <b>« En ligne »</b> : seulement tes abonnés réciproques et les joueurs
-          avec qui tu as une conversation acceptée.
-        </li>
-        <li>
-          <b>Les signalements</b> : la personne signalée ne sait pas qui l'a
-          signalée. L'équipe de modération reçoit le signalement par e-mail.
-        </li>
-        <li>
-          <b>Moins de 15 ans</b> : tant que ton parent n'a pas donné son accord,
-          l'Espace Commu reste fermé et ton profil y est caché. Moins de 13 ans
-          : l'Espace Commu reste fermé.
-        </li>
-      </ul>
+      <section class="lg-section lp-glass" id="appareil">
+        <h2>
+          <span class="lg-bille" aria-hidden="true">📱</span>Sur ton appareil
+        </h2>
+        <ul class="lg-grid">
+          <li>
+            <span class="lg-ico" aria-hidden="true">🍪</span>
+            <h3>Cookies</h3>
+            <p>
+              Uniquement ceux qui te gardent connecté et protègent tes actions
+              (anti-fraude). Aucun cookie de publicité ou de mesure d'audience,
+              d'où l'absence de bandeau.
+            </p>
+          </li>
+          <li>
+            <span class="lg-ico" aria-hidden="true">⚙️</span>
+            <h3>Réglages et copie hors ligne</h3>
+            <p>
+              Thème, filtres, tutos de bienvenue déjà vus, et une copie de ta
+              collection pour l'utiliser sans réseau, effacée quand tu te
+              déconnectes. Une modification non confirmée reste sur cet appareil
+              jusqu'à son enregistrement ou ton abandon explicite.
+            </p>
+          </li>
+          <li>
+            <span class="lg-ico" aria-hidden="true">📷</span>
+            <h3>Scanner</h3>
+            <p>
+              L'image de la caméra est analysée directement sur ton appareil.
+              Elle n'est jamais envoyée sur internet.
+            </p>
+          </li>
+          <li>
+            <span class="lg-ico" aria-hidden="true">🖼️</span>
+            <h3>Photos</h3>
+            <p>
+              Avant l'envoi, chaque photo est redessinée et réduite sur ton
+              appareil, sans ses informations cachées (lieu, date, modèle du
+              téléphone).
+            </p>
+          </li>
+        </ul>
+      </section>
 
-      <h2>Les services utilisés</h2>
-      <ul>
-        <li>
-          <b>alwaysdata</b> (France) héberge le site, la base de données (photos
-          comprises) et la messagerie e-mail de DexVault. Comme tout hébergeur,
-          il garde pour une durée limitée des journaux techniques (adresse IP,
-          page demandée).
-        </li>
-        <li>
-          <b>TCGdex</b> et <b>Pokécardex</b> fournissent les images et détails
-          des cartes. Ton navigateur les télécharge directement chez eux : ils
-          voient ton adresse IP, comme pour n'importe quelle image sur internet.
-          Ils ne reçoivent ni ton compte ni ta collection.
-        </li>
-        <li>
-          <b>Cardmarket</b> : les cotes sont téléchargées par le serveur de
-          DexVault. Rien te concernant ne leur est envoyé. Les liens vers
-          Cardmarket, Vinted ou eBay t'emmènent sur leur site, avec leurs
-          propres règles.
-        </li>
-        <li>
-          <b>Notifications</b> : elles passent par le service de ton téléphone
-          ou de ton navigateur (Google, Apple, Mozilla…), sous forme chiffrée.
-        </li>
-      </ul>
+      <section class="lg-section lp-glass" id="services">
+        <h2>
+          <span class="lg-bille" aria-hidden="true">🤝</span>Les services
+          utilisés
+        </h2>
+        <ul class="lg-rows">
+          <li>
+            <span class="lg-tag lg-tag-nom">alwaysdata</span>
+            <p>
+              Hébergeur en France : le site, la base de données (photos
+              comprises) et la messagerie e-mail de DexVault. Comme tout
+              hébergeur, il garde pour une durée limitée des journaux techniques
+              (adresse IP, page demandée).
+            </p>
+          </li>
+          <li>
+            <span class="lg-tag lg-tag-nom">TCGdex · Pokécardex</span>
+            <p>
+              Images et détails des cartes. Ton navigateur les télécharge
+              directement chez eux : ils voient ton adresse IP, comme pour
+              n'importe quelle image sur internet, mais ni ton compte ni ta
+              collection.
+            </p>
+          </li>
+          <li>
+            <span class="lg-tag lg-tag-nom">Cardmarket</span>
+            <p>
+              Les cotes sont téléchargées par le serveur de DexVault : rien te
+              concernant ne leur est envoyé. Les liens vers Cardmarket, Vinted
+              ou eBay t'emmènent sur leur site, avec leurs propres règles.
+            </p>
+          </li>
+          <li>
+            <span class="lg-tag lg-tag-nom">Notifications</span>
+            <p>
+              Elles passent, chiffrées, par le service de ton téléphone ou de
+              ton navigateur (Google, Apple, Mozilla…).
+            </p>
+          </li>
+        </ul>
+      </section>
 
-      <h2>Combien de temps</h2>
-      <p>Tes données restent tant que ton compte existe.</p>
-      <ul>
-        <li>
-          Ce que tu supprimes toi-même (publication, annonce, réponse…) est
-          effacé tout de suite.
-        </li>
-        <li>
-          Les notifications de la cloche portent sur les 30 derniers jours.
-        </li>
-        <li>
-          Une connexion expire après 24 heures sans activité (7 jours au plus),
-          ou après 400 jours sans visite si tu as coché « Rester connecté ».
-        </li>
-        <li>
-          Les liens envoyés par e-mail expirent après 30 minutes (mot de passe
-          oublié), 24 heures (confirmation de l'adresse) ou 7 jours (accord d'un
-          parent).
-        </li>
-        <li>
-          Quand tu supprimes ton compte, tout est effacé tout de suite, y
-          compris ce que tu as publié et tes messages. La sauvegarde de nuit de
-          DexVault est remplacée en moins de 24 heures ; les sauvegardes
-          techniques de l'hébergeur sont gardées un temps limité, puis effacées.
-        </li>
-      </ul>
+      <section class="lg-section lp-glass" id="duree">
+        <h2>
+          <span class="lg-bille" aria-hidden="true">⏳</span>Combien de temps
+        </h2>
+        <p class="lg-lead">Tes données restent tant que ton compte existe.</p>
+        <ul class="lg-rows">
+          <li>
+            <span class="lg-tag">Tout de suite</span>
+            <p>
+              Ce que tu supprimes toi-même (publication, annonce, réponse…) est
+              effacé.
+            </p>
+          </li>
+          <li>
+            <span class="lg-tag">30 jours</span>
+            <p>Les notifications de la cloche portent sur ce mois.</p>
+          </li>
+          <li>
+            <span class="lg-tag">24 h · 400 jours</span>
+            <p>
+              Une connexion expire après 24 heures sans activité (7 jours au
+              plus), ou après 400 jours sans visite si tu as coché « Rester
+              connecté ».
+            </p>
+          </li>
+          <li>
+            <span class="lg-tag">30 min · 24 h · 7 jours</span>
+            <p>
+              Durée des liens envoyés par e-mail : mot de passe oublié,
+              confirmation de l'adresse, accord d'un parent.
+            </p>
+          </li>
+          <li>
+            <span class="lg-tag">Compte supprimé</span>
+            <p>
+              Tout est effacé tout de suite, y compris ce que tu as publié et
+              tes messages. La sauvegarde de nuit de DexVault est remplacée en
+              moins de 24 heures ; les sauvegardes techniques de l'hébergeur
+              sont gardées un temps limité, puis effacées.
+            </p>
+          </li>
+        </ul>
+      </section>
 
-      <h2>Pourquoi</h2>
-      <p>
-        Ces données servent uniquement à faire fonctionner le service que tu
-        utilises (ton compte, ta collection, l'Espace Commu et tes messages), à
-        vérifier ton âge, à le protéger contre les abus (blocages, signalements,
-        modération), et, pour les notifications sur ton téléphone, parce que tu
-        les as activées. Tu peux les désactiver quand tu veux.
-      </p>
+      <section class="lg-section lp-glass" id="age">
+        <h2><span class="lg-bille" aria-hidden="true">🎂</span>Âge</h2>
+        <ul class="lg-grid lg-grid-3">
+          <li class="lg-age">
+            <span class="lg-age-n">− 13 ans</span>
+            <h3>Pas de compte</h3>
+            <p>
+              L'inscription est refusée. Un compte plus ancien garde sa
+              collection, mais l'Espace Commu reste fermé.
+            </p>
+          </li>
+          <li class="lg-age">
+            <span class="lg-age-n">13 – 14 ans</span>
+            <h3>Accord d'un parent</h3>
+            <p>
+              Un parent donne son accord par e-mail. En attendant, l'Espace
+              Commu reste fermé et ton profil y est caché.
+            </p>
+          </li>
+          <li class="lg-age">
+            <span class="lg-age-n">15 ans et +</span>
+            <h3>Accès direct</h3>
+            <p>Ton compte et l'Espace Commu sont ouverts tout de suite.</p>
+          </li>
+        </ul>
+        <p class="lg-lead">
+          Ta date de naissance est demandée à l'inscription (ou, pour un compte
+          plus ancien, à la première entrée dans l'Espace Commu) et ne peut plus
+          être changée ensuite. Un parent peut écrire à
+          <a href="mailto:support@dexvault.fr">support@dexvault.fr</a> pour
+          demander la suppression du compte de son enfant.
+        </p>
+      </section>
 
-      <h2>Tes droits</h2>
-      <ul>
-        <li>
-          <b>Emporter</b> ta collection : Mon compte → Paramètres → « Paramètres
-          et export ».
-        </li>
-        <li>
-          <b>Corriger</b> ton profil : Mon compte → Paramètres → « Modifier mon
-          profil ». Tes publications, annonces et réponses se suppriment depuis
-          leur menu ⋯.
-        </li>
-        <li>
-          <b>Tout supprimer</b> :
-          <a href="/supprimer-compte">voir comment supprimer ton compte</a>.
-        </li>
-        <li>
-          Pour toute autre demande (copie de toutes tes données, rectification,
-          opposition…), écris à
-          <a href="mailto:support@dexvault.fr">support@dexvault.fr</a>. Tu peux
-          aussi saisir la CNIL (<a href="https://www.cnil.fr">cnil.fr</a>).
-        </li>
-      </ul>
+      <section class="lg-section lp-glass" id="pourquoi">
+        <h2><span class="lg-bille" aria-hidden="true">🎯</span>Pourquoi</h2>
+        <p class="lg-lead">
+          Ces données servent uniquement à faire fonctionner le service que tu
+          utilises (ton compte, ta collection, l'Espace Commu et tes messages),
+          à vérifier ton âge, à le protéger contre les abus (blocages,
+          signalements, modération), et, pour les notifications sur ton
+          téléphone, parce que tu les as activées. Tu peux les désactiver quand
+          tu veux.
+        </p>
+      </section>
 
-      <h2>Âge</h2>
-      <p>
-        DexVault s'adresse aux personnes de 13 ans et plus. Ta date de naissance
-        est demandée à l'inscription (ou, pour un compte plus ancien, à la
-        première entrée dans l'Espace Commu) et ne peut plus être changée
-        ensuite. Entre 13 et 15 ans, un parent doit donner son accord par
-        e-mail. Un parent peut écrire à
-        <a href="mailto:support@dexvault.fr">support@dexvault.fr</a> pour
-        demander la suppression du compte de son enfant.
-      </p>
+      <section class="lg-section lp-glass" id="droits">
+        <h2><span class="lg-bille" aria-hidden="true">✋</span>Tes droits</h2>
+        <ul class="lg-grid">
+          <li>
+            <span class="lg-ico" aria-hidden="true">📦</span>
+            <h3>Emporter ta collection</h3>
+            <p>Mon compte → Paramètres → « Paramètres et export ».</p>
+          </li>
+          <li>
+            <span class="lg-ico" aria-hidden="true">✏️</span>
+            <h3>Corriger</h3>
+            <p>
+              Ton profil : Mon compte → Paramètres → « Modifier mon profil ».
+              Tes publications, annonces et réponses se suppriment depuis leur
+              menu ⋯.
+            </p>
+          </li>
+          <li>
+            <span class="lg-ico" aria-hidden="true">✉️</span>
+            <h3>Toute autre demande</h3>
+            <p>
+              Copie de toutes tes données, rectification, opposition… : écris à
+              <a href="mailto:support@dexvault.fr">support@dexvault.fr</a>. Tu
+              peux aussi saisir la CNIL (<a href="https://www.cnil.fr"
+                >cnil.fr</a
+              >).
+            </p>
+          </li>
+          <li class="lg-supprimer">
+            <span class="lg-ico" aria-hidden="true">🗑️</span>
+            <h3>Tout supprimer</h3>
+            <a class="lp-button lp-red lp-small" href="/supprimer-compte"
+              >Supprimer mon compte</a
+            >
+          </li>
+        </ul>
+      </section>
 
-      <h2>Changements</h2>
-      <p>
-        Si cette page change, la date en haut est mise à jour. Un changement
-        important sera annoncé dans l'appli.
-      </p>
+      <section class="lg-section lg-duo">
+        <div class="lp-glass">
+          <h2>Qui s'occupe de tes données</h2>
+          <p>
+            L'éditeur de DexVault, joignable à
+            <a href="mailto:support@dexvault.fr">support@dexvault.fr</a>.
+          </p>
+        </div>
+        <div class="lp-glass">
+          <h2>Changements</h2>
+          <p>
+            Si cette page change, la date en haut est mise à jour. Un changement
+            important sera annoncé dans l'appli.
+          </p>
+        </div>
+      </section>
     </main>
 
     <footer class="lp-footer">

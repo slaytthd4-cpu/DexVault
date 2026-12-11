@@ -15,10 +15,11 @@
  * - Réservée pour l'instant aux comptes de test (newNavigation,
  *   core/navigation.js ; server/dev-access.cjs).
  */
+// « Qui peut m'écrire ? » : libellé et icône de chaque choix.
 const MESSAGE_SETTINGS = {
-  everyone: ["Tout le monde", ""],
-  friends: ["Mes abonnés", ""],
-  nobody: ["Personne", ""],
+  everyone: ["Tout le monde", "🌍"],
+  friends: ["Mes abonnés", "👥"],
+  nobody: ["Personne", "🚫"],
 };
 const MESSAGE_REASONS = [
   ["harcelement", "Insulte ou harcèlement"],
@@ -1217,8 +1218,10 @@ async function openMessageSettings() {
     return openProfileEditor("handle");
   commuSheet(
     "Qui peut m’écrire ?",
-    Object.entries(MESSAGE_SETTINGS).map(([key, [label]]) => ({
+    Object.entries(MESSAGE_SETTINGS).map(([key, [label, icon]]) => ({
+      icon,
       label,
+      on: current === key,
       value: current === key ? "✓" : "",
       run: async () => {
         const result = await Messages.act("settings", { messagesFrom: key });
@@ -1247,10 +1250,12 @@ async function openOnlineSetting() {
   commuSheet(
     "Montrer quand je suis en ligne",
     [
-      [true, "Oui"],
-      [false, "Non, et je ne vois pas celui des autres"],
-    ].map(([shown, label]) => ({
+      [true, "Oui", "🟢"],
+      [false, "Non, et je ne vois pas celui des autres", "⚪"],
+    ].map(([shown, label, icon]) => ({
+      icon,
       label,
+      on: current === shown,
       value: current === shown ? "✓" : "",
       run: async () => {
         const result = await Messages.act("settings", { showOnline: shown });
