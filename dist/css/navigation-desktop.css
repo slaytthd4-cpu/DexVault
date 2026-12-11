@@ -60,8 +60,8 @@
 
 .navbtn[aria-current="page"] {
   background: linear-gradient(110deg, #168dff24, #ffffff24);
-  color: #8cffe1;
-  box-shadow: inset 3px 0 #23d9ba;
+  color: #fff;
+  box-shadow: inset 3px 0 #fff;
 }
 
 .navbtn .nav-icon {

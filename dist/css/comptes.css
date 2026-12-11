@@ -32,7 +32,7 @@
   border-radius: 12px;
 }
 #auth-form input:focus {
-  outline: 2px solid #55c9d5;
+  outline: 2px solid rgb(255 255 255 / 85%);
   outline-offset: 2px;
 }
 .auth-help {
@@ -501,7 +501,7 @@
   box-shadow: none;
 }
 .handle-field:focus-within {
-  outline: 2px solid #55c9d5;
+  outline: 2px solid rgb(255 255 255 / 85%);
   outline-offset: 2px;
 }
 .avatar-picker {

@@ -2547,6 +2547,16 @@ html[data-moment] :is(button, input, select, textarea, summary):focus-visible {
   outline: 2px solid rgb(255 255 255 / 85%);
   outline-offset: 2px;
 }
+/* Bandeau « Carte sélectionnée » d'un classeur ou d'un ajout : tuile de verre
+   (l'ancien bord turquoise est retiré). */
+html[data-moment] :is(.selectionnotice, .reorder-notice) {
+  border: 1px solid var(--ds-glass-border);
+  background: var(--ds-glass-sheen), var(--ds-glass-tint);
+  -webkit-backdrop-filter: var(--ds-glass-blur);
+  backdrop-filter: var(--ds-glass-blur);
+  box-shadow: var(--ds-glass-shadow);
+  color: #fff;
+}
 
 /* Geste « retour » depuis le bord gauche (js/core/gestes.js) : une bille de
    verre avec ‹ qui suit le doigt, blanche quand on peut lâcher. */

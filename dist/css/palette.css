@@ -39,7 +39,7 @@ body {
 }
 .tile:hover,
 .collectionitem:hover {
-  border-color: #24cbb4;
+  border-color: rgb(255 255 255 / 55%);
   box-shadow: var(--glow);
 }
 .cardactions button {
@@ -98,7 +98,7 @@ dialog .secondary {
 }
 .secondary:hover,
 .secondary:focus-visible {
-  border-color: #3e9c94;
+  border-color: rgb(255 255 255 / 55%);
   background: #11283a;
 }
 .secondary:disabled,

@@ -96,7 +96,7 @@
   position: sticky;
   top: 8px;
   z-index: 4;
-  background: #10323bf5;
+  background: #0e1c34f5;
   box-shadow: 0 4px 20px #0005;
 }
 .binder-slot.moving:after {
