@@ -774,7 +774,16 @@ function drawShowcase(panel, p, mine) {
     });
   }
   const manage = panel.querySelector("[data-showcase-manage]");
-  if (manage) manage.onclick = () => manageShowcase(p);
+  // Toujours la vitrine enregistrée la plus récente (Mon compte ou Profil).
+  if (manage) manage.onclick = () => manageShowcase(Players.mine || p);
+}
+
+// Son profil est affiché à deux endroits avec les mêmes données
+// (Players.mine) : Mon compte côté collection, Profil côté Espace Commu.
+// Après un changement, la page ouverte se redessine.
+function redrawMyProfile() {
+  if (page === "Compte") Account.profile();
+  else if (page === "Profil") render();
 }
 
 // « Gérer ma vitrine » : 6 cases (× pour retirer), + pour choisir une carte
@@ -815,7 +824,7 @@ function manageShowcase(p, chosen = [...p.showcaseCards]) {
         return (button.disabled = false);
       closeModal();
       toast("Vitrine mise à jour.");
-      if (page === "Profil") render();
+      redrawMyProfile();
     } catch (e) {
       toast(e.message, "warning");
       button.disabled = false;
