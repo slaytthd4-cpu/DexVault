@@ -159,15 +159,20 @@ const Boosters = {
   },
 
   // Écran d'ouverture : on glisse le long des pointillés (ou on touche).
-  open(booster) {
+  // replay = thème déjà gagné : on revoit son ouverture, sans rien demander
+  // au serveur (bouton ▶ de « Mes thèmes »).
+  open(booster, replay = null) {
     document.querySelector(".booster-stage")?.remove();
     // Vidéo d'ouverture : seulement quand on sait déjà quel thème va sortir
     // (un seul thème pas encore gagné), puisque la vidéo montre sa carte.
     const left = Object.keys(BOOSTER_THEMES).filter(
       (id) => !this.data?.themes?.includes(id),
     );
-    const filmTheme =
-      left.length === 1 && BOOSTER_THEMES[left[0]].video ? left[0] : null;
+    const filmTheme = replay
+      ? BOOSTER_THEMES[replay]?.video && replay
+      : left.length === 1 && BOOSTER_THEMES[left[0]].video
+        ? left[0]
+        : null;
     const film = filmTheme && BOOSTER_THEMES[filmTheme].video;
     const stage = document.createElement("div");
     stage.className = "booster-stage" + (film ? " film" : "");
@@ -290,7 +295,9 @@ const Boosters = {
       const error = stage.querySelector(".booster-error");
       error.hidden = true;
       try {
-        theme = (await this.request("/open", { reason: booster.reason })).theme;
+        theme = replay
+          ? replay
+          : (await this.request("/open", { reason: booster.reason })).theme;
       } catch (e) {
         busy = false;
         error.textContent = e.message;
@@ -298,7 +305,7 @@ const Boosters = {
         setProgress(0);
         return;
       }
-      if (this.data) {
+      if (this.data && !replay) {
         this.data.closed = this.data.closed.filter(
           (b) => b.reason !== booster.reason,
         );
@@ -385,10 +392,13 @@ const Boosters = {
     const current = this.current();
     const tile = (id) => {
       const theme = this.themeOf(id);
-      return `<button type="button" class="booster-theme${id === current ? " on" : ""}" data-theme="${id}" aria-pressed="${id === current}">
-        <span class="booster-thumb" style="background-image:url('${this.preview(id)}')"></span>
-        <span>${esc(theme.name)}</span>
-      </button>`;
+      return `<div class="booster-slot">
+        <button type="button" class="booster-theme${id === current ? " on" : ""}" data-theme="${id}" aria-pressed="${id === current}">
+          <span class="booster-thumb" style="background-image:url('${this.preview(id)}')"></span>
+          <span>${esc(theme.name)}</span>
+        </button>
+        ${theme.video ? `<button type="button" class="booster-replay" data-replay="${id}" aria-label="Revoir l’ouverture de ${esc(theme.name)}">▶</button>` : ""}
+      </div>`;
     };
     const packs = this.data.closed
       .map(
@@ -420,6 +430,15 @@ const Boosters = {
             this.use(id);
             toast(`Thème ${this.themeOf(id).name} appliqué`);
             this.openList();
+          }),
+      );
+    $("#modalbody")
+      .querySelectorAll("[data-replay]")
+      .forEach(
+        (button) =>
+          (button.onclick = () => {
+            closeModal();
+            this.open({ reason: "revoir" }, button.dataset.replay);
           }),
       );
     $("#modalbody")

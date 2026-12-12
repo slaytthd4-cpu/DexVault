@@ -493,6 +493,35 @@ html[data-decor-theme="hiver"][data-moment="nuit"] #portes::before {
   font-weight: 900;
   content: "✓";
 }
+.booster-slot {
+  position: relative;
+}
+.booster-slot .booster-theme {
+  width: 100%;
+}
+/* ▶ : revoir l'ouverture d'un thème gagné (thème avec vidéo). */
+.booster-replay {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin: 0;
+  padding: 0 0 0 2px;
+  border: 1px solid var(--ds-glass-border);
+  border-radius: 50%;
+  background: var(--ds-glass-tint);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 900;
+}
+.booster-replay:active {
+  transform: scale(0.92);
+}
 .booster-theme.closed .booster-pack {
   border-radius: 12px;
 }
