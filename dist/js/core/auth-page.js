@@ -154,6 +154,21 @@
     };
     return error;
   }
+  // Connexion ou inscription : si la réponse se perd en route (réseau qui
+  // saute), on regarde si le compte est déjà ouvert, sinon on renvoie une
+  // fois avec un jeton tout neuf avant d'afficher l'erreur.
+  async function sendAccount(action, payload) {
+    try {
+      return await authRequest(action, payload, session.csrf);
+    } catch (e) {
+      if (!e.network) throw e;
+      await new Promise((done) => setTimeout(done, 1200));
+      const fresh = await authRequest("session").catch(() => null);
+      if (fresh?.user) return { user: fresh.user };
+      if (fresh) session = fresh;
+      return authRequest(action, payload, session.csrf);
+    }
+  }
   const validEmail = (value) =>
     /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value) && value.length <= 254;
 
@@ -230,15 +245,11 @@
         if (!validEmail(login)) return "Vérifie ton adresse e-mail.";
       }
       if (!password) return "Indique ton mot de passe.";
-      await authRequest(
-        "login",
-        {
-          email: login,
-          password,
-          rememberMe: form.elements.rememberMe.checked,
-        },
-        session.csrf,
-      );
+      await sendAccount("login", {
+        email: login,
+        password,
+        rememberMe: form.elements.rememberMe.checked,
+      });
       announceAccountChange();
       window.location.replace(home);
     });
@@ -446,20 +457,16 @@
             return "3 à 20 caractères : lettres sans accent, chiffres ou _.";
           info.displayName = value;
           const pad = (n) => String(n).padStart(2, "0");
-          const result = await authRequest(
-            "register",
-            {
-              displayName: value,
-              email: info.email,
-              password: info.password,
-              confirmPassword: info.password,
-              rememberMe: info.rememberMe,
-              acceptTerms: true,
-              birthDate: `${info.year}-${pad(info.month)}-${pad(info.day)}`,
-              ...(info.parentEmail ? { parentEmail: info.parentEmail } : {}),
-            },
-            session.csrf,
-          );
+          const result = await sendAccount("register", {
+            displayName: value,
+            email: info.email,
+            password: info.password,
+            confirmPassword: info.password,
+            rememberMe: info.rememberMe,
+            acceptTerms: true,
+            birthDate: `${info.year}-${pad(info.month)}-${pad(info.day)}`,
+            ...(info.parentEmail ? { parentEmail: info.parentEmail } : {}),
+          });
           announceAccountChange();
           if (result.user?.parentPending) {
             const fresh = await authRequest("session");
