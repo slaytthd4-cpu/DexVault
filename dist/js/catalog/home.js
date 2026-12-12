@@ -45,8 +45,9 @@ function home() {
       )
       .join(
         "",
-      )}</div><div class="sectionhead"><h2>Collection</h2><button class="browse-sets" id="browsesets">Parcourir les séries →</button></div>${choiceButtons("Présentation des séries", ["Liste", "Grille"], mode, "data-mode")}<div class="search"><input id="setsearch" placeholder="Rechercher une extension" aria-label="Rechercher une extension"></div><div id="groups">${ready ? "" : loading("rows")}</div>`;
+      )}</div><section class="lv-tile" id="level-tile" aria-label="Objectifs du jour" hidden></section><div class="sectionhead"><h2>Collection</h2><button class="browse-sets" id="browsesets">Parcourir les séries →</button></div>${choiceButtons("Présentation des séries", ["Liste", "Grille"], mode, "data-mode")}<div class="search"><input id="setsearch" placeholder="Rechercher une extension" aria-label="Rechercher une extension"></div><div id="groups">${ready ? "" : loading("rows")}</div>`;
   $("#browsesets").onclick = () => openCatalog();
+  if (typeof Levels !== "undefined") Levels.mountTile($("#level-tile"));
   if (ready) drawHomeHero($("#home-hero"));
   $("#globalsearch").onsubmit = (e) => {
     e.preventDefault();

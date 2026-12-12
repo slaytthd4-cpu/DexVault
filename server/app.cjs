@@ -15,6 +15,7 @@ const { messagesRoutes } = require("./http/messages-routes.cjs");
 const { moderationRoutes } = require("./http/moderation-routes.cjs");
 const { playersRoutes } = require("./http/players-routes.cjs");
 const { boostersRoutes } = require("./http/boosters-routes.cjs");
+const { levelsRoutes } = require("./http/levels-routes.cjs");
 const players = require("./players.cjs");
 const { publicProfilePage } = require("./public-profile.cjs");
 const moderation = require("./moderation.cjs");
@@ -126,6 +127,7 @@ function createApp(db, config) {
   app.use("/api/prices", priceRoutes(session, priceService));
   app.use("/api/profile", profileRoutes(db, auth, session));
   app.use("/api/boosters", boostersRoutes(db, auth, session));
+  app.use("/api/niveaux", levelsRoutes(db, auth, session));
   const push = createPushService(db, config.push);
   app.use("/api/push", pushRoutes(db, auth, session, push));
   // La collection d'un abonné fait partie de l'Espace Commu (âge, migration

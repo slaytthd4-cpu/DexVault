@@ -336,6 +336,10 @@ const CollectionSync = {
       try {
         if (typeof Badges !== "undefined") Badges.celebrateNew(previous);
       } catch {}
+      // Objectifs du jour qui avancent (core/niveaux.js).
+      try {
+        if (typeof Levels !== "undefined") Levels.track(previous);
+      } catch {}
       // Nouveautés pour le fil des amis (docs/COMMUNAUTE.md), sans attendre.
       try {
         if (typeof Community !== "undefined") Community.shareNews(previous);

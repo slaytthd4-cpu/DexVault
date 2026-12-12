@@ -116,6 +116,7 @@ const Account = {
     avatar.tabIndex = 0;
     avatar.setAttribute("aria-label", "Modifier mon profil");
     avatar.onclick = edit;
+    if (typeof Levels !== "undefined") Levels.decorate(root, p.id, true);
     avatar.onkeydown = (event) => {
       if (event.key === "Enter" || event.key === " ") {
         event.preventDefault();

@@ -7,18 +7,14 @@ const { collectionTransaction } = require("./collection.cjs");
 // Ajouter un thème ici le met dans les boosters encore fermés.
 const BOOSTER_THEMES = ["hiver"];
 
-// En attendant les niveaux (un booster tous les 5 niveaux), chaque joueur
-// reçoit un booster de bienvenue.
-const WELCOME = "bienvenue";
+// Un booster tous les 5 niveaux (« niveau-5 », « niveau-10 »…), donné par
+// server/levels.cjs. Le booster de bienvenue d'avant les niveaux
+// (« bienvenue ») reste valable pour ceux qui l'ont reçu.
 const REASON = /^[a-z0-9-]{1,40}$/;
 
 // Boosters encore fermés et thèmes déjà gagnés du compte connecté.
 async function readBoosters(db, me) {
   return collectionTransaction(db, me, async (tx) => {
-    await tx.query(
-      "INSERT INTO myvault.boosters(user_id,reason) VALUES ($1,$2) ON CONFLICT DO NOTHING",
-      [me, WELCOME],
-    );
     const { rows } = await tx.query(
       "SELECT reason,theme FROM myvault.boosters WHERE user_id=$1 ORDER BY created_at,reason",
       [me],

@@ -1,5 +1,5 @@
-// Boosters de thème (migration 043, server/boosters.cjs) : booster de
-// bienvenue reçu une seule fois, thème tiré parmi ceux qu'on n'a pas,
+// Boosters de thème (migration 043, server/boosters.cjs) : boosters reçus
+// avec les niveaux, thème tiré parmi ceux qu'on n'a pas,
 // booster déjà ouvert qui redonne son thème, comptes bien séparés, et mêmes
 // thèmes côté serveur et côté appli. Comptes fictifs.
 const fs = require("node:fs");
@@ -35,25 +35,31 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
     transaction: (fn) => db.transaction(fn),
   };
 
-  // Booster de bienvenue, une seule fois même après plusieurs lectures.
+  // Plus de booster de bienvenue : les boosters viennent des niveaux.
   assert.deepEqual(await boosters.readBoosters(adapter, a), {
-    closed: [{ reason: "bienvenue" }],
+    closed: [],
     themes: [],
   });
-  await boosters.readBoosters(adapter, a);
-  assert.equal(
-    (await boosters.readBoosters(adapter, a)).closed.length,
-    1,
-    "un seul booster de bienvenue",
-  );
+  const give = async (who, reason) => {
+    await db.query("SELECT set_config('myvault.user_id',$1,false)", [who]);
+    await db.query(
+      "INSERT INTO myvault.boosters(user_id,reason) VALUES ($1,$2)",
+      [who, reason],
+    );
+  };
+  await give(a, "niveau-5");
+  assert.deepEqual(await boosters.readBoosters(adapter, a), {
+    closed: [{ reason: "niveau-5" }],
+    themes: [],
+  });
 
   // Demandes refusées.
   await assert.rejects(
-    boosters.openBooster(adapter, a, { reason: "Bienvenue !" }),
+    boosters.openBooster(adapter, a, { reason: "Niveau 5 !" }),
     /Booster non valide/,
   );
   await assert.rejects(
-    boosters.openBooster(adapter, a, { reason: "niveau-5" }),
+    boosters.openBooster(adapter, a, { reason: "niveau-15" }),
     /n’existe pas/,
   );
 
@@ -61,12 +67,12 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
   const opened = await boosters.openBooster(
     adapter,
     a,
-    { reason: "bienvenue" },
+    { reason: "niveau-5" },
     () => 0.99,
   );
   assert.ok(boosters.BOOSTER_THEMES.includes(opened.theme));
   assert.deepEqual(
-    await boosters.openBooster(adapter, a, { reason: "bienvenue" }),
+    await boosters.openBooster(adapter, a, { reason: "niveau-5" }),
     opened,
   );
   assert.deepEqual(await boosters.readBoosters(adapter, a), {
@@ -75,24 +81,20 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
   });
 
   // Plus de thème nouveau : le booster reste fermé (409) au lieu d'un doublon.
-  await db.query("SELECT set_config('myvault.user_id',$1,false)", [a]);
-  await db.query(
-    "INSERT INTO myvault.boosters(user_id,reason) VALUES ($1,'niveau-5')",
-    [a],
-  );
+  await give(a, "niveau-10");
   if (boosters.BOOSTER_THEMES.length === 1)
     await assert.rejects(
-      boosters.openBooster(adapter, a, { reason: "niveau-5" }),
+      boosters.openBooster(adapter, a, { reason: "niveau-10" }),
       (e) => e.status === 409,
     );
   assert.equal((await boosters.readBoosters(adapter, a)).closed.length, 1);
 
   // Un compte ne voit ni n'ouvre les boosters d'un autre.
+  await give(b, "niveau-5");
   assert.deepEqual(await boosters.readBoosters(adapter, b), {
-    closed: [{ reason: "bienvenue" }],
+    closed: [{ reason: "niveau-5" }],
     themes: [],
   });
-  await db.query("SELECT set_config('myvault.user_id',$1,false)", [b]);
   const { rows } = await db.query("SELECT user_id FROM myvault.boosters");
   assert.ok(
     rows.every((r) => r.user_id === b),

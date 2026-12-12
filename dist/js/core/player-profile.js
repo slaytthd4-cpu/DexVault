@@ -361,6 +361,7 @@ function bindProfileTop(p, root, { mine, openPosts, openReviews }) {
   const posts = one("[data-player-posts]");
   if (posts) posts.onclick = openPosts;
   drawTradeRating(one("[data-player-rating]"), p.id, openReviews);
+  if (typeof Levels !== "undefined") Levels.decorate(root, p.id, !!mine);
   Players.postCount(p.id)
     .then((count) => {
       const b = posts?.querySelector("b");

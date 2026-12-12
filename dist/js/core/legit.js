@@ -68,6 +68,8 @@ async function legitRequest(path, body) {
   });
   const result = await response.json().catch(() => ({}));
   if (!response.ok) throw Error(result.error || "La demande n’a pas abouti.");
+  // Vote : objectif du jour de l'Espace Commu.
+  if (body && typeof Levels !== "undefined") Levels.soon();
   return result;
 }
 
