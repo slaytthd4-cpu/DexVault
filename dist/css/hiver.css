@@ -626,19 +626,22 @@ html[data-saison="hiver"] body.binder-view #bottomnav::before {
 }
 
 /* ---------- 13. Neige posée sur le haut des tuiles ----------
-   Une couche de plus, en premier, dans le fond de chaque tuile (rien n'est
-   ajouté dans la page, rien ne bouge). Le motif se répète sur la largeur. */
+   Un bourrelet de neige qui déborde au-dessus de chaque tuile, avec quelques
+   gouttes qui coulent (image de bordure, dessinée en dehors de la tuile :
+   rien ne bouge dans la page). L'image de bordure remplace le liseré blanc
+   de la tuile, redessiné par le contour. */
 html[data-saison="hiver"] {
-  --hiver-neige: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='24' viewBox='0 0 160 24'%3E%3Cpath transform='translate(0 2)' fill='%238fa6cc' fill-opacity='.5' d='M0 0H160V10C152 13 146 9 138 11C131 13 129 19 125 19C121 19 121 13 115 12C104 10 96 15 84 12C74 10 68 14 62 13C56 12 54 21 50 21C46 21 46 14 40 12C30 9 20 14 11 11C6 10 3 10 0 10Z'/%3E%3Cpath fill='%23ffffff' d='M0 0H160V10C152 13 146 9 138 11C131 13 129 19 125 19C121 19 121 13 115 12C104 10 96 15 84 12C74 10 68 14 62 13C56 12 54 21 50 21C46 21 46 14 40 12C30 9 20 14 11 11C6 10 3 10 0 10Z'/%3E%3C/svg%3E");
+  --hiver-neige: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='328' height='30' viewBox='0 0 328 30'%3E%3Cpath transform='translate(0 2.5)' fill='%237f97c2' fill-opacity='.55' d='M24 7Q34 1 47 5Q56 8 66 6Q80 2 95 6Q103 9 112 7Q120 4 131 5Q146 7 158 4Q172 0 186 6Q194 9 204 7Q216 3 228 6Q236 8 246 5Q262 1 276 6Q292 10 304 7Q316 5 322 10Q327 15 327 22Q327 27 324 27Q320 27 320 22Q319 19 314 18Q309 17 304 17L262 17Q254 17 252 20Q250 23 246 23Q242 23 241 20Q240 17 232 17L118 17Q110 17 109 21Q108 27 103 27Q98 27 98 21Q97 17 88 17L24 17Q18 17 13 18Q8 19 8 23Q8 27 4 27Q1 27 1 22Q1 15 6 10Q12 5 24 7Z'/%3E%3Cpath fill='%23ffffff' d='M24 7Q34 1 47 5Q56 8 66 6Q80 2 95 6Q103 9 112 7Q120 4 131 5Q146 7 158 4Q172 0 186 6Q194 9 204 7Q216 3 228 6Q236 8 246 5Q262 1 276 6Q292 10 304 7Q316 5 322 10Q327 15 327 22Q327 27 324 27Q320 27 320 22Q319 19 314 18Q309 17 304 17L262 17Q254 17 252 20Q250 23 246 23Q242 23 241 20Q240 17 232 17L118 17Q110 17 109 21Q108 27 103 27Q98 27 98 21Q97 17 88 17L24 17Q18 17 13 18Q8 19 8 23Q8 27 4 27Q1 27 1 22Q1 15 6 10Q12 5 24 7Z'/%3E%3Cpath fill='none' stroke='%23dfe8f7' stroke-opacity='.9' stroke-width='1.2' stroke-linecap='round' d='M30 7Q37 3 47 6Q56 9 66 7Q80 3 95 7Q103 10 112 8Q120 5 131 6Q146 8 158 5Q172 2 186 7Q194 10 204 8Q216 4 228 7Q236 9 246 6Q262 2 276 7Q290 10 300 8'/%3E%3C/svg%3E");
 }
 html[data-saison="hiver"][data-moment="nuit"] {
-  --hiver-neige: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='24' viewBox='0 0 160 24'%3E%3Cpath transform='translate(0 2)' fill='%234a5d96' fill-opacity='.6' d='M0 0H160V10C152 13 146 9 138 11C131 13 129 19 125 19C121 19 121 13 115 12C104 10 96 15 84 12C74 10 68 14 62 13C56 12 54 21 50 21C46 21 46 14 40 12C30 9 20 14 11 11C6 10 3 10 0 10Z'/%3E%3Cpath fill='%23e2e9ff' d='M0 0H160V10C152 13 146 9 138 11C131 13 129 19 125 19C121 19 121 13 115 12C104 10 96 15 84 12C74 10 68 14 62 13C56 12 54 21 50 21C46 21 46 14 40 12C30 9 20 14 11 11C6 10 3 10 0 10Z'/%3E%3C/svg%3E");
+  --hiver-neige: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='328' height='30' viewBox='0 0 328 30'%3E%3Cpath transform='translate(0 2.5)' fill='%233c4f8a' fill-opacity='.7' d='M24 7Q34 1 47 5Q56 8 66 6Q80 2 95 6Q103 9 112 7Q120 4 131 5Q146 7 158 4Q172 0 186 6Q194 9 204 7Q216 3 228 6Q236 8 246 5Q262 1 276 6Q292 10 304 7Q316 5 322 10Q327 15 327 22Q327 27 324 27Q320 27 320 22Q319 19 314 18Q309 17 304 17L262 17Q254 17 252 20Q250 23 246 23Q242 23 241 20Q240 17 232 17L118 17Q110 17 109 21Q108 27 103 27Q98 27 98 21Q97 17 88 17L24 17Q18 17 13 18Q8 19 8 23Q8 27 4 27Q1 27 1 22Q1 15 6 10Q12 5 24 7Z'/%3E%3Cpath fill='%23e4ebff' d='M24 7Q34 1 47 5Q56 8 66 6Q80 2 95 6Q103 9 112 7Q120 4 131 5Q146 7 158 4Q172 0 186 6Q194 9 204 7Q216 3 228 6Q236 8 246 5Q262 1 276 6Q292 10 304 7Q316 5 322 10Q327 15 327 22Q327 27 324 27Q320 27 320 22Q319 19 314 18Q309 17 304 17L262 17Q254 17 252 20Q250 23 246 23Q242 23 241 20Q240 17 232 17L118 17Q110 17 109 21Q108 27 103 27Q98 27 98 21Q97 17 88 17L24 17Q18 17 13 18Q8 19 8 23Q8 27 4 27Q1 27 1 22Q1 15 6 10Q12 5 24 7Z'/%3E%3Cpath fill='none' stroke='%23ffffff' stroke-opacity='.6' stroke-width='1.2' stroke-linecap='round' d='M30 7Q37 3 47 6Q56 9 66 7Q80 3 95 7Q103 10 112 8Q120 5 131 6Q146 8 158 5Q172 2 186 7Q194 10 204 8Q216 4 228 7Q236 9 246 6Q262 2 276 7Q290 10 300 8'/%3E%3C/svg%3E");
 }
 html[data-saison="hiver"][data-moment]
   body
   :is(
     .page-header,
     #cardsearch,
+    .hero-summary,
     .hero-recent,
     .home-image-tiles > button,
     .duo-tile,
@@ -654,34 +657,19 @@ html[data-saison="hiver"][data-moment]
     .doubles-link,
     .detail-price,
     .cm-profile-card,
+    .cm-tabs,
+    .cm-search,
     .cm-post,
     .mk-tile,
     .cm-row
   ) {
-  background-image: var(--hiver-neige), var(--ds-glass-sheen) !important;
-  background-size:
-    120px 18px,
-    auto !important;
-  background-repeat: repeat-x, no-repeat !important;
-  background-position:
-    left top,
-    0 0 !important;
-  background-origin: border-box, padding-box !important;
-}
-/* « Ma collection » : garde sa Poké Ball en filigrane. */
-html[data-saison="hiver"][data-moment] body .hero-summary {
-  background-image:
-    var(--hiver-neige), var(--ball-mark), var(--ds-glass-sheen) !important;
-  background-size:
-    120px 18px,
-    118px auto,
-    auto !important;
-  background-repeat: repeat-x, no-repeat, no-repeat !important;
-  background-position:
-    left top,
-    right -26px top -22px,
-    0 0 !important;
-  background-origin: border-box, padding-box, padding-box !important;
+  border-image-source: var(--hiver-neige);
+  border-image-slice: 30 24 0 24;
+  border-image-width: 30px 24px 0 24px;
+  border-image-outset: 12px 4px 0 4px;
+  border-image-repeat: round;
+  outline: 1.5px solid var(--ds-glass-border);
+  outline-offset: -1.5px;
 }
 
 /* Marché : Pokémon posés sur les deux premières annonces (les règles
