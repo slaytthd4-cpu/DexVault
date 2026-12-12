@@ -1,0 +1,169 @@
+/* ==========================================================================
+   Accueil d'hiver (de décembre à février seulement)
+   html[data-saison="hiver"] est posé par Theme.apply() (js/core/preferences.js).
+   Hors saison, rien de ce fichier ne s'applique : les décors habituels restent.
+   ========================================================================== */
+
+/* ---------- Décor : montagne enneigée à la place du hall ---------- */
+/* Accueil et catalogue (verre.css) */
+html[data-saison="hiver"][data-moment="jour"] body[data-art="accueil"],
+html[data-saison="hiver"][data-moment="jour"] body[data-art="catalogue"] {
+  --decor: url("../img/entetes/hall-hiver.webp?v=1");
+}
+html[data-saison="hiver"][data-moment="nuit"] body[data-art="accueil"],
+html[data-saison="hiver"][data-moment="nuit"] body[data-art="catalogue"] {
+  --decor: url("../img/entetes/hall-hiver-nuit.webp?v=1");
+}
+/* Ancien en-tête illustré (theme.css) */
+html[data-saison="hiver"][data-theme="clair"] {
+  --hall-art: url("../img/entetes/hall-hiver.webp?v=1");
+}
+html[data-saison="hiver"][data-theme="sombre"] {
+  --hall-art: url("../img/entetes/hall-hiver-nuit.webp?v=1");
+}
+/* Se connecter / Créer un compte (connexion.css) */
+html[data-saison="hiver"][data-moment="jour"] body.auth-page {
+  --decor: url("../img/entetes/hall-hiver.webp?v=1");
+}
+html[data-saison="hiver"][data-moment="nuit"] body.auth-page {
+  --decor: url("../img/entetes/hall-hiver-nuit.webp?v=1");
+}
+/* Page d'accueil sans compte (presentation.css) */
+html[data-saison="hiver"] body.lp {
+  --decor: url("../img/entetes/hall-hiver.webp?v=1");
+}
+html[data-saison="hiver"][data-moment="nuit"] body.lp {
+  --decor: url("../img/entetes/hall-hiver-nuit.webp?v=1");
+}
+
+/* ---------- Pokémon d'hiver posés sur les tuiles de l'Accueil ---------- */
+
+/* On ne touche pas à position sur .page-header (sticky) ni #bottomnav (fixed) */
+html[data-saison="hiver"] body[data-art="accueil"] .page-header,
+html[data-saison="hiver"] body[data-art="accueil"] #bottomnav {
+  overflow: visible;
+}
+
+html[data-saison="hiver"] body[data-art="accueil"] #globalsearch,
+html[data-saison="hiver"] body[data-art="accueil"] #hero-stats,
+html[data-saison="hiver"] body[data-art="accueil"] .hero-recent {
+  position: relative;
+  overflow: visible;
+}
+
+/* Style commun pour tous les Pokémon posés sur les onglets */
+html[data-saison="hiver"] body[data-art="accueil"] .page-header::before,
+html[data-saison="hiver"] body[data-art="accueil"] .page-header::after,
+html[data-saison="hiver"] body[data-art="accueil"] #globalsearch::before,
+html[data-saison="hiver"] body[data-art="accueil"] #globalsearch::after,
+html[data-saison="hiver"] body[data-art="accueil"] #hero-stats::before,
+html[data-saison="hiver"] body[data-art="accueil"] #hero-stats::after,
+html[data-saison="hiver"] body[data-art="accueil"] .hero-recent::after,
+html[data-saison="hiver"] body[data-art="accueil"] #bottomnav::before {
+  content: "";
+  position: absolute;
+  background-repeat: no-repeat;
+  background-position: center bottom;
+  background-size: contain;
+  pointer-events: none;
+  z-index: 15;
+  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.25));
+}
+
+/* 1. Barre « Accueil » : Goupix d'Alola (gauche) et Cadoizo (droite) */
+html[data-saison="hiver"] body[data-art="accueil"] .page-header::before {
+  top: -32px;
+  left: 16px;
+  width: 50px;
+  height: 50px;
+  background-image: url("../img/deco/goupix.webp");
+}
+
+html[data-saison="hiver"] body[data-art="accueil"] .page-header::after {
+  top: -36px;
+  right: 12px;
+  width: 52px;
+  height: 52px;
+  background-image: url("../img/deco/cadoizo.webp");
+}
+
+/* 2. Barre « Rechercher une carte » : Tiplouf (gauche) et Stalgamin (droite) */
+html[data-saison="hiver"] body[data-art="accueil"] #globalsearch::before {
+  top: -30px;
+  left: 20px;
+  width: 44px;
+  height: 44px;
+  background-image: url("../img/deco/tiplouf.webp");
+}
+
+html[data-saison="hiver"] body[data-art="accueil"] #globalsearch::after {
+  top: -30px;
+  right: 54px;
+  width: 42px;
+  height: 42px;
+  background-image: url("../img/deco/stalgamin.webp");
+}
+
+/* 3. Carte « Ma collection » : Obalie (gauche) et Polarhume (droite) */
+html[data-saison="hiver"] body[data-art="accueil"] #hero-stats::before {
+  top: -32px;
+  left: 16px;
+  width: 48px;
+  height: 48px;
+  background-image: url("../img/deco/obalie.webp");
+}
+
+html[data-saison="hiver"] body[data-art="accueil"] #hero-stats::after {
+  top: -34px;
+  right: 18px;
+  width: 48px;
+  height: 48px;
+  background-image: url("../img/deco/polarhume.webp");
+}
+
+/* 4. Carte « Ajoutées récemment » : Sabelette d'Alola (droite) */
+html[data-saison="hiver"] body[data-art="accueil"] .hero-recent::after {
+  top: -34px;
+  right: 18px;
+  width: 48px;
+  height: 48px;
+  background-image: url("../img/deco/sabelette.webp");
+}
+
+/* 5. Barre de navigation en bas : Pichu au-dessus du bouton central */
+html[data-saison="hiver"] body[data-art="accueil"] #bottomnav::before {
+  top: -36px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 50px;
+  height: 50px;
+  background-image: url("../img/deco/pichu.webp");
+}
+
+/* Mode nuit : lumière adoucie sur les Pokémon */
+html[data-saison="hiver"][data-moment="nuit"]
+  body[data-art="accueil"]
+  .page-header::before,
+html[data-saison="hiver"][data-moment="nuit"]
+  body[data-art="accueil"]
+  .page-header::after,
+html[data-saison="hiver"][data-moment="nuit"]
+  body[data-art="accueil"]
+  #globalsearch::before,
+html[data-saison="hiver"][data-moment="nuit"]
+  body[data-art="accueil"]
+  #globalsearch::after,
+html[data-saison="hiver"][data-moment="nuit"]
+  body[data-art="accueil"]
+  #hero-stats::before,
+html[data-saison="hiver"][data-moment="nuit"]
+  body[data-art="accueil"]
+  #hero-stats::after,
+html[data-saison="hiver"][data-moment="nuit"]
+  body[data-art="accueil"]
+  .hero-recent::after,
+html[data-saison="hiver"][data-moment="nuit"]
+  body[data-art="accueil"]
+  #bottomnav::before {
+  filter: brightness(0.86) drop-shadow(0 3px 6px rgba(0, 0, 0, 0.45));
+}
