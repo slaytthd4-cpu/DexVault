@@ -8,13 +8,18 @@
  * Le serveur tire le thème au hasard parmi ceux que le joueur n'a pas encore
  * (server/boosters.cjs, mêmes identifiants que BOOSTER_THEMES ci-dessous).
  * Le thème choisi est une préférence de l'appareil, comme le mode nuit.
+ * Un thème peut avoir sa vidéo d'ouverture (faite par Evan) : elle se met en
+ * pause sur le booster fermé (video.pause, en secondes), on coupe le haut,
+ * puis elle reprend jusqu'à la carte du thème. Sans vidéo (ou si elle ne se
+ * charge pas), l'ouverture dessinée en CSS prend le relais.
  * Paramètres → « Mes thèmes » : thème DexVault, thèmes gagnés, boosters fermés.
  */
 const BOOSTER_THEMES = {
   hiver: {
-    name: "Hiver",
+    name: "Nuit polaire",
     jour: "img/hiver/fond-jour.webp?v=1",
     nuit: "img/hiver/fond-nuit.webp?v=1",
+    video: { src: "video/booster-nuit-polaire.mp4?v=1", pause: 2.5 },
   },
 };
 // Thème de base : les décors de chaque écran.
@@ -156,13 +161,28 @@ const Boosters = {
   // Écran d'ouverture : on glisse le long des pointillés (ou on touche).
   open(booster) {
     document.querySelector(".booster-stage")?.remove();
+    // Vidéo d'ouverture : seulement quand on sait déjà quel thème va sortir
+    // (un seul thème pas encore gagné), puisque la vidéo montre sa carte.
+    const left = Object.keys(BOOSTER_THEMES).filter(
+      (id) => !this.data?.themes?.includes(id),
+    );
+    const filmTheme =
+      left.length === 1 && BOOSTER_THEMES[left[0]].video ? left[0] : null;
+    const film = filmTheme && BOOSTER_THEMES[filmTheme].video;
     const stage = document.createElement("div");
-    stage.className = "booster-stage";
+    stage.className = "booster-stage" + (film ? " film" : "");
     stage.setAttribute("role", "dialog");
     stage.setAttribute("aria-modal", "true");
     stage.setAttribute("aria-label", "Ouvrir le booster");
     stage.innerHTML = `<button type="button" class="booster-close" aria-label="Fermer">✕</button>
       <span class="booster-rays" aria-hidden="true"></span>
+      ${
+        film
+          ? `<div class="booster-film" aria-hidden="true">
+        <video src="${film.src}" playsinline webkit-playsinline preload="auto" disablepictureinpicture></video>
+      </div>`
+          : ""
+      }
       <div class="booster-scene">
         <span class="booster-card" aria-hidden="true">
           <span class="booster-card-back"><img src="assets/dexvault-logo.svg" alt="" /></span>
@@ -186,16 +206,20 @@ const Boosters = {
     document.body.append(stage);
     const tear = stage.querySelector(".booster-tear");
     const cut = stage.querySelector(".booster-cut");
+    const video = stage.querySelector(".booster-film video");
     let progress = 0,
       start = null,
       busy = false,
-      theme = null;
+      theme = null,
+      rolling = false,
+      shown = false;
     const setProgress = (value) => {
       progress = Math.max(0, Math.min(1, value));
       cut.style.setProperty("--cut", progress);
     };
     const close = () => {
       document.removeEventListener("keydown", onKey);
+      video?.pause();
       stage.classList.add("leaving");
       setTimeout(() => stage.remove(), 300);
     };
@@ -207,6 +231,57 @@ const Boosters = {
     };
     document.addEventListener("keydown", onKey);
     stage.querySelector(".booster-close").onclick = () => !busy && close();
+
+    const showResult = () => {
+      if (shown) return;
+      shown = true;
+      stage.classList.add("revealed");
+      const result = stage.querySelector(".booster-result");
+      result.hidden = false;
+      result.querySelector("[data-use]").focus({ preventScroll: true });
+      busy = false;
+    };
+    // Ouverture dessinée : le haut part, la carte sort et se retourne.
+    const drawnReveal = () => {
+      stage.classList.add("torn");
+      setTimeout(() => stage.classList.add("rising"), 450);
+      setTimeout(showResult, 1250);
+    };
+    // Vidéo impossible (fichier, lecture refusée) : on repasse au dessin.
+    const dropFilm = () => {
+      if (!stage.classList.contains("film")) return;
+      video.pause();
+      stage.classList.remove("film", "ready");
+      if (rolling) drawnReveal();
+    };
+    const play = () =>
+      video.play().catch(() => {
+        // Son refusé par le navigateur : on rejoue sans le son.
+        video.muted = true;
+        return video.play().catch(dropFilm);
+      });
+    if (video) {
+      // Le booster arrive, puis la vidéo s'arrête sur lui, prêt à couper.
+      const hold = () => {
+        if (rolling || !stage.isConnected) return;
+        if (video.currentTime >= film.pause) {
+          video.pause();
+          stage.classList.add("ready");
+        } else requestAnimationFrame(hold);
+      };
+      video.addEventListener("error", dropFilm);
+      video.addEventListener("ended", () => rolling && showResult());
+      play();
+      requestAnimationFrame(hold);
+    }
+    const filmReveal = () => {
+      rolling = true;
+      stage.classList.add("torn", "rolling");
+      play();
+      // Au cas où la fin de la vidéo ne serait jamais signalée.
+      const rest = (video.duration || 10) - film.pause;
+      setTimeout(showResult, Math.max(2, rest + 2) * 1000);
+    };
 
     const finish = async () => {
       if (busy || theme) return;
@@ -234,15 +309,13 @@ const Boosters = {
         `url("${this.preview(theme)}")`;
       stage.querySelector(".booster-name b").textContent = info.name;
       navigator.vibrate?.([30, 40, 60]);
-      stage.classList.add("torn");
-      setTimeout(() => stage.classList.add("rising"), 450);
-      setTimeout(() => {
-        stage.classList.add("revealed");
-        const result = stage.querySelector(".booster-result");
-        result.hidden = false;
-        result.querySelector("[data-use]").focus({ preventScroll: true });
-        busy = false;
-      }, 1250);
+      if (stage.classList.contains("film") && theme === filmTheme)
+        return filmReveal();
+      if (video) {
+        video.pause();
+        stage.classList.remove("film", "ready");
+      }
+      drawnReveal();
     };
     // Toucher sans glisser : le ciseau fait le tour tout seul.
     const autoCut = () => {
@@ -265,7 +338,7 @@ const Boosters = {
     });
     tear.addEventListener("pointermove", (event) => {
       if (!start) return;
-      const width = tear.getBoundingClientRect().width * 0.8;
+      const width = cut.getBoundingClientRect().width * 0.9;
       setProgress(start.at + (event.clientX - start.x) / width);
       if (progress >= 1) {
         start = null;

@@ -115,8 +115,11 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
     (m) => m[1],
   );
   assert.deepEqual(appThemes, boosters.BOOSTER_THEMES);
-  for (const [, file] of block.matchAll(/"(img\/[^"?]+)/g))
+  for (const [, file] of block.matchAll(/"((?:img|video)\/[^"?]+)/g))
     assert.ok(fs.existsSync("dist/" + file), file);
+  // Vidéos d'ouverture : légères (elles se chargent à l'ouverture du booster).
+  for (const [, file] of block.matchAll(/"(video\/[^"?]+\.mp4)/g))
+    assert.ok(fs.statSync("dist/" + file).size < 3e6, file + " trop lourde");
   const css = fs.readFileSync("dist/css/boosters.css", "utf8");
   for (const id of boosters.BOOSTER_THEMES)
     assert.ok(css.includes(`[data-decor-theme="${id}"]`), "décor de " + id);

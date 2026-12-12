@@ -532,6 +532,103 @@ html[data-decor-theme="hiver"][data-moment="nuit"] #portes::before {
   }
 }
 
+/* ---------- 4. Vidéo d'ouverture (thème qui en a une) ----------
+   Le cadre de la vidéo (9:16) tient dans l'écran ; la coupe et les boutons
+   sont posés en pourcentages de ce cadre, sur le booster de la vidéo. */
+.booster-stage.film {
+  background: #00030c;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.booster-stage.film :is(.booster-film, .booster-scene) {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: auto;
+  height: min(100dvh, 177.78vw);
+  aspect-ratio: 9 / 16;
+  transform: translate(-50%, -50%);
+}
+.booster-film video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #00030c;
+  pointer-events: none;
+}
+/* Bords de la vidéo fondus dans le noir de l'écran. */
+@media (min-aspect-ratio: 9 / 16) {
+  .booster-film video {
+    -webkit-mask: linear-gradient(90deg, transparent, #000 9% 91%, transparent);
+    mask: linear-gradient(90deg, transparent, #000 9% 91%, transparent);
+  }
+}
+@media (max-aspect-ratio: 9 / 16) {
+  .booster-film video {
+    -webkit-mask: linear-gradient(transparent, #000 7% 93%, transparent);
+    mask: linear-gradient(transparent, #000 7% 93%, transparent);
+  }
+}
+.booster-stage.film
+  :is(
+    .booster-rays,
+    .booster-card,
+    .booster-top,
+    .booster-pack.big,
+    .booster-name
+  ) {
+  display: none;
+}
+.booster-stage.film .booster-tear {
+  position: absolute;
+  inset: 0;
+  transform: none;
+  border-radius: 0;
+}
+.booster-stage.film .booster-tear:focus-visible {
+  outline: none;
+}
+.booster-stage.film .booster-tear:focus-visible .booster-cut i {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+.booster-stage.film.torn .booster-tear {
+  pointer-events: none;
+}
+.booster-stage.film .booster-cut {
+  top: 31.5%;
+  left: 25%;
+  right: 25%;
+  transition: opacity 0.25s;
+}
+.booster-stage.film .booster-hint {
+  position: absolute;
+  top: 83%;
+  left: 50%;
+  translate: -50% 0;
+  pointer-events: none;
+}
+.booster-stage.film:not(.ready) :is(.booster-cut, .booster-hint) {
+  visibility: hidden;
+}
+.booster-stage.film .booster-error {
+  position: absolute;
+  top: 18%;
+  left: 50%;
+  width: max-content;
+  translate: -50% 0;
+}
+.booster-stage.film .booster-result {
+  position: absolute;
+  bottom: max(
+    calc(env(safe-area-inset-bottom) + var(--ds-space-4)),
+    calc(50dvh - min(50dvh, 88.89vw) + min(100dvh, 177.78vw) * 0.04)
+  );
+  left: 50%;
+  translate: -50% 0;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .booster-stage *,
   .booster-pack,
