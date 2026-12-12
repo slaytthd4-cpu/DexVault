@@ -91,7 +91,7 @@ const PremierLancement = {
         key: "photo",
         kicker: "PROFIL",
         title: "Ta photo de profil",
-        sub: "Choisis la carte qui te représente.",
+        sub: "Une photo de ta galerie, ou une carte qui te représente.",
         ok: !!d.avatar,
         hint: "Choisis une photo pour continuer.",
         draw: () => this.drawPhoto(),
@@ -146,6 +146,7 @@ const PremierLancement = {
       askHandle: !handle,
       handle: handle || suggestedHandle(Account.user.displayName || ""),
       avatar: mine?.avatarCardId || PlayerProfile.data?.avatarCardId || null,
+      photo: null,
       bio: mine?.bio || "",
       banner: null,
       follows: new Set(),
@@ -250,7 +251,23 @@ const PremierLancement = {
     };
   },
 
-  // Étape 1 : la photo de profil est l'illustration d'une carte du catalogue.
+  // Étape 1 : une photo de la galerie (comme dans Modifier mon profil), ou
+  // l'illustration d'une carte du catalogue.
+  avatarImage(high = true) {
+    const avatar = this.data.avatar;
+    if (avatar === NEW_AVATAR_PHOTO)
+      return { src: this.data.photo, photo: true };
+    const photo = avatarPhotoUrl(avatar);
+    if (photo) return { src: photo, photo: true };
+    const card = avatar ? byCard.get(avatar) : null;
+    return { src: card ? avatarSource(card, high) : null, photo: false };
+  },
+  avatarImg() {
+    const { src, photo } = this.avatarImage();
+    return src
+      ? `<img src="${esc(src)}" alt=""${photo ? ' class="pl-vraie-photo"' : ' referrerpolicy="no-referrer"'}>`
+      : "";
+  },
   pokemonCard(name) {
     const wanted = norm(name);
     let found = null;
@@ -260,10 +277,10 @@ const PremierLancement = {
   },
   drawPhoto() {
     const box = this.contenu();
-    const chosen = this.data.avatar ? byCard.get(this.data.avatar) : null;
-    const src = chosen ? avatarSource(chosen, true) : null;
     box.innerHTML = `
-      <div class="pl-photo-apercu">${src ? `<img src="${esc(src)}" alt="" referrerpolicy="no-referrer">` : "<span>+</span>"}</div>
+      <div class="pl-photo-apercu">${this.avatarImg() || "<span>+</span>"}</div>
+      <button type="button" class="pl-galerie">${AVATAR_CAMERA_ICON}<span>Choisir une photo de ma galerie</span></button>
+      <input type="file" class="pl-cache" accept="image/jpeg,image/png,image/webp" tabindex="-1" aria-hidden="true">
       <label class="pl-recherche"><span class="pl-cache">Chercher une carte</span><input type="search" maxlength="40" placeholder="Chercher une carte (ex. Pikachu)" value="${esc(this.data.search)}" autocomplete="off"></label>
       <div class="pl-photos"></div>`;
     const input = box.querySelector("input");
@@ -271,7 +288,28 @@ const PremierLancement = {
       this.data.search = input.value;
       this.drawPhotoChoices();
     };
+    const file = box.querySelector('input[type="file"]');
+    box.querySelector(".pl-galerie").onclick = () => file.click();
+    file.onchange = async () => {
+      const chosen = file.files[0];
+      file.value = "";
+      if (!chosen) return;
+      try {
+        this.data.photo = await prepareAvatarPhoto(chosen);
+        this.data.avatar = NEW_AVATAR_PHOTO;
+        this.showAvatar();
+        for (const other of box.querySelectorAll("[data-card]"))
+          other.setAttribute("aria-pressed", "false");
+        this.refresh();
+      } catch (e) {
+        this.error(e.message);
+      }
+    };
     this.drawPhotoChoices();
+  },
+  showAvatar() {
+    this.contenu().querySelector(".pl-photo-apercu").innerHTML =
+      this.avatarImg() || "<span>+</span>";
   },
   drawPhotoChoices() {
     const box = this.contenu().querySelector(".pl-photos");
@@ -298,9 +336,7 @@ const PremierLancement = {
     for (const button of box.querySelectorAll("[data-card]"))
       button.onclick = () => {
         this.data.avatar = button.dataset.card;
-        const card = byCard.get(this.data.avatar);
-        this.contenu().querySelector(".pl-photo-apercu").innerHTML =
-          `<img src="${esc(avatarSource(card, true))}" alt="" referrerpolicy="no-referrer">`;
+        this.showAvatar();
         for (const other of box.querySelectorAll("[data-card]"))
           other.setAttribute("aria-pressed", String(other === button));
         this.refresh();
@@ -412,6 +448,16 @@ const PremierLancement = {
     try {
       const mine =
         Players.mine || (await Players.loadMine().catch(() => null)) || {};
+      // Photo de la galerie : envoyée d'abord, elle devient « photo-<jeton> ».
+      if (this.data.avatar === NEW_AVATAR_PHOTO) {
+        const uploaded = await Players.act("avatar", {
+          photo: this.data.photo,
+        });
+        if (!uploaded)
+          throw Error("Pas de connexion : réessaie dans un instant.");
+        this.data.avatar = uploaded.avatarCardId;
+        this.data.photo = null;
+      }
       const handle =
         mine.handle ||
         PlayerProfile.data?.handle ||
@@ -446,7 +492,11 @@ const PremierLancement = {
         this.step = 0;
         this.draw();
       }
-      this.error(e.message || "Ton profil n’a pas pu être enregistré.");
+      this.error(
+        e instanceof TypeError || e?.name === "TimeoutError"
+          ? "Connexion à DexVault impossible. Vérifie ton réseau, puis réessaie."
+          : e.message || "Ton profil n’a pas pu être enregistré.",
+      );
     } finally {
       this.saving = false;
       button.removeAttribute("aria-busy");
@@ -455,14 +505,12 @@ const PremierLancement = {
 
   // Fin : « Bienvenue sur DexVault, @pseudo ! », puis les deux portes.
   welcome(handle) {
-    const card = byCard.get(this.data.avatar);
-    const src = avatarSource(card, true);
     this.root.innerHTML = `
       <div class="pl-bienvenue">
         <div class="pl-fete" aria-hidden="true">
           <span class="pl-flottante gauche"></span>
           <span class="pl-flottante droite"></span>
-          <span class="pl-avatar">${src ? `<img src="${esc(src)}" alt="" referrerpolicy="no-referrer">` : ""}</span>
+          <span class="pl-avatar">${this.avatarImg()}</span>
           <span class="pl-etincelle un">✨</span><span class="pl-etincelle deux">✨</span><span class="pl-etincelle trois">⭐</span>
         </div>
         <h2 id="pl-title" tabindex="-1">Bienvenue sur DexVault,<br>@${esc(handle || "")} !</h2>
