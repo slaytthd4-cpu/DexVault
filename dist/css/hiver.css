@@ -624,3 +624,102 @@ html[data-saison="hiver"] body[data-page="Profil"] .cm-tabs::after {
 html[data-saison="hiver"] body.binder-view #bottomnav::before {
   content: none;
 }
+
+/* ---------- 13. Neige posée sur le haut des tuiles ----------
+   Une couche de plus, en premier, dans le fond de chaque tuile (rien n'est
+   ajouté dans la page, rien ne bouge). Le motif se répète sur la largeur. */
+html[data-saison="hiver"] {
+  --hiver-neige: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='24' viewBox='0 0 160 24'%3E%3Cpath transform='translate(0 2)' fill='%238fa6cc' fill-opacity='.5' d='M0 0H160V10C152 13 146 9 138 11C131 13 129 19 125 19C121 19 121 13 115 12C104 10 96 15 84 12C74 10 68 14 62 13C56 12 54 21 50 21C46 21 46 14 40 12C30 9 20 14 11 11C6 10 3 10 0 10Z'/%3E%3Cpath fill='%23ffffff' d='M0 0H160V10C152 13 146 9 138 11C131 13 129 19 125 19C121 19 121 13 115 12C104 10 96 15 84 12C74 10 68 14 62 13C56 12 54 21 50 21C46 21 46 14 40 12C30 9 20 14 11 11C6 10 3 10 0 10Z'/%3E%3C/svg%3E");
+}
+html[data-saison="hiver"][data-moment="nuit"] {
+  --hiver-neige: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='24' viewBox='0 0 160 24'%3E%3Cpath transform='translate(0 2)' fill='%234a5d96' fill-opacity='.6' d='M0 0H160V10C152 13 146 9 138 11C131 13 129 19 125 19C121 19 121 13 115 12C104 10 96 15 84 12C74 10 68 14 62 13C56 12 54 21 50 21C46 21 46 14 40 12C30 9 20 14 11 11C6 10 3 10 0 10Z'/%3E%3Cpath fill='%23e2e9ff' d='M0 0H160V10C152 13 146 9 138 11C131 13 129 19 125 19C121 19 121 13 115 12C104 10 96 15 84 12C74 10 68 14 62 13C56 12 54 21 50 21C46 21 46 14 40 12C30 9 20 14 11 11C6 10 3 10 0 10Z'/%3E%3C/svg%3E");
+}
+html[data-saison="hiver"][data-moment]
+  body
+  :is(
+    .page-header,
+    #cardsearch,
+    .hero-recent,
+    .home-image-tiles > button,
+    .duo-tile,
+    .unfiled-section,
+    .wish-list-card,
+    .wish-suggest,
+    .wish-empty,
+    .dbl-summary,
+    .dbl-row,
+    .account-group,
+    .value-hero,
+    .stats-sets,
+    .doubles-link,
+    .detail-price,
+    .cm-profile-card,
+    .cm-post,
+    .mk-tile,
+    .cm-row
+  ) {
+  background-image: var(--hiver-neige), var(--ds-glass-sheen) !important;
+  background-size:
+    120px 18px,
+    auto !important;
+  background-repeat: repeat-x, no-repeat !important;
+  background-position:
+    left top,
+    0 0 !important;
+  background-origin: border-box, padding-box !important;
+}
+/* « Ma collection » : garde sa Poké Ball en filigrane. */
+html[data-saison="hiver"][data-moment] body .hero-summary {
+  background-image:
+    var(--hiver-neige), var(--ball-mark), var(--ds-glass-sheen) !important;
+  background-size:
+    120px 18px,
+    118px auto,
+    auto !important;
+  background-repeat: repeat-x, no-repeat, no-repeat !important;
+  background-position:
+    left top,
+    right -26px top -22px,
+    0 0 !important;
+  background-origin: border-box, padding-box, padding-box !important;
+}
+
+/* Marché : Pokémon posés sur les deux premières annonces (les règles
+   .cm-pills / .mk-summary ci-dessus ne trouvent rien sur cet écran). */
+html[data-saison="hiver"] body[data-page="Marché"] .mk-tile {
+  position: relative;
+  overflow: visible !important;
+}
+html[data-saison="hiver"]
+  body[data-page="Marché"]
+  .mk-tile:nth-of-type(1)::after,
+html[data-saison="hiver"]
+  body[data-page="Marché"]
+  .mk-tile:nth-of-type(2)::after {
+  content: "";
+  position: absolute;
+  top: -26px;
+  width: 38px;
+  height: 38px;
+  background: center bottom / contain no-repeat;
+  pointer-events: none;
+  z-index: 15;
+  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.28));
+}
+html[data-saison="hiver"]
+  body[data-page="Marché"]
+  .mk-tile:nth-of-type(1)::after {
+  left: 12px;
+  background-image: url("../img/hiver/cadoizo.webp");
+}
+html[data-saison="hiver"]
+  body[data-page="Marché"]
+  .mk-tile:nth-of-type(2)::after {
+  right: 12px;
+  background-image: url("../img/hiver/blizzi.webp");
+}
+html[data-saison="hiver"][data-moment="nuit"]
+  body[data-page="Marché"]
+  .mk-tile::after {
+  filter: brightness(0.86) drop-shadow(0 3px 6px rgba(0, 0, 0, 0.45));
+}
