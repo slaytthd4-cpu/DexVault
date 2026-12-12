@@ -11,7 +11,8 @@
  * Un thème peut avoir sa vidéo d'ouverture (faite par Evan) : elle se met en
  * pause sur le booster fermé (video.pause, en secondes), on coupe le haut,
  * puis elle reprend jusqu'à la carte du thème. Sans vidéo (ou si elle ne se
- * charge pas), l'ouverture dessinée en CSS prend le relais.
+ * charge pas), l'ouverture dessinée en CSS prend le relais. La musique de la
+ * vidéo continue en boucle (video.music) tant que le booster attend, et à la fin.
  * Paramètres → « Mes thèmes » : thème DexVault, thèmes gagnés, boosters fermés.
  */
 const BOOSTER_THEMES = {
@@ -19,7 +20,16 @@ const BOOSTER_THEMES = {
     name: "Nuit polaire",
     jour: "img/hiver/fond-jour.webp?v=1",
     nuit: "img/hiver/fond-nuit.webp?v=1",
-    video: { src: "video/booster-nuit-polaire.mp4?v=1", pause: 2.5 },
+    video: {
+      src: "video/booster-nuit-polaire-2.mp4?v=1",
+      pause: 2.5,
+      // Musique qui tourne en boucle pendant que le booster attend d'être
+      // coupé, puis à la fin : un passage de la vidéo (8 temps) qui commence
+      // à musicAt secondes dans la vidéo et dure musicLoop secondes.
+      music: "video/booster-nuit-polaire-musique.m4a?v=1",
+      musicAt: 6.7328,
+      musicLoop: 2.5109,
+    },
   },
 };
 // Thème de base : les décors de chaque écran.
@@ -212,6 +222,17 @@ const Boosters = {
     const tear = stage.querySelector(".booster-tear");
     const cut = stage.querySelector(".booster-cut");
     const video = stage.querySelector(".booster-film video");
+    const music = video && film.music ? new Audio(film.music) : null;
+    if (music) {
+      music.loop = true;
+      music.preload = "auto";
+    }
+    const startMusic = (at = 0) => {
+      if (!music || !stage.isConnected) return;
+      music.muted = video.muted;
+      music.currentTime = at;
+      music.play().catch(() => {});
+    };
     let progress = 0,
       start = null,
       busy = false,
@@ -225,6 +246,7 @@ const Boosters = {
     const close = () => {
       document.removeEventListener("keydown", onKey);
       video?.pause();
+      music?.pause();
       stage.classList.add("leaving");
       setTimeout(() => stage.remove(), 300);
     };
@@ -256,6 +278,7 @@ const Boosters = {
     const dropFilm = () => {
       if (!stage.classList.contains("film")) return;
       video.pause();
+      music?.pause();
       stage.classList.remove("film", "ready");
       if (rolling) drawnReveal();
     };
@@ -271,17 +294,36 @@ const Boosters = {
         if (rolling || !stage.isConnected) return;
         if (video.currentTime >= film.pause) {
           video.pause();
+          startMusic(0);
           stage.classList.add("ready");
         } else requestAnimationFrame(hold);
       };
       video.addEventListener("error", dropFilm);
-      video.addEventListener("ended", () => rolling && showResult());
+      video.addEventListener("ended", () => {
+        if (!rolling) return;
+        // La musique reprend là où la vidéo s'arrête, sans couper le rythme.
+        const loop = film.musicLoop || 1;
+        startMusic((((video.currentTime - film.musicAt) % loop) + loop) % loop);
+        showResult();
+      });
       play();
+      // Débloque la musique tant qu'on est dans le toucher (iPhone).
+      if (music) {
+        music.muted = true;
+        music
+          .play()
+          .then(() => {
+            if (!stage.classList.contains("ready")) music.pause();
+            music.muted = video.muted;
+          })
+          .catch(() => {});
+      }
       requestAnimationFrame(hold);
     }
     const filmReveal = () => {
       rolling = true;
       stage.classList.add("torn", "rolling");
+      music?.pause();
       play();
       // Au cas où la fin de la vidéo ne serait jamais signalée.
       const rest = (video.duration || 10) - film.pause;
@@ -320,6 +362,7 @@ const Boosters = {
         return filmReveal();
       if (video) {
         video.pause();
+        music?.pause();
         stage.classList.remove("film", "ready");
       }
       drawnReveal();
