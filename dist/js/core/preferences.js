@@ -57,6 +57,11 @@ const Theme = {
     const root = document.documentElement;
     root.dataset.theme = "sombre";
     root.dataset.moment = this.night() ? "nuit" : "jour";
+    // Thème gagné dans un booster (core/boosters.js, css/boosters.css).
+    const decor = DisplayPreferences.read().decorTheme;
+    if (typeof decor === "string" && /^[a-z0-9-]{1,40}$/.test(decor))
+      root.dataset.decorTheme = decor;
+    else delete root.dataset.decorTheme;
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta)
       meta.content = root.dataset.moment === "nuit" ? "#060c20" : "#0e1c34";

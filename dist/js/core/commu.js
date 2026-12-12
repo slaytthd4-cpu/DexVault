@@ -217,6 +217,12 @@ async function openCommuSettings() {
             button.querySelector("small").textContent = COMMU_THEMES[next];
           },
         },
+        {
+          icon: "🎨",
+          label: "Mes thèmes",
+          value: Boosters.summary(),
+          run: () => Boosters.openList(),
+        },
       ],
     ],
     [

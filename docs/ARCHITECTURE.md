@@ -191,6 +191,16 @@ Retirés à la demande du propriétaire : badges par extension (25 à 100 %), So
 
 Test : `scripts/test-badges.cjs`.
 
+## Boosters de thème
+
+Demande d'Evan du 12 décembre 2026, première étape du système de niveaux. Un booster se reçoit et s'ouvre dans l'appli pour révéler un **thème** : un fond d'écran jour et nuit pour toute l'appli.
+
+- Base : `myvault.boosters` (migration 042), une ligne par booster reçu. `reason` dit pourquoi (`bienvenue` pour l'instant, `niveau-5`, `niveau-10`… quand les niveaux arriveront) et empêche d'en recevoir deux pour la même raison ; `theme` reste vide tant que le booster est fermé.
+- Serveur : `server/boosters.cjs`, `GET /api/boosters` (boosters fermés + thèmes gagnés ; crée le booster de bienvenue) et `POST /api/boosters/open` (`{ reason }`). Le thème est tiré au hasard parmi ceux que le joueur n'a pas ; s'il n'y en a plus, le booster reste fermé (409).
+- Appli : `dist/js/core/boosters.js`. Fête « Nouveau booster ! » (celle des grands badges) une fois par jour au plus à l'ouverture, puis écran d'ouverture : on glisse le long des pointillés (ou on touche le booster), la carte sort et se retourne. « Mes thèmes » dans les Paramètres de Mon compte et de l'Espace Commu.
+- Le thème choisi est une préférence de l'appareil (`decorTheme`), posée sur `html[data-decor-theme]` par `Theme.apply` ; les fonds sont dans `dist/css/boosters.css`.
+- **Ajouter un thème** : ses images dans `dist/img/<thème>/`, son identifiant dans `BOOSTER_THEMES` de `server/boosters.cjs` et de `dist/js/core/boosters.js` (nom + images), ses fonds dans `dist/css/boosters.css`. `scripts/test-boosters.cjs` vérifie que les trois listes vont ensemble.
+
 ## Recherche de cartes
 
 `dist/js/catalog/fuzzy-search.js` (`cardSearch`), utilisée par `drawCards` (catalogue, extension, mes cartes, illustrateur, et donc ajout depuis un classeur, les souhaits ou le scanner) :

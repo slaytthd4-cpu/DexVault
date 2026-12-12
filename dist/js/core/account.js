@@ -191,7 +191,7 @@ const Account = {
       <div class="cv-tete"><h2>Paramètres</h2><button type="button" class="cv-fermer" id="cv-close" aria-label="Fermer">✕</button></div>
       ${section("Mon profil", this.row("profile-edit", "✎", "Modifier mon profil", "", off) + this.row("badges-open", "🏅", "Mes badges", '<span id="account-badge-count"></span>'))}
       ${section("Notifications", this.row("push-row", "🔔", "Notifications sur ce téléphone", "…"))}
-      ${section("Apparence", this.row("theme-row", themeIcon[Theme.get()], "Mode nuit", theme[Theme.get()]))}
+      ${section("Apparence", this.row("theme-row", themeIcon[Theme.get()], "Mode nuit", theme[Theme.get()]) + this.row("themes-row", "🎨", "Mes thèmes", esc(Boosters.summary())))}
       ${section(
         "Confidentialité",
         this.row(
@@ -291,6 +291,14 @@ const Account = {
       $("#theme-row .cv-ico").textContent = themeIcon[next];
       $("#theme-row .cv-val").textContent = theme[next];
     };
+    $("#themes-row").onclick = () => Boosters.openList();
+    // Boosters encore fermés : chargés à l'ouverture des Paramètres.
+    Boosters.load()
+      .then(() => {
+        const value = $("#themes-row .cv-val");
+        if (value) value.textContent = Boosters.summary();
+      })
+      .catch(() => {});
     $("#privacy-edit").onclick = () => openPrivacySettings(back);
     if ($("#messages-setting"))
       $("#messages-setting").onclick = () => openMessageSettings();

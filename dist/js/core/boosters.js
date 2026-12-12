@@ -1,0 +1,372 @@
+/**
+ * Boosters de thème (demande d'Evan, 12 décembre 2026).
+ * Un booster se reçoit (pour l'instant un cadeau de bienvenue ; plus tard un
+ * tous les 5 niveaux) et s'ouvre comme un vrai : on glisse le doigt le long
+ * des pointillés du haut (ou on touche le booster), le haut se déchire, une
+ * carte sort et se retourne sur le thème gagné. Un thème remplace le fond de
+ * toute l'appli, en jour et en nuit (css/boosters.css, html[data-decor-theme]).
+ * Le serveur tire le thème au hasard parmi ceux que le joueur n'a pas encore
+ * (server/boosters.cjs, mêmes identifiants que BOOSTER_THEMES ci-dessous).
+ * Le thème choisi est une préférence de l'appareil, comme le mode nuit.
+ * Paramètres → « Mes thèmes » : thème DexVault, thèmes gagnés, boosters fermés.
+ */
+const BOOSTER_THEMES = {
+  hiver: {
+    name: "Hiver",
+    jour: "img/hiver/fond-jour.webp?v=1",
+    nuit: "img/hiver/fond-nuit.webp?v=1",
+  },
+};
+// Thème de base : les décors de chaque écran.
+const BOOSTER_BASE = {
+  name: "DexVault",
+  jour: "img/entetes/hall.webp?v=1",
+  nuit: "img/entetes/hall-nuit.webp?v=1",
+};
+const BOOSTER_API = "/api/boosters";
+
+function boosterLabel(reason) {
+  const level = /^niveau-(\d+)$/.exec(reason);
+  if (level) return "Niveau " + level[1];
+  return reason === "bienvenue" ? "Cadeau de bienvenue" : "Booster";
+}
+
+const Boosters = {
+  data: null, // { closed: [{ reason }], themes: ["hiver"] }
+
+  async request(path, body) {
+    if (body && !Offline.canWrite()) throw Error(AUTH_OFFLINE);
+    const response = await fetch(BOOSTER_API + path, {
+      credentials: "same-origin",
+      cache: "no-store",
+      signal: AbortSignal.timeout(15000),
+      ...(body && {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-CSRF-Token": Account.csrf,
+        },
+        body: JSON.stringify(body),
+      }),
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) throw Error(result.error || "La demande n’a pas abouti.");
+    return result;
+  },
+
+  async load() {
+    this.data = await this.request("");
+    // Thème d'un autre compte sur cet appareil : on revient au thème de base.
+    const current = this.current();
+    if (current !== "dexvault" && !this.data.themes.includes(current))
+      this.use("dexvault");
+    return this.data;
+  },
+
+  current() {
+    const value = DisplayPreferences.read().decorTheme;
+    return BOOSTER_THEMES[value] ? value : "dexvault";
+  },
+  themeOf(id) {
+    return id === "dexvault" ? BOOSTER_BASE : BOOSTER_THEMES[id];
+  },
+  preview(id) {
+    const theme = this.themeOf(id);
+    return Theme.night() ? theme.nuit : theme.jour;
+  },
+  use(id) {
+    DisplayPreferences.set("decorTheme", id === "dexvault" ? null : id);
+    Theme.apply();
+  },
+
+  // Une fois par jour au plus, la fête « Nouveau booster ! » pour un booster
+  // encore fermé. Il reste ensuite dans Paramètres → Mes thèmes.
+  async announce() {
+    await this.load();
+    const booster = this.data.closed[0];
+    const today = new Date().toLocaleDateString("fr-CA");
+    if (!booster || DisplayPreferences.read().boosterAnnonce === today) return;
+    if (document.querySelector("dialog[open], .badge-party, .booster-stage"))
+      return;
+    DisplayPreferences.set("boosterAnnonce", today);
+    this.party(booster);
+  },
+
+  pack(extra = "") {
+    return `<span class="booster-pack ${extra}" aria-hidden="true">
+      <span class="booster-shine"></span>
+      <span class="booster-label">
+        <img src="assets/dexvault-logo.svg" alt="" />
+        <small>Booster</small><b>Thème</b>
+      </span>
+    </span>`;
+  },
+
+  party(booster) {
+    navigator.vibrate?.([40, 60, 40, 60, 90]);
+    const layer = document.createElement("div");
+    layer.className = "badge-party diamond booster-party";
+    layer.setAttribute("role", "dialog");
+    layer.setAttribute("aria-modal", "true");
+    layer.setAttribute("aria-labelledby", "booster-party-name");
+    const confetti = Array.from({ length: 34 }, (_, i) => {
+      const angle = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 1.7;
+      const reach = 110 + Math.random() * 150;
+      return `<i style="--x:${Math.round(Math.cos(angle) * reach)}px;--y:${Math.round(Math.sin(angle) * reach)}px;--r:${Math.round((Math.random() - 0.5) * 1080)}deg;--d:${Math.round(Math.random() * 120)}ms" class="c${i % 4}"></i>`;
+    }).join("");
+    layer.innerHTML = `<div class="badge-party-stage" aria-hidden="true">
+        <span class="badge-party-rays"></span>
+        <span class="badge-party-glow"></span>
+        <span class="badge-party-wave"></span><span class="badge-party-wave late"></span>
+        <span class="badge-party-medal">${this.pack("mini")}</span>
+        <span class="badge-party-confetti">${confetti}</span>
+      </div>
+      <div class="glass badge-party-card">
+        <span class="badge-party-tier">${esc(boosterLabel(booster.reason))}</span>
+        <h2 id="booster-party-name">Nouveau booster !</h2>
+        <div class="badge-party-actions">
+          <button type="button" class="primary" data-open>Ouvrir mon booster</button>
+          <button type="button" class="badge-party-later" data-close>Plus tard</button>
+        </div>
+      </div>`;
+    const close = () => {
+      if (layer.classList.contains("leaving")) return;
+      document.removeEventListener("keydown", onKey);
+      layer.classList.add("leaving");
+      setTimeout(() => layer.remove(), 320);
+    };
+    const onKey = (event) => {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      close();
+    };
+    document.addEventListener("keydown", onKey);
+    layer.querySelector("[data-close]").onclick = close;
+    layer.querySelector("[data-open]").onclick = () => {
+      close();
+      this.open(booster);
+    };
+    layer
+      .querySelector(".badge-party-confetti")
+      .addEventListener("animationend", (event) => event.target.remove());
+    document.body.append(layer);
+    layer.querySelector("[data-open]").focus({ preventScroll: true });
+  },
+
+  // Écran d'ouverture : on glisse le long des pointillés (ou on touche).
+  open(booster) {
+    document.querySelector(".booster-stage")?.remove();
+    const stage = document.createElement("div");
+    stage.className = "booster-stage";
+    stage.setAttribute("role", "dialog");
+    stage.setAttribute("aria-modal", "true");
+    stage.setAttribute("aria-label", "Ouvrir le booster");
+    stage.innerHTML = `<button type="button" class="booster-close" aria-label="Fermer">✕</button>
+      <span class="booster-rays" aria-hidden="true"></span>
+      <div class="booster-scene">
+        <span class="booster-card" aria-hidden="true">
+          <span class="booster-card-back"><img src="assets/dexvault-logo.svg" alt="" /></span>
+          <span class="booster-card-front"></span>
+        </span>
+        <button type="button" class="booster-tear" aria-label="Ouvrir le booster">
+          ${this.pack("big")}
+          <span class="booster-top" aria-hidden="true"></span>
+          <span class="booster-cut" aria-hidden="true"><span class="booster-cut-done"></span><i>✂</i></span>
+        </button>
+      </div>
+      <span class="booster-hint" aria-hidden="true"><span></span>›</span>
+      <p class="booster-error" role="alert" hidden></p>
+      <div class="booster-result" hidden>
+        <div class="booster-name"><small>Nouveau thème</small><b></b></div>
+        <div class="booster-actions">
+          <button type="button" class="primary" data-use>Utiliser ce thème</button>
+          <button type="button" class="badge-party-later" data-later>Plus tard</button>
+        </div>
+      </div>`;
+    document.body.append(stage);
+    const tear = stage.querySelector(".booster-tear");
+    const cut = stage.querySelector(".booster-cut");
+    let progress = 0,
+      start = null,
+      busy = false,
+      theme = null;
+    const setProgress = (value) => {
+      progress = Math.max(0, Math.min(1, value));
+      cut.style.setProperty("--cut", progress);
+    };
+    const close = () => {
+      document.removeEventListener("keydown", onKey);
+      stage.classList.add("leaving");
+      setTimeout(() => stage.remove(), 300);
+    };
+    const onKey = (event) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        if (!busy) close();
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    stage.querySelector(".booster-close").onclick = () => !busy && close();
+
+    const finish = async () => {
+      if (busy || theme) return;
+      busy = true;
+      setProgress(1);
+      const error = stage.querySelector(".booster-error");
+      error.hidden = true;
+      try {
+        theme = (await this.request("/open", { reason: booster.reason })).theme;
+      } catch (e) {
+        busy = false;
+        error.textContent = e.message;
+        error.hidden = false;
+        setProgress(0);
+        return;
+      }
+      if (this.data) {
+        this.data.closed = this.data.closed.filter(
+          (b) => b.reason !== booster.reason,
+        );
+        if (!this.data.themes.includes(theme)) this.data.themes.push(theme);
+      }
+      const info = this.themeOf(theme) || { name: theme };
+      stage.querySelector(".booster-card-front").style.backgroundImage =
+        `url("${this.preview(theme)}")`;
+      stage.querySelector(".booster-name b").textContent = info.name;
+      navigator.vibrate?.([30, 40, 60]);
+      stage.classList.add("torn");
+      setTimeout(() => stage.classList.add("rising"), 450);
+      setTimeout(() => {
+        stage.classList.add("revealed");
+        const result = stage.querySelector(".booster-result");
+        result.hidden = false;
+        result.querySelector("[data-use]").focus({ preventScroll: true });
+        busy = false;
+      }, 1250);
+    };
+    // Toucher sans glisser : le ciseau fait le tour tout seul.
+    const autoCut = () => {
+      if (busy || theme) return;
+      const from = progress,
+        began = performance.now();
+      const step = (now) => {
+        const t = Math.min(1, (now - began) / 450);
+        setProgress(from + (1 - from) * t);
+        if (t < 1) requestAnimationFrame(step);
+        else finish();
+      };
+      requestAnimationFrame(step);
+    };
+    tear.addEventListener("pointerdown", (event) => {
+      if (busy || theme) return;
+      start = { x: event.clientX, at: progress, time: Date.now() };
+      tear.setPointerCapture?.(event.pointerId);
+      stage.classList.add("cutting");
+    });
+    tear.addEventListener("pointermove", (event) => {
+      if (!start) return;
+      const width = tear.getBoundingClientRect().width * 0.8;
+      setProgress(start.at + (event.clientX - start.x) / width);
+      if (progress >= 1) {
+        start = null;
+        finish();
+      }
+    });
+    const release = (event) => {
+      if (!start) return;
+      const moved = Math.abs(event.clientX - start.x);
+      const quick = Date.now() - start.time < 350;
+      start = null;
+      stage.classList.remove("cutting");
+      if (moved < 10 && quick) return autoCut();
+      if (progress > 0.7) return autoCut();
+      setProgress(0);
+    };
+    tear.addEventListener("pointerup", release);
+    tear.addEventListener("pointercancel", () => {
+      start = null;
+      setProgress(0);
+    });
+    // Clavier : Entrée ou Espace sur le booster.
+    tear.addEventListener("click", (event) => {
+      if (event.detail === 0) autoCut();
+    });
+
+    stage.querySelector("[data-use]").onclick = () => {
+      this.use(theme);
+      close();
+      toast(`Thème ${this.themeOf(theme)?.name || ""} appliqué`);
+    };
+    stage.querySelector("[data-later]").onclick = close;
+    tear.focus({ preventScroll: true });
+  },
+
+  // Paramètres → Mes thèmes.
+  async openList() {
+    try {
+      await this.load();
+    } catch (e) {
+      toast(e.message, "warning");
+      return;
+    }
+    const current = this.current();
+    const tile = (id) => {
+      const theme = this.themeOf(id);
+      return `<button type="button" class="booster-theme${id === current ? " on" : ""}" data-theme="${id}" aria-pressed="${id === current}">
+        <span class="booster-thumb" style="background-image:url('${this.preview(id)}')"></span>
+        <span>${esc(theme.name)}</span>
+      </button>`;
+    };
+    const packs = this.data.closed
+      .map(
+        (b) =>
+          `<button type="button" class="booster-theme closed" data-booster="${esc(b.reason)}">
+          ${this.pack("thumb")}
+          <span>À ouvrir</span>
+        </button>`,
+      )
+      .join("");
+    modal(`<div class="pop booster-list">
+      <h2>Mes thèmes</h2>
+      <div class="booster-grid">
+        ${tile("dexvault")}
+        ${this.data.themes
+          .filter((id) => BOOSTER_THEMES[id])
+          .map(tile)
+          .join("")}
+        ${packs}
+      </div>
+    </div>`);
+    $("#modalbody")
+      .querySelectorAll("[data-theme]")
+      .forEach(
+        (button) =>
+          (button.onclick = () => {
+            const id = button.dataset.theme;
+            if (id === this.current()) return;
+            this.use(id);
+            toast(`Thème ${this.themeOf(id).name} appliqué`);
+            this.openList();
+          }),
+      );
+    $("#modalbody")
+      .querySelectorAll("[data-booster]")
+      .forEach(
+        (button) =>
+          (button.onclick = () => {
+            const booster = this.data.closed.find(
+              (b) => b.reason === button.dataset.booster,
+            );
+            closeModal();
+            if (booster) this.open(booster);
+          }),
+      );
+  },
+
+  // Valeur affichée sur la ligne « Mes thèmes » des Paramètres.
+  summary() {
+    const closed = this.data?.closed.length || 0;
+    if (closed) return closed > 1 ? `${closed} boosters` : "1 booster";
+    return this.themeOf(this.current())?.name || "";
+  },
+};
