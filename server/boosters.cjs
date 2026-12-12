@@ -1,7 +1,7 @@
 const { HttpError } = require("./security.cjs");
 const { collectionTransaction } = require("./collection.cjs");
 
-// Boosters de thème (migration 042). Un thème = un fond d'écran jour et nuit
+// Boosters de thème (migration 043). Un thème = un fond d'écran jour et nuit
 // pour toute l'appli ; ses images et son nom sont dans
 // dist/js/core/boosters.js (BOOSTER_THEMES, mêmes identifiants qu'ici).
 // Ajouter un thème ici le met dans les boosters encore fermés.

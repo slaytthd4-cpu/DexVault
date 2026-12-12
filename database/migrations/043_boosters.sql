@@ -35,5 +35,5 @@ $$;
 REVOKE ALL ON myvault.boosters FROM PUBLIC;
 GRANT SELECT, INSERT, UPDATE ON myvault.boosters TO myvault_authapp;
 
-INSERT INTO myvault.schema_migrations(version) VALUES (42);
+INSERT INTO myvault.schema_migrations(version) VALUES (43);
 COMMIT;

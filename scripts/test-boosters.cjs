@@ -1,4 +1,4 @@
-// Boosters de thème (migration 042, server/boosters.cjs) : booster de
+// Boosters de thème (migration 043, server/boosters.cjs) : booster de
 // bienvenue reçu une seule fois, thème tiré parmi ceux qu'on n'a pas,
 // booster déjà ouvert qui redonne son thème, comptes bien séparés, et mêmes
 // thèmes côté serveur et côté appli. Comptes fictifs.
@@ -19,7 +19,7 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
       .replace("GRANT CONNECT ON DATABASE myvault_v2 TO myvault_authapp;", ""),
   );
   await db.exec(read("003_collection_sync.sql"));
-  await db.exec(read("042_boosters.sql"));
+  await db.exec(read("043_boosters.sql"));
   const ids = [];
   for (const email of ["a@example.com", "b@example.com"]) {
     const { rows } = await db.query(
