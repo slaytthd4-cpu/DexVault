@@ -57,10 +57,6 @@ const Theme = {
     const root = document.documentElement;
     root.dataset.theme = "sombre";
     root.dataset.moment = this.night() ? "nuit" : "jour";
-    // Accueil d'hiver (css/hiver.css) de décembre à février.
-    if ([11, 0, 1].includes(new Date().getMonth()))
-      root.dataset.saison = "hiver";
-    else delete root.dataset.saison;
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta)
       meta.content = root.dataset.moment === "nuit" ? "#060c20" : "#0e1c34";
