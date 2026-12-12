@@ -1647,6 +1647,9 @@ html[data-theme="clair"][data-moment] .auth-page .auth-check input:focus-visible
   outline: 3px solid #97720c;
 }
 html[data-theme="clair"][data-moment] .auth-page .auth-error {
+  color: #202f53;
+}
+html[data-theme="clair"][data-moment] .auth-page .auth-error::before {
   color: #141d34;
 }
 html[data-theme="clair"][data-moment] .auth-page .auth-btn {
