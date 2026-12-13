@@ -8,11 +8,13 @@
  * Le serveur tire le thème au hasard parmi ceux que le joueur n'a pas encore
  * (server/boosters.cjs, mêmes identifiants que BOOSTER_THEMES ci-dessous).
  * Le thème choisi est une préférence de l'appareil, comme le mode nuit.
- * Un thème peut avoir sa vidéo d'ouverture (faite par Evan) : elle se met en
- * pause sur le booster fermé (video.pause, en secondes), on coupe le haut,
- * puis elle reprend jusqu'à la carte du thème. Sans vidéo (ou si elle ne se
- * charge pas), l'ouverture dessinée en CSS prend le relais. La musique de la
- * vidéo continue en boucle (video.music) tant que le booster attend, et à la fin.
+ * Un thème peut avoir sa vidéo d'ouverture (faite par Evan). Toutes
+ * commencent pareil : la vidéo se met en pause sur le booster fermé
+ * (BOOSTER_PAUSE), on coupe le haut, puis elle reprend ; une fois le thème
+ * tiré, on passe sur la vidéo de ce thème au même instant pour la fin (sa
+ * carte). Sans vidéo (ou si elle ne se charge pas), l'ouverture dessinée en
+ * CSS prend le relais. Une musique (BOOSTER_MUSIC) tourne en boucle tant que
+ * le booster attend, et à la fin pour les thèmes marqués `music`.
  * Paramètres → « Mes thèmes » : thème DexVault, thèmes gagnés, boosters fermés.
  */
 const BOOSTER_THEMES = {
@@ -20,17 +22,26 @@ const BOOSTER_THEMES = {
     name: "Nuit polaire",
     jour: "img/hiver/fond-jour.webp?v=1",
     nuit: "img/hiver/fond-nuit.webp?v=1",
-    video: {
-      src: "video/booster-nuit-polaire-2.mp4?v=1",
-      pause: 2.5,
-      // Musique qui tourne en boucle pendant que le booster attend d'être
-      // coupé, puis à la fin : un passage de la vidéo (8 temps) qui commence
-      // à musicAt secondes dans la vidéo et dure musicLoop secondes.
-      music: "video/booster-nuit-polaire-musique.m4a?v=1",
-      musicAt: 6.7328,
-      musicLoop: 2.5109,
-    },
+    // music : la musique d'attente reprend aussi à la fin de la vidéo.
+    video: { src: "video/booster-nuit-polaire-3.mp4?v=1", music: true },
   },
+  jungle: {
+    name: "Jungle",
+    // Provisoire : tiré de la carte de la vidéo, en attendant le décor d'Evan.
+    jour: "img/jungle/fond-jour.webp?v=1",
+    nuit: "img/jungle/fond-nuit.webp?v=1",
+    video: { src: "video/booster-jungle.mp4?v=1" },
+  },
+};
+// Toutes les vidéos d'ouverture commencent pareil (booster qui arrive, mis en
+// pause à BOOSTER_PAUSE secondes pour la coupe) ; seule la fin (la carte)
+// change. Musique d'attente : un passage de la vidéo Nuit polaire (8 temps)
+// qui commence à `at` secondes dans la vidéo et dure `loop` secondes.
+const BOOSTER_PAUSE = 2.5;
+const BOOSTER_MUSIC = {
+  src: "video/booster-nuit-polaire-musique.m4a?v=1",
+  at: 6.7328,
+  loop: 2.5109,
 };
 // Thème de base : les décors de chaque écran.
 const BOOSTER_BASE = {
@@ -173,17 +184,16 @@ const Boosters = {
   // au serveur (bouton ▶ de « Mes thèmes »).
   open(booster, replay = null) {
     document.querySelector(".booster-stage")?.remove();
-    // Vidéo d'ouverture : seulement quand on sait déjà quel thème va sortir
-    // (un seul thème pas encore gagné), puisque la vidéo montre sa carte.
-    const left = Object.keys(BOOSTER_THEMES).filter(
-      (id) => !this.data?.themes?.includes(id),
-    );
-    const filmTheme = replay
-      ? BOOSTER_THEMES[replay]?.video && replay
-      : left.length === 1 && BOOSTER_THEMES[left[0]].video
-        ? left[0]
-        : null;
-    const film = filmTheme && BOOSTER_THEMES[filmTheme].video;
+    // Vidéos des thèmes qui peuvent sortir : on lance la première ; une fois
+    // le thème tiré, on passe sur la sienne au même instant (même début).
+    const candidates = (
+      replay
+        ? [replay]
+        : Object.keys(BOOSTER_THEMES).filter(
+            (id) => !this.data?.themes?.includes(id),
+          )
+    ).filter((id) => BOOSTER_THEMES[id]?.video);
+    const film = candidates.length > 0;
     const stage = document.createElement("div");
     stage.className = "booster-stage" + (film ? " film" : "");
     stage.setAttribute("role", "dialog");
@@ -193,9 +203,12 @@ const Boosters = {
       <span class="booster-rays" aria-hidden="true"></span>
       ${
         film
-          ? `<div class="booster-film" aria-hidden="true">
-        <video src="${film.src}" playsinline webkit-playsinline preload="auto" disablepictureinpicture></video>
-      </div>`
+          ? `<div class="booster-film" aria-hidden="true">${candidates
+              .map(
+                (id, i) =>
+                  `<video data-film="${id}"${i ? "" : ' class="on"'} src="${BOOSTER_THEMES[id].video.src}" playsinline webkit-playsinline preload="auto" disablepictureinpicture></video>`,
+              )
+              .join("")}</div>`
           : ""
       }
       <div class="booster-scene">
@@ -221,8 +234,14 @@ const Boosters = {
     document.body.append(stage);
     const tear = stage.querySelector(".booster-tear");
     const cut = stage.querySelector(".booster-cut");
-    const video = stage.querySelector(".booster-film video");
-    const music = video && film.music ? new Audio(film.music) : null;
+    const films = new Map(
+      [...stage.querySelectorAll(".booster-film video")].map((v) => [
+        v.dataset.film,
+        v,
+      ]),
+    );
+    let video = films.get(candidates[0]) || null; // vidéo affichée
+    const music = video ? new Audio(BOOSTER_MUSIC.src) : null;
     if (music) {
       music.loop = true;
       music.preload = "auto";
@@ -245,7 +264,7 @@ const Boosters = {
     };
     const close = () => {
       document.removeEventListener("keydown", onKey);
-      video?.pause();
+      films.forEach((v) => v.pause());
       music?.pause();
       stage.classList.add("leaving");
       setTimeout(() => stage.remove(), 300);
@@ -277,7 +296,7 @@ const Boosters = {
     // Vidéo impossible (fichier, lecture refusée) : on repasse au dessin.
     const dropFilm = () => {
       if (!stage.classList.contains("film")) return;
-      video.pause();
+      films.forEach((v) => v.pause());
       music?.pause();
       stage.classList.remove("film", "ready");
       if (rolling) drawnReveal();
@@ -292,19 +311,38 @@ const Boosters = {
       // Le booster arrive, puis la vidéo s'arrête sur lui, prêt à couper.
       const hold = () => {
         if (rolling || !stage.isConnected) return;
-        if (video.currentTime >= film.pause) {
+        if (video.currentTime >= BOOSTER_PAUSE) {
           video.pause();
           startMusic(0);
           stage.classList.add("ready");
         } else requestAnimationFrame(hold);
       };
-      video.addEventListener("error", dropFilm);
-      video.addEventListener("ended", () => {
-        if (!rolling) return;
-        // La musique reprend là où la vidéo s'arrête, sans couper le rythme.
-        const loop = film.musicLoop || 1;
-        startMusic((((video.currentTime - film.musicAt) % loop) + loop) % loop);
-        showResult();
+      films.forEach((v, id) => {
+        // Vidéo de la fin d'un autre thème illisible : ce thème finira dessiné.
+        v.addEventListener("error", () =>
+          v === video ? dropFilm() : films.delete(id),
+        );
+        v.addEventListener("ended", () => {
+          if (!rolling || v !== video) return;
+          // La musique reprend là où la vidéo s'arrête, sans couper le rythme.
+          const { at, loop } = BOOSTER_MUSIC;
+          if (BOOSTER_THEMES[id].video.music)
+            startMusic((((v.currentTime - at) % loop) + loop) % loop);
+          showResult();
+        });
+        // Les autres vidéos, débloquées pendant le toucher (iPhone).
+        if (v !== video) {
+          v.muted = true;
+          v.play()
+            .then(() => {
+              if (!rolling) {
+                v.pause();
+                v.currentTime = 0;
+              }
+              v.muted = false;
+            })
+            .catch(() => {});
+        }
       });
       play();
       // Débloque la musique tant qu'on est dans le toucher (iPhone).
@@ -320,13 +358,34 @@ const Boosters = {
       }
       requestAnimationFrame(hold);
     }
-    const filmReveal = () => {
+    const filmReveal = async (id) => {
       rolling = true;
       stage.classList.add("torn", "rolling");
       music?.pause();
+      const next = films.get(id);
+      if (next !== video) {
+        // Même image dans les deux vidéos à cet instant : on change sans saut.
+        next.muted = video.muted;
+        next.currentTime = video.currentTime;
+        await new Promise((done) => {
+          const late = setTimeout(done, 900);
+          next.addEventListener(
+            "seeked",
+            () => {
+              clearTimeout(late);
+              done();
+            },
+            { once: true },
+          );
+        });
+        next.classList.add("on");
+        video.classList.remove("on");
+        video.pause();
+        video = next;
+      }
       play();
       // Au cas où la fin de la vidéo ne serait jamais signalée.
-      const rest = (video.duration || 10) - film.pause;
+      const rest = (video.duration || 10) - BOOSTER_PAUSE;
       setTimeout(showResult, Math.max(2, rest + 2) * 1000);
     };
 
@@ -358,10 +417,10 @@ const Boosters = {
         `url("${this.preview(theme)}")`;
       stage.querySelector(".booster-name b").textContent = info.name;
       navigator.vibrate?.([30, 40, 60]);
-      if (stage.classList.contains("film") && theme === filmTheme)
-        return filmReveal();
+      if (stage.classList.contains("film") && films.has(theme))
+        return filmReveal(theme);
       if (video) {
-        video.pause();
+        films.forEach((v) => v.pause());
         music?.pause();
         stage.classList.remove("film", "ready");
       }
@@ -443,6 +502,19 @@ const Boosters = {
         ${theme.video ? `<button type="button" class="booster-replay" data-replay="${id}" aria-label="Revoir l’ouverture de ${esc(theme.name)}">▶</button>` : ""}
       </div>`;
     };
+    // Comptes d'essai : les ouvertures des thèmes pas encore gagnés.
+    const trials = Account.devAccess
+      ? Object.keys(BOOSTER_THEMES).filter(
+          (id) => !this.data.themes.includes(id) && BOOSTER_THEMES[id].video,
+        )
+      : [];
+    const trial = (id) => `<div class="booster-slot locked">
+        <span class="booster-theme">
+          <span class="booster-thumb" style="background-image:url('${this.preview(id)}')"></span>
+          <span>🔒 ${esc(BOOSTER_THEMES[id].name)}</span>
+        </span>
+        <button type="button" class="booster-replay" data-replay="${id}" aria-label="Voir l’ouverture de ${esc(BOOSTER_THEMES[id].name)}">▶</button>
+      </div>`;
     const packs = this.data.closed
       .map(
         (b) =>
@@ -460,6 +532,7 @@ const Boosters = {
           .filter((id) => BOOSTER_THEMES[id])
           .map(tile)
           .join("")}
+        ${trials.map(trial).join("")}
         ${packs}
       </div>
     </div>`);

@@ -73,6 +73,52 @@ html[data-decor-theme="hiver"][data-moment="nuit"] #portes::before {
   background-image: url("../img/hiver/fond-nuit.webp?v=1") !important;
 }
 
+/* Jungle : décor provisoire tiré de la carte de la vidéo d'Evan. */
+html[data-decor-theme="jungle"][data-moment="jour"],
+html[data-decor-theme="jungle"][data-moment="jour"]
+  :is(
+    body,
+    body[data-art],
+    body[data-decor],
+    body[data-decor-profil],
+    body.auth-page,
+    body.lp,
+    #premier-lancement,
+    #premier-lancement[data-decor]
+  ) {
+  --decor: url("../img/jungle/fond-jour.webp?v=1") !important;
+  --garden-art: url("../img/jungle/fond-jour.webp?v=1") !important;
+  --hall-art: url("../img/jungle/fond-jour.webp?v=1") !important;
+  --pl-decor: url("../img/jungle/fond-jour.webp?v=1") !important;
+  --vitrine-mobile: url("../img/jungle/fond-jour.webp?v=1") !important;
+  --vitrine-large: url("../img/jungle/fond-jour.webp?v=1") !important;
+}
+html[data-decor-theme="jungle"][data-moment="nuit"],
+html[data-decor-theme="jungle"][data-moment="nuit"]
+  :is(
+    body,
+    body[data-art],
+    body[data-decor],
+    body[data-decor-profil],
+    body.auth-page,
+    body.lp,
+    #premier-lancement,
+    #premier-lancement[data-decor]
+  ) {
+  --decor: url("../img/jungle/fond-nuit.webp?v=1") !important;
+  --garden-art: url("../img/jungle/fond-nuit.webp?v=1") !important;
+  --hall-art: url("../img/jungle/fond-nuit.webp?v=1") !important;
+  --pl-decor: url("../img/jungle/fond-nuit.webp?v=1") !important;
+  --vitrine-mobile: url("../img/jungle/fond-nuit.webp?v=1") !important;
+  --vitrine-large: url("../img/jungle/fond-nuit.webp?v=1") !important;
+}
+html[data-decor-theme="jungle"][data-moment="jour"] #portes::before {
+  background-image: url("../img/jungle/fond-jour.webp?v=1") !important;
+}
+html[data-decor-theme="jungle"][data-moment="nuit"] #portes::before {
+  background-image: url("../img/jungle/fond-nuit.webp?v=1") !important;
+}
+
 /* ---------- 2. Le booster ---------- */
 .booster-pack {
   --w: 150px;
@@ -499,6 +545,14 @@ html[data-decor-theme="hiver"][data-moment="nuit"] #portes::before {
 .booster-slot .booster-theme {
   width: 100%;
 }
+/* Comptes d'essai : thème pas encore gagné, grisé, avec ▶. */
+.booster-slot.locked .booster-thumb {
+  filter: grayscale(0.6) brightness(0.45);
+}
+.booster-slot.locked .booster-theme {
+  pointer-events: none;
+  opacity: 0.85;
+}
 /* ▶ : revoir l'ouverture d'un thème gagné (thème avec vidéo). */
 .booster-replay {
   position: absolute;
@@ -579,12 +633,18 @@ html[data-decor-theme="hiver"][data-moment="nuit"] #portes::before {
   transform: translate(-50%, -50%);
 }
 .booster-film video {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
   background: #00030c;
   pointer-events: none;
+}
+.booster-film video.on {
+  opacity: 1;
 }
 /* Bords de la vidéo fondus dans le noir de l'écran. */
 @media (min-aspect-ratio: 9 / 16) {

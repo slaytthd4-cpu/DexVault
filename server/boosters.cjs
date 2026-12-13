@@ -5,7 +5,7 @@ const { collectionTransaction } = require("./collection.cjs");
 // pour toute l'appli ; ses images et son nom sont dans
 // dist/js/core/boosters.js (BOOSTER_THEMES, mêmes identifiants qu'ici).
 // Ajouter un thème ici le met dans les boosters encore fermés.
-const BOOSTER_THEMES = ["hiver"];
+const BOOSTER_THEMES = ["hiver", "jungle"];
 
 // Un booster tous les 5 niveaux (« niveau-5 », « niveau-10 »…), donné par
 // server/levels.cjs. Le booster de bienvenue d'avant les niveaux
