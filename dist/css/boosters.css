@@ -73,7 +73,7 @@ html[data-decor-theme="hiver"][data-moment="nuit"] #portes::before {
   background-image: url("../img/hiver/fond-nuit.webp?v=1") !important;
 }
 
-/* Jungle : décor provisoire tiré de la carte de la vidéo d'Evan. */
+/* Jungle : décor d'Evan (Gemini), la nuit assombrie par code. */
 html[data-decor-theme="jungle"][data-moment="jour"],
 html[data-decor-theme="jungle"][data-moment="jour"]
   :is(
@@ -86,12 +86,12 @@ html[data-decor-theme="jungle"][data-moment="jour"]
     #premier-lancement,
     #premier-lancement[data-decor]
   ) {
-  --decor: url("../img/jungle/fond-jour.webp?v=1") !important;
-  --garden-art: url("../img/jungle/fond-jour.webp?v=1") !important;
-  --hall-art: url("../img/jungle/fond-jour.webp?v=1") !important;
-  --pl-decor: url("../img/jungle/fond-jour.webp?v=1") !important;
-  --vitrine-mobile: url("../img/jungle/fond-jour.webp?v=1") !important;
-  --vitrine-large: url("../img/jungle/fond-jour.webp?v=1") !important;
+  --decor: url("../img/jungle/fond-jour-2.webp?v=1") !important;
+  --garden-art: url("../img/jungle/fond-jour-2.webp?v=1") !important;
+  --hall-art: url("../img/jungle/fond-jour-2.webp?v=1") !important;
+  --pl-decor: url("../img/jungle/fond-jour-2.webp?v=1") !important;
+  --vitrine-mobile: url("../img/jungle/fond-jour-2.webp?v=1") !important;
+  --vitrine-large: url("../img/jungle/fond-jour-2.webp?v=1") !important;
 }
 html[data-decor-theme="jungle"][data-moment="nuit"],
 html[data-decor-theme="jungle"][data-moment="nuit"]
@@ -105,18 +105,18 @@ html[data-decor-theme="jungle"][data-moment="nuit"]
     #premier-lancement,
     #premier-lancement[data-decor]
   ) {
-  --decor: url("../img/jungle/fond-nuit.webp?v=1") !important;
-  --garden-art: url("../img/jungle/fond-nuit.webp?v=1") !important;
-  --hall-art: url("../img/jungle/fond-nuit.webp?v=1") !important;
-  --pl-decor: url("../img/jungle/fond-nuit.webp?v=1") !important;
-  --vitrine-mobile: url("../img/jungle/fond-nuit.webp?v=1") !important;
-  --vitrine-large: url("../img/jungle/fond-nuit.webp?v=1") !important;
+  --decor: url("../img/jungle/fond-nuit-2.webp?v=1") !important;
+  --garden-art: url("../img/jungle/fond-nuit-2.webp?v=1") !important;
+  --hall-art: url("../img/jungle/fond-nuit-2.webp?v=1") !important;
+  --pl-decor: url("../img/jungle/fond-nuit-2.webp?v=1") !important;
+  --vitrine-mobile: url("../img/jungle/fond-nuit-2.webp?v=1") !important;
+  --vitrine-large: url("../img/jungle/fond-nuit-2.webp?v=1") !important;
 }
 html[data-decor-theme="jungle"][data-moment="jour"] #portes::before {
-  background-image: url("../img/jungle/fond-jour.webp?v=1") !important;
+  background-image: url("../img/jungle/fond-jour-2.webp?v=1") !important;
 }
 html[data-decor-theme="jungle"][data-moment="nuit"] #portes::before {
-  background-image: url("../img/jungle/fond-nuit.webp?v=1") !important;
+  background-image: url("../img/jungle/fond-nuit-2.webp?v=1") !important;
 }
 
 /* Océan : décor d'Evan (Gemini), la nuit assombrie par code. */
@@ -163,6 +163,282 @@ html[data-decor-theme="ocean"][data-moment="jour"] #portes::before {
 }
 html[data-decor-theme="ocean"][data-moment="nuit"] #portes::before {
   background-image: url("../img/ocean/fond-nuit.webp?v=1") !important;
+}
+
+/* Spectre : décor d'Evan (Gemini), la nuit assombrie par code. */
+html[data-decor-theme="spectre"][data-moment="jour"],
+html[data-decor-theme="spectre"][data-moment="jour"]
+  :is(
+    body,
+    body[data-art],
+    body[data-decor],
+    body[data-decor-profil],
+    body.auth-page,
+    body.lp,
+    #premier-lancement,
+    #premier-lancement[data-decor]
+  ) {
+  --decor: url("../img/spectre/fond-jour.webp?v=1") !important;
+  --garden-art: url("../img/spectre/fond-jour.webp?v=1") !important;
+  --hall-art: url("../img/spectre/fond-jour.webp?v=1") !important;
+  --pl-decor: url("../img/spectre/fond-jour.webp?v=1") !important;
+  --vitrine-mobile: url("../img/spectre/fond-jour.webp?v=1") !important;
+  --vitrine-large: url("../img/spectre/fond-jour.webp?v=1") !important;
+}
+html[data-decor-theme="spectre"][data-moment="nuit"],
+html[data-decor-theme="spectre"][data-moment="nuit"]
+  :is(
+    body,
+    body[data-art],
+    body[data-decor],
+    body[data-decor-profil],
+    body.auth-page,
+    body.lp,
+    #premier-lancement,
+    #premier-lancement[data-decor]
+  ) {
+  --decor: url("../img/spectre/fond-nuit.webp?v=1") !important;
+  --garden-art: url("../img/spectre/fond-nuit.webp?v=1") !important;
+  --hall-art: url("../img/spectre/fond-nuit.webp?v=1") !important;
+  --pl-decor: url("../img/spectre/fond-nuit.webp?v=1") !important;
+  --vitrine-mobile: url("../img/spectre/fond-nuit.webp?v=1") !important;
+  --vitrine-large: url("../img/spectre/fond-nuit.webp?v=1") !important;
+}
+html[data-decor-theme="spectre"][data-moment="jour"] #portes::before {
+  background-image: url("../img/spectre/fond-jour.webp?v=1") !important;
+}
+html[data-decor-theme="spectre"][data-moment="nuit"] #portes::before {
+  background-image: url("../img/spectre/fond-nuit.webp?v=1") !important;
+}
+
+/* Électrique : décor d'Evan (Gemini), la nuit assombrie par code. */
+html[data-decor-theme="electrique"][data-moment="jour"],
+html[data-decor-theme="electrique"][data-moment="jour"]
+  :is(
+    body,
+    body[data-art],
+    body[data-decor],
+    body[data-decor-profil],
+    body.auth-page,
+    body.lp,
+    #premier-lancement,
+    #premier-lancement[data-decor]
+  ) {
+  --decor: url("../img/electrique/fond-jour.webp?v=1") !important;
+  --garden-art: url("../img/electrique/fond-jour.webp?v=1") !important;
+  --hall-art: url("../img/electrique/fond-jour.webp?v=1") !important;
+  --pl-decor: url("../img/electrique/fond-jour.webp?v=1") !important;
+  --vitrine-mobile: url("../img/electrique/fond-jour.webp?v=1") !important;
+  --vitrine-large: url("../img/electrique/fond-jour.webp?v=1") !important;
+}
+html[data-decor-theme="electrique"][data-moment="nuit"],
+html[data-decor-theme="electrique"][data-moment="nuit"]
+  :is(
+    body,
+    body[data-art],
+    body[data-decor],
+    body[data-decor-profil],
+    body.auth-page,
+    body.lp,
+    #premier-lancement,
+    #premier-lancement[data-decor]
+  ) {
+  --decor: url("../img/electrique/fond-nuit.webp?v=1") !important;
+  --garden-art: url("../img/electrique/fond-nuit.webp?v=1") !important;
+  --hall-art: url("../img/electrique/fond-nuit.webp?v=1") !important;
+  --pl-decor: url("../img/electrique/fond-nuit.webp?v=1") !important;
+  --vitrine-mobile: url("../img/electrique/fond-nuit.webp?v=1") !important;
+  --vitrine-large: url("../img/electrique/fond-nuit.webp?v=1") !important;
+}
+html[data-decor-theme="electrique"][data-moment="jour"] #portes::before {
+  background-image: url("../img/electrique/fond-jour.webp?v=1") !important;
+}
+html[data-decor-theme="electrique"][data-moment="nuit"] #portes::before {
+  background-image: url("../img/electrique/fond-nuit.webp?v=1") !important;
+}
+
+/* Volcan : décor d'Evan (Gemini), la nuit assombrie par code. */
+html[data-decor-theme="volcan"][data-moment="jour"],
+html[data-decor-theme="volcan"][data-moment="jour"]
+  :is(
+    body,
+    body[data-art],
+    body[data-decor],
+    body[data-decor-profil],
+    body.auth-page,
+    body.lp,
+    #premier-lancement,
+    #premier-lancement[data-decor]
+  ) {
+  --decor: url("../img/volcan/fond-jour.webp?v=1") !important;
+  --garden-art: url("../img/volcan/fond-jour.webp?v=1") !important;
+  --hall-art: url("../img/volcan/fond-jour.webp?v=1") !important;
+  --pl-decor: url("../img/volcan/fond-jour.webp?v=1") !important;
+  --vitrine-mobile: url("../img/volcan/fond-jour.webp?v=1") !important;
+  --vitrine-large: url("../img/volcan/fond-jour.webp?v=1") !important;
+}
+html[data-decor-theme="volcan"][data-moment="nuit"],
+html[data-decor-theme="volcan"][data-moment="nuit"]
+  :is(
+    body,
+    body[data-art],
+    body[data-decor],
+    body[data-decor-profil],
+    body.auth-page,
+    body.lp,
+    #premier-lancement,
+    #premier-lancement[data-decor]
+  ) {
+  --decor: url("../img/volcan/fond-nuit.webp?v=1") !important;
+  --garden-art: url("../img/volcan/fond-nuit.webp?v=1") !important;
+  --hall-art: url("../img/volcan/fond-nuit.webp?v=1") !important;
+  --pl-decor: url("../img/volcan/fond-nuit.webp?v=1") !important;
+  --vitrine-mobile: url("../img/volcan/fond-nuit.webp?v=1") !important;
+  --vitrine-large: url("../img/volcan/fond-nuit.webp?v=1") !important;
+}
+html[data-decor-theme="volcan"][data-moment="jour"] #portes::before {
+  background-image: url("../img/volcan/fond-jour.webp?v=1") !important;
+}
+html[data-decor-theme="volcan"][data-moment="nuit"] #portes::before {
+  background-image: url("../img/volcan/fond-nuit.webp?v=1") !important;
+}
+
+/* Cerisiers : décor d'Evan (Gemini), la nuit assombrie par code. */
+html[data-decor-theme="cerisiers"][data-moment="jour"],
+html[data-decor-theme="cerisiers"][data-moment="jour"]
+  :is(
+    body,
+    body[data-art],
+    body[data-decor],
+    body[data-decor-profil],
+    body.auth-page,
+    body.lp,
+    #premier-lancement,
+    #premier-lancement[data-decor]
+  ) {
+  --decor: url("../img/cerisiers/fond-jour.webp?v=1") !important;
+  --garden-art: url("../img/cerisiers/fond-jour.webp?v=1") !important;
+  --hall-art: url("../img/cerisiers/fond-jour.webp?v=1") !important;
+  --pl-decor: url("../img/cerisiers/fond-jour.webp?v=1") !important;
+  --vitrine-mobile: url("../img/cerisiers/fond-jour.webp?v=1") !important;
+  --vitrine-large: url("../img/cerisiers/fond-jour.webp?v=1") !important;
+}
+html[data-decor-theme="cerisiers"][data-moment="nuit"],
+html[data-decor-theme="cerisiers"][data-moment="nuit"]
+  :is(
+    body,
+    body[data-art],
+    body[data-decor],
+    body[data-decor-profil],
+    body.auth-page,
+    body.lp,
+    #premier-lancement,
+    #premier-lancement[data-decor]
+  ) {
+  --decor: url("../img/cerisiers/fond-nuit.webp?v=1") !important;
+  --garden-art: url("../img/cerisiers/fond-nuit.webp?v=1") !important;
+  --hall-art: url("../img/cerisiers/fond-nuit.webp?v=1") !important;
+  --pl-decor: url("../img/cerisiers/fond-nuit.webp?v=1") !important;
+  --vitrine-mobile: url("../img/cerisiers/fond-nuit.webp?v=1") !important;
+  --vitrine-large: url("../img/cerisiers/fond-nuit.webp?v=1") !important;
+}
+html[data-decor-theme="cerisiers"][data-moment="jour"] #portes::before {
+  background-image: url("../img/cerisiers/fond-jour.webp?v=1") !important;
+}
+html[data-decor-theme="cerisiers"][data-moment="nuit"] #portes::before {
+  background-image: url("../img/cerisiers/fond-nuit.webp?v=1") !important;
+}
+
+/* Dragon : décor d'Evan (Gemini), la nuit assombrie par code. */
+html[data-decor-theme="dragon"][data-moment="jour"],
+html[data-decor-theme="dragon"][data-moment="jour"]
+  :is(
+    body,
+    body[data-art],
+    body[data-decor],
+    body[data-decor-profil],
+    body.auth-page,
+    body.lp,
+    #premier-lancement,
+    #premier-lancement[data-decor]
+  ) {
+  --decor: url("../img/dragon/fond-jour.webp?v=1") !important;
+  --garden-art: url("../img/dragon/fond-jour.webp?v=1") !important;
+  --hall-art: url("../img/dragon/fond-jour.webp?v=1") !important;
+  --pl-decor: url("../img/dragon/fond-jour.webp?v=1") !important;
+  --vitrine-mobile: url("../img/dragon/fond-jour.webp?v=1") !important;
+  --vitrine-large: url("../img/dragon/fond-jour.webp?v=1") !important;
+}
+html[data-decor-theme="dragon"][data-moment="nuit"],
+html[data-decor-theme="dragon"][data-moment="nuit"]
+  :is(
+    body,
+    body[data-art],
+    body[data-decor],
+    body[data-decor-profil],
+    body.auth-page,
+    body.lp,
+    #premier-lancement,
+    #premier-lancement[data-decor]
+  ) {
+  --decor: url("../img/dragon/fond-nuit.webp?v=1") !important;
+  --garden-art: url("../img/dragon/fond-nuit.webp?v=1") !important;
+  --hall-art: url("../img/dragon/fond-nuit.webp?v=1") !important;
+  --pl-decor: url("../img/dragon/fond-nuit.webp?v=1") !important;
+  --vitrine-mobile: url("../img/dragon/fond-nuit.webp?v=1") !important;
+  --vitrine-large: url("../img/dragon/fond-nuit.webp?v=1") !important;
+}
+html[data-decor-theme="dragon"][data-moment="jour"] #portes::before {
+  background-image: url("../img/dragon/fond-jour.webp?v=1") !important;
+}
+html[data-decor-theme="dragon"][data-moment="nuit"] #portes::before {
+  background-image: url("../img/dragon/fond-nuit.webp?v=1") !important;
+}
+
+/* Espace : décor d'Evan (Gemini), la nuit assombrie par code. */
+html[data-decor-theme="espace"][data-moment="jour"],
+html[data-decor-theme="espace"][data-moment="jour"]
+  :is(
+    body,
+    body[data-art],
+    body[data-decor],
+    body[data-decor-profil],
+    body.auth-page,
+    body.lp,
+    #premier-lancement,
+    #premier-lancement[data-decor]
+  ) {
+  --decor: url("../img/espace/fond-jour.webp?v=1") !important;
+  --garden-art: url("../img/espace/fond-jour.webp?v=1") !important;
+  --hall-art: url("../img/espace/fond-jour.webp?v=1") !important;
+  --pl-decor: url("../img/espace/fond-jour.webp?v=1") !important;
+  --vitrine-mobile: url("../img/espace/fond-jour.webp?v=1") !important;
+  --vitrine-large: url("../img/espace/fond-jour.webp?v=1") !important;
+}
+html[data-decor-theme="espace"][data-moment="nuit"],
+html[data-decor-theme="espace"][data-moment="nuit"]
+  :is(
+    body,
+    body[data-art],
+    body[data-decor],
+    body[data-decor-profil],
+    body.auth-page,
+    body.lp,
+    #premier-lancement,
+    #premier-lancement[data-decor]
+  ) {
+  --decor: url("../img/espace/fond-nuit.webp?v=1") !important;
+  --garden-art: url("../img/espace/fond-nuit.webp?v=1") !important;
+  --hall-art: url("../img/espace/fond-nuit.webp?v=1") !important;
+  --pl-decor: url("../img/espace/fond-nuit.webp?v=1") !important;
+  --vitrine-mobile: url("../img/espace/fond-nuit.webp?v=1") !important;
+  --vitrine-large: url("../img/espace/fond-nuit.webp?v=1") !important;
+}
+html[data-decor-theme="espace"][data-moment="jour"] #portes::before {
+  background-image: url("../img/espace/fond-jour.webp?v=1") !important;
+}
+html[data-decor-theme="espace"][data-moment="nuit"] #portes::before {
+  background-image: url("../img/espace/fond-nuit.webp?v=1") !important;
 }
 
 /* ---------- 2. Le booster ---------- */

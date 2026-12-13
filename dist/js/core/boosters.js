@@ -27,15 +27,44 @@ const BOOSTER_THEMES = {
   },
   jungle: {
     name: "Jungle",
-    // Provisoire : tiré de la carte de la vidéo, en attendant le décor d'Evan.
-    jour: "img/jungle/fond-jour.webp?v=1",
-    nuit: "img/jungle/fond-nuit.webp?v=1",
+    jour: "img/jungle/fond-jour-2.webp?v=1",
+    nuit: "img/jungle/fond-nuit-2.webp?v=1",
     video: { src: "video/booster-jungle.mp4?v=1" },
   },
   ocean: {
     name: "Océan",
     jour: "img/ocean/fond-jour.webp?v=1",
     nuit: "img/ocean/fond-nuit.webp?v=1",
+  },
+  spectre: {
+    name: "Spectre",
+    jour: "img/spectre/fond-jour.webp?v=1",
+    nuit: "img/spectre/fond-nuit.webp?v=1",
+  },
+  electrique: {
+    name: "Électrique",
+    jour: "img/electrique/fond-jour.webp?v=1",
+    nuit: "img/electrique/fond-nuit.webp?v=1",
+  },
+  volcan: {
+    name: "Volcan",
+    jour: "img/volcan/fond-jour.webp?v=1",
+    nuit: "img/volcan/fond-nuit.webp?v=1",
+  },
+  cerisiers: {
+    name: "Cerisiers",
+    jour: "img/cerisiers/fond-jour.webp?v=1",
+    nuit: "img/cerisiers/fond-nuit.webp?v=1",
+  },
+  dragon: {
+    name: "Dragon",
+    jour: "img/dragon/fond-jour.webp?v=1",
+    nuit: "img/dragon/fond-nuit.webp?v=1",
+  },
+  espace: {
+    name: "Espace",
+    jour: "img/espace/fond-jour.webp?v=1",
+    nuit: "img/espace/fond-nuit.webp?v=1",
   },
 };
 // Toutes les vidéos d'ouverture commencent pareil (booster qui arrive, mis en

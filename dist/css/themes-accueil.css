@@ -90,3 +90,326 @@ html[data-decor-theme="ocean"] body[data-art="accueil"] #bottomnav::before {
   background-position: center top 0;
   background-size: 72px auto;
 }
+
+/* ---------- Les autres thèmes : cinq places communes ----------
+   Chaque thème donne ses cinq Pokémon (--tp-…) d'après la capture d'Evan :
+   t = caché derrière la recherche (on voit sa tête), l1 / r1 = bords de
+   « Ma collection », l2 = bord gauche de « Ajoutées récemment », r2 = bord
+   droit de « Mes doubles ». Images tournées vers le milieu de l'écran. */
+
+html:is(
+    [data-decor-theme="jungle"],
+    [data-decor-theme="spectre"],
+    [data-decor-theme="electrique"],
+    [data-decor-theme="volcan"],
+    [data-decor-theme="cerisiers"],
+    [data-decor-theme="dragon"],
+    [data-decor-theme="espace"]
+  )
+  body[data-art="accueil"]
+  :is(#globalsearch, .hero-recent, .home-duo) {
+  position: relative;
+}
+
+html:is(
+    [data-decor-theme="jungle"],
+    [data-decor-theme="spectre"],
+    [data-decor-theme="electrique"],
+    [data-decor-theme="volcan"],
+    [data-decor-theme="cerisiers"],
+    [data-decor-theme="dragon"],
+    [data-decor-theme="espace"]
+  )
+  body[data-art="accueil"]
+  #globalsearch::before,
+html:is(
+    [data-decor-theme="jungle"],
+    [data-decor-theme="spectre"],
+    [data-decor-theme="electrique"],
+    [data-decor-theme="volcan"],
+    [data-decor-theme="cerisiers"],
+    [data-decor-theme="dragon"],
+    [data-decor-theme="espace"]
+  )
+  body[data-art="accueil"]
+  #globalsearch::after,
+html:is(
+    [data-decor-theme="jungle"],
+    [data-decor-theme="spectre"],
+    [data-decor-theme="electrique"],
+    [data-decor-theme="volcan"],
+    [data-decor-theme="cerisiers"],
+    [data-decor-theme="dragon"],
+    [data-decor-theme="espace"]
+  )
+  body[data-art="accueil"]
+  .hero-recent::after,
+html:is(
+    [data-decor-theme="jungle"],
+    [data-decor-theme="spectre"],
+    [data-decor-theme="electrique"],
+    [data-decor-theme="volcan"],
+    [data-decor-theme="cerisiers"],
+    [data-decor-theme="dragon"],
+    [data-decor-theme="espace"]
+  )
+  body[data-art="accueil"]
+  .hero-recent::before,
+html:is(
+    [data-decor-theme="jungle"],
+    [data-decor-theme="spectre"],
+    [data-decor-theme="electrique"],
+    [data-decor-theme="volcan"],
+    [data-decor-theme="cerisiers"],
+    [data-decor-theme="dragon"],
+    [data-decor-theme="espace"]
+  )
+  body[data-art="accueil"]
+  .home-duo::after {
+  content: "";
+  position: absolute;
+  top: auto;
+  pointer-events: none;
+  background-repeat: no-repeat;
+  filter: drop-shadow(0 3px 5px rgb(0 0 0 / 35%));
+}
+
+html:is(
+    [data-decor-theme="jungle"],
+    [data-decor-theme="spectre"],
+    [data-decor-theme="electrique"],
+    [data-decor-theme="volcan"],
+    [data-decor-theme="cerisiers"],
+    [data-decor-theme="dragon"],
+    [data-decor-theme="espace"]
+  )[data-moment="nuit"]
+  body[data-art="accueil"]
+  #globalsearch::before,
+html:is(
+    [data-decor-theme="jungle"],
+    [data-decor-theme="spectre"],
+    [data-decor-theme="electrique"],
+    [data-decor-theme="volcan"],
+    [data-decor-theme="cerisiers"],
+    [data-decor-theme="dragon"],
+    [data-decor-theme="espace"]
+  )[data-moment="nuit"]
+  body[data-art="accueil"]
+  #globalsearch::after,
+html:is(
+    [data-decor-theme="jungle"],
+    [data-decor-theme="spectre"],
+    [data-decor-theme="electrique"],
+    [data-decor-theme="volcan"],
+    [data-decor-theme="cerisiers"],
+    [data-decor-theme="dragon"],
+    [data-decor-theme="espace"]
+  )[data-moment="nuit"]
+  body[data-art="accueil"]
+  .hero-recent::after,
+html:is(
+    [data-decor-theme="jungle"],
+    [data-decor-theme="spectre"],
+    [data-decor-theme="electrique"],
+    [data-decor-theme="volcan"],
+    [data-decor-theme="cerisiers"],
+    [data-decor-theme="dragon"],
+    [data-decor-theme="espace"]
+  )[data-moment="nuit"]
+  body[data-art="accueil"]
+  .hero-recent::before,
+html:is(
+    [data-decor-theme="jungle"],
+    [data-decor-theme="spectre"],
+    [data-decor-theme="electrique"],
+    [data-decor-theme="volcan"],
+    [data-decor-theme="cerisiers"],
+    [data-decor-theme="dragon"],
+    [data-decor-theme="espace"]
+  )[data-moment="nuit"]
+  body[data-art="accueil"]
+  .home-duo::after {
+  filter: brightness(0.84) drop-shadow(0 3px 6px rgb(0 0 0 / 45%));
+}
+
+html:is(
+    [data-decor-theme="jungle"],
+    [data-decor-theme="spectre"],
+    [data-decor-theme="electrique"],
+    [data-decor-theme="volcan"],
+    [data-decor-theme="cerisiers"],
+    [data-decor-theme="dragon"],
+    [data-decor-theme="espace"]
+  )
+  body[data-art="accueil"]
+  #globalsearch::before {
+  /* devant le bas de la barre du haut, coupé par le haut de la recherche */
+  bottom: 100%;
+  left: var(--tp-t-x, 50%);
+  width: 78px;
+  height: 42px;
+  z-index: 31;
+  transform: translateX(-50%);
+  background-image: var(--tp-t);
+  background-position: center top;
+  background-size: 74px auto;
+  /* base.css place aussi le ::before de la recherche */
+  right: auto;
+}
+
+html:is(
+    [data-decor-theme="jungle"],
+    [data-decor-theme="spectre"],
+    [data-decor-theme="electrique"],
+    [data-decor-theme="volcan"],
+    [data-decor-theme="cerisiers"],
+    [data-decor-theme="dragon"],
+    [data-decor-theme="espace"]
+  )
+  body[data-art="accueil"]
+  #globalsearch::after {
+  /* bord gauche de « Ma collection » (20 px sous la recherche) */
+  top: calc(100% + 60px);
+  left: -17px;
+  width: 47px;
+  height: 112px;
+  z-index: 3;
+  background-image: var(--tp-l1);
+  background-position: right 0 top 0;
+  background-size: 92px auto;
+}
+
+html:is(
+    [data-decor-theme="jungle"],
+    [data-decor-theme="spectre"],
+    [data-decor-theme="electrique"],
+    [data-decor-theme="volcan"],
+    [data-decor-theme="cerisiers"],
+    [data-decor-theme="dragon"],
+    [data-decor-theme="espace"]
+  )
+  body[data-art="accueil"]
+  .hero-recent::after {
+  /* bord droit, entre « Ma collection » et « Ajoutées récemment » */
+  top: -72px;
+  right: -17px;
+  width: 60px;
+  height: 112px;
+  z-index: 3;
+  background-image: var(--tp-r1);
+  background-position: left 0 top 0;
+  background-size: 98px auto;
+}
+
+html:is(
+    [data-decor-theme="jungle"],
+    [data-decor-theme="spectre"],
+    [data-decor-theme="electrique"],
+    [data-decor-theme="volcan"],
+    [data-decor-theme="cerisiers"],
+    [data-decor-theme="dragon"],
+    [data-decor-theme="espace"]
+  )
+  body[data-art="accueil"]
+  .hero-recent::before {
+  /* bord gauche, bas de « Ajoutées récemment » */
+  top: calc(100% - 100px);
+  left: -17px;
+  width: 49px;
+  height: 104px;
+  z-index: 3;
+  background-image: var(--tp-l2);
+  background-position: right 0 top 0;
+  background-size: 90px auto;
+}
+
+html:is(
+    [data-decor-theme="jungle"],
+    [data-decor-theme="spectre"],
+    [data-decor-theme="electrique"],
+    [data-decor-theme="volcan"],
+    [data-decor-theme="cerisiers"],
+    [data-decor-theme="dragon"],
+    [data-decor-theme="espace"]
+  )
+  body[data-art="accueil"]
+  .home-duo::after {
+  /* bord droit de « Mes doubles » */
+  top: 28px;
+  right: -17px;
+  width: 58px;
+  height: 104px;
+  z-index: 3;
+  background-image: var(--tp-r2);
+  background-position: left 0 top 0;
+  background-size: 92px auto;
+}
+
+/* Jungle */
+html[data-decor-theme="jungle"] {
+  --tp-t: url("../img/jungle/torterra.webp");
+  --tp-l1: url("../img/jungle/jungko.webp");
+  --tp-r1: url("../img/jungle/florizarre.webp");
+  --tp-l2: url("../img/jungle/majaspic.webp");
+  --tp-r2: url("../img/jungle/tengalice.webp");
+  --tp-t-x: 62%;
+}
+
+/* Spectre */
+html[data-decor-theme="spectre"] {
+  --tp-t: url("../img/spectre/ectoplasma.webp");
+  --tp-l1: url("../img/spectre/zoroark.webp");
+  --tp-r1: url("../img/spectre/noctunoir.webp");
+  --tp-l2: url("../img/spectre/noctali.webp");
+  --tp-r2: url("../img/spectre/darkrai.webp");
+  --tp-t-x: 62%;
+}
+
+/* Électrique */
+html[data-decor-theme="electrique"] {
+  --tp-t: url("../img/electrique/elekable.webp");
+  --tp-l1: url("../img/electrique/luxray.webp");
+  --tp-r1: url("../img/electrique/electhor.webp");
+  --tp-l2: url("../img/electrique/voltali.webp");
+  --tp-r2: url("../img/electrique/raikou.webp");
+  --tp-t-x: 54%;
+}
+
+/* Volcan */
+html[data-decor-theme="volcan"] {
+  --tp-t: url("../img/volcan/darumacho.webp");
+  --tp-l1: url("../img/volcan/demolosse.webp");
+  --tp-r1: url("../img/volcan/dracaufeu.webp");
+  --tp-l2: url("../img/volcan/lugulabre.webp");
+  --tp-r2: url("../img/volcan/brasegali.webp");
+  --tp-t-x: 58%;
+}
+
+/* Cerisiers */
+html[data-decor-theme="cerisiers"] {
+  --tp-t: url("../img/cerisiers/rondoudou.webp");
+  --tp-l1: url("../img/cerisiers/pikachu.webp");
+  --tp-r1: url("../img/cerisiers/evoli.webp");
+  --tp-l2: url("../img/cerisiers/mew.webp");
+  --tp-r2: url("../img/cerisiers/togepi.webp");
+}
+
+/* Dragon */
+html[data-decor-theme="dragon"] {
+  --tp-t: url("../img/dragon/rayquaza.webp");
+  --tp-l1: url("../img/dragon/carchacrok.webp");
+  --tp-r1: url("../img/dragon/drattak.webp");
+  --tp-l2: url("../img/dragon/tranchodon.webp");
+  --tp-r2: url("../img/dragon/trioxhydre.webp");
+  --tp-t-x: 60%;
+}
+
+/* Espace */
+html[data-decor-theme="espace"] {
+  --tp-t: url("../img/espace/alakazam.webp");
+  --tp-l1: url("../img/espace/metalosse.webp");
+  --tp-r1: url("../img/espace/mewtwo.webp");
+  --tp-l2: url("../img/espace/deoxys.webp");
+  --tp-r2: url("../img/espace/gallame.webp");
+  --tp-t-x: 16%;
+}
