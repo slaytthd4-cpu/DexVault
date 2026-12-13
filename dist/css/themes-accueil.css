@@ -81,59 +81,195 @@ html[data-decor-theme]:not([data-decor-theme="hiver"])[data-moment="nuit"]
   filter: brightness(0.84) drop-shadow(0 2px 5px rgb(0 0 0 / 40%));
 }
 
-/* jungle : torterra */
+/* Jungle : pas de filtre sur les détourages, même la nuit. */
+html[data-decor-theme="jungle"][data-moment]
+  body[data-art="accueil"]
+  :is(#globalsearch, #home-hero, .hero-recent)::before {
+  filter: none;
+}
+
+/* Torterra s'arrête sur le bord du champ de recherche. */
+html[data-decor-theme="jungle"] body[data-art="accueil"] #globalsearch::before,
+html[data-decor-theme="jungle"] body[data-art="accueil"] #globalsearch::after {
+  position: absolute;
+  pointer-events: none;
+  top: auto;
+  bottom: 100%;
+  left: auto;
+  right: 72px;
+  width: clamp(0px, 100% - 212px, 98px);
+  aspect-ratio: 98 / 74;
+  background: url("../img/jungle/pk-torterra.webp?v=11") center top / 100% auto
+    no-repeat;
+}
 html[data-decor-theme="jungle"] body[data-art="accueil"] #globalsearch::before {
   content: "";
-  top: -75px;
-  height: 75.33px;
-  background-image: url("../img/jungle/pk-torterra.webp");
-  background-position: right 89px top 0px;
-  background-size: 98.33px 75.33px;
+  z-index: 1;
 }
 
-/* jungle : jungko */
-html[data-decor-theme="jungle"] body[data-art="accueil"] #home-hero::before {
+@media (max-width: 650px) {
+  /* Laisser sa place à l'en-tête collant, y compris sous l'encoche. */
+  html[data-decor-theme="jungle"] body.new-nav[data-art="accueil"] .app {
+    padding-top: calc(22px + env(safe-area-inset-top, 0px));
+  }
+  /* Torterra passe derrière l'en-tête (z-index 30). Seule la partie
+     entre « Accueil » et la cloche reste nette devant le verre. */
+  html[data-decor-theme="jungle"]
+    body.new-nav[data-art="accueil"]
+    #globalsearch::after {
+    content: "";
+    z-index: 31;
+    mask-image: linear-gradient(to left, transparent 30px, #000 36px);
+  }
+}
+
+/* La première ligne de la grille suit la hauteur de « Ma collection »,
+   avec ou sans graphique. Jungko reste dans les 17 px de marge et les
+   26 px avant le prix. */
+html[data-decor-theme="jungle"]
+  body[data-art="accueil"]
+  #home-hero:has(.hero-summary)::before {
   content: "";
-  top: 65.33px;
-  height: 98.33px;
-  background-image: url("../img/jungle/pk-jungko.webp");
-  background-position: left 0px top 0px;
-  background-size: 40.67px 98.33px;
+  grid-row: 1 / 2;
+  bottom: 24px;
+  right: auto;
+  width: 40px;
+  height: 98px;
+  z-index: 1;
+  background: url("../img/jungle/pk-jungko.webp") left top / contain no-repeat;
+  /* Écarter le liseré bleu de l'ancien fond autour de la tête et du bras.
+     Le tracé suit le détourage à sa largeur d'affichage de 40 px. */
+  clip-path: path(
+    "M0 32 L5 32 Q10 23 5 8 L4.5 0 Q11 0 18 7 L26 7 L30 1 Q37 10 36 25 Q36 31 33 34 Q26 33 18 35 Q12 46 15 46 Q13 55 12.5 61 L27 54 Q29 45 34 49 Q40 51 38 55 L39 61 Q33 57 27 62 Q25 77 18 84 L19 66 L14 70 Q18 88 0 97 Z"
+  );
+  --raccord: linear-gradient(#000 93%, transparent);
 }
 
-/* jungle : florizarre, majaspic */
+/* La découpe du bras s'arrête à la hanche. Seule la patte de la
+   silhouette entière dépasse en dessous, dans le coin de la tuile. */
+html[data-decor-theme="jungle"]
+  body[data-art="accueil"]
+  #home-hero:has(.hero-summary)::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  grid-row: 1 / 2;
+  bottom: 5px;
+  left: -17px;
+  width: 26px;
+  height: 28px;
+  background: url("../img/jungle/pk-jungko-patte.webp?v=11") -32px bottom / 67px
+    auto no-repeat;
+  --raccord: linear-gradient(transparent, #000 6px);
+}
+
+/* Les deux décors restent sous le titre et les cartes de la rangée. */
+html[data-decor-theme="jungle"] body[data-art="accueil"] .hero-recent {
+  isolation: isolate;
+  z-index: 1;
+}
+
+/* Florizarre à droite. */
 html[data-decor-theme="jungle"] body[data-art="accueil"] .hero-recent::before {
   content: "";
-  top: 42.33px;
-  height: 149.67px;
-  background-image:
-    url("../img/jungle/pk-florizarre.webp"),
-    url("../img/jungle/pk-majaspic.webp");
-  background-position:
-    right 0px top 0px,
-    left 0px top 89.67px;
-  background-size:
-    64.33px 93px,
-    69.33px 60px;
+  top: 41px;
+  left: auto;
+  right: -18px;
+  width: 65px;
+  height: 94px;
+  background: url("../img/jungle/pk-florizarre.webp") right top / contain
+    no-repeat;
 }
 
-/* jungle : majaspic-bas */
-html[data-decor-theme="jungle"] body[data-art="accueil"] .home-duo::before {
+/* Un seul repère pour les deux morceaux de Majaspic. La pointe du museau
+   dépasse de 16 px sur la tuile suivante, juste avant le logo. */
+html[data-decor-theme="jungle"] body[data-art="accueil"] .hero-recent::after {
   content: "";
-  top: 0px;
-  height: 19.33px;
-  background-image: url("../img/jungle/pk-majaspic-bas.webp");
-  background-position: left 0px top 0px;
-  background-size: 69.33px 19.33px;
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  left: -18px;
+  bottom: -29px;
+  width: 69px;
+  height: 79px;
+  background:
+    url("../img/jungle/pk-majaspic.webp") left top / 100% 60px no-repeat,
+    url("../img/jungle/pk-majaspic-bas.webp") left bottom / 100% 19px no-repeat;
+  --raccord: linear-gradient(transparent, #000 8px);
 }
 
-/* jungle : tengalice */
-html[data-decor-theme="jungle"] body[data-art="accueil"] #bottomnav::before {
-  content: "";
-  height: 42.33px;
-  background-image: url("../img/jungle/pk-tengalice.webp");
-  background-position: right 19.67px bottom 0.5px;
-  background-size: 50.33px 42.33px;
+/* Sur ordinateur, les marges rendent visibles les côtés des images
+   normalement hors écran. Adoucir ces bords en plus des raccords. */
+html[data-decor-theme="jungle"] body[data-art="accueil"] #home-hero::before,
+html[data-decor-theme="jungle"] body[data-art="accueil"] #home-hero::after,
+html[data-decor-theme="jungle"] body[data-art="accueil"] .hero-recent::after {
+  mask-image:
+    var(--raccord),
+    linear-gradient(to right, transparent, #000 var(--fondu-bord, 0px));
+  mask-composite: intersect;
+}
+
+@media (min-width: 651px) {
+  html[data-decor-theme="jungle"] body[data-art="accueil"] #home-hero {
+    --fondu-bord: 11px;
+  }
+  html[data-decor-theme="jungle"]
+    body[data-art="accueil"]
+    .hero-recent::before {
+    mask-image: linear-gradient(to left, transparent, #000 var(--fondu-bord));
+  }
+  /* Réserver toute la colonne du bouton de compte, même avec un long pseudo. */
+  html[data-decor-theme="jungle"]
+    body[data-art="accueil"]
+    #globalsearch::before {
+    right: min(185px, 25%);
+    width: clamp(0px, 50% - 143px, 98px);
+  }
+}
+
+@media (max-width: 650px) {
+  /* Tengalice suit la barre mais défile sous le contenu de l'accueil.
+     Les feuilles passent sous le bord arrondi de la barre. */
+  html[data-decor-theme="jungle"] body[data-art="accueil"] #main::after {
+    content: "";
+    position: fixed;
+    pointer-events: none;
+    z-index: -1;
+    right: -4px;
+    bottom: calc(var(--dock-top) - 20px);
+    width: 98px;
+    height: 62px;
+    background: url("../img/jungle/pk-tengalice.webp?v=11") center top / 100%
+      auto no-repeat;
+    -webkit-mask-image: linear-gradient(#000 42px, transparent);
+    mask-image: linear-gradient(#000 42px, transparent);
+  }
+
+  /* Seul le verre passe derrière Tengalice. L'icône et le libellé du
+     bouton restent devant, même quand « Mes doubles » est absent. */
+  html[data-decor-theme="jungle"]
+    body[data-art="accueil"]
+    #home-hero
+    .duo-tile:last-child {
+    position: relative;
+    background: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  html[data-decor-theme="jungle"]
+    body[data-art="accueil"]
+    #home-hero
+    .duo-tile:last-child::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    pointer-events: none;
+    border-radius: inherit;
+    background: var(--ds-glass-sheen), var(--ds-glass-tint);
+    -webkit-backdrop-filter: var(--ds-glass-blur);
+    backdrop-filter: var(--ds-glass-blur);
+  }
 }
 
 /* spectre : ectoplasma */
