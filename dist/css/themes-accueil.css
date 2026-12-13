@@ -272,55 +272,190 @@ html[data-decor-theme="jungle"] body[data-art="accueil"] .hero-recent::after {
   }
 }
 
-/* spectre : ectoplasma */
+/* Spectre : détourages sans ombre, y compris la nuit. */
+html[data-decor-theme="spectre"][data-moment]
+  body[data-art="accueil"]
+  :is(#globalsearch, #home-hero, .hero-recent)::before {
+  filter: none;
+}
+
+/* Ectoplasma pend sous l'en-tête. Les pointes restent au-dessus du
+   texte de la recherche et à gauche de son bouton. */
 html[data-decor-theme="spectre"]
   body[data-art="accueil"]
   #globalsearch::before {
   content: "";
-  top: -21.67px;
-  height: 47.67px;
-  background-image: url("../img/spectre/pk-ectoplasma.webp");
-  background-position: right 91px top 0px;
-  background-size: 73.33px 47.67px;
+  left: auto;
+  right: 74px;
+  top: -37px;
+  width: 73px;
+  height: 48px;
+  z-index: 1;
+  background: url("../img/spectre/pk-ectoplasma.webp") center top / contain
+    no-repeat;
+  /* Écarter les pixels clairs de l'ancien fond près de la bouche. */
+  clip-path: polygon(
+    0 46%,
+    17.5% 22%,
+    19.3% 12%,
+    17% 0,
+    85.5% 0,
+    82.8% 12%,
+    84% 25%,
+    100% 51%,
+    100% 100%,
+    0 100%
+  );
+  mask-image: linear-gradient(transparent, #000 4px);
 }
 
-/* spectre : zoroark */
-html[data-decor-theme="spectre"] body[data-art="accueil"] #home-hero::before {
+@media (max-width: 650px) {
+  html[data-decor-theme="spectre"] body.new-nav[data-art="accueil"] .app {
+    padding-top: calc(22px + env(safe-area-inset-top, 0px));
+  }
+  html[data-decor-theme="spectre"]
+    body.new-nav[data-art="accueil"]
+    #globalsearch {
+    margin-top: 34px;
+  }
+}
+
+/* Zoroark reste dans les 43 px avant le titre et le prix. Le tracé
+   retire le filet bleu du détourage à la largeur d'affichage de 38 px. */
+html[data-decor-theme="spectre"]
+  body[data-art="accueil"]
+  #home-hero:has(.hero-summary)::before {
   content: "";
-  top: 21.67px;
+  right: auto;
+  top: 22px;
+  width: 38px;
   height: 95px;
-  background-image: url("../img/spectre/pk-zoroark.webp");
-  background-position: left 0px top 0px;
-  background-size: 37.67px 95px;
+  z-index: 1;
+  background: url("../img/spectre/pk-zoroark.webp") left top / contain no-repeat;
+  clip-path: path(
+    "M0 8 L5 8 L5.5 0 Q11 7 20 10 L23 5 Q26 14 31 20 L35.5 17 Q34 23 36.6 33 Q37 38 35 44 L36.5 53 Q35 56 24 53 Q23 58 17 61 L17 83 L0 83 Z"
+  );
+  --raccord: linear-gradient(#000 56px, transparent 76px);
 }
 
-/* spectre : noctunoir */
+/* Le titre et la rangée de cartes défilent devant les deux silhouettes. */
+html[data-decor-theme="spectre"] body[data-art="accueil"] .hero-recent {
+  isolation: isolate;
+  z-index: 1;
+}
+
+/* Noctunoir pose la main sur le bord supérieur. Le bas de son corps
+   disparaît derrière le coin arrondi. */
 html[data-decor-theme="spectre"] body[data-art="accueil"] .hero-recent::before {
   content: "";
-  top: -30.67px;
-  height: 70.67px;
-  background-image: url("../img/spectre/pk-noctunoir.webp");
-  background-position: right 0px top 0px;
-  background-size: 83.33px 70.67px;
+  top: -31px;
+  left: auto;
+  right: -18px;
+  width: 83px;
+  height: 71px;
+  background: url("../img/spectre/pk-noctunoir.webp") right top / contain
+    no-repeat;
+  /* Retirer le liseré violet entre l'épaule et l'antenne. */
+  clip-path: path(
+    "M0 0 H45 V15 Q49 12 52 12.5 L57 15.5 Q58 9 61.5 6.7 C55 3.2 61 1 66 1 C72 1 76 4 70.5 6.5 Q73 8.5 74 14 L76 0 H83 V71 H0 Z"
+  );
+  --raccord: linear-gradient(#000 41px, transparent 48px);
+  --vers-bord: to left;
 }
 
-/* spectre : noctali */
-html[data-decor-theme="spectre"] body[data-art="accueil"] .home-duo::before {
+/* Noctali suit le bas de la tuile, même sans « Mes doubles ». */
+html[data-decor-theme="spectre"] body[data-art="accueil"] .hero-recent::after {
   content: "";
-  top: -59px;
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  left: -18px;
+  bottom: -31px;
+  width: 65px;
   height: 76px;
-  background-image: url("../img/spectre/pk-noctali.webp");
-  background-position: left 0px top 0px;
-  background-size: 65px 76px;
+  background: url("../img/spectre/pk-noctali.webp") left top / contain no-repeat;
+  --raccord: linear-gradient(#000 59px, transparent 70px);
 }
 
-/* spectre : darkrai */
-html[data-decor-theme="spectre"] body[data-art="accueil"] #bottomnav::before {
-  content: "";
-  height: 49px;
-  background-image: url("../img/spectre/pk-darkrai.webp");
-  background-position: right 0px bottom 0.5px;
-  background-size: 53.33px 49px;
+/* Adoucir aussi les côtés quand les marges de l'ordinateur les révèlent. */
+html[data-decor-theme="spectre"] body[data-art="accueil"] #home-hero::before,
+html[data-decor-theme="spectre"] body[data-art="accueil"] .hero-recent::before,
+html[data-decor-theme="spectre"] body[data-art="accueil"] .hero-recent::after {
+  mask-image:
+    var(--raccord),
+    linear-gradient(
+      var(--vers-bord, to right),
+      transparent,
+      #000 var(--fondu-bord, 0px)
+    );
+  mask-composite: intersect;
+}
+
+@media (min-width: 651px) {
+  html[data-decor-theme="spectre"] body[data-art="accueil"] #home-hero {
+    --fondu-bord: 11px;
+  }
+  /* Laisser libre la colonne du compte même si le pseudo est long. */
+  html[data-decor-theme="spectre"]
+    body[data-art="accueil"]
+    #globalsearch::before {
+    right: min(185px, 25%);
+    width: clamp(0px, 50% - 143px, 73px);
+    height: auto;
+    aspect-ratio: 73 / 48;
+    top: auto;
+    bottom: calc(100% - 10px);
+  }
+}
+
+@media (max-width: 650px) {
+  /* Darkrai suit le haut de la barre, même quand elle remonte. Le col
+     descend derrière son arrondi, sans couper l'œil. */
+  html[data-decor-theme="spectre"] body[data-art="accueil"] #main::after {
+    content: "";
+    position: fixed;
+    pointer-events: none;
+    z-index: -1;
+    right: 0;
+    bottom: calc(var(--dock-top) - 14px);
+    width: 62px;
+    height: 68px;
+    background: url("../img/spectre/pk-darkrai.webp?v=12") -29px top / 94px auto
+      no-repeat;
+    transform: scaleX(-1);
+    mask-image:
+      linear-gradient(#000 54px, transparent),
+      linear-gradient(to right, #000 37px, transparent 51px);
+    mask-composite: intersect;
+  }
+
+  /* Sous Darkrai, reculer seulement le verre du dernier bouton des deux
+     rangées (dont « Illustrateurs »). Icônes et textes restent devant. */
+  html[data-decor-theme="spectre"]
+    body[data-art="accueil"]
+    #main
+    .home-image-tiles
+    > button:last-child {
+    position: relative;
+    background: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  html[data-decor-theme="spectre"]
+    body[data-art="accueil"]
+    #main
+    .home-image-tiles
+    > button:last-child::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    pointer-events: none;
+    border-radius: inherit;
+    background: var(--ds-glass-sheen), var(--ds-glass-tint);
+    -webkit-backdrop-filter: var(--ds-glass-blur);
+    backdrop-filter: var(--ds-glass-blur);
+  }
 }
 
 /* ocean : sharpedo */
