@@ -27,6 +27,32 @@
 }
 
 /* ---------- 1. Thèmes ---------- */
+/* Verre des tuiles avec un thème, comme sur les captures d'Evan (13/12) :
+   plus transparent (moins flou, presque plus de reflet blanc) et plus
+   sombre, pour qu'on voie le décor au travers. « Ma collection » garde
+   juste une pointe de bleu. Navigateurs sans flou : verre opaque de verre.css. */
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  html[data-decor-theme]:not([data-decor-theme="hiver"]) {
+    --ds-glass-tint: rgb(10 16 34 / 62%);
+    --ds-glass-sheen: linear-gradient(
+      180deg,
+      rgb(255 255 255 / 5%),
+      rgb(255 255 255 / 1%)
+    );
+    --ds-glass-blue: rgb(30 70 200 / 26%);
+    --ds-glass-blur: blur(14px) saturate(1.1);
+  }
+  /* Décor très clair : un peu plus de teinte, sinon le texte se lit mal. */
+  html[data-decor-theme="cerisiers"][data-moment] {
+    --ds-glass-tint: rgb(10 16 34 / 66%);
+    --ds-glass-blue: rgb(30 70 200 / 52%);
+  }
+  html[data-decor-theme]:not([data-decor-theme="hiver"])[data-moment="nuit"] {
+    --ds-glass-tint: rgb(6 10 24 / 68%);
+    --ds-glass-blue: rgb(24 56 170 / 28%);
+  }
+}
+
 /* Hiver : un seul décor pour tous les écrans, en jour et en nuit. */
 html[data-decor-theme="hiver"][data-moment="jour"],
 html[data-decor-theme="hiver"][data-moment="jour"]
