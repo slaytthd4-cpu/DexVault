@@ -585,10 +585,11 @@ const Boosters = {
         (button) =>
           (button.onclick = () => {
             const id = button.dataset.theme;
+            // On ferme la fenêtre pour voir tout de suite le nouveau décor.
+            closeModal();
             if (id === this.current()) return;
             this.use(id);
             toast(`Thème ${this.themeOf(id).name} appliqué`);
-            this.openList();
           }),
       );
     $("#modalbody")
