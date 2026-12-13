@@ -119,6 +119,52 @@ html[data-decor-theme="jungle"][data-moment="nuit"] #portes::before {
   background-image: url("../img/jungle/fond-nuit.webp?v=1") !important;
 }
 
+/* Océan : décor d'Evan (Gemini), la nuit assombrie par code. */
+html[data-decor-theme="ocean"][data-moment="jour"],
+html[data-decor-theme="ocean"][data-moment="jour"]
+  :is(
+    body,
+    body[data-art],
+    body[data-decor],
+    body[data-decor-profil],
+    body.auth-page,
+    body.lp,
+    #premier-lancement,
+    #premier-lancement[data-decor]
+  ) {
+  --decor: url("../img/ocean/fond-jour.webp?v=1") !important;
+  --garden-art: url("../img/ocean/fond-jour.webp?v=1") !important;
+  --hall-art: url("../img/ocean/fond-jour.webp?v=1") !important;
+  --pl-decor: url("../img/ocean/fond-jour.webp?v=1") !important;
+  --vitrine-mobile: url("../img/ocean/fond-jour.webp?v=1") !important;
+  --vitrine-large: url("../img/ocean/fond-jour.webp?v=1") !important;
+}
+html[data-decor-theme="ocean"][data-moment="nuit"],
+html[data-decor-theme="ocean"][data-moment="nuit"]
+  :is(
+    body,
+    body[data-art],
+    body[data-decor],
+    body[data-decor-profil],
+    body.auth-page,
+    body.lp,
+    #premier-lancement,
+    #premier-lancement[data-decor]
+  ) {
+  --decor: url("../img/ocean/fond-nuit.webp?v=1") !important;
+  --garden-art: url("../img/ocean/fond-nuit.webp?v=1") !important;
+  --hall-art: url("../img/ocean/fond-nuit.webp?v=1") !important;
+  --pl-decor: url("../img/ocean/fond-nuit.webp?v=1") !important;
+  --vitrine-mobile: url("../img/ocean/fond-nuit.webp?v=1") !important;
+  --vitrine-large: url("../img/ocean/fond-nuit.webp?v=1") !important;
+}
+html[data-decor-theme="ocean"][data-moment="jour"] #portes::before {
+  background-image: url("../img/ocean/fond-jour.webp?v=1") !important;
+}
+html[data-decor-theme="ocean"][data-moment="nuit"] #portes::before {
+  background-image: url("../img/ocean/fond-nuit.webp?v=1") !important;
+}
+
 /* ---------- 2. Le booster ---------- */
 .booster-pack {
   --w: 150px;
@@ -631,6 +677,10 @@ html[data-decor-theme="jungle"][data-moment="nuit"] #portes::before {
   height: min(100dvh, 177.78vw);
   aspect-ratio: 9 / 16;
   transform: translate(-50%, -50%);
+}
+/* Thème tiré sans vidéo : on passe à l'ouverture dessinée, sans la vidéo. */
+.booster-stage:not(.film) .booster-film {
+  display: none;
 }
 .booster-film video {
   position: absolute;

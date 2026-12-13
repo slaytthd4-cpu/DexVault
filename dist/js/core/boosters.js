@@ -32,6 +32,11 @@ const BOOSTER_THEMES = {
     nuit: "img/jungle/fond-nuit.webp?v=1",
     video: { src: "video/booster-jungle.mp4?v=1" },
   },
+  ocean: {
+    name: "Océan",
+    jour: "img/ocean/fond-jour.webp?v=1",
+    nuit: "img/ocean/fond-nuit.webp?v=1",
+  },
 };
 // Toutes les vidéos d'ouverture commencent pareil (booster qui arrive, mis en
 // pause à BOOSTER_PAUSE secondes pour la coupe) ; seule la fin (la carte)

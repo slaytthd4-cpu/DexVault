@@ -1,0 +1,92 @@
+/* ==========================================================================
+   Pokémon des thèmes de booster sur l'Accueil (modèles d'Evan, 13/12/2026)
+   Thème choisi dans Paramètres → Mes thèmes : html[data-decor-theme].
+   Comme l'hiver (css/neige-accueil.css), les Pokémon sont des images posées
+   au bord des tuiles : coupés par le haut d'une tuile (cachés derrière) ou
+   par le bord de l'écran. Ils ne prennent jamais le toucher.
+   Points d'accroche : #globalsearch (::before, ::after), .hero-recent::before,
+   .home-duo::before, #bottomnav::before (.hero-summary coupe ce qui dépasse).
+   ========================================================================== */
+
+html[data-decor-theme="ocean"] body[data-art="accueil"] #globalsearch,
+html[data-decor-theme="ocean"] body[data-art="accueil"] .hero-recent,
+html[data-decor-theme="ocean"] body[data-art="accueil"] .home-duo {
+  position: relative;
+}
+html[data-decor-theme="ocean"] body[data-art="accueil"] #globalsearch::before,
+html[data-decor-theme="ocean"] body[data-art="accueil"] #globalsearch::after,
+html[data-decor-theme="ocean"] body[data-art="accueil"] .hero-recent::before,
+html[data-decor-theme="ocean"] body[data-art="accueil"] .home-duo::before,
+html[data-decor-theme="ocean"] body[data-art="accueil"] #bottomnav::before {
+  content: "";
+  position: absolute;
+  top: auto;
+  pointer-events: none;
+  background-repeat: no-repeat;
+  filter: drop-shadow(0 3px 5px rgb(0 10 30 / 35%));
+}
+html[data-decor-theme="ocean"][data-moment="nuit"]
+  body[data-art="accueil"]
+  :is(#globalsearch, .hero-recent, .home-duo, #bottomnav)::before,
+html[data-decor-theme="ocean"][data-moment="nuit"]
+  body[data-art="accueil"]
+  #globalsearch::after {
+  filter: brightness(0.82) drop-shadow(0 3px 6px rgb(0 0 0 / 45%));
+}
+
+/* Sharpedo, qui sort de derrière « Ma collection » (20 px sous la recherche) */
+html[data-decor-theme="ocean"] body[data-art="accueil"] #globalsearch::after {
+  top: calc(100% - 22px);
+  left: 10px;
+  width: 90px;
+  height: 42px;
+  z-index: 3;
+  background-image: url("../img/ocean/sharpedo.webp");
+  background-position: left 4px top 0;
+  background-size: 86px auto;
+}
+/* Léviator, au bord droit de « Ma collection », coupé par l'écran */
+html[data-decor-theme="ocean"] body[data-art="accueil"] #globalsearch::before {
+  top: calc(100% + 58px);
+  /* base.css place aussi le ::before de la recherche */
+  left: auto;
+  right: -17px;
+  width: 64px;
+  height: 112px;
+  z-index: 3;
+  background-image: url("../img/ocean/leviator.webp");
+  background-position: left 0 top 0;
+  background-size: 96px auto;
+}
+/* Aligatueur, entre « Ma collection » et « Ajoutées récemment », bord gauche */
+html[data-decor-theme="ocean"] body[data-art="accueil"] .hero-recent::before {
+  top: -44px;
+  left: -17px;
+  width: 54px;
+  height: 92px;
+  z-index: 3;
+  background-image: url("../img/ocean/aligatueur.webp");
+  background-position: right 0 top 0;
+  background-size: 82px auto;
+}
+/* Pingoléon, caché derrière « Mes doubles », coupé par le bord de l'écran */
+html[data-decor-theme="ocean"] body[data-art="accueil"] .home-duo::before {
+  bottom: 100%;
+  right: -17px;
+  width: 64px;
+  height: 58px;
+  z-index: 3;
+  background-image: url("../img/ocean/pingoleon.webp");
+  background-position: left 0 top 0;
+  background-size: 76px auto;
+}
+/* Tortank, derrière la barre du bas */
+html[data-decor-theme="ocean"] body[data-art="accueil"] #bottomnav::before {
+  bottom: 100%;
+  left: 16px;
+  width: 72px;
+  height: 34px;
+  background-image: url("../img/ocean/tortank.webp");
+  background-position: center top 0;
+  background-size: 72px auto;
+}
