@@ -1,39 +1,27 @@
 /* ==========================================================================
-   Pokémon des thèmes de booster sur l'Accueil (modèles d'Evan, 13/12/2026)
+   Pokémon des thèmes de booster sur l'Accueil (captures-modèles d'Evan)
    Thème choisi dans Paramètres → Mes thèmes : html[data-decor-theme].
    Nuit polaire (id hiver) garde l'hiver de l'Accueil (css/neige-accueil.css).
-   Chaque thème a cinq images déjà cadrées sur le visage du Pokémon
-   (img/<thème>/place-….webp, à la taille exacte de leur place) :
-   t  = tête qui dépasse derrière la recherche ;
-   l1 = debout au bord gauche, sur la courbe de « Ma collection » ;
-   r1 = au bord droit, entre « Ma collection » et « Ajoutées récemment » ;
-   l2 = tête qui dépasse derrière le haut de « Ajoutées récemment » ;
-   r2 = tête qui dépasse derrière le haut de « Mes doubles ».
-   Ils peuvent passer sur les coins vides et la déco, jamais sur les prix,
-   les cartes, le titre ni les boutons, et ne prennent jamais le toucher.
+   Huit places possibles ; chaque thème en prend cinq, comme sur sa capture.
+   Chaque image (img/<thème>/p-<place>.webp, à la taille exacte de la place)
+   est déjà cadrée sur le visage du Pokémon et déjà découpée par la tuile
+   (coin arrondi compris) : il a l'air caché derrière. Rien d'opaque sur les
+   prix, les cartes, le titre ni les boutons, et jamais le toucher.
+   Images refaites par captures/themes/pokemon-sources/places2.py.
    ========================================================================== */
 
 html[data-decor-theme]:not([data-decor-theme="hiver"])
   body[data-art="accueil"]
-  :is(#globalsearch, #home-hero, .hero-recent, .home-duo) {
+  :where(#globalsearch, #home-hero, .hero-recent, .home-duo) {
   position: relative;
 }
 
 html[data-decor-theme]:not([data-decor-theme="hiver"])
   body[data-art="accueil"]
-  #globalsearch::before,
+  :where(#globalsearch, #home-hero, .hero-recent, .home-duo)::before,
 html[data-decor-theme]:not([data-decor-theme="hiver"])
   body[data-art="accueil"]
-  #home-hero::before,
-html[data-decor-theme]:not([data-decor-theme="hiver"])
-  body[data-art="accueil"]
-  .hero-recent::before,
-html[data-decor-theme]:not([data-decor-theme="hiver"])
-  body[data-art="accueil"]
-  .hero-recent::after,
-html[data-decor-theme]:not([data-decor-theme="hiver"])
-  body[data-art="accueil"]
-  .home-duo::after {
+  :where(#globalsearch, #home-hero, .hero-recent, .home-duo)::after {
   content: "";
   position: absolute;
   top: auto;
@@ -47,147 +35,183 @@ html[data-decor-theme]:not([data-decor-theme="hiver"])
 
 html[data-decor-theme]:not([data-decor-theme="hiver"])[data-moment="nuit"]
   body[data-art="accueil"]
-  :is(#globalsearch, #home-hero, .hero-recent, .home-duo)::before,
+  :where(#globalsearch, #home-hero, .hero-recent, .home-duo)::before,
 html[data-decor-theme]:not([data-decor-theme="hiver"])[data-moment="nuit"]
   body[data-art="accueil"]
-  :is(.hero-recent, .home-duo)::after {
+  :where(#globalsearch, #home-hero, .hero-recent, .home-duo)::after {
   filter: brightness(0.84) drop-shadow(0 3px 6px rgb(0 0 0 / 45%));
 }
 
-/* t : derrière la recherche (base.css place aussi ce ::before) */
+/* search-top : tête qui dépasse derrière la recherche */
 html[data-decor-theme]:not([data-decor-theme="hiver"])
   body[data-art="accueil"]
   #globalsearch::before {
   bottom: 100%;
-  left: var(--tp-t-x, 50%);
+  left: var(--tp-x, 50%);
   width: 96px;
   height: 58px;
   z-index: 31;
   transform: translateX(-50%);
-  background-image: var(--tp-t);
+  background-image: var(--tp-search-top, none);
 }
 
-/* l1 : bord gauche, sous « 71 cartes », jusque sur « Ajoutées récemment » */
+/* search-bottom : sort de sous la recherche, à gauche */
+html[data-decor-theme]:not([data-decor-theme="hiver"])
+  body[data-art="accueil"]
+  #globalsearch::after {
+  top: calc(100% - 22px);
+  left: -17px;
+  width: 100px;
+  height: 63px;
+  z-index: 3;
+  background-image: var(--tp-search-bottom, none);
+}
+
+/* coll-left : debout derrière « Ajoutées récemment », à gauche, sur la courbe */
 html[data-decor-theme]:not([data-decor-theme="hiver"])
   body[data-art="accueil"]
   #home-hero::before {
-  top: 124px;
+  top: 122px;
   left: -17px;
-  width: 96px;
-  height: 110px;
+  width: 110px;
+  height: 124px;
   z-index: 3;
-  background-image: var(--tp-l1);
+  background-image: var(--tp-coll-left, none);
 }
 
-/* r1 : bord droit, sous la variation du prix */
+/* coll-right : bord droit de « Ma collection », sur la Poké Ball */
+html[data-decor-theme]:not([data-decor-theme="hiver"])
+  body[data-art="accueil"]
+  #home-hero::after {
+  top: 44px;
+  right: -17px;
+  width: 56px;
+  height: 144px;
+  z-index: 3;
+  background-image: var(--tp-coll-right, none);
+}
+
+/* recent-tl : derrière le coin haut gauche de « Ajoutées récemment » */
+html[data-decor-theme]:not([data-decor-theme="hiver"])
+  body[data-art="accueil"]
+  .hero-recent::before {
+  top: -50px;
+  left: -17px;
+  width: 110px;
+  height: 100px;
+  z-index: 3;
+  background-image: var(--tp-recent-tl, none);
+}
+
+/* recent-tr : derrière le coin haut droit de « Ajoutées récemment » */
 html[data-decor-theme]:not([data-decor-theme="hiver"])
   body[data-art="accueil"]
   .hero-recent::after {
   top: -50px;
-  right: -19px;
-  width: 68px;
-  height: 98px;
+  right: -17px;
+  width: 110px;
+  height: 100px;
   z-index: 3;
-  background-image: var(--tp-r1);
+  background-image: var(--tp-recent-tr, none);
 }
 
-/* l2 : derrière le haut de « Ajoutées récemment » */
+/* duo-tl : derrière le coin haut gauche de « Meilleure extension » */
 html[data-decor-theme]:not([data-decor-theme="hiver"])
   body[data-art="accueil"]
-  .hero-recent::before {
-  bottom: 100%;
-  left: 95px;
-  width: 92px;
-  height: 48px;
-  z-index: 2;
-  background-image: var(--tp-l2);
+  .home-duo::before {
+  top: -36px;
+  left: -17px;
+  width: 110px;
+  height: 90px;
+  z-index: 3;
+  background-image: var(--tp-duo-tl, none);
 }
 
-/* r2 : derrière le haut de « Mes doubles » (pas plus haut : 4e carte) */
+/* duo-tr : derrière le coin haut droit de « Mes doubles » */
 html[data-decor-theme]:not([data-decor-theme="hiver"])
   body[data-art="accueil"]
   .home-duo::after {
-  bottom: 100%;
-  right: 4px;
-  width: 92px;
-  height: 36px;
-  z-index: 2;
-  background-image: var(--tp-r2);
+  top: -36px;
+  right: -17px;
+  width: 110px;
+  height: 90px;
+  z-index: 3;
+  background-image: var(--tp-duo-tr, none);
 }
 
-/* Océan : t pingoleon, l1 sharpedo, r1 leviator, l2 tortank, r2 aligatueur */
-html[data-decor-theme="ocean"] {
-  --tp-t: url("../img/ocean/place-t.webp");
-  --tp-l1: url("../img/ocean/place-l1.webp");
-  --tp-r1: url("../img/ocean/place-r1.webp");
-  --tp-l2: url("../img/ocean/place-l2.webp");
-  --tp-r2: url("../img/ocean/place-r2.webp");
-}
-
-/* Jungle : t florizarre, l1 jungko, r1 torterra, l2 majaspic, r2 tengalice */
-html[data-decor-theme="jungle"] {
-  --tp-t: url("../img/jungle/place-t.webp");
-  --tp-l1: url("../img/jungle/place-l1.webp");
-  --tp-r1: url("../img/jungle/place-r1.webp");
-  --tp-l2: url("../img/jungle/place-l2.webp");
-  --tp-r2: url("../img/jungle/place-r2.webp");
-  --tp-t-x: 58%;
-}
-
-/* Spectre : t ectoplasma, l1 noctali, r1 zoroark, l2 noctunoir, r2 darkrai */
+/* Spectre */
 html[data-decor-theme="spectre"] {
-  --tp-t: url("../img/spectre/place-t.webp");
-  --tp-l1: url("../img/spectre/place-l1.webp");
-  --tp-r1: url("../img/spectre/place-r1.webp");
-  --tp-l2: url("../img/spectre/place-l2.webp");
-  --tp-r2: url("../img/spectre/place-r2.webp");
-  --tp-t-x: 58%;
+  --tp-search-top: url("../img/spectre/p-search-top.webp"); /* ectoplasma */
+  --tp-coll-left: url("../img/spectre/p-coll-left.webp"); /* zoroark */
+  --tp-recent-tr: url("../img/spectre/p-recent-tr.webp"); /* noctunoir */
+  --tp-duo-tl: url("../img/spectre/p-duo-tl.webp"); /* noctali */
+  --tp-duo-tr: url("../img/spectre/p-duo-tr.webp"); /* darkrai */
+  --tp-x: 62%;
 }
 
-/* Électrique : t elekable, l1 voltali, r1 raikou, l2 electhor, r2 luxray */
+/* Océan */
+html[data-decor-theme="ocean"] {
+  --tp-search-bottom: url("../img/ocean/p-search-bottom.webp"); /* sharpedo */
+  --tp-coll-right: url("../img/ocean/p-coll-right.webp"); /* leviator */
+  --tp-recent-tl: url("../img/ocean/p-recent-tl.webp"); /* aligatueur */
+  --tp-duo-tr: url("../img/ocean/p-duo-tr.webp"); /* pingoleon */
+  --tp-duo-tl: url("../img/ocean/p-duo-tl.webp"); /* tortank */
+}
+
+/* Électrique */
 html[data-decor-theme="electrique"] {
-  --tp-t: url("../img/electrique/place-t.webp");
-  --tp-l1: url("../img/electrique/place-l1.webp");
-  --tp-r1: url("../img/electrique/place-r1.webp");
-  --tp-l2: url("../img/electrique/place-l2.webp");
-  --tp-r2: url("../img/electrique/place-r2.webp");
-  --tp-t-x: 54%;
+  --tp-search-top: url("../img/electrique/p-search-top.webp"); /* elekable */
+  --tp-coll-left: url("../img/electrique/p-coll-left.webp"); /* luxray */
+  --tp-recent-tr: url("../img/electrique/p-recent-tr.webp"); /* electhor */
+  --tp-duo-tl: url("../img/electrique/p-duo-tl.webp"); /* voltali */
+  --tp-duo-tr: url("../img/electrique/p-duo-tr.webp"); /* raikou */
+  --tp-x: 60%;
 }
 
-/* Volcan : t darumacho, l1 demolosse, r1 dracaufeu, l2 lugulabre, r2 brasegali */
+/* Volcan */
 html[data-decor-theme="volcan"] {
-  --tp-t: url("../img/volcan/place-t.webp");
-  --tp-l1: url("../img/volcan/place-l1.webp");
-  --tp-r1: url("../img/volcan/place-r1.webp");
-  --tp-l2: url("../img/volcan/place-l2.webp");
-  --tp-r2: url("../img/volcan/place-r2.webp");
-  --tp-t-x: 58%;
+  --tp-search-top: url("../img/volcan/p-search-top.webp"); /* darumacho */
+  --tp-coll-left: url("../img/volcan/p-coll-left.webp"); /* demolosse */
+  --tp-recent-tr: url("../img/volcan/p-recent-tr.webp"); /* dracaufeu */
+  --tp-duo-tl: url("../img/volcan/p-duo-tl.webp"); /* lugulabre */
+  --tp-duo-tr: url("../img/volcan/p-duo-tr.webp"); /* brasegali */
+  --tp-x: 70%;
 }
 
-/* Cerisiers : t rondoudou, l1 pikachu, r1 evoli, l2 mew, r2 togepi */
+/* Jungle */
+html[data-decor-theme="jungle"] {
+  --tp-search-top: url("../img/jungle/p-search-top.webp"); /* torterra */
+  --tp-coll-left: url("../img/jungle/p-coll-left.webp"); /* jungko */
+  --tp-recent-tr: url("../img/jungle/p-recent-tr.webp"); /* florizarre */
+  --tp-duo-tl: url("../img/jungle/p-duo-tl.webp"); /* majaspic */
+  --tp-duo-tr: url("../img/jungle/p-duo-tr.webp"); /* tengalice */
+  --tp-x: 66%;
+}
+
+/* Cerisiers */
 html[data-decor-theme="cerisiers"] {
-  --tp-t: url("../img/cerisiers/place-t.webp");
-  --tp-l1: url("../img/cerisiers/place-l1.webp");
-  --tp-r1: url("../img/cerisiers/place-r1.webp");
-  --tp-l2: url("../img/cerisiers/place-l2.webp");
-  --tp-r2: url("../img/cerisiers/place-r2.webp");
+  --tp-search-bottom: url("../img/cerisiers/p-search-bottom.webp"); /* pikachu */
+  --tp-coll-right: url("../img/cerisiers/p-coll-right.webp"); /* evoli */
+  --tp-recent-tl: url("../img/cerisiers/p-recent-tl.webp"); /* mew */
+  --tp-duo-tl: url("../img/cerisiers/p-duo-tl.webp"); /* rondoudou */
+  --tp-duo-tr: url("../img/cerisiers/p-duo-tr.webp"); /* togepi */
 }
 
-/* Dragon : t rayquaza, l1 tranchodon, r1 drattak, l2 carchacrok, r2 trioxhydre */
+/* Dragon */
 html[data-decor-theme="dragon"] {
-  --tp-t: url("../img/dragon/place-t.webp");
-  --tp-l1: url("../img/dragon/place-l1.webp");
-  --tp-r1: url("../img/dragon/place-r1.webp");
-  --tp-l2: url("../img/dragon/place-l2.webp");
-  --tp-r2: url("../img/dragon/place-r2.webp");
-  --tp-t-x: 60%;
+  --tp-coll-right: url("../img/dragon/p-coll-right.webp"); /* rayquaza */
+  --tp-recent-tl: url("../img/dragon/p-recent-tl.webp"); /* carchacrok */
+  --tp-recent-tr: url("../img/dragon/p-recent-tr.webp"); /* drattak */
+  --tp-duo-tl: url("../img/dragon/p-duo-tl.webp"); /* tranchodon */
+  --tp-duo-tr: url("../img/dragon/p-duo-tr.webp"); /* trioxhydre */
 }
 
-/* Espace : t alakazam, l1 gallame, r1 deoxys, l2 mewtwo, r2 metalosse */
+/* Espace */
 html[data-decor-theme="espace"] {
-  --tp-t: url("../img/espace/place-t.webp");
-  --tp-l1: url("../img/espace/place-l1.webp");
-  --tp-r1: url("../img/espace/place-r1.webp");
-  --tp-l2: url("../img/espace/place-l2.webp");
-  --tp-r2: url("../img/espace/place-r2.webp");
+  --tp-search-top: url("../img/espace/p-search-top.webp"); /* alakazam */
+  --tp-coll-right: url("../img/espace/p-coll-right.webp"); /* mewtwo */
+  --tp-recent-tl: url("../img/espace/p-recent-tl.webp"); /* metalosse */
+  --tp-duo-tl: url("../img/espace/p-duo-tl.webp"); /* deoxys */
+  --tp-duo-tr: url("../img/espace/p-duo-tr.webp"); /* gallame */
+  --tp-x: 50%;
 }
