@@ -591,12 +591,11 @@ html[data-decor-theme="ocean"][data-moment="nuit"] #portes::before {
 .booster-slot .booster-theme {
   width: 100%;
 }
-/* Comptes d'essai : thème pas encore gagné, grisé, avec ▶. */
-.booster-slot.locked .booster-thumb {
+/* Comptes d'essai : thème pas encore gagné, grisé (on peut l'essayer). */
+.booster-slot.locked .booster-theme:not(.on) .booster-thumb {
   filter: grayscale(0.6) brightness(0.45);
 }
-.booster-slot.locked .booster-theme {
-  pointer-events: none;
+.booster-slot.locked .booster-theme:not(.on) {
   opacity: 0.85;
 }
 /* ▶ : revoir l'ouverture d'un thème gagné (thème avec vidéo). */

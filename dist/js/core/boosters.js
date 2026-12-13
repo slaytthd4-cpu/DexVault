@@ -88,12 +88,20 @@ const Boosters = {
   async load() {
     this.data = await this.request("");
     // Thème d'un autre compte sur cet appareil : on revient au thème de base.
+    // (Les comptes d'essai peuvent garder un thème pas encore gagné.)
     const current = this.current();
-    if (current !== "dexvault" && !this.data.themes.includes(current))
+    if (
+      current !== "dexvault" &&
+      !this.data.themes.includes(current) &&
+      !this.tester()
+    )
       this.use("dexvault");
     return this.data;
   },
 
+  tester() {
+    return typeof Account !== "undefined" && Account.devAccess === true;
+  },
   current() {
     const value = DisplayPreferences.read().decorTheme;
     return BOOSTER_THEMES[value] ? value : "dexvault";
@@ -507,18 +515,19 @@ const Boosters = {
         ${theme.video ? `<button type="button" class="booster-replay" data-replay="${id}" aria-label="Revoir l’ouverture de ${esc(theme.name)}">▶</button>` : ""}
       </div>`;
     };
-    // Comptes d'essai : les ouvertures des thèmes pas encore gagnés.
-    const trials = Account.devAccess
+    // Comptes d'essai : les thèmes pas encore gagnés, à essayer, et leur
+    // ouverture (▶) quand ils ont une vidéo.
+    const trials = this.tester()
       ? Object.keys(BOOSTER_THEMES).filter(
-          (id) => !this.data.themes.includes(id) && BOOSTER_THEMES[id].video,
+          (id) => !this.data.themes.includes(id),
         )
       : [];
     const trial = (id) => `<div class="booster-slot locked">
-        <span class="booster-theme">
+        <button type="button" class="booster-theme${id === current ? " on" : ""}" data-theme="${id}" aria-pressed="${id === current}">
           <span class="booster-thumb" style="background-image:url('${this.preview(id)}')"></span>
           <span>🔒 ${esc(BOOSTER_THEMES[id].name)}</span>
-        </span>
-        <button type="button" class="booster-replay" data-replay="${id}" aria-label="Voir l’ouverture de ${esc(BOOSTER_THEMES[id].name)}">▶</button>
+        </button>
+        ${BOOSTER_THEMES[id].video ? `<button type="button" class="booster-replay" data-replay="${id}" aria-label="Voir l’ouverture de ${esc(BOOSTER_THEMES[id].name)}">▶</button>` : ""}
       </div>`;
     const packs = this.data.closed
       .map(
