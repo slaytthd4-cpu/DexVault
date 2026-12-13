@@ -4,100 +4,19 @@
    Comme l'hiver (css/neige-accueil.css), les Pokémon sont des images posées
    au bord des tuiles : coupés par le haut d'une tuile (cachés derrière) ou
    par le bord de l'écran. Ils ne prennent jamais le toucher.
-   Points d'accroche : #globalsearch (::before, ::after), .hero-recent::before,
-   .home-duo::before, #bottomnav::before (.hero-summary coupe ce qui dépasse).
+   Points d'accroche : #globalsearch (::before, ::after), .hero-recent
+   (::before, ::after), .home-duo::after (.hero-summary coupe ce qui dépasse).
    ========================================================================== */
 
-html[data-decor-theme="ocean"] body[data-art="accueil"] #globalsearch,
-html[data-decor-theme="ocean"] body[data-art="accueil"] .hero-recent,
-html[data-decor-theme="ocean"] body[data-art="accueil"] .home-duo {
-  position: relative;
-}
-html[data-decor-theme="ocean"] body[data-art="accueil"] #globalsearch::before,
-html[data-decor-theme="ocean"] body[data-art="accueil"] #globalsearch::after,
-html[data-decor-theme="ocean"] body[data-art="accueil"] .hero-recent::before,
-html[data-decor-theme="ocean"] body[data-art="accueil"] .home-duo::before,
-html[data-decor-theme="ocean"] body[data-art="accueil"] #bottomnav::before {
-  content: "";
-  position: absolute;
-  top: auto;
-  pointer-events: none;
-  background-repeat: no-repeat;
-  filter: drop-shadow(0 3px 5px rgb(0 10 30 / 35%));
-}
-html[data-decor-theme="ocean"][data-moment="nuit"]
-  body[data-art="accueil"]
-  :is(#globalsearch, .hero-recent, .home-duo, #bottomnav)::before,
-html[data-decor-theme="ocean"][data-moment="nuit"]
-  body[data-art="accueil"]
-  #globalsearch::after {
-  filter: brightness(0.82) drop-shadow(0 3px 6px rgb(0 0 0 / 45%));
-}
-
-/* Sharpedo, qui sort de derrière « Ma collection » (20 px sous la recherche) */
-html[data-decor-theme="ocean"] body[data-art="accueil"] #globalsearch::after {
-  top: calc(100% - 22px);
-  left: 10px;
-  width: 90px;
-  height: 42px;
-  z-index: 3;
-  background-image: url("../img/ocean/sharpedo.webp");
-  background-position: left 4px top 0;
-  background-size: 86px auto;
-}
-/* Léviator, au bord droit de « Ma collection », coupé par l'écran */
-html[data-decor-theme="ocean"] body[data-art="accueil"] #globalsearch::before {
-  top: calc(100% + 58px);
-  /* base.css place aussi le ::before de la recherche */
-  left: auto;
-  right: -17px;
-  width: 64px;
-  height: 112px;
-  z-index: 3;
-  background-image: url("../img/ocean/leviator.webp");
-  background-position: left 0 top 0;
-  background-size: 96px auto;
-}
-/* Aligatueur, entre « Ma collection » et « Ajoutées récemment », bord gauche */
-html[data-decor-theme="ocean"] body[data-art="accueil"] .hero-recent::before {
-  top: -44px;
-  left: -17px;
-  width: 54px;
-  height: 92px;
-  z-index: 3;
-  background-image: url("../img/ocean/aligatueur.webp");
-  background-position: right 0 top 0;
-  background-size: 82px auto;
-}
-/* Pingoléon, caché derrière « Mes doubles », coupé par le bord de l'écran */
-html[data-decor-theme="ocean"] body[data-art="accueil"] .home-duo::before {
-  bottom: 100%;
-  right: -17px;
-  width: 64px;
-  height: 58px;
-  z-index: 3;
-  background-image: url("../img/ocean/pingoleon.webp");
-  background-position: left 0 top 0;
-  background-size: 76px auto;
-}
-/* Tortank, derrière la barre du bas */
-html[data-decor-theme="ocean"] body[data-art="accueil"] #bottomnav::before {
-  bottom: 100%;
-  left: 16px;
-  width: 72px;
-  height: 34px;
-  background-image: url("../img/ocean/tortank.webp");
-  background-position: center top 0;
-  background-size: 72px auto;
-}
-
-/* ---------- Les autres thèmes : cinq places communes ----------
+/* ---------- Cinq places communes à tous les thèmes (sauf Nuit polaire) ----------
    Chaque thème donne ses cinq Pokémon (--tp-…) d'après la capture d'Evan :
    t = caché derrière la recherche (on voit sa tête), l1 / r1 = bords de
-   « Ma collection », l2 = bord gauche de « Ajoutées récemment », r2 = bord
-   droit de « Mes doubles ». Images tournées vers le milieu de l'écran. */
+   « Ma collection », l2 = derrière le haut de « Ajoutées récemment » à
+   gauche, r2 = derrière le haut de « Mes doubles » à droite. Images
+   tournées vers le milieu de l'écran ; rien ne cache les cartes. */
 
 html:is(
+    [data-decor-theme="ocean"],
     [data-decor-theme="jungle"],
     [data-decor-theme="spectre"],
     [data-decor-theme="electrique"],
@@ -112,6 +31,7 @@ html:is(
 }
 
 html:is(
+    [data-decor-theme="ocean"],
     [data-decor-theme="jungle"],
     [data-decor-theme="spectre"],
     [data-decor-theme="electrique"],
@@ -123,6 +43,7 @@ html:is(
   body[data-art="accueil"]
   #globalsearch::before,
 html:is(
+    [data-decor-theme="ocean"],
     [data-decor-theme="jungle"],
     [data-decor-theme="spectre"],
     [data-decor-theme="electrique"],
@@ -134,6 +55,7 @@ html:is(
   body[data-art="accueil"]
   #globalsearch::after,
 html:is(
+    [data-decor-theme="ocean"],
     [data-decor-theme="jungle"],
     [data-decor-theme="spectre"],
     [data-decor-theme="electrique"],
@@ -145,6 +67,7 @@ html:is(
   body[data-art="accueil"]
   .hero-recent::after,
 html:is(
+    [data-decor-theme="ocean"],
     [data-decor-theme="jungle"],
     [data-decor-theme="spectre"],
     [data-decor-theme="electrique"],
@@ -156,6 +79,7 @@ html:is(
   body[data-art="accueil"]
   .hero-recent::before,
 html:is(
+    [data-decor-theme="ocean"],
     [data-decor-theme="jungle"],
     [data-decor-theme="spectre"],
     [data-decor-theme="electrique"],
@@ -175,6 +99,7 @@ html:is(
 }
 
 html:is(
+    [data-decor-theme="ocean"],
     [data-decor-theme="jungle"],
     [data-decor-theme="spectre"],
     [data-decor-theme="electrique"],
@@ -186,6 +111,7 @@ html:is(
   body[data-art="accueil"]
   #globalsearch::before,
 html:is(
+    [data-decor-theme="ocean"],
     [data-decor-theme="jungle"],
     [data-decor-theme="spectre"],
     [data-decor-theme="electrique"],
@@ -197,6 +123,7 @@ html:is(
   body[data-art="accueil"]
   #globalsearch::after,
 html:is(
+    [data-decor-theme="ocean"],
     [data-decor-theme="jungle"],
     [data-decor-theme="spectre"],
     [data-decor-theme="electrique"],
@@ -208,6 +135,7 @@ html:is(
   body[data-art="accueil"]
   .hero-recent::after,
 html:is(
+    [data-decor-theme="ocean"],
     [data-decor-theme="jungle"],
     [data-decor-theme="spectre"],
     [data-decor-theme="electrique"],
@@ -219,6 +147,7 @@ html:is(
   body[data-art="accueil"]
   .hero-recent::before,
 html:is(
+    [data-decor-theme="ocean"],
     [data-decor-theme="jungle"],
     [data-decor-theme="spectre"],
     [data-decor-theme="electrique"],
@@ -233,6 +162,7 @@ html:is(
 }
 
 html:is(
+    [data-decor-theme="ocean"],
     [data-decor-theme="jungle"],
     [data-decor-theme="spectre"],
     [data-decor-theme="electrique"],
@@ -258,6 +188,7 @@ html:is(
 }
 
 html:is(
+    [data-decor-theme="ocean"],
     [data-decor-theme="jungle"],
     [data-decor-theme="spectre"],
     [data-decor-theme="electrique"],
@@ -280,6 +211,7 @@ html:is(
 }
 
 html:is(
+    [data-decor-theme="ocean"],
     [data-decor-theme="jungle"],
     [data-decor-theme="spectre"],
     [data-decor-theme="electrique"],
@@ -302,6 +234,7 @@ html:is(
 }
 
 html:is(
+    [data-decor-theme="ocean"],
     [data-decor-theme="jungle"],
     [data-decor-theme="spectre"],
     [data-decor-theme="electrique"],
@@ -312,18 +245,19 @@ html:is(
   )
   body[data-art="accueil"]
   .hero-recent::before {
-  /* bord gauche, bas de « Ajoutées récemment » */
-  top: calc(100% - 100px);
-  left: -17px;
-  width: 49px;
-  height: 104px;
-  z-index: 3;
+  /* caché derrière le haut de « Ajoutées récemment », à gauche */
+  bottom: 100%;
+  left: 14px;
+  width: 76px;
+  height: 42px;
+  z-index: 2;
   background-image: var(--tp-l2);
-  background-position: right 0 top 0;
-  background-size: 90px auto;
+  background-position: center top;
+  background-size: 72px auto;
 }
 
 html:is(
+    [data-decor-theme="ocean"],
     [data-decor-theme="jungle"],
     [data-decor-theme="spectre"],
     [data-decor-theme="electrique"],
@@ -334,15 +268,25 @@ html:is(
   )
   body[data-art="accueil"]
   .home-duo::after {
-  /* bord droit de « Mes doubles » */
-  top: 28px;
-  right: -17px;
-  width: 58px;
-  height: 104px;
-  z-index: 3;
+  /* caché derrière le haut de « Mes doubles », à droite */
+  bottom: 100%;
+  right: 12px;
+  width: 78px;
+  height: 46px;
+  z-index: 2;
   background-image: var(--tp-r2);
-  background-position: left 0 top 0;
-  background-size: 92px auto;
+  background-position: center top;
+  background-size: 74px auto;
+}
+
+/* Océan */
+html[data-decor-theme="ocean"] {
+  --tp-t: url("../img/ocean/sharpedo.webp");
+  --tp-l1: url("../img/ocean/aligatueur.webp");
+  --tp-r1: url("../img/ocean/leviator.webp");
+  --tp-l2: url("../img/ocean/tortank.webp");
+  --tp-r2: url("../img/ocean/pingoleon.webp");
+  --tp-t-x: 30%;
 }
 
 /* Jungle */

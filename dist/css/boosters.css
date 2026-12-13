@@ -441,6 +441,12 @@ html[data-decor-theme="espace"][data-moment="nuit"] #portes::before {
   background-image: url("../img/espace/fond-nuit.webp?v=1") !important;
 }
 
+/* Avec un thème, pas de « salle » dessinée en haut de Classeurs, Souhaits
+   et Mon compte (theme.css, --salle) : le décor du thème partout. */
+html[data-decor-theme] body[data-art] {
+  --salle: none !important;
+}
+
 /* ---------- 2. Le booster ---------- */
 .booster-pack {
   --w: 150px;
