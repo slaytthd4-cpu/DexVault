@@ -13,7 +13,8 @@
    t = caché derrière la recherche (on voit sa tête), l1 / r1 = bords de
    « Ma collection », l2 = derrière le haut de « Ajoutées récemment » à
    gauche, r2 = derrière le haut de « Mes doubles » à droite. Images
-   tournées vers le milieu de l'écran ; rien ne cache les cartes. */
+   tournées vers le milieu de l'écran ; ils peuvent passer sur les coins
+   vides et la déco, jamais sur les prix, les cartes ni les boutons. */
 
 html:is(
     [data-decor-theme="ocean"],
@@ -176,13 +177,13 @@ html:is(
   /* devant le bas de la barre du haut, coupé par le haut de la recherche */
   bottom: 100%;
   left: var(--tp-t-x, 50%);
-  width: 78px;
-  height: 42px;
+  width: 96px;
+  height: 50px;
   z-index: 31;
   transform: translateX(-50%);
   background-image: var(--tp-t);
   background-position: center top;
-  background-size: 74px auto;
+  background-size: 90px auto;
   /* base.css place aussi le ::before de la recherche */
   right: auto;
 }
@@ -200,14 +201,14 @@ html:is(
   body[data-art="accueil"]
   #globalsearch::after {
   /* bord gauche de « Ma collection » (20 px sous la recherche) */
-  top: calc(100% + 60px);
+  top: calc(100% + 56px);
   left: -17px;
-  width: 47px;
-  height: 112px;
+  width: 40px;
+  height: 120px;
   z-index: 3;
   background-image: var(--tp-l1);
   background-position: right 0 top 0;
-  background-size: 92px auto;
+  background-size: 104px auto;
 }
 
 html:is(
@@ -223,14 +224,14 @@ html:is(
   body[data-art="accueil"]
   .hero-recent::after {
   /* bord droit, entre « Ma collection » et « Ajoutées récemment » */
-  top: -72px;
+  top: -50px;
   right: -17px;
-  width: 60px;
-  height: 112px;
+  width: 66px;
+  height: 98px;
   z-index: 3;
   background-image: var(--tp-r1);
   background-position: left 0 top 0;
-  background-size: 98px auto;
+  background-size: 108px auto;
 }
 
 html:is(
@@ -247,13 +248,13 @@ html:is(
   .hero-recent::before {
   /* caché derrière le haut de « Ajoutées récemment », à gauche */
   bottom: 100%;
-  left: 14px;
-  width: 76px;
-  height: 42px;
+  left: 6px;
+  width: 92px;
+  height: 60px;
   z-index: 2;
   background-image: var(--tp-l2);
   background-position: center top;
-  background-size: 72px auto;
+  background-size: 86px auto;
 }
 
 html:is(
@@ -270,13 +271,13 @@ html:is(
   .home-duo::after {
   /* caché derrière le haut de « Mes doubles », à droite */
   bottom: 100%;
-  right: 12px;
-  width: 78px;
-  height: 46px;
+  right: 4px;
+  width: 92px;
+  height: 36px;
   z-index: 2;
   background-image: var(--tp-r2);
   background-position: center top;
-  background-size: 74px auto;
+  background-size: 88px auto;
 }
 
 /* Océan */
@@ -286,7 +287,7 @@ html[data-decor-theme="ocean"] {
   --tp-r1: url("../img/ocean/leviator.webp");
   --tp-l2: url("../img/ocean/tortank.webp");
   --tp-r2: url("../img/ocean/pingoleon.webp");
-  --tp-t-x: 30%;
+  --tp-t-x: 50%;
 }
 
 /* Jungle */
@@ -296,7 +297,7 @@ html[data-decor-theme="jungle"] {
   --tp-r1: url("../img/jungle/florizarre.webp");
   --tp-l2: url("../img/jungle/majaspic.webp");
   --tp-r2: url("../img/jungle/tengalice.webp");
-  --tp-t-x: 62%;
+  --tp-t-x: 58%;
 }
 
 /* Spectre */
@@ -306,7 +307,7 @@ html[data-decor-theme="spectre"] {
   --tp-r1: url("../img/spectre/noctunoir.webp");
   --tp-l2: url("../img/spectre/noctali.webp");
   --tp-r2: url("../img/spectre/darkrai.webp");
-  --tp-t-x: 62%;
+  --tp-t-x: 58%;
 }
 
 /* Électrique */
@@ -355,5 +356,5 @@ html[data-decor-theme="espace"] {
   --tp-r1: url("../img/espace/mewtwo.webp");
   --tp-l2: url("../img/espace/deoxys.webp");
   --tp-r2: url("../img/espace/gallame.webp");
-  --tp-t-x: 16%;
+  --tp-t-x: 50%;
 }
