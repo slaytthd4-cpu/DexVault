@@ -8,9 +8,10 @@
    Un seul ::before par tuile, avec un fond par Pokémon, accroché au bord
    gauche ou droit de l'écran ; ceux que la barre du bas coupe sont posés
    sur la barre (#bottomnav). Dans « Ajoutées récemment », ils passent
-   derrière les cartes et le titre (z-index -1 dans la tuile) ; leur bas,
-   s'il descend sur les tuiles du dessous, est une 2e image (pk-<nom>-bas)
-   devant elles. Jamais le toucher.
+   derrière les cartes et le titre (z-index -1 dans la tuile) ; ceux qui
+   descendent sur les tuiles du dessous sont accrochés en entier à ces
+   tuiles, devant. Ceux de la barre du bas passent 5 px dessous, avec un bas
+   en fondu (pas de coupure nette). Jamais le toucher.
    Images et règles refaites par captures/themes/pokemon-sources/placements3.py.
    ========================================================================== */
 
@@ -45,13 +46,27 @@ html[data-decor-theme]:not([data-decor-theme="hiver"])
   z-index: -1;
 }
 
+/* Pas de filtre (ombre, nuit) sous les cartes : sous une tuile en verre
+   (backdrop-filter), un filtre sur un enfant en z-index -1 assombrit tout
+   le rectangle de l'image. */
+html[data-decor-theme]:not([data-decor-theme="hiver"])
+  body[data-art="accueil"]
+  .hero-recent::before,
+html[data-decor-theme]:not([data-decor-theme="hiver"])[data-moment="nuit"]
+  body[data-art="accueil"]
+  .hero-recent::before {
+  filter: none;
+}
+
 html[data-decor-theme]:not([data-decor-theme="hiver"])
   body[data-art="accueil"]
   #bottomnav::before {
   left: -10px;
   right: -10px;
-  bottom: 100%;
+  bottom: calc(100% - 5px);
   z-index: -1;
+  -webkit-mask: linear-gradient(#000 calc(100% - 9px), transparent);
+  mask: linear-gradient(#000 calc(100% - 9px), transparent);
 }
 
 html[data-decor-theme]:not([data-decor-theme="hiver"])[data-moment="nuit"]
@@ -89,16 +104,16 @@ html[data-decor-theme="jungle"] body[data-art="accueil"] #home-hero::before {
 /* jungle : florizarre, majaspic */
 html[data-decor-theme="jungle"] body[data-art="accueil"] .hero-recent::before {
   content: "";
-  top: 43px;
-  height: 149px;
+  top: 42.33px;
+  height: 149.67px;
   background-image:
     url("../img/jungle/pk-florizarre.webp"),
     url("../img/jungle/pk-majaspic.webp");
   background-position:
     right 0px top 0px,
-    left 0px top 89px;
+    left 0px top 89.67px;
   background-size:
-    64.33px 88.67px,
+    64.33px 93px,
     69.33px 60px;
 }
 
@@ -117,7 +132,7 @@ html[data-decor-theme="jungle"] body[data-art="accueil"] #bottomnav::before {
   content: "";
   height: 42.33px;
   background-image: url("../img/jungle/pk-tengalice.webp");
-  background-position: right 19.67px bottom 0px;
+  background-position: right 19.67px bottom 0.5px;
   background-size: 50.33px 42.33px;
 }
 
@@ -143,30 +158,24 @@ html[data-decor-theme="spectre"] body[data-art="accueil"] #home-hero::before {
   background-size: 37.67px 95px;
 }
 
-/* spectre : noctunoir, noctali */
+/* spectre : noctunoir */
 html[data-decor-theme="spectre"] body[data-art="accueil"] .hero-recent::before {
   content: "";
   top: -30.67px;
-  height: 222.67px;
-  background-image:
-    url("../img/spectre/pk-noctunoir.webp"),
-    url("../img/spectre/pk-noctali.webp");
-  background-position:
-    right 0px top 0px,
-    left 4.67px top 163.67px;
-  background-size:
-    83.33px 70.67px,
-    60.33px 59px;
+  height: 70.67px;
+  background-image: url("../img/spectre/pk-noctunoir.webp");
+  background-position: right 0px top 0px;
+  background-size: 83.33px 70.67px;
 }
 
-/* spectre : noctali-bas */
+/* spectre : noctali */
 html[data-decor-theme="spectre"] body[data-art="accueil"] .home-duo::before {
   content: "";
-  top: 0px;
-  height: 6.33px;
-  background-image: url("../img/spectre/pk-noctali-bas.webp");
-  background-position: left 4.67px top 0px;
-  background-size: 60.33px 6.33px;
+  top: -59px;
+  height: 76px;
+  background-image: url("../img/spectre/pk-noctali.webp");
+  background-position: left 0px top 0px;
+  background-size: 65px 76px;
 }
 
 /* spectre : darkrai */
@@ -174,7 +183,7 @@ html[data-decor-theme="spectre"] body[data-art="accueil"] #bottomnav::before {
   content: "";
   height: 49px;
   background-image: url("../img/spectre/pk-darkrai.webp");
-  background-position: right 0px bottom 0px;
+  background-position: right 0px bottom 0.5px;
   background-size: 53.33px 49px;
 }
 
@@ -227,10 +236,10 @@ html[data-decor-theme="ocean"] body[data-art="accueil"] .home-duo::before {
 /* ocean : tortank */
 html[data-decor-theme="ocean"] body[data-art="accueil"] #bottomnav::before {
   content: "";
-  height: 20px;
+  height: 27.33px;
   background-image: url("../img/ocean/pk-tortank.webp");
-  background-position: left 13px bottom 0px;
-  background-size: 55.67px 20px;
+  background-position: left 12.67px bottom 0px;
+  background-size: 68.33px 27.33px;
 }
 
 /* electrique : elekable */
@@ -290,10 +299,10 @@ html[data-decor-theme="electrique"]
   body[data-art="accueil"]
   #bottomnav::before {
   content: "";
-  height: 44.67px;
+  height: 81.67px;
   background-image: url("../img/electrique/pk-raikou.webp");
-  background-position: right 0px bottom 0px;
-  background-size: 75.33px 44.67px;
+  background-position: right 0px bottom 0.17px;
+  background-size: 106px 81.67px;
 }
 
 /* volcan : darumacho */
@@ -328,7 +337,7 @@ html[data-decor-theme="volcan"] body[data-art="accueil"] .hero-recent::before {
     right 0px top 0px,
     left 0px top 158.67px;
   background-size:
-    80px 88.33px,
+    80.67px 69.33px,
     66.67px 63.67px;
 }
 
@@ -345,10 +354,10 @@ html[data-decor-theme="volcan"] body[data-art="accueil"] .home-duo::before {
 /* volcan : brasegali */
 html[data-decor-theme="volcan"] body[data-art="accueil"] #bottomnav::before {
   content: "";
-  height: 43.67px;
+  height: 44px;
   background-image: url("../img/volcan/pk-brasegali.webp");
-  background-position: right 3.33px bottom 0px;
-  background-size: 67.33px 43.67px;
+  background-position: right 3.33px bottom 0.17px;
+  background-size: 67.33px 44px;
 }
 
 /* cerisiers : pikachu */
@@ -366,11 +375,11 @@ html[data-decor-theme="cerisiers"]
 /* cerisiers : evoli */
 html[data-decor-theme="cerisiers"] body[data-art="accueil"] #home-hero::before {
   content: "";
-  top: 49px;
-  height: 110px;
+  top: 42px;
+  height: 117px;
   background-image: url("../img/cerisiers/pk-evoli.webp");
   background-position: right 0px top 0px;
-  background-size: 70px 110px;
+  background-size: 79.33px 117px;
 }
 
 /* cerisiers : mew, togepi */
@@ -395,23 +404,23 @@ html[data-decor-theme="cerisiers"] body[data-art="accueil"] #bottomnav::before {
   content: "";
   height: 46px;
   background-image: url("../img/cerisiers/pk-rondoudou.webp");
-  background-position: left 8.33px bottom 0px;
+  background-position: left 8.33px bottom 0.17px;
   background-size: 73px 46px;
 }
 
 /* dragon : rayquaza, carchacrok */
 html[data-decor-theme="dragon"] body[data-art="accueil"] #home-hero::before {
   content: "";
-  top: -59.33px;
-  height: 316px;
+  top: -56px;
+  height: 312.67px;
   background-image:
     url("../img/dragon/pk-rayquaza.webp"),
     url("../img/dragon/pk-carchacrok.webp");
   background-position:
     right 0.67px top 0px,
-    left 0px top 201.67px;
+    left 0px top 198.33px;
   background-size:
-    124px 189px,
+    124px 185.67px,
     106px 114.33px;
 }
 
@@ -431,23 +440,20 @@ html[data-decor-theme="dragon"] body[data-art="accueil"] .hero-recent::before {
     69px 59.33px;
 }
 
-/* dragon : tranchodon-bas */
+/* dragon : tranchodon-bas, trioxhydre */
 html[data-decor-theme="dragon"] body[data-art="accueil"] .home-duo::before {
   content: "";
   top: 0px;
-  height: 50.67px;
-  background-image: url("../img/dragon/pk-tranchodon-bas.webp");
-  background-position: left 0px top 0px;
-  background-size: 69px 50.67px;
-}
-
-/* dragon : trioxhydre */
-html[data-decor-theme="dragon"] body[data-art="accueil"] #bottomnav::before {
-  content: "";
-  height: 68.33px;
-  background-image: url("../img/dragon/pk-trioxhydre.webp");
-  background-position: right 0px bottom 0px;
-  background-size: 65.33px 68.33px;
+  height: 95.67px;
+  background-image:
+    url("../img/dragon/pk-tranchodon-bas.webp"),
+    url("../img/dragon/pk-trioxhydre.webp");
+  background-position:
+    left 0px top 0px,
+    right 0px top 32.33px;
+  background-size:
+    69px 50.67px,
+    66.33px 63.33px;
 }
 
 /* espace : alakazam */
@@ -464,10 +470,10 @@ html[data-decor-theme="espace"] body[data-art="accueil"] #globalsearch::before {
 html[data-decor-theme="espace"] body[data-art="accueil"] #home-hero::before {
   content: "";
   top: 61.67px;
-  height: 114.67px;
+  height: 113.33px;
   background-image: url("../img/espace/pk-mewtwo.webp");
   background-position: right 0px top 0px;
-  background-size: 51.67px 114.67px;
+  background-size: 51.67px 113.33px;
 }
 
 /* espace : metalosse, gallame */
@@ -490,6 +496,6 @@ html[data-decor-theme="espace"] body[data-art="accueil"] #bottomnav::before {
   content: "";
   height: 41.33px;
   background-image: url("../img/espace/pk-deoxys.webp");
-  background-position: left 5.33px bottom 0px;
-  background-size: 57.67px 41.33px;
+  background-position: left 5.33px bottom 0.17px;
+  background-size: 57.33px 41.33px;
 }
