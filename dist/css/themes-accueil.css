@@ -84,56 +84,50 @@ html[data-decor-theme]:not([data-decor-theme="hiver"])[data-moment="nuit"]
 /* jungle : torterra */
 html[data-decor-theme="jungle"] body[data-art="accueil"] #globalsearch::before {
   content: "";
-  top: -75px;
+  top: -75.33px;
   height: 75.33px;
   background-image: url("../img/jungle/pk-torterra.webp");
-  background-position: right 89px top 0px;
-  background-size: 98.33px 75.33px;
+  background-position: right 95px top 0px;
+  background-size: 92.33px 75.33px;
 }
 
 /* jungle : jungko */
 html[data-decor-theme="jungle"] body[data-art="accueil"] #home-hero::before {
   content: "";
-  top: 65.33px;
-  height: 98.33px;
+  top: 72.67px;
+  height: 75.67px;
   background-image: url("../img/jungle/pk-jungko.webp");
   background-position: left 0px top 0px;
-  background-size: 40.67px 98.33px;
+  background-size: 44.33px 75.67px;
 }
 
-/* jungle : florizarre, majaspic */
+/* jungle : florizarre */
 html[data-decor-theme="jungle"] body[data-art="accueil"] .hero-recent::before {
   content: "";
-  top: 42.33px;
-  height: 149.67px;
-  background-image:
-    url("../img/jungle/pk-florizarre.webp"),
-    url("../img/jungle/pk-majaspic.webp");
-  background-position:
-    right 0px top 0px,
-    left 0px top 89.67px;
-  background-size:
-    64.33px 93px,
-    69.33px 60px;
+  top: 44.67px;
+  height: 90.67px;
+  background-image: url("../img/jungle/pk-florizarre.webp");
+  background-position: right 0px top 0px;
+  background-size: 64.33px 90.67px;
 }
 
-/* jungle : majaspic-bas */
+/* jungle : majaspic */
 html[data-decor-theme="jungle"] body[data-art="accueil"] .home-duo::before {
   content: "";
-  top: 0px;
-  height: 19.33px;
-  background-image: url("../img/jungle/pk-majaspic-bas.webp");
+  top: -37.33px;
+  height: 126.67px;
+  background-image: url("../img/jungle/pk-majaspic.webp");
   background-position: left 0px top 0px;
-  background-size: 69.33px 19.33px;
+  background-size: 49.67px 126.67px;
 }
 
 /* jungle : tengalice */
 html[data-decor-theme="jungle"] body[data-art="accueil"] #bottomnav::before {
   content: "";
-  height: 42.33px;
+  height: 53px;
   background-image: url("../img/jungle/pk-tengalice.webp");
-  background-position: right 19.67px bottom 0.5px;
-  background-size: 50.33px 42.33px;
+  background-position: right 7.67px bottom 0px;
+  background-size: 75.67px 53px;
 }
 
 /* spectre : ectoplasma */
