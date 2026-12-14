@@ -88,38 +88,25 @@ html[data-decor-theme="jungle"][data-moment]
   filter: none;
 }
 
-/* Torterra s'arrête sur le bord du champ de recherche. */
-html[data-decor-theme="jungle"] body[data-art="accueil"] #globalsearch::before,
-html[data-decor-theme="jungle"] body[data-art="accueil"] #globalsearch::after {
-  position: absolute;
-  pointer-events: none;
+/* Une seule silhouette entière au-dessus de l'en-tête (niveau 30).
+   Les deux boutons de 44 px, leur espacement et la marge restent libres. */
+html[data-decor-theme="jungle"] body[data-art="accueil"] #globalsearch::before {
+  content: "";
+  z-index: 31;
   top: auto;
   bottom: 100%;
   left: auto;
-  right: 72px;
-  width: clamp(0px, 100% - 212px, 98px);
-  aspect-ratio: 98 / 74;
-  background: url("../img/jungle/pk-torterra.webp?v=11") center top / 100% auto
+  right: 108px;
+  width: clamp(0px, 100% - 244px, 98px);
+  aspect-ratio: 256 / 233;
+  background: url("../img/jungle/pk-torterra.webp?v=15") center bottom / contain
     no-repeat;
-}
-html[data-decor-theme="jungle"] body[data-art="accueil"] #globalsearch::before {
-  content: "";
-  z-index: 1;
 }
 
 @media (max-width: 650px) {
   /* Laisser sa place à l'en-tête collant, y compris sous l'encoche. */
   html[data-decor-theme="jungle"] body.new-nav[data-art="accueil"] .app {
     padding-top: calc(22px + env(safe-area-inset-top, 0px));
-  }
-  /* Torterra passe derrière l'en-tête (z-index 30). Seule la partie
-     entre « Accueil » et la cloche reste nette devant le verre. */
-  html[data-decor-theme="jungle"]
-    body.new-nav[data-art="accueil"]
-    #globalsearch::after {
-    content: "";
-    z-index: 31;
-    mask-image: linear-gradient(to left, transparent 30px, #000 36px);
   }
 }
 
@@ -163,10 +150,19 @@ html[data-decor-theme="jungle"]
   --raccord: linear-gradient(transparent, #000 6px);
 }
 
-/* Les deux décors restent sous le titre et les cartes de la rangée. */
-html[data-decor-theme="jungle"] body[data-art="accueil"] .hero-recent {
-  isolation: isolate;
+/* Les décors passent devant les tuiles et leurs titres. Seule la rangée
+   de cartes passe devant les Pokémon. */
+html[data-decor-theme="jungle"] body[data-art="accueil"] #home-hero::after,
+html[data-decor-theme="jungle"]
+  body[data-art="accueil"]
+  #home-hero
+  .hero-recent::before,
+html[data-decor-theme="jungle"] body[data-art="accueil"] .hero-recent::after {
   z-index: 1;
+}
+html[data-decor-theme="jungle"] body[data-art="accueil"] .hero-rail {
+  position: relative;
+  z-index: 3;
 }
 
 /* Florizarre à droite. */
@@ -187,7 +183,6 @@ html[data-decor-theme="jungle"] body[data-art="accueil"] .hero-recent::after {
   content: "";
   position: absolute;
   pointer-events: none;
-  z-index: -1;
   left: -18px;
   bottom: -29px;
   width: 69px;
@@ -213,6 +208,11 @@ html[data-decor-theme="jungle"] body[data-art="accueil"] .hero-recent::after {
   html[data-decor-theme="jungle"] body[data-art="accueil"] #home-hero {
     --fondu-bord: 11px;
   }
+  /* Le verre de la rangée doit aussi laisser dépasser Majaspic
+     au-dessus de la tuile suivante. */
+  html[data-decor-theme="jungle"] body[data-art="accueil"] .hero-recent {
+    z-index: 1;
+  }
   html[data-decor-theme="jungle"]
     body[data-art="accueil"]
     .hero-recent::before {
@@ -228,47 +228,44 @@ html[data-decor-theme="jungle"] body[data-art="accueil"] .hero-recent::after {
 }
 
 @media (max-width: 650px) {
-  /* Tengalice suit la barre mais défile sous le contenu de l'accueil.
-     Les feuilles passent sous le bord arrondi de la barre. */
-  html[data-decor-theme="jungle"] body[data-art="accueil"] #main::after {
-    content: "";
-    position: fixed;
-    pointer-events: none;
-    z-index: -1;
-    right: -4px;
-    bottom: calc(var(--dock-top) - 20px);
-    width: 98px;
-    height: 62px;
-    background: url("../img/jungle/pk-tengalice.webp?v=11") center top / 100%
-      auto no-repeat;
-    -webkit-mask-image: linear-gradient(#000 42px, transparent);
-    mask-image: linear-gradient(#000 42px, transparent);
-  }
-
-  /* Seul le verre passe derrière Tengalice. L'icône et le libellé du
-     bouton restent devant, même quand « Mes doubles » est absent. */
+  /* Le flou de la tuile crée un contexte d'empilement. Le placer sur un
+     fond séparé permet de glisser Tengalice entre le verre et les cartes. */
   html[data-decor-theme="jungle"]
     body[data-art="accueil"]
     #home-hero
-    .duo-tile:last-child {
-    position: relative;
-    background: none;
+    .hero-recent {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
   html[data-decor-theme="jungle"]
     body[data-art="accueil"]
-    #home-hero
-    .duo-tile:last-child::before {
+    .hero-recent
+    h2::before {
     content: "";
     position: absolute;
     inset: 0;
-    z-index: -2;
+    z-index: -1;
     pointer-events: none;
-    border-radius: inherit;
-    background: var(--ds-glass-sheen), var(--ds-glass-tint);
+    border-radius: var(--ds-radius-glass);
     -webkit-backdrop-filter: var(--ds-glass-blur);
     backdrop-filter: var(--ds-glass-blur);
+  }
+
+  /* Garder le dessin entier au-dessus de la barre, hauteur iOS comprise. */
+  html[data-decor-theme="jungle"] body[data-art="accueil"] #main::after {
+    content: "";
+    position: fixed;
+    pointer-events: none;
+    z-index: 2;
+    right: 4px;
+    bottom: var(--dock-top);
+    width: 98px;
+    aspect-ratio: 227 / 159;
+    background: url("../img/jungle/pk-tengalice.webp?v=15") center bottom /
+      contain no-repeat;
+  }
+  html[data-decor-theme="jungle"] body[data-art="accueil"] .searchgo {
+    z-index: 3;
   }
 }
 
