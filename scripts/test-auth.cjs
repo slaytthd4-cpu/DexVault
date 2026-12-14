@@ -52,6 +52,17 @@ const { digest, verifyPassword } = require("../server/security.cjs");
     await db.exec(
       fs.readFileSync("database/migrations/035_connexion_pseudo.sql", "utf8"),
     );
+    // Colonne « Qui peut voir mon profil ? » de la migration 017 (le reste
+    // de 017 n'est pas utile ici), puis sa valeur par défaut de la 045.
+    await db.exec(`ALTER TABLE myvault.profiles
+      ADD COLUMN profile_visibility text NOT NULL DEFAULT 'friends'
+        CHECK (profile_visibility IN ('friends', 'players', 'public'));`);
+    await db.exec(
+      fs.readFileSync(
+        "database/migrations/045_profil_visible_joueurs.sql",
+        "utf8",
+      ),
+    );
     await db.exec("SET ROLE myvault_authapp;");
     const adapter = {
       query: (q, p) => db.query(q, p),
@@ -210,6 +221,19 @@ const { digest, verifyPassword } = require("../server/security.cjs");
       register(" A@EXAMPLE.TEST ", "Alice"),
     );
     check(ra.status, 201, "Inscription A");
+    // Un nouveau compte est visible des joueurs DexVault (Fil, profil).
+    await db.exec("RESET ROLE;");
+    check(
+      (
+        await db.query(
+          "SELECT profile_visibility FROM myvault.profiles WHERE user_id=$1",
+          [ra.data.user.id],
+        )
+      ).rows[0]?.profile_visibility,
+      "players",
+      "Profil visible des joueurs à l'inscription",
+    );
+    await db.exec("SET ROLE myvault_authapp;");
     const collection = await page("/", a);
     check(collection.status, 200, "Collection accessible après inscription");
     check(
