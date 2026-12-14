@@ -589,14 +589,15 @@ html[data-decor-theme="ocean"]
     padding-top: calc(22px + env(safe-area-inset-top, 0px));
   }
 
-  /* Tortank entier, devant les tuiles mais juste au-dessus de la barre. */
+  /* Tortank entier, debout sur le bord haut de la barre du bas (devant
+     elle, z-index au-dessus des 5 de #bottomnav), sans toucher ses icônes. */
   html[data-decor-theme="ocean"] body[data-art="accueil"] #main::after {
     content: "";
     position: fixed;
     pointer-events: none;
-    z-index: 2;
+    z-index: 6;
     left: 2px;
-    bottom: var(--dock-top);
+    bottom: calc(var(--dock-top) - 12px);
     width: clamp(64px, 18vw, 80px);
     aspect-ratio: 236 / 256;
     background: url("../img/ocean/pk-tortank-carapace.webp?v=16") center
