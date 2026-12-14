@@ -795,52 +795,192 @@ html[data-decor-theme="volcan"] body[data-art="accueil"] #bottomnav::before {
   background-size: 67.33px 44px;
 }
 
-/* cerisiers : pikachu */
+/* Cerisiers : les textes et les cartes restent devant les Pokémon. */
 html[data-decor-theme="cerisiers"]
   body[data-art="accueil"]
-  #globalsearch::before {
+  :is(.hero-summary, .hero-recent) {
+  isolation: isolate;
+  overflow: visible;
+}
+html[data-decor-theme="cerisiers"][data-moment]
+  body[data-art="accueil"]
+  #home-hero::before {
+  filter: none;
+}
+
+/* Pikachu s'accroche au coin de « Ma collection ». Le tracé enlève
+   le filet bleu pris dans le détourage entre les pattes. */
+html[data-decor-theme="cerisiers"]
+  body[data-art="accueil"]
+  #home-hero:has(.hero-summary)::before {
   content: "";
-  top: 19px;
+  left: -13px;
+  right: auto;
+  bottom: calc(100% - 8px);
+  width: 77px;
   height: 67px;
-  background-image: url("../img/cerisiers/pk-pikachu.webp");
-  background-position: left 5.33px top 0px;
-  background-size: 77px 67px;
+  z-index: 1;
+  background: url("../img/cerisiers/pk-pikachu.webp") left top / contain
+    no-repeat;
+  clip-path: path(
+    "M0 0 H61 V28 Q70 40 69 50 L67 54 Q76 54 76 61 Q72 64 64 61 H38 Q33 66 20 66 L0 60 Z"
+  );
 }
 
-/* cerisiers : evoli */
-html[data-decor-theme="cerisiers"] body[data-art="accueil"] #home-hero::before {
+/* La queue manquait dans la découpe. Seul l'éclair dépasse
+   de derrière le coin arrondi. */
+html[data-decor-theme="cerisiers"]
+  body[data-art="accueil"]
+  #home-hero:has(.hero-summary)::after {
   content: "";
-  top: 42px;
-  height: 117px;
-  background-image: url("../img/cerisiers/pk-evoli.webp");
-  background-position: right 0px top 0px;
-  background-size: 79.33px 117px;
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  left: -33px;
+  top: -43px;
+  width: 49px;
+  height: 70px;
+  background: url("../img/cerisiers/pk-pikachu-queue.webp?v=14") left top /
+    128px 87px no-repeat;
+  clip-path: path("M0 0 H25 L47 36 L41 48 L48 55 Q37 57 33 70 H0 Z");
 }
 
-/* cerisiers : mew, togepi */
+/* Évoli suit le bord droit, sous les informations de la collection. */
+html[data-decor-theme="cerisiers"]
+  body[data-art="accueil"]
+  .hero-summary::before {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  right: -18px;
+  top: 41px;
+  width: 79px;
+  height: 117px;
+  background: url("../img/cerisiers/pk-evoli.webp") right top / contain
+    no-repeat;
+}
+@media (min-width: 651px) {
+  html[data-decor-theme="cerisiers"]
+    body[data-art="accueil"]
+    .hero-summary::before {
+    mask-image: linear-gradient(to left, transparent, #000 10px);
+  }
+}
+
+/* Mew suspendu au bord inférieur de « Ma collection ». Le titre des
+   ajouts récents reste juste sous ses oreilles, même sans courbe. */
 html[data-decor-theme="cerisiers"]
   body[data-art="accueil"]
   .hero-recent::before {
   content: "";
-  top: -34.67px;
-  height: 216.33px;
-  background-image:
-    url("../img/cerisiers/pk-mew.webp"), url("../img/cerisiers/pk-togepi.webp");
-  background-position:
-    left 46.67px top 0px,
-    right 30.67px top 159.33px;
-  background-size:
-    78.33px 58.67px,
-    78.33px 57px;
+  left: 28px;
+  right: auto;
+  top: -37.5px;
+  width: 78px;
+  height: 58px;
+  background: url("../img/cerisiers/pk-mew.webp") left top / contain no-repeat;
+  clip-path: path("M0 5 H8 V0 H16 V7 H28 V0 H42 V5 H78 V58 H0 Z");
 }
 
-/* cerisiers : rondoudou */
-html[data-decor-theme="cerisiers"] body[data-art="accueil"] #bottomnav::before {
+/* La coquille de Togepi rentre derrière le rebord de la tuile. */
+html[data-decor-theme="cerisiers"]
+  body[data-art="accueil"]
+  .hero-recent::after {
   content: "";
-  height: 46px;
-  background-image: url("../img/cerisiers/pk-rondoudou.webp");
-  background-position: left 8.33px bottom 0.17px;
-  background-size: 73px 46px;
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  right: 12px;
+  bottom: 0;
+  width: 78px;
+  height: 56px;
+  background: url("../img/cerisiers/pk-togepi.webp") left top / 100% auto
+    no-repeat;
+}
+
+/* Quand la rangée se remplit, placer le visage à droite des cartes. */
+html[data-decor-theme="cerisiers"]
+  body[data-art="accueil"]
+  .hero-recent:has(.hero-card:nth-child(3))::after {
+  right: -18px;
+  bottom: -7px;
+  width: 54px;
+  height: 40px;
+  mask-image: linear-gradient(#000 27px, transparent 38px);
+}
+
+@media (max-width: 650px) {
+  html[data-decor-theme="cerisiers"] body.new-nav[data-art="accueil"] .app {
+    padding-top: calc(22px + env(safe-area-inset-top, 0px));
+  }
+
+  /* Rondoudou : le dessin entier suit le haut de la barre, à gauche
+     du titre de la première tuile. */
+  html[data-decor-theme="cerisiers"] body[data-art="accueil"] #main::after {
+    content: "";
+    position: fixed;
+    pointer-events: none;
+    z-index: -1;
+    left: -2px;
+    bottom: calc(var(--dock-top) - 10px);
+    width: clamp(35px, 25vw - 61px + var(--place-rondoudou, 0px), 72px);
+    aspect-ratio: 256 / 242;
+    background: url("../img/cerisiers/pk-rondoudou.webp?v=14") center / contain
+      no-repeat;
+    transform: rotate(12deg) scaleX(-1);
+    mask-image: linear-gradient(#000 73%, transparent 95%);
+  }
+
+  /* Reculer seulement le verre du premier bouton de chaque rangée.
+     Le logo, l'icône et le libellé restent au-dessus de Rondoudou. */
+  html[data-decor-theme="cerisiers"]
+    body[data-art="accueil"]
+    #main
+    .home-image-tiles
+    > button:first-child {
+    position: relative;
+    border-color: transparent;
+    background: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  html[data-decor-theme="cerisiers"]
+    body[data-art="accueil"]
+    #main
+    .home-image-tiles
+    > button:first-child::before {
+    content: "";
+    position: absolute;
+    inset: -1.5px;
+    border: 1.5px solid var(--ds-glass-border);
+    z-index: -2;
+    pointer-events: none;
+    border-radius: inherit;
+    background: var(--ds-glass-sheen), var(--ds-glass-tint);
+    -webkit-backdrop-filter: var(--ds-glass-blur);
+    backdrop-filter: var(--ds-glass-blur);
+  }
+}
+
+/* Sur les grands téléphones, l'encoche et la barre remontent Rondoudou
+   au niveau de « Meilleure extension ». Lui laisser la marge du libellé,
+   sans déplacer le bouton, son logo ni ses chiffres. */
+@media (min-width: 398px) and (max-width: 650px) {
+  html[data-decor-theme="cerisiers"]
+    body[data-art="accueil"]
+    #main:has(.home-duo) {
+    --place-rondoudou: min(14px, env(safe-area-inset-bottom, 0px));
+  }
+  html[data-decor-theme="cerisiers"]
+    body[data-art="accueil"]
+    #main
+    .home-duo:not(.single)
+    [data-duo="best"]
+    .tile-name {
+    translate: var(--place-rondoudou) 0;
+    letter-spacing: calc(var(--place-rondoudou) / -36);
+  }
 }
 
 /* dragon : rayquaza, carchacrok */
