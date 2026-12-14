@@ -981,20 +981,21 @@ html[data-decor-theme="dragon"] body[data-art="accueil"] .hero-recent::before {
     69px 59.33px;
 }
 
-/* dragon : tranchodon-bas, trioxhydre */
+/* dragon : tranchodon-bas, trioxhydre (redécoupé le 14/12/2026 avec tout
+   son corps, comme sur la capture d'Evan ; bas en fondu) */
 html[data-decor-theme="dragon"] body[data-art="accueil"] .home-duo::before {
   content: "";
   top: 0px;
-  height: 95.67px;
+  height: 154.33px;
   background-image:
-    url("../img/dragon/pk-tranchodon-bas.webp"),
-    url("../img/dragon/pk-trioxhydre.webp");
+    url("../img/dragon/pk-tranchodon-bas.webp?v=21"),
+    url("../img/dragon/pk-trioxhydre.webp?v=21");
   background-position:
     left 0px top 0px,
-    right 0px top 32.33px;
+    right 0px top 33.33px;
   background-size:
     69px 50.67px,
-    66.33px 63.33px;
+    65.33px 121px;
 }
 
 /* espace : alakazam */
