@@ -455,7 +455,7 @@ html[data-decor-theme="spectre"] body[data-art="accueil"] .hero-recent::after {
   }
 }
 
-/* Océan : les silhouettes restent sous les textes et les cartes. */
+/* Océan : seul Tortank passe devant les tuiles, sous les cartes. */
 html[data-decor-theme="ocean"]
   body[data-art="accueil"]
   :is(.hero-summary, .hero-recent) {
@@ -589,88 +589,56 @@ html[data-decor-theme="ocean"]
     padding-top: calc(22px + env(safe-area-inset-top, 0px));
   }
 
-  /* Si la barre remonte jusqu'au titre de la première tuile, le visage
-     glisse à gauche du texte. */
-  html[data-decor-theme="ocean"] body[data-art="accueil"] #main {
-    --tortank-x: clamp(
-      -15px,
-      13px - (var(--dock-top) - 112px) * 1.5,
-      min(13px, env(safe-area-inset-bottom, 0px))
-    );
-    --tortank: url("../img/ocean/pk-tortank.webp") left top / 68px 31px
-      no-repeat;
-  }
-
-  /* Tortank suit la barre. Le canon gauche en miroir remplace celui
-     que le texte avait recouvert sur la découpe d'origine. */
-  html[data-decor-theme="ocean"] body[data-art="accueil"] #main::before,
+  /* Tortank entier, devant les tuiles mais juste au-dessus de la barre. */
   html[data-decor-theme="ocean"] body[data-art="accueil"] #main::after {
     content: "";
     position: fixed;
     pointer-events: none;
-    z-index: -1;
-    left: var(--tortank-x);
-    bottom: calc(var(--dock-top) - 19px);
-    height: 47px;
-    mask-image: linear-gradient(#000 28px, transparent 46px);
-  }
-  html[data-decor-theme="ocean"] body[data-art="accueil"] #main::before {
-    left: calc(var(--tortank-x) + 50px);
-    width: 18px;
-    background: var(--tortank);
-    clip-path: polygon(0 10px, 10px 10px, 18px 26px, 18px 31px, 0 31px);
-    transform-origin: center 27px;
-    transform: translateY(-2px) scaleX(-1) rotate(-23deg);
-  }
-  html[data-decor-theme="ocean"] body[data-art="accueil"] #main::after {
-    /* Éliminer la lettre M au-dessus de la tête et prolonger la carapace
-       sous l'arrondi de la barre. */
-    box-sizing: border-box;
-    width: 56px;
-    padding-top: 31px;
-    background:
-      var(--tortank),
-      radial-gradient(
-        circle 4px at 39px 19px,
-        #202127 38%,
-        #fff 46% 75%,
-        transparent
-      ),
-      url("../img/ocean/pk-tortank-carapace.webp?v=13") -13px -34px / 86px auto
-        no-repeat content-box;
-    clip-path: path(
-      "M0 11 H18 L25 15 L26 10 L33 11.5 L42 10.4 L49 10.4 L52 19 L55 23 L55 47 H0 Z"
-    );
+    z-index: 2;
+    left: 2px;
+    bottom: var(--dock-top);
+    width: clamp(64px, 18vw, 80px);
+    aspect-ratio: 236 / 256;
+    background: url("../img/ocean/pk-tortank-carapace.webp?v=16") center
+      bottom / contain no-repeat;
   }
 
-  /* Reculer seulement le verre du premier bouton de chaque rangée.
-     Le logo, l'icône et le libellé restent au-dessus de Tortank. */
+  /* Comme pour la Jungle, séparer le flou des cartes pour que seules
+     les cartes passent devant Tortank sur les écrans courts. */
   html[data-decor-theme="ocean"]
     body[data-art="accueil"]
-    #main
-    .home-image-tiles
-    > button:first-child {
-    position: relative;
-    border-color: transparent;
-    background: none;
+    #home-hero
+    .hero-recent {
+    isolation: auto;
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
   html[data-decor-theme="ocean"]
     body[data-art="accueil"]
-    #main
-    .home-image-tiles
-    > button:first-child::before {
+    .hero-recent
+    h2::before {
     content: "";
     position: absolute;
-    inset: -1.5px;
-    border: 1.5px solid var(--ds-glass-border);
-    z-index: -2;
+    inset: 0;
     pointer-events: none;
-    border-radius: inherit;
-    background: var(--ds-glass-sheen), var(--ds-glass-tint);
+    z-index: -1;
+    border-radius: var(--ds-radius-glass);
     -webkit-backdrop-filter: var(--ds-glass-blur);
     backdrop-filter: var(--ds-glass-blur);
+  }
+  html[data-decor-theme="ocean"]
+    body[data-art="accueil"]
+    #home-hero
+    .hero-recent::before,
+  html[data-decor-theme="ocean"]
+    body[data-art="accueil"]
+    #home-hero
+    .hero-recent::after {
+    z-index: 0;
+  }
+  html[data-decor-theme="ocean"] body[data-art="accueil"] .hero-rail {
+    position: relative;
+    z-index: 3;
   }
 }
 
