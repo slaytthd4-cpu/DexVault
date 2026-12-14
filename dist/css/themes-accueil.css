@@ -458,59 +458,223 @@ html[data-decor-theme="spectre"] body[data-art="accueil"] .hero-recent::after {
   }
 }
 
-/* ocean : sharpedo */
-html[data-decor-theme="ocean"] body[data-art="accueil"] #globalsearch::before {
-  content: "";
-  top: 25.33px;
-  height: 55.67px;
-  background-image: url("../img/ocean/pk-sharpedo.webp");
-  background-position: left 35px top 0px;
-  background-size: 81px 55.67px;
+/* Océan : les silhouettes restent sous les textes et les cartes. */
+html[data-decor-theme="ocean"]
+  body[data-art="accueil"]
+  :is(.hero-summary, .hero-recent) {
+  isolation: isolate;
+  overflow: visible;
+}
+html[data-decor-theme="ocean"][data-moment]
+  body[data-art="accueil"]
+  :is(#home-hero, .hero-recent)::before {
+  filter: none;
 }
 
-/* ocean : leviator */
-html[data-decor-theme="ocean"] body[data-art="accueil"] #home-hero::before {
+/* Sharpedo sort derrière le bord haut de « Ma collection ». Seule la
+   nageoire remonte à gauche du texte de la recherche. */
+html[data-decor-theme="ocean"]
+  body[data-art="accueil"]
+  #home-hero:has(.hero-summary)::before {
   content: "";
-  top: 38.67px;
-  height: 123.67px;
-  background-image: url("../img/ocean/pk-leviator.webp");
-  background-position: right 0px top 0px;
-  background-size: 62.33px 123.67px;
+  left: 2px;
+  right: auto;
+  bottom: calc(100% - 10px);
+  width: 98px;
+  height: 62px;
+  z-index: 1;
+  background: url("../img/ocean/pk-sharpedo.webp?v=13") left top / 98px 87px
+    no-repeat;
+  clip-path: path("M0 0 H98 V52 H24 A26 26 0 0 0 0 68 Z");
 }
 
-/* ocean : aligatueur, pingoleon */
+/* Léviator : silhouette entière, derrière le contenu de la tuile. */
+html[data-decor-theme="ocean"] body[data-art="accueil"] .hero-summary::before {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  right: -18px;
+  top: 37px;
+  width: 62px;
+  height: 128px;
+  background: url("../img/ocean/pk-leviator.webp?v=13") left top / 126px auto
+    no-repeat;
+  --raccord: linear-gradient(#000 115px, transparent);
+  --bord: to left;
+}
+
+/* Aligatueur passe une patte sur le coin gauche, derrière le titre. */
 html[data-decor-theme="ocean"] body[data-art="accueil"] .hero-recent::before {
   content: "";
-  top: -50px;
-  height: 242px;
-  background-image:
-    url("../img/ocean/pk-aligatueur.webp"),
-    url("../img/ocean/pk-pingoleon.webp");
-  background-position:
-    left 0px top 0px,
-    right 8.67px top 156px;
-  background-size:
-    69px 116px,
-    107px 86px;
+  left: -18px;
+  right: auto;
+  top: -51px;
+  width: 68px;
+  height: 116px;
+  background: url("../img/ocean/pk-aligatueur.webp") left top / contain
+    no-repeat;
+  --raccord: linear-gradient(#000 99px, transparent 115px);
 }
 
-/* ocean : pingoleon-bas */
-html[data-decor-theme="ocean"] body[data-art="accueil"] .home-duo::before {
+/* La patte, absente de la découpe, prolonge le corps dans la marge.
+   La deuxième ligne de la grille suit la hauteur du graphique. */
+html[data-decor-theme="ocean"]
+  body[data-art="accueil"]
+  #home-hero:has(.hero-recent)::after {
   content: "";
-  top: 0px;
-  height: 71.33px;
-  background-image: url("../img/ocean/pk-pingoleon-bas.webp");
-  background-position: right 8.67px top 0px;
-  background-size: 107px 71.33px;
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  grid-row: 2 / 3;
+  top: calc(var(--ds-space-4) + 27px);
+  left: -17px;
+  width: 17px;
+  height: 55px;
+  background: url("../img/ocean/pk-aligatueur-patte.webp?v=13") -5px bottom /
+    138px auto no-repeat;
+  transform: scaleX(-1);
+  --raccord: linear-gradient(transparent, #000 12px);
+  --bord: to left;
 }
 
-/* ocean : tortank */
-html[data-decor-theme="ocean"] body[data-art="accueil"] #bottomnav::before {
+/* Les marges de l'ordinateur révèlent les deux côtés hors écran. */
+html[data-decor-theme="ocean"] body[data-art="accueil"] .hero-summary::before,
+html[data-decor-theme="ocean"] body[data-art="accueil"] #home-hero::after,
+html[data-decor-theme="ocean"] body[data-art="accueil"] .hero-recent::before,
+html[data-decor-theme="ocean"]
+  body[data-art="accueil"]
+  .hero-recent:has(.hero-card:nth-child(3))::after {
+  mask-image:
+    var(--raccord),
+    linear-gradient(
+      var(--bord, to right),
+      transparent,
+      #000 var(--fondu-bord, 0px)
+    );
+  mask-composite: intersect;
+}
+@media (min-width: 651px) {
+  html[data-decor-theme="ocean"] body[data-art="accueil"] #home-hero {
+    --fondu-bord: 11px;
+  }
+}
+
+/* Pingoléon d'un seul tenant. Le tracé suit le haut de la tuile
+   suivante (12 px d'écart) et son arrondi de 18 px. Seule l'aile
+   dépasse à droite. */
+html[data-decor-theme="ocean"] body[data-art="accueil"] .hero-recent::after {
   content: "";
-  height: 27.33px;
-  background-image: url("../img/ocean/pk-tortank.webp");
-  background-position: left 12.67px bottom 0px;
-  background-size: 68.33px 27.33px;
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  right: -18px;
+  bottom: -114px;
+  width: 142px;
+  height: 179px;
+  background: url("../img/ocean/pk-pingoleon.webp?v=13") left top / 138px auto
+    no-repeat;
+  clip-path: path("M0 0 H142 V179 H125 V97 A18 18 0 0 0 107 79 H0 Z");
+}
+
+/* Quand les cartes atteignent le coin droit, décaler le visage
+   dans la marge sans déplacer le bord de la tuile. */
+html[data-decor-theme="ocean"]
+  body[data-art="accueil"]
+  .hero-recent:has(.hero-card:nth-child(3))::after {
+  background-position: 39px 2px;
+  --raccord: linear-gradient(#000 85px, transparent 125px);
+  --bord: to left;
+}
+
+@media (max-width: 650px) {
+  html[data-decor-theme="ocean"] body.new-nav[data-art="accueil"] .app {
+    padding-top: calc(22px + env(safe-area-inset-top, 0px));
+  }
+
+  /* Si la barre remonte jusqu'au titre de la première tuile, le visage
+     glisse à gauche du texte. */
+  html[data-decor-theme="ocean"] body[data-art="accueil"] #main {
+    --tortank-x: clamp(
+      -15px,
+      13px - (var(--dock-top) - 112px) * 1.5,
+      min(13px, env(safe-area-inset-bottom, 0px))
+    );
+    --tortank: url("../img/ocean/pk-tortank.webp") left top / 68px 31px
+      no-repeat;
+  }
+
+  /* Tortank suit la barre. Le canon gauche en miroir remplace celui
+     que le texte avait recouvert sur la découpe d'origine. */
+  html[data-decor-theme="ocean"] body[data-art="accueil"] #main::before,
+  html[data-decor-theme="ocean"] body[data-art="accueil"] #main::after {
+    content: "";
+    position: fixed;
+    pointer-events: none;
+    z-index: -1;
+    left: var(--tortank-x);
+    bottom: calc(var(--dock-top) - 19px);
+    height: 47px;
+    mask-image: linear-gradient(#000 28px, transparent 46px);
+  }
+  html[data-decor-theme="ocean"] body[data-art="accueil"] #main::before {
+    left: calc(var(--tortank-x) + 50px);
+    width: 18px;
+    background: var(--tortank);
+    clip-path: polygon(0 10px, 10px 10px, 18px 26px, 18px 31px, 0 31px);
+    transform-origin: center 27px;
+    transform: translateY(-2px) scaleX(-1) rotate(-23deg);
+  }
+  html[data-decor-theme="ocean"] body[data-art="accueil"] #main::after {
+    /* Éliminer la lettre M au-dessus de la tête et prolonger la carapace
+       sous l'arrondi de la barre. */
+    box-sizing: border-box;
+    width: 56px;
+    padding-top: 31px;
+    background:
+      var(--tortank),
+      radial-gradient(
+        circle 4px at 39px 19px,
+        #202127 38%,
+        #fff 46% 75%,
+        transparent
+      ),
+      url("../img/ocean/pk-tortank-carapace.webp?v=13") -13px -34px / 86px auto
+        no-repeat content-box;
+    clip-path: path(
+      "M0 11 H18 L25 15 L26 10 L33 11.5 L42 10.4 L49 10.4 L52 19 L55 23 L55 47 H0 Z"
+    );
+  }
+
+  /* Reculer seulement le verre du premier bouton de chaque rangée.
+     Le logo, l'icône et le libellé restent au-dessus de Tortank. */
+  html[data-decor-theme="ocean"]
+    body[data-art="accueil"]
+    #main
+    .home-image-tiles
+    > button:first-child {
+    position: relative;
+    border-color: transparent;
+    background: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  html[data-decor-theme="ocean"]
+    body[data-art="accueil"]
+    #main
+    .home-image-tiles
+    > button:first-child::before {
+    content: "";
+    position: absolute;
+    inset: -1.5px;
+    border: 1.5px solid var(--ds-glass-border);
+    z-index: -2;
+    pointer-events: none;
+    border-radius: inherit;
+    background: var(--ds-glass-sheen), var(--ds-glass-tint);
+    -webkit-backdrop-filter: var(--ds-glass-blur);
+    backdrop-filter: var(--ds-glass-blur);
+  }
 }
 
 /* electrique : elekable */
