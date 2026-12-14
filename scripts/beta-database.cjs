@@ -6,6 +6,7 @@
 //
 //   node scripts/beta-database.cjs installation   (schéma + catalogue + droits)
 //   node scripts/beta-database.cjs faux-joueurs   (comptes fictifs)
+//   node scripts/beta-database.cjs supprimer-faux-joueurs (les retire)
 //   node scripts/beta-database.cjs compte-demo NOM (remplit un compte existant)
 //   node scripts/beta-database.cjs mot-de-passe NOM EMPREINTE (nouveau mot de passe)
 //
@@ -1159,8 +1160,51 @@ $compte$;`,
   ].join("\n");
 }
 
+// Retire les faux joueurs (comptes @faux-joueur.invalid sans mot de passe)
+// et tout ce qui leur appartient : publications, annonces, échanges,
+// messages, abonnements… comme « Supprimer mon compte », compte par compte.
+// Les vrais comptes gardent leur collection et leurs propres publications.
+// Rejouable : sans faux joueur, ne fait rien. « faux-joueurs » les remet.
+function supprimerFauxJoueurs() {
+  return [
+    "\\set ON_ERROR_STOP on",
+    "BEGIN;",
+    `DO $garde$
+BEGIN
+  IF current_database() <> '${BASE}' THEN
+    RAISE EXCEPTION 'Refusé : la suppression des faux joueurs est réservée à la base ${BASE}.';
+  END IF;
+END
+$garde$;`,
+    `DO $suppression$
+DECLARE
+  f record;
+  total integer := 0;
+BEGIN
+  FOR f IN SELECT id FROM myvault.users
+    WHERE email LIKE '%@faux-joueur.invalid'
+      AND password_hash = 'compte-fictif-sans-mot-de-passe'
+  LOOP
+    PERFORM set_config('myvault.user_id', f.id::text, true);
+    DELETE FROM myvault.collection_snapshots WHERE owner_id = f.id;
+    DELETE FROM myvault.value_history WHERE owner_id = f.id;
+    DELETE FROM myvault.profiles WHERE user_id = f.id;
+    DELETE FROM myvault.users WHERE id = f.id;
+    total := total + 1;
+  END LOOP;
+  RAISE NOTICE '% faux joueur(s) supprimé(s).', total;
+END
+$suppression$;`,
+    `SELECT count(*) AS faux_joueurs_restants FROM myvault.users
+  WHERE email LIKE '%@faux-joueur.invalid';`,
+    "COMMIT;",
+    "",
+  ].join("\n");
+}
+
 module.exports = {
   installation,
+  supprimerFauxJoueurs,
   compteDemo,
   motDePasse,
   collectionDemo,
@@ -1176,6 +1220,8 @@ if (require.main === module) {
   const what = process.argv[2];
   if (what === "installation") process.stdout.write(installation());
   else if (what === "faux-joueurs") process.stdout.write(fauxJoueurs());
+  else if (what === "supprimer-faux-joueurs")
+    process.stdout.write(supprimerFauxJoueurs());
   else if (what === "droits") process.stdout.write(droits());
   else if (what === "migrations") process.stdout.write(nouvellesMigrations());
   else if (what === "compte-demo")
@@ -1184,7 +1230,7 @@ if (require.main === module) {
     process.stdout.write(motDePasse(process.argv[3], process.argv[4]));
   else {
     console.error(
-      "Usage : node scripts/beta-database.cjs installation|migrations|faux-joueurs|droits|compte-demo NOM|mot-de-passe NOM EMPREINTE",
+      "Usage : node scripts/beta-database.cjs installation|migrations|faux-joueurs|supprimer-faux-joueurs|droits|compte-demo NOM|mot-de-passe NOM EMPREINTE",
     );
     process.exit(2);
   }

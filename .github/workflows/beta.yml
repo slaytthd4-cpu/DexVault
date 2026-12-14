@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       action:
-        description: "publier = envoyer le code ; installer = première mise en route (site, base, faux joueurs, code) ; faux-joueurs = remettre les comptes fictifs ; diagnostic = contrôles en lecture seule si le site ne répond pas ; compte-demo = remplit le compte nommé ci-dessous avec une collection et des publications fictives ; mot-de-passe = remet au compte nommé ci-dessous le mot de passe dont l'empreinte est donnée, et affiche son adresse e-mail"
+        description: "publier = envoyer le code ; installer = première mise en route (site, base, faux joueurs, code) ; faux-joueurs = remettre les comptes fictifs ; supprimer-faux-joueurs = retirer les comptes fictifs et tout ce qui leur appartient ; diagnostic = contrôles en lecture seule si le site ne répond pas ; compte-demo = remplit le compte nommé ci-dessous avec une collection et des publications fictives ; mot-de-passe = remet au compte nommé ci-dessous le mot de passe dont l'empreinte est donnée, et affiche son adresse e-mail"
         required: true
         default: publier
         type: choice
@@ -17,6 +17,7 @@ on:
             publier,
             installer,
             faux-joueurs,
+            supprimer-faux-joueurs,
             diagnostic,
             compte-demo,
             mot-de-passe,
@@ -114,6 +115,12 @@ jobs:
         run: |
           node scripts/beta-database.cjs faux-joueurs > "$RUNNER_TEMP/beta-faux-joueurs.sql"
           /usr/bin/python3 deployment/beta.py faux-joueurs "$RUNNER_TEMP/beta-faux-joueurs.sql"
+
+      - name: Supprimer les faux joueurs
+        if: inputs.action == 'supprimer-faux-joueurs'
+        run: |
+          node scripts/beta-database.cjs supprimer-faux-joueurs > "$RUNNER_TEMP/beta-supprimer-faux-joueurs.sql"
+          /usr/bin/python3 deployment/beta.py supprimer-faux-joueurs "$RUNNER_TEMP/beta-supprimer-faux-joueurs.sql"
 
       - name: Remplir le compte de démonstration
         if: inputs.action == 'compte-demo'

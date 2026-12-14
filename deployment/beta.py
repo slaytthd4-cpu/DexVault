@@ -556,6 +556,8 @@ if __name__ == "__main__":
         lancer_sql(sys.argv[2], verifier_installee=True)
     elif action in ("faux-joueurs", "droits", "migrations", "compte-demo"):
         lancer_sql(sys.argv[2])
+    elif action == "supprimer-faux-joueurs":
+        lancer_sql_texte(pathlib.Path(sys.argv[2]).read_bytes(), afficher=True)
     elif action == "mot-de-passe":
         lancer_sql_texte(pathlib.Path(sys.argv[2]).read_bytes(), afficher=True)
     elif action == "publier":
@@ -563,4 +565,4 @@ if __name__ == "__main__":
     elif action == "diagnostic":
         diagnostic()
     else:
-        raise SystemExit("Usage : beta.py site|comptes|base FICHIER|migrations FICHIER|faux-joueurs FICHIER|compte-demo FICHIER|mot-de-passe FICHIER|droits FICHIER|publier ARCHIVE|diagnostic")
+        raise SystemExit("Usage : beta.py site|comptes|base FICHIER|migrations FICHIER|faux-joueurs FICHIER|supprimer-faux-joueurs FICHIER|compte-demo FICHIER|mot-de-passe FICHIER|droits FICHIER|publier ARCHIVE|diagnostic")

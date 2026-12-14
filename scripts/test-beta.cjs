@@ -288,6 +288,59 @@ const local = (sql) =>
     0,
     "sessions fermées",
   );
+  // Suppression des faux joueurs : eux et leurs données partent, le compte
+  // Test garde sa collection, ses publications et ses abonnés réels.
+  const supprimer = beta.supprimerFauxJoueurs();
+  await assert.rejects(
+    () => db.exec(supprimer.replace("\\set ON_ERROR_STOP on\n", "")),
+    /réservée à la base myvault_beta/,
+  );
+  await db.exec("ROLLBACK");
+  const avantTest = await one(
+    `SELECT revision FROM myvault.collection_snapshots WHERE owner_id = '${testId}'`,
+  );
+  // Comme sur le serveur : propriétaire de la base, sans super-pouvoirs, la
+  // sécurité par ligne s'applique.
+  await db.exec("SET ROLE myvault_beta");
+  await db.exec(local(supprimer));
+  await db.exec(local(supprimer)); // relancé : rien à faire, pas d'erreur
+  await db.exec("RESET ROLE");
+  assert.equal(
+    await n(
+      "SELECT count(*) n FROM myvault.users WHERE email LIKE '%@faux-joueur.invalid'",
+    ),
+    0,
+    "faux joueurs supprimés",
+  );
+  for (const table of [
+    "posts",
+    "listings",
+    "trade_offers",
+    "legit_checks",
+    "presence",
+  ])
+    assert.equal(
+      await n(`SELECT count(*) n FROM myvault.${table}`),
+      table === "posts" ? 3 : 0,
+      "plus rien des faux joueurs : " + table,
+    );
+  assert.equal(
+    await n(`SELECT count(*) n FROM myvault.users WHERE id = '${testId}'`),
+    1,
+    "le compte Test reste",
+  );
+  assert.equal(await compte("posts", "author_id"), 3, "ses publications");
+  assert.deepEqual(
+    await one(
+      `SELECT revision FROM myvault.collection_snapshots WHERE owner_id = '${testId}'`,
+    ),
+    avantTest,
+    "sa collection",
+  );
+  assert.equal(await compte("value_history", "owner_id"), 30);
+  assert.equal(await n("SELECT count(*) n FROM myvault.post_replies"), 0);
+  assert.equal(await n("SELECT count(*) n FROM myvault.follows"), 0);
+
   console.log("PASS: base d'essai — installation, garde-fous et faux joueurs.");
 })().catch((error) => {
   console.error(error);
