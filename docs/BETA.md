@@ -4,14 +4,14 @@ Le site d'essai sert à construire et montrer la nouvelle version de DexVault (d
 
 ## Ce qui le sépare du vrai site
 
-|                      | Vrai site                                   | Site d'essai                                                                          |
-| -------------------- | ------------------------------------------- | ------------------------------------------------------------------------------------- |
-| Adresse              | https://dexvault.fr                         | https://beta.dexvault.fr                                                              |
-| Dossier alwaysdata   | `/home/myvault/MyVault-comptes/myvault-app` | `/home/myvault/beta-dexvault/myvault-app`                                             |
-| Base PostgreSQL      | `myvault_v2`                                | `myvault_beta`                                                                        |
-| Compte du site       | `myvault_authapp`                           | `myvault_betaapp`                                                                     |
+|                      | Vrai site                                   | Site d'essai                                                                                                                                   |
+| -------------------- | ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Adresse              | https://dexvault.fr                         | https://beta.dexvault.fr                                                                                                                       |
+| Dossier alwaysdata   | `/home/myvault/MyVault-comptes/myvault-app` | `/home/myvault/beta-dexvault/myvault-app`                                                                                                      |
+| Base PostgreSQL      | `myvault_v2`                                | `myvault_beta`                                                                                                                                 |
+| Compte du site       | `myvault_authapp`                           | `myvault_betaapp`                                                                                                                              |
 | Joueurs              | les vrais comptes                           | ceux qui s'y inscrivent (les 7 faux joueurs `@…faux-joueur.invalid` ont été retirés le 14/12/2026 ; action « faux-joueurs » pour les remettre) |
-| Moteurs de recherche | référencé                                   | caché (`X-Robots-Tag: noindex`, `robots.txt` qui interdit tout)                       |
+| Moteurs de recherche | référencé                                   | caché (`X-Robots-Tag: noindex`, `robots.txt` qui interdit tout)                                                                                |
 
 Aucune donnée du vrai site n'est copiée dans l'essai. `deployment/beta.py` vérifie au démarrage que ses cibles ne recoupent pas celles de la production, ne vise que le site alwaysdata dont **toutes** les adresses commencent par `beta.`, et le SQL refuse lui-même de tourner ailleurs que dans `myvault_beta`.
 
