@@ -949,52 +949,99 @@ html[data-decor-theme="cerisiers"]
   }
 }
 
-/* dragon : rayquaza, carchacrok */
+/* Dragon : silhouettes entières, sans filtre sur les contours, même la nuit. */
+html[data-decor-theme="dragon"][data-moment]
+  body[data-art="accueil"]
+  :is(#home-hero:has(.hero-summary), .hero-recent, .home-duo)::before,
+html[data-decor-theme="dragon"]
+  body[data-art="accueil"]
+  :is(#home-hero:has(.hero-summary), .hero-recent)::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  filter: none;
+  background: var(--dragon) center / contain no-repeat;
+  z-index: 2;
+}
+
+/* Rayquaza dépasse au-dessus du bord droit de « Ma collection ». */
 html[data-decor-theme="dragon"] body[data-art="accueil"] #home-hero::before {
-  content: "";
-  top: -56px;
-  height: 312.67px;
-  background-image:
-    url("../img/dragon/pk-rayquaza.webp"),
-    url("../img/dragon/pk-carchacrok.webp");
-  background-position:
-    right 0.67px top 0px,
-    left 0px top 198.33px;
-  background-size:
-    124px 185.67px,
-    106px 114.33px;
+  --dragon: url("../img/dragon/pk-rayquaza.webp?v=17");
+  top: -58px;
+  right: -15px;
+  left: auto;
+  width: clamp(146px, 36vw, 158px);
+  aspect-ratio: 256 / 232;
+}
+html[data-decor-theme="dragon"] body[data-art="accueil"] .searchgo {
+  z-index: 3;
 }
 
-/* dragon : drattak, tranchodon */
+/* Carchacrok regarde vers le centre. La première ligne suit la hauteur
+   de « Ma collection », même sans graphique. */
+html[data-decor-theme="dragon"] body[data-art="accueil"] #home-hero::after {
+  --dragon: url("../img/dragon/pk-carchacrok.webp?v=17");
+  grid-row: 1 / 2;
+  bottom: -51px;
+  left: -15px;
+  width: min(24vw, 100px);
+  aspect-ratio: 245 / 256;
+  transform: scaleX(-1);
+}
+
+/* Les ailes et la queue passent au-dessus des tuiles suivantes.
+   Les images des cartes restent devant les Pokémon. */
+html[data-decor-theme="dragon"] body[data-art="accueil"] .hero-recent {
+  z-index: 1;
+  overflow: visible;
+}
+html[data-decor-theme="dragon"] body[data-art="accueil"] .hero-rail {
+  position: relative;
+  z-index: 3;
+}
 html[data-decor-theme="dragon"] body[data-art="accueil"] .hero-recent::before {
-  content: "";
-  top: 14px;
-  height: 178px;
-  background-image:
-    url("../img/dragon/pk-drattak.webp"),
-    url("../img/dragon/pk-tranchodon.webp");
-  background-position:
-    right 0px top 0px,
-    left 0px top 118.67px;
-  background-size:
-    68px 116px,
-    69px 59.33px;
+  --dragon: url("../img/dragon/pk-drattak.webp?v=17");
+  left: auto;
+  right: -16px;
+  top: 31px;
+  width: min(25vw, 104px);
+  aspect-ratio: 256 / 207;
 }
 
-/* dragon : tranchodon-bas, trioxhydre */
+/* Avec plusieurs cartes à droite, remonter le visage de Drattak. */
+html[data-decor-theme="dragon"]
+  body[data-art="accueil"]
+  .hero-recent:has(.hero-card:nth-child(3))::before {
+  bottom: calc(100% - 48px);
+  top: auto;
+}
+
+/* Tranchodon en une seule image, juste sous la première carte. */
+html[data-decor-theme="dragon"] body[data-art="accueil"] .hero-recent::after {
+  --dragon: url("../img/dragon/pk-tranchodon.webp?v=17");
+  top: calc(100% - 23px);
+  left: -16px;
+  width: min(20vw, 88px);
+  aspect-ratio: 202 / 256;
+}
+
+/* Trioxhydre suit la rangée de « Mes doubles ». */
 html[data-decor-theme="dragon"] body[data-art="accueil"] .home-duo::before {
-  content: "";
-  top: 0px;
-  height: 95.67px;
-  background-image:
-    url("../img/dragon/pk-tranchodon-bas.webp"),
-    url("../img/dragon/pk-trioxhydre.webp");
-  background-position:
-    left 0px top 0px,
-    right 0px top 32.33px;
-  background-size:
-    69px 50.67px,
-    66.33px 63.33px;
+  --dragon: url("../img/dragon/pk-trioxhydre.webp?v=17");
+  left: auto;
+  right: -15px;
+  top: 26px;
+  width: min(20vw, 86px);
+  aspect-ratio: 256 / 252;
+}
+
+@media (max-width: 650px) {
+  html[data-decor-theme="dragon"] body.new-nav[data-art="accueil"] .app {
+    padding-top: calc(22px + env(safe-area-inset-top, 0px));
+  }
+  html[data-decor-theme="dragon"] body[data-art="accueil"] .home-duo::before {
+    top: clamp(-12px, 130px - var(--dock-top), 26px);
+  }
 }
 
 /* espace : alakazam */
