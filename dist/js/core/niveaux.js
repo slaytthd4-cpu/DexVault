@@ -155,6 +155,12 @@ const Levels = {
         this.queue.push({ level: l, after });
     this.paint();
     this.next();
+    // Niveau, série ou badge qui avance : peut-être une récompense (Dressing).
+    if (
+      typeof Dressing === "object" &&
+      (result.levelUp || (result.gained || []).length)
+    )
+      setTimeout(() => Dressing.report().catch(() => {}), 4000);
   },
 
   // Ce que l'enregistrement de la collection a fait avancer.

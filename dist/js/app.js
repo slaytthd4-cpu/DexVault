@@ -15,6 +15,8 @@ Account.init()
         );
         if (commuLink) Espace.set("commu");
         CollectionSync.refresh();
+        // Récompenses gagnées pendant l'absence (titres, cadres…) : Dressing.
+        Dressing.start();
         Friends.readInvite();
         Community.readLink();
         // Messagerie (comptes de test) : pastille 💬 et lien de notification.

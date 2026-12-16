@@ -1,0 +1,658 @@
+/**
+ * Dressing (demande d'Evan, 16 décembre 2026) : un seul endroit pour tout ce
+ * qui se gagne et se choisit. Bouton « Dressing » de Mon compte (et ligne
+ * « Dressing » des Paramètres). Deux parties :
+ *  - Mon profil : Titre (sous le pseudo), Cadre (autour de la photo), Décor
+ *    (derrière le profil, les 10 décors de base + 5 légendaires) ;
+ *  - Mon appli : Thèmes (gagnés dans les boosters, core/boosters.js) et
+ *    Couvertures exclusives des classeurs.
+ * En haut, un aperçu qui change dès qu'on touche une case. Ce qui n'est pas
+ * encore gagné est grisé avec un 🔒 et ce qu'il faut faire.
+ * Le serveur décide de ce qui est gagné (server/rewards.cjs, mêmes
+ * identifiants qu'ici) ; l'appli lui envoie les badges de collection qu'elle
+ * a en ce moment (titres, extensions complétées).
+ * Nouvelle récompense : grande fête pour un cadre ou un décor légendaire,
+ * petite fenêtre en haut pour un titre ou une couverture.
+ */
+const DRESSING_TITLES = {
+  dresseur: { name: "Dresseur", how: "" },
+  "grand-collectionneur": {
+    name: "Grand collectionneur",
+    how: "Badge Collectionneur Or",
+  },
+  encyclopediste: { name: "Encyclopédiste", how: "Badge Pokédex Or" },
+  "globe-trotteur": { name: "Globe-trotteur", how: "Badge Voyageur Or" },
+  perfectionniste: { name: "Perfectionniste", how: "Badge Complétiste Or" },
+  "chasseur-de-tresors": {
+    name: "Chasseur de trésors",
+    how: "Badge Chasseur de raretés Or",
+  },
+  "archiviste-en-chef": {
+    name: "Archiviste en chef",
+    how: "Badge Archiviste Or",
+  },
+  "grand-argentier": { name: "Grand argentier", how: "Badge Trésorier Or" },
+  "bonne-etoile": { name: "Bonne étoile", how: "Badge Vœux exaucés Or" },
+  "fidele-au-poste": { name: "Fidèle au poste", how: "Série de 14 jours" },
+  inarretable: { name: "Inarrêtable", how: "Série de 30 jours" },
+  "maniaque-du-rangement": {
+    name: "Maniaque du rangement",
+    how: "Badge secret",
+    secret: true,
+  },
+  "double-vue": { name: "Double vue", how: "Badge secret", secret: true },
+  "vieux-de-la-vieille": {
+    name: "Vieux de la vieille",
+    how: "Badge secret",
+    secret: true,
+  },
+  "chercheur-d-or": {
+    name: "Chercheur d’or",
+    how: "Badge secret",
+    secret: true,
+  },
+  insatiable: { name: "Insatiable", how: "Badge secret", secret: true },
+};
+const DRESSING_FRAMES = {
+  "holo-bleu": { name: "Holo bleu", days: 7 },
+  "holo-vert": { name: "Holo vert", days: 14 },
+  "arc-en-ciel": { name: "Arc-en-ciel", days: 30 },
+  "holo-or": { name: "Holo or", days: 60 },
+  prisme: { name: "Prisme", days: 100 },
+  cosmos: { name: "Cosmos", days: 365 },
+};
+// Décors légendaires : images provisoires (fonds des thèmes) en attendant
+// celles d'Evan.
+const DRESSING_LEGENDS = {
+  "legende-cosmos": {
+    name: "Origine du cosmos",
+    level: 20,
+    jour: "img/espace/fond-jour.webp?v=1",
+    nuit: "img/espace/fond-nuit.webp?v=1",
+  },
+  "legende-abysses": {
+    name: "Sanctuaire des abysses",
+    level: 40,
+    jour: "img/ocean/fond-jour.webp?v=1",
+    nuit: "img/ocean/fond-nuit.webp?v=1",
+  },
+  "legende-pilier": {
+    name: "Pilier céleste",
+    level: 60,
+    jour: "img/dragon/fond-jour.webp?v=1",
+    nuit: "img/dragon/fond-nuit.webp?v=1",
+  },
+  "legende-mew": {
+    name: "Temple de Mew",
+    level: 80,
+    jour: "img/cerisiers/fond-jour.webp?v=1",
+    nuit: "img/cerisiers/fond-nuit.webp?v=1",
+  },
+  "legende-hooh": {
+    name: "Tour de Ho-Oh",
+    level: 100,
+    jour: "img/volcan/fond-jour.webp?v=1",
+    nuit: "img/volcan/fond-nuit.webp?v=1",
+  },
+};
+// Couvertures exclusives : bannières illustrées par Evan (noms dans
+// binders/cover-options.js, images dans img/couvertures/), gagnées avec les
+// extensions complétées.
+const DRESSING_COVERS = {
+  johto: 1,
+  evoli: 2,
+  cosmos: 3,
+  spectres: 5,
+  flammes: 10,
+  hoenn: 20,
+};
+const DRESSING_API = "/api/recompenses";
+
+// Badges de collection que le joueur a en ce moment : badges au niveau Or ou
+// plus, badges secrets trouvés, extensions complétées.
+function dressingBadges() {
+  const metrics = myBadgeMetrics(state);
+  const out = [];
+  for (const e of badgeEntries(metrics)) {
+    if (e.kind === "family" && e.tier >= 2)
+      out.push({ key: e.key, tier: e.tier });
+    if (e.kind === "secret" && e.found) out.push({ key: e.key });
+  }
+  const sets = [...metrics.sets]
+    .filter(([id, have]) => {
+      const set = bySet.get(id);
+      return set?.available && have >= set.available;
+    })
+    .slice(0, 25)
+    .map(([id]) => ({ key: "s:" + id, tier: 3 }));
+  return [...out, ...sets];
+}
+
+const Dressing = {
+  data: null, // { unlocked, fresh, title, frame, decor, level, bestStreak, sets }
+  loading: null,
+  sent: "", // derniers badges envoyés
+  queue: [],
+  showing: false,
+  looks: new Map(), // titre et cadre des autres joueurs
+
+  async request(path = "", body) {
+    if (body && !Offline.canWrite()) throw Error(AUTH_OFFLINE);
+    const response = await fetch(DRESSING_API + path, {
+      credentials: "same-origin",
+      cache: "no-store",
+      signal: AbortSignal.timeout(15000),
+      ...(body && {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-CSRF-Token": Account.csrf,
+        },
+        body: JSON.stringify(body),
+      }),
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) throw Error(result.error || "La demande n’a pas abouti.");
+    return result;
+  },
+
+  has(reward) {
+    return !!this.data?.unlocked.includes(reward);
+  },
+  titleName(id) {
+    return Object.hasOwn(DRESSING_TITLES, id || "")
+      ? DRESSING_TITLES[id].name
+      : "";
+  },
+
+  // Relit l'état (le serveur range au passage ce qui vient d'être mérité).
+  async load() {
+    if (!Account.user) return null;
+    this.loading ||= this.request()
+      .then((result) => this.take(result))
+      .finally(() => (this.loading = null));
+    return this.loading;
+  },
+  // Envoie les badges de collection s'ils ont changé depuis la dernière fois.
+  async report(force = false) {
+    if (!Account.user) return null;
+    let badges;
+    try {
+      badges = dressingBadges();
+    } catch {
+      return this.load(); // catalogue en cours de chargement
+    }
+    const key = JSON.stringify(badges);
+    if (!force && key === this.sent) return this.load();
+    const result = await this.request("/badges", { badges });
+    this.sent = key;
+    return this.take(result);
+  },
+  take(result) {
+    if (!result) return this.data;
+    this.data = result;
+    for (const reward of result.fresh || [])
+      if (!this.queue.includes(reward)) this.queue.push(reward);
+    this.next();
+    return this.data;
+  },
+  // Au démarrage, une fois la collection là.
+  start() {
+    setTimeout(() => this.report().catch(() => {}), 6000);
+  },
+
+  // ---------- Annonces ----------
+  next() {
+    if (this.showing || !this.queue.length) return;
+    if (document.querySelector(".badge-party, .booster-stage")) {
+      setTimeout(() => this.next(), 1500);
+      return;
+    }
+    const reward = this.queue.shift();
+    this.showing = true;
+    const done = () => {
+      this.showing = false;
+      this.request("/vu", { rewards: [reward] }).catch(() => {});
+      setTimeout(() => this.next(), 400);
+    };
+    const [kind, id] = reward.split(":");
+    if (kind === "frame" || kind === "decor") this.party(kind, id, done);
+    else this.pop(kind, id, done);
+  },
+  rewardName(kind, id) {
+    if (kind === "title") return this.titleName(id);
+    if (kind === "frame") return DRESSING_FRAMES[id]?.name || "";
+    if (kind === "decor") return DRESSING_LEGENDS[id]?.name || "";
+    if (kind === "cover") return coverPatterns[id] || "";
+    return "";
+  },
+  pop(kind, id, done) {
+    navigator.vibrate?.([30, 50, 30]);
+    const host =
+      [...document.querySelectorAll("dialog[open]")].pop() || document.body;
+    const box = document.createElement("button");
+    box.type = "button";
+    box.className = "badge-unlock dv-pop";
+    box.setAttribute("role", "status");
+    box.innerHTML = `<span class="dv-pop-icon" aria-hidden="true">${kind === "title" ? "🏆" : "📒"}</span><span><b></b><small></small></span>`;
+    box.querySelector("b").textContent =
+      kind === "title" ? "Nouveau titre !" : "Nouvelle couverture !";
+    box.querySelector("small").textContent = this.rewardName(kind, id);
+    box.onclick = () => {
+      box.remove();
+      this.open(kind === "title" ? "title" : "cover");
+    };
+    host.append(box);
+    setTimeout(() => box.classList.add("leaving"), 2800);
+    setTimeout(() => {
+      box.remove();
+      done();
+    }, 3200);
+  },
+  party(kind, id, done) {
+    navigator.vibrate?.([40, 60, 40, 60, 90]);
+    const confetti = Array.from({ length: 34 }, (_, i) => {
+      const angle = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 1.7;
+      const reach = 110 + Math.random() * 150;
+      return `<i style="--x:${Math.round(Math.cos(angle) * reach)}px;--y:${Math.round(Math.sin(angle) * reach)}px;--r:${Math.round((Math.random() - 0.5) * 1080)}deg;--d:${Math.round(Math.random() * 120)}ms" class="c${i % 4}"></i>`;
+    }).join("");
+    const me = Players.mine;
+    const medal =
+      kind === "frame"
+        ? `<span class="cm-profile-avatar dv-frame dv-frame-${id} dv-party-avatar">${profileAvatar(me?.displayName || Account.user?.displayName || "", me?.avatarCardId, "big")}</span>`
+        : `<span class="dv-party-decor" style="background-image:url('${this.decorImage(id)}')"></span>`;
+    const layer = document.createElement("div");
+    layer.className = "badge-party diamond dv-party";
+    layer.setAttribute("role", "dialog");
+    layer.setAttribute("aria-modal", "true");
+    layer.setAttribute("aria-labelledby", "dv-party-name");
+    layer.innerHTML = `<div class="badge-party-stage" aria-hidden="true">
+        <span class="badge-party-rays"></span>
+        <span class="badge-party-glow"></span>
+        <span class="badge-party-wave"></span><span class="badge-party-wave late"></span>
+        <span class="badge-party-medal">${medal}</span>
+        <span class="badge-party-confetti">${confetti}</span>
+      </div>
+      <div class="glass badge-party-card">
+        <span class="badge-party-tier">${esc(this.rewardName(kind, id))}</span>
+        <h2 id="dv-party-name">${kind === "frame" ? "Nouveau cadre !" : "Décor légendaire !"}</h2>
+        <div class="badge-party-actions">
+          <button type="button" class="primary" data-wear>${kind === "frame" ? "Porter ce cadre" : "Mettre ce décor"}</button>
+          <button type="button" class="badge-party-later" data-close>Plus tard</button>
+        </div>
+      </div>`;
+    const close = () => {
+      if (layer.classList.contains("leaving")) return;
+      document.removeEventListener("keydown", onKey);
+      layer.classList.add("leaving");
+      setTimeout(() => {
+        layer.remove();
+        done();
+      }, 320);
+    };
+    const onKey = (event) => {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      close();
+    };
+    document.addEventListener("keydown", onKey);
+    layer.querySelector("[data-close]").onclick = close;
+    layer.querySelector("[data-wear]").onclick = async () => {
+      close();
+      try {
+        await this.wear(kind, id);
+        toast(kind === "frame" ? "Cadre porté" : "Décor changé");
+      } catch (e) {
+        toast(e.message, "warning");
+      }
+    };
+    layer
+      .querySelector(".badge-party-confetti")
+      .addEventListener("animationend", (event) => event.target.remove());
+    document.body.append(layer);
+    layer.querySelector("[data-wear]").focus({ preventScroll: true });
+  },
+
+  // ---------- Profil ----------
+  decorImage(id) {
+    const night = Theme.night();
+    if (DRESSING_LEGENDS[id])
+      return night ? DRESSING_LEGENDS[id].nuit : DRESSING_LEGENDS[id].jour;
+    return `img/entetes/${id}${night ? "-nuit" : ""}.webp`;
+  },
+  // Cadre et titre sur le haut d'un profil (le sien ou celui d'un autre).
+  decorate(root, playerId, mine) {
+    const paint = (look) => {
+      const avatar = root.querySelector(".cm-profile-avatar");
+      if (!avatar?.isConnected) return;
+      for (const c of [...avatar.classList])
+        if (c.startsWith("dv-frame")) avatar.classList.remove(c);
+      if (look.frame && DRESSING_FRAMES[look.frame])
+        avatar.classList.add("dv-frame", "dv-frame-" + look.frame);
+      root.querySelector(".dv-title")?.remove();
+      const name = this.titleName(look.title);
+      if (name) {
+        const pill = document.createElement("p");
+        pill.className = "dv-title";
+        pill.textContent = name;
+        root.querySelector(".cm-profile-name")?.after(pill);
+      }
+    };
+    if (mine) {
+      if (this.data) paint(this.data);
+      this.load()
+        .then((data) => data && paint(data))
+        .catch(() => {});
+      return;
+    }
+    if (!playerId) return;
+    if (this.looks.has(playerId)) paint(this.looks.get(playerId));
+    this.request("/joueur/" + encodeURIComponent(playerId))
+      .then((look) => {
+        this.looks.set(playerId, look);
+        paint(look);
+      })
+      .catch(() => {});
+  },
+  async wear(kind, id) {
+    this.take(await this.request("/porter", { kind, id }));
+    if (kind === "decor" && Players.mine) Players.mine.banner = id;
+    if (typeof redrawMyProfile === "function") redrawMyProfile();
+  },
+
+  // ---------- Fenêtre ----------
+  // part : « title », « frame », « decor », « theme » ou « cover ».
+  async open(tab = "title") {
+    this.tab = tab;
+    this.pick = null;
+    modal(`<div class="cv-fenetre dv-window">
+      <div class="cv-tete"><h2>Dressing</h2><button type="button" class="cv-fermer" data-dv-close aria-label="Fermer">✕</button></div>
+      <div class="dv-body"><span class="skeleton skeleton-row"></span><span class="skeleton skeleton-row"></span></div>
+    </div>`);
+    $("#modalbody [data-dv-close]").onclick = closeModal;
+    try {
+      await Promise.all([
+        this.report(),
+        Boosters.load(),
+        Players.mine ? null : Players.loadMine(),
+      ]);
+    } catch (e) {
+      const body = $("#modalbody .dv-body");
+      if (body) body.innerHTML = `<p class="dv-error">${esc(e.message)}</p>`;
+      return;
+    }
+    this.draw();
+  },
+  part() {
+    return ["theme", "cover"].includes(this.tab) ? "appli" : "profil";
+  },
+  // Ce qui est porté / utilisé en ce moment, pour l'onglet ouvert.
+  worn() {
+    const d = this.data || {};
+    if (this.tab === "title") return d.title || "";
+    if (this.tab === "frame") return d.frame || "";
+    if (this.tab === "decor") return d.decor || Players.mine?.banner || "";
+    if (this.tab === "theme") return Boosters.current();
+    return "";
+  },
+  items() {
+    if (this.tab === "title")
+      return [
+        { id: "", name: "Aucun", free: true },
+        ...Object.entries(DRESSING_TITLES).map(([id, t]) => ({
+          id,
+          name:
+            id === "dresseur" || this.has("title:" + id) || !t.secret
+              ? t.name
+              : "???",
+          free: id === "dresseur",
+          lock: t.how,
+        })),
+      ]
+        .map((it) => ({ ...it, owned: it.free || this.has("title:" + it.id) }))
+        .sort((a, b) => b.owned - a.owned);
+    if (this.tab === "frame")
+      return Object.entries(DRESSING_FRAMES).map(([id, f]) => ({
+        id,
+        name: f.name,
+        owned: this.has("frame:" + id),
+        lock: `Série ${f.days} j`,
+      }));
+    if (this.tab === "decor")
+      return [
+        ...PLAYER_BANNERS.map((id) => ({
+          id,
+          name:
+            (typeof PREMIER_LANCEMENT_DECORS === "object" &&
+              PREMIER_LANCEMENT_DECORS[id]) ||
+            id,
+          owned: true,
+        })),
+        ...Object.entries(DRESSING_LEGENDS).map(([id, l]) => ({
+          id,
+          name: l.name,
+          owned: this.has("decor:" + id),
+          lock: `Niv. ${l.level}`,
+          legend: true,
+        })),
+      ];
+    if (this.tab === "theme") {
+      const gained = Boosters.data?.themes || [];
+      return [
+        { id: "dexvault", name: BOOSTER_BASE.name, owned: true },
+        ...Object.keys(BOOSTER_THEMES).map((id) => ({
+          id,
+          name: BOOSTER_THEMES[id].name,
+          owned: gained.includes(id) || Boosters.tester(),
+          lock: "Booster",
+        })),
+      ];
+    }
+    return Object.entries(DRESSING_COVERS).map(([id, sets]) => ({
+      id,
+      name: coverPatterns[id],
+      owned: this.has("cover:" + id),
+      lock: `${sets} ext.`,
+    }));
+  },
+  thumb(it) {
+    if (this.tab === "title")
+      return `<span class="dv-title dv-title-chip">${esc(it.name)}</span>`;
+    if (this.tab === "frame")
+      return `<span class="cm-profile-avatar dv-frame dv-frame-${it.id} dv-ring"><span class="dv-ring-core"></span></span>`;
+    if (this.tab === "decor")
+      return `<span class="dv-thumb" style="background-image:url('${this.decorImage(it.id)}')"></span>`;
+    if (this.tab === "theme")
+      return `<span class="dv-thumb" style="background-image:url('${Boosters.preview(it.id)}')"></span>`;
+    return `<span class="dv-cover" data-pattern="${it.id}"></span>`;
+  },
+  preview() {
+    const me = Players.mine || {};
+    const id = this.pick ?? this.worn();
+    const d = this.data || {};
+    if (this.part() === "profil") {
+      const decor =
+        this.tab === "decor" ? id : d.decor || me.banner || "jardin";
+      const frame = this.tab === "frame" ? id : d.frame;
+      const title = this.tab === "title" ? id : d.title;
+      return `<div class="dv-preview" style="background-image:url('${this.decorImage(decor)}')">
+        <div class="dv-preview-card">
+          <span class="cm-profile-avatar${frame ? ` dv-frame dv-frame-${frame}` : ""}">${profileAvatar(me.displayName || "", me.avatarCardId, "big")}</span>
+          <div><b>${esc(me.displayName || "")}</b>${this.titleName(title) ? `<p class="dv-title">${esc(this.titleName(title))}</p>` : ""}</div>
+        </div>
+      </div>`;
+    }
+    if (this.tab === "theme")
+      return `<div class="dv-preview" style="background-image:url('${Boosters.preview(id)}')"><span class="dv-preview-name">${esc(Boosters.themeOf(id)?.name || "")}</span></div>`;
+    const cover = id || Object.keys(DRESSING_COVERS)[0];
+    return `<div class="dv-preview dv-preview-cover" style="background-image:url('${this.decorImage("classeurs-salle")}')">
+      <span class="dv-cover dv-cover-big" data-pattern="${cover}"><b>${esc(coverPatterns[cover] || "")}</b></span>
+    </div>`;
+  },
+  draw() {
+    const body = $("#modalbody .dv-body");
+    if (!body) return;
+    const part = this.part();
+    const tabs =
+      part === "profil"
+        ? [
+            ["title", "Titre"],
+            ["frame", "Cadre"],
+            ["decor", "Décor"],
+          ]
+        : [
+            ["theme", "Thèmes"],
+            ["cover", "Couvertures"],
+          ];
+    const worn = this.worn();
+    const pick = this.pick ?? worn;
+    const items = this.items();
+    const chosen = items.find((it) => it.id === pick);
+    const packs =
+      this.tab === "theme"
+        ? (Boosters.data?.closed || [])
+            .map(
+              (b) =>
+                `<button type="button" class="dv-item dv-pack" data-dv-booster="${esc(b.reason)}">${Boosters.pack("thumb")}<span>À ouvrir</span></button>`,
+            )
+            .join("")
+        : "";
+    body.innerHTML = `${this.preview()}
+      <div class="dv-parts" role="tablist" aria-label="Dressing">
+        <button type="button" role="tab" data-dv-part="title" aria-selected="${part === "profil"}">Mon profil</button>
+        <button type="button" role="tab" data-dv-part="theme" aria-selected="${part === "appli"}">Mon appli</button>
+      </div>
+      <div class="dv-tabs" role="tablist">${tabs
+        .map(
+          ([key, label]) =>
+            `<button type="button" role="tab" data-dv-tab="${key}" aria-selected="${this.tab === key}">${label}</button>`,
+        )
+        .join("")}</div>
+      <div class="dv-grid${this.tab === "title" ? " dv-grid-titles" : ""}">${packs}${items
+        .map(
+          (
+            it,
+          ) => `<button type="button" class="dv-item${it.owned ? "" : " locked"}${it.id === worn ? " on" : ""}${it.id === pick ? " picked" : ""}" data-dv-item="${esc(it.id)}" aria-pressed="${it.id === pick}">
+            <span class="dv-pic">${this.thumb(it)}${it.owned ? "" : `<span class="dv-lock"><b aria-hidden="true">🔒</b>${esc(it.lock || "")}</span>`}</span>
+            ${this.tab === "title" ? "" : `<span class="dv-name">${esc(it.name)}</span>`}
+          </button>`,
+        )
+        .join("")}</div>
+      ${this.actionHtml(chosen, worn)}`;
+    body.querySelectorAll("[data-dv-part]").forEach(
+      (b) =>
+        (b.onclick = () => {
+          if (b.getAttribute("aria-selected") === "true") return;
+          this.tab = b.dataset.dvPart;
+          this.pick = null;
+          this.draw();
+        }),
+    );
+    body.querySelectorAll("[data-dv-tab]").forEach(
+      (b) =>
+        (b.onclick = () => {
+          this.tab = b.dataset.dvTab;
+          this.pick = null;
+          this.draw();
+        }),
+    );
+    body.querySelectorAll("[data-dv-item]").forEach(
+      (b) =>
+        (b.onclick = () => {
+          this.pick = b.dataset.dvItem;
+          this.draw();
+        }),
+    );
+    body.querySelectorAll("[data-dv-booster]").forEach(
+      (b) =>
+        (b.onclick = () => {
+          const booster = Boosters.data?.closed.find(
+            (x) => x.reason === b.dataset.dvBooster,
+          );
+          closeModal();
+          if (booster) Boosters.open(booster);
+        }),
+    );
+    const replay = body.querySelector("[data-dv-replay]");
+    if (replay)
+      replay.onclick = () => {
+        closeModal();
+        Boosters.open({ reason: "revoir" }, replay.dataset.dvReplay);
+      };
+    const action = body.querySelector("[data-dv-action]");
+    if (action) action.onclick = () => this.act(chosen);
+  },
+  actionHtml(chosen, worn) {
+    if (!chosen) return "";
+    if (!chosen.owned)
+      return `<p class="dv-need">🔒 ${esc(this.needText(chosen))}</p>`;
+    if (this.tab === "cover") {
+      const binders = state.binders || [];
+      if (!binders.length)
+        return `<p class="dv-need">Crée d’abord un classeur</p>`;
+      return `<div class="dv-actions">
+        <select id="dv-binder" aria-label="Classeur">${binders.map((b) => `<option value="${esc(b.id)}">${esc(b.name)}</option>`).join("")}</select>
+        <button type="button" class="primary" data-dv-action>Mettre sur ce classeur</button>
+      </div>`;
+    }
+    const replay =
+      this.tab === "theme" && BOOSTER_THEMES[chosen.id]?.video
+        ? `<button type="button" class="dv-replay" data-dv-replay="${esc(chosen.id)}" aria-label="Revoir l’ouverture de ${esc(chosen.name)}">▶</button>`
+        : "";
+    if (chosen.id === worn)
+      return `<div class="dv-actions"><p class="dv-worn">✓ ${this.tab === "theme" ? "Thème utilisé" : "Porté en ce moment"}</p>${replay}</div>`;
+    return `<div class="dv-actions"><button type="button" class="primary" data-dv-action>${this.tab === "theme" ? "Utiliser ce thème" : "Porter"}</button>${replay}</div>`;
+  },
+  needText(it) {
+    if (this.tab === "title") return DRESSING_TITLES[it.id]?.how || "";
+    if (this.tab === "frame")
+      return `Série de ${DRESSING_FRAMES[it.id].days} jours d’affilée`;
+    if (this.tab === "decor") return `Niveau ${DRESSING_LEGENDS[it.id].level}`;
+    if (this.tab === "theme") return "À gagner dans un booster";
+    const n = DRESSING_COVERS[it.id];
+    return n > 1 ? `${n} extensions complétées` : "1 extension complétée";
+  },
+  async act(chosen) {
+    const button = $("#modalbody [data-dv-action]");
+    if (button) button.disabled = true;
+    try {
+      if (this.tab === "theme") {
+        Boosters.use(chosen.id);
+        toast(`Thème ${chosen.name} appliqué`);
+      } else if (this.tab === "cover") {
+        const id = $("#dv-binder").value;
+        const done = await CollectionSync.change(() => {
+          const binder = state.binders.find((b) => b.id === id);
+          if (!binder) throw Error("Classeur introuvable.");
+          binder.cover = {
+            color: binder.cover?.color || "classic",
+            pattern: chosen.id,
+          };
+        });
+        if (!done) return;
+        toast("Couverture posée");
+      } else {
+        await this.wear(this.tab, chosen.id || null);
+        toast(
+          this.tab === "title"
+            ? chosen.id
+              ? "Titre porté"
+              : "Titre retiré"
+            : this.tab === "frame"
+              ? "Cadre porté"
+              : "Décor changé",
+        );
+      }
+      this.pick = null;
+      this.draw();
+    } catch (e) {
+      toast(e.message, "warning");
+    } finally {
+      if (button?.isConnected) button.disabled = false;
+    }
+  },
+  // Couvertures exclusives gagnées (fenêtre d'un classeur).
+  covers() {
+    return Object.keys(DRESSING_COVERS).filter((id) => this.has("cover:" + id));
+  },
+};

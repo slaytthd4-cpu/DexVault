@@ -218,10 +218,10 @@ async function openCommuSettings() {
           },
         },
         {
-          icon: "🎨",
-          label: "Mes thèmes",
+          icon: "👕",
+          label: "Dressing",
           value: Boosters.summary(),
-          run: () => Boosters.openList(),
+          run: () => Dressing.open("theme"),
         },
       ],
     ],

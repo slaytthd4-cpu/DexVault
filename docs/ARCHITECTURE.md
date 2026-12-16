@@ -217,6 +217,20 @@ Demande d'Evan des 12-13 décembre 2026. Un niveau de 1 à 100 qui **ne baisse j
 - **Série de jours** (`player_xp.streak`, `streak_day`, `best_streak`) : elle monte le premier objectif réussi de la journée, repart à 1 après un jour sans. Récompenses : 3 jours +30, 7 jours +100, 14 jours +150, 30 jours +300, puis +300 tous les 30 jours. 🔥 sur la tuile (grisée tant que rien n'est réussi aujourd'hui) et ligne « Série » dans la fenêtre du niveau.
 - **XP des badges de collection** (`myvault.level_badges`, `POST /api/niveaux/badges`) : `Levels.track` envoie les badges que l'enregistrement vient de faire gagner (chaque niveau franchi, badge secret, extension complétée). Une seule fois par badge, gardée même si le badge est perdu : Bronze 20, Argent 40, Or 80, Diamant 150, secret 60, extension complétée 50. Les badges possédés avant la 046 ne rapportent rien (ils n'apparaissent dans aucun « avant / après »).
 
+## Récompenses et Dressing
+
+Demande d'Evan du 16 décembre 2026 : des choses à gagner, rangées à **un seul endroit**, le **Dressing** (bouton « 👕 Dressing » à côté de « Modifier le profil » sur Mon compte et sur son Profil Commu ; la ligne « Dressing » des Paramètres l'ouvre aussi). Deux parties : **Mon profil** (Titre, Cadre, Décor) et **Mon appli** (Thèmes des boosters, Couvertures des classeurs). Les 10 décors de base ont quitté « Modifier le profil » ; « Mes thèmes » a quitté les Paramètres.
+
+- **Titres** (pastille 🏆 sous le pseudo, visible des autres) : « Dresseur » pour tous ; un par famille de badges au niveau Or ou Diamant ; un par badge secret ; « Fidèle au poste » (série de 14 jours) et « Inarrêtable » (30 jours).
+- **Cadres holographiques** autour de la photo (visibles des autres) : meilleure série de jours 7 / 14 / 30 / 60 / 100 / 365 (holo bleu, holo vert, arc-en-ciel, holo or, prisme, cosmos).
+- **Décors légendaires** du profil : niveaux 20 / 40 / 60 / 80 / 100. Images provisoires (fonds des thèmes) en attendant celles d'Evan.
+- **Couvertures exclusives** : bannières illustrées d'Evan (`dist/img/couvertures/`, 1400 × 525, cadrées sur les Pokémon dans `css/dressing.css`), gagnées avec les extensions complétées : Légendes de Johto 1, La famille Évoli 2, Voyage cosmique 3, Royaume des spectres 5, Flammes légendaires 10, Trio de Hoenn 20. Proposées dans l'éditeur de couverture seulement une fois gagnées.
+- Base (migration 047) : `myvault.rewards` (une ligne par récompense gagnée, `seen` une fois annoncée), `myvault.reward_badges` (badges de collection déclarés par l'appli), `player_xp.title` / `frame` (ce que le joueur porte), `myvault.player_look_of(joueur)` (titre et cadre d'un autre joueur, s'il peut voir son profil).
+- Serveur : `server/rewards.cjs` (règles), `/api/recompenses` (`GET`, `POST /badges`, `POST /vu`, `POST /porter`, `GET /joueur/:id`). On ne perd jamais une récompense gagnée.
+- Appli : `dist/js/core/dressing.js` + `dist/css/dressing.css`. Une récompense nouvelle s'annonce une fois : petite fenêtre en haut pour un titre ou une couverture, fête plein écran (« Porter ce cadre » / « Mettre ce décor ») pour un cadre ou un décor.
+- Ajouter une couverture : l'image dans `img/couvertures/`, son identifiant et son seuil dans `COVERS` (`server/rewards.cjs`) et `DRESSING_COVERS` (`core/dressing.js`), son nom dans `coverExclusives` (`binders/cover-options.js`), sa règle dans `css/dressing.css`.
+- Test : `scripts/test-rewards.cjs`.
+
 ## Recherche de cartes
 
 `dist/js/catalog/fuzzy-search.js` (`cardSearch`), utilisée par `drawCards` (catalogue, extension, mes cartes, illustrateur, et donc ajout depuis un classeur, les souhaits ou le scanner) :

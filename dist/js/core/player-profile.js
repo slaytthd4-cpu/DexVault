@@ -188,7 +188,7 @@ function playerCardHtml(
       ? `<button type="button" class="player-tag player-privacy" id="privacy-chip">${PlayerProfile.data.visibility === "private" ? "🔒 Collection privée" : "👥 Collection visible par tes abonnés"}${PlayerProfile.data.visibility !== "private" && !PlayerProfile.data.showValue ? " · valeur cachée" : ""}</button>`
       : "";
   return `<div class="player-card">
-    ${account ? "" : `<div class="player-banner"><img class="day" src="img/entetes/${esc(p.banner)}.webp" alt=""><img class="night" src="img/entetes/${esc(p.banner)}-nuit.webp" alt=""></div>`}
+    ${account ? "" : `<div class="player-banner"><img class="day" src="${esc(DRESSING_LEGENDS[p.banner]?.jour || `img/entetes/${p.banner}.webp`)}" alt=""><img class="night" src="${esc(DRESSING_LEGENDS[p.banner]?.nuit || `img/entetes/${p.banner}-nuit.webp`)}" alt=""></div>`}
     <div class="player-body">
       ${account ? `<button type="button" class="player-avatar account-avatar-button" id="profile-avatar" aria-label="Changer mon nom, mon pseudo ou mon avatar">${avatar}</button>` : `<div class="player-avatar">${avatar}</div>`}
       <div class="player-identity"><h2 class="player-name" id="profile-name">${esc(p.displayName)}</h2>
@@ -362,6 +362,10 @@ function bindProfileTop(p, root, { mine, openPosts, openReviews }) {
   if (posts) posts.onclick = openPosts;
   drawTradeRating(one("[data-player-rating]"), p.id, openReviews);
   if (typeof Levels !== "undefined") Levels.decorate(root, p.id, !!mine);
+  // Titre et cadre gagnés (Dressing).
+  if (typeof Dressing === "object") Dressing.decorate(root, p.id, !!mine);
+  const dressing = one("[data-dressing]");
+  if (dressing) dressing.onclick = () => Dressing.open();
   Players.postCount(p.id)
     .then((count) => {
       const b = posts?.querySelector("b");
@@ -437,9 +441,12 @@ function playerView() {
     $("#title").textContent = p.handle || p.displayName;
     document.body.dataset.own = "1";
   }
-  document.body.dataset.decor = PLAYER_BANNERS.includes(p.banner)
-    ? p.banner
-    : "jardin";
+  // Décor de base ou légendaire (Dressing).
+  document.body.dataset.decor =
+    PLAYER_BANNERS.includes(p.banner) ||
+    Object.hasOwn(DRESSING_LEGENDS, p.banner)
+      ? p.banner
+      : "jardin";
   const tabs = PLAYER_TABS.filter(
     ([key]) =>
       mine ||
@@ -451,7 +458,8 @@ function playerView() {
   if (!tabs.some(([key]) => key === Players.tab)) Players.tab = "posts";
   const actions = mine
     ? `<button type="button" class="cm-button" data-player-edit>Modifier le profil</button>
-       <button type="button" class="cm-button" data-player-share>Partager le profil</button>`
+       <button type="button" class="cm-button" data-dressing>👕 Dressing</button>
+       <button type="button" class="cm-round" data-player-share aria-label="Partager le profil">${COMMU_ICONS.send}</button>`
     : `<button type="button" class="cm-button${p.iFollow ? "" : " white"}" data-player-follow aria-pressed="${p.iFollow}">${p.iFollow ? "Abonné ✓" : "Suivre"}</button>
        <button type="button" class="cm-button" data-player-message>Message</button>
        <button type="button" class="cm-button red" data-player-trade>⇄ Échange</button>
@@ -911,17 +919,9 @@ function playerMenu(p, refresh = null) {
 const PLAYER_VISIBILITY_ICONS = { friends: "👥", players: "🎮", public: "🌍" };
 
 function playerProfileFields(p) {
-  const decorName = (b) =>
-    (typeof PREMIER_LANCEMENT_DECORS === "object" &&
-      PREMIER_LANCEMENT_DECORS[b]) ||
-    b;
   return `<div class="profile-editor-group" id="profile-panel-about" role="tabpanel" aria-labelledby="profile-tab-about" tabindex="0" hidden>
     <label for="player-bio">Bio</label>
     <textarea id="player-bio" maxlength="160" rows="2" placeholder="Quelques mots sur toi">${esc(p.bio)}</textarea>
-    <fieldset><legend class="pf-titre">Décor</legend><div class="pf-decors" id="player-banners">${PLAYER_BANNERS.map(
-      (b) =>
-        `<button type="button" data-banner="${b}" aria-pressed="${p.banner === b}"><span class="pf-decor-image"><img class="jour" src="img/entetes/${b}.webp" alt="" loading="lazy"><img class="nuit" src="img/entetes/${b}-nuit.webp" alt="" loading="lazy"></span><span class="pf-decor-nom">${esc(decorName(b))}</span></button>`,
-    ).join("")}</div></fieldset>
     <fieldset><legend class="pf-titre">Qui peut voir mon profil ?</legend>
       <div class="pf-visibilite">${PLAYER_VISIBILITIES.map(
         ([key, label]) =>
@@ -935,7 +935,8 @@ function playerProfileFields(p) {
 }
 
 function bindPlayerProfileFields(p, owned) {
-  let banner = p.banner;
+  // Le décor se choisit dans le Dressing : celui en place est gardé.
+  const banner = p.banner;
   let showcase = [...p.showcaseCards];
   const cardImage = (c) => {
     const src = c ? avatarSource(c) : null;
@@ -943,17 +944,6 @@ function bindPlayerProfileFields(p, owned) {
       ? `<img src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-on-error="remove">`
       : "";
   };
-  $("#player-banners")
-    .querySelectorAll("[data-banner]")
-    .forEach(
-      (b) =>
-        (b.onclick = () => {
-          banner = b.dataset.banner;
-          $("#player-banners")
-            .querySelectorAll("[data-banner]")
-            .forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
-        }),
-    );
   // Vitrine : 6 cases (× pour retirer, + pour choisir).
   const drawShowcase = () => {
     const slots = Array.from({ length: PLAYER_SHOWCASE_MAX }, (_, k) => {

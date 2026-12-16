@@ -10,6 +10,7 @@ const { collectionTransaction } = require("./collection.cjs");
 const { catalogId } = require("./collection-validation.cjs");
 const { containsLink, communityName } = require("./community-text.cjs");
 const { readPhotos } = require("./post-photos.cjs");
+const { LEGEND_DECORS, hasReward } = require("./rewards.cjs");
 const {
   accountProfile,
   profileIdentity,
@@ -58,7 +59,10 @@ function playerCard(row, me = null) {
     grailCardId: row.grail_card_id || null,
     showcaseCards: Array.isArray(row.showcase_cards) ? row.showcase_cards : [],
     badges: Array.isArray(row.showcase) ? row.showcase : [],
-    banner: BANNERS.includes(row.banner) ? row.banner : BANNERS[0],
+    banner:
+      BANNERS.includes(row.banner) || Object.hasOwn(LEGEND_DECORS, row.banner)
+        ? row.banner
+        : BANNERS[0],
     memberSince: row.member_since,
     followers: row.followers || 0,
     following: row.following || 0,
@@ -139,7 +143,9 @@ async function savePlayer(db, me, body) {
       400,
       `Vitrine non valide (${MAX_SHOWCASE} cartes au plus).`,
     );
-  if (!BANNERS.includes(body.banner))
+  // Décor légendaire (Dressing) : seulement s'il est gagné (vérifié plus bas).
+  const legend = Object.hasOwn(LEGEND_DECORS, String(body.banner));
+  if (!BANNERS.includes(body.banner) && !legend)
     throw new HttpError(400, "Bannière non valide.");
   if (!VISIBILITIES.includes(body.visibility))
     throw new HttpError(
@@ -152,6 +158,8 @@ async function savePlayer(db, me, body) {
     throw new HttpError(400, "Choisis un pseudo.");
   try {
     return await collectionTransaction(db, me, async (tx) => {
+      if (legend && !(await hasReward(tx, me, "decor:" + body.banner)))
+        throw new HttpError(400, "Bannière non valide.");
       const params = [
         me,
         bio,

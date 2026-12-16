@@ -1368,7 +1368,8 @@ html[data-moment][data-theme] .cm-profile-who .tr-rating {
 .cm-profile-actions:has(> :only-child) {
   grid-template-columns: 1fr;
 }
-.cm-profile-actions.other {
+.cm-profile-actions.other,
+.cm-profile-actions:has(> .cm-round:nth-child(3)) {
   grid-template-columns: 1fr 1fr auto;
 }
 html[data-moment] .cm-profile-actions .cm-button {
