@@ -1,6 +1,7 @@
 const { HttpError } = require("./security.cjs");
 
 const { validateCollection } = require("./collection-validation.cjs");
+const { coverExclusives } = require("../dist/js/binders/cover-options.js");
 
 const emptyCollection = { cards: [], binders: [], wishes: [], lists: [] };
 
@@ -29,8 +30,19 @@ async function writeCollection(db, owner, body) {
   const revision = body.revision;
   if (!Number.isInteger(revision) || revision < 0 || revision >= 2147483647)
     throw new HttpError(400, "Version de collection non valide.");
-  const content = JSON.stringify(validateCollection(body.state));
+  const state = validateCollection(body.state);
+  const content = JSON.stringify(state);
   return collectionTransaction(db, owner, async (tx) => {
+    const exclusive = [...new Set(state.binders.map((b) => b.cover?.pattern)
+      .filter((pattern) => Object.hasOwn(coverExclusives, pattern || "")))];
+    if (exclusive.length) {
+      const { rows } = await tx.query(
+        "SELECT reward FROM myvault.rewards WHERE user_id=$1 AND reward = ANY($2::text[])",
+        [owner, exclusive.map((pattern) => "cover:" + pattern)],
+      );
+      if (rows.length !== exclusive.length)
+        throw new HttpError(403, "Cette couverture n’est pas encore gagnée.");
+    }
     const params = [owner, content];
     const { rows } =
       revision === 0
