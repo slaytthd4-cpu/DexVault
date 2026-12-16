@@ -84,6 +84,8 @@ async function marketRequest(path, body) {
   });
   const result = await response.json().catch(() => ({}));
   if (!response.ok) throw Error(result.error || "La demande n’a pas abouti.");
+  // Annonce publiée : objectifs du jour de l'Espace Commu (core/niveaux.js).
+  if (path === "/create" && typeof Levels !== "undefined") Levels.soon();
   return result;
 }
 

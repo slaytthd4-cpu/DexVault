@@ -8,6 +8,9 @@
  * Côté collection, l'appli compare la collection avant et après chaque
  * enregistrement confirmé (Levels.track) et envoie ce qui a avancé ; côté
  * Espace Commu, le serveur compte lui-même (Levels.soon après une action).
+ * Depuis le 16/12 (migration 046) : objectifs plus variés, série de jours
+ * (🔥, récompenses à 3, 7, 14 et 30 jours) et XP des badges de collection
+ * gagnés pendant un enregistrement (une seule fois par badge).
  */
 const LEVEL_BADGES = [
   ["pikachu", "Pikachu"],
@@ -40,7 +43,55 @@ const LEVEL_ICONS = {
   post: "💬",
   reponse: "↩️",
   vote: "🔍",
+  nouvelle: "🆕",
+  extension: "🧭",
+  rangement: "📚",
+  like: "👍",
+  message: "✉️",
+  echange: "🔄",
+  annonce: "🏷️",
 };
+
+// Badges de collection gagnés entre deux états : chaque niveau franchi d'un
+// badge, chaque badge secret découvert, chaque extension complétée.
+function levelBadgesGained(before, after) {
+  const was = new Map(
+    badgeEntries(myBadgeMetrics(before)).map((e) => [e.key, e]),
+  );
+  const out = [];
+  for (const e of badgeEntries(myBadgeMetrics(after))) {
+    const old = was.get(e.key);
+    if (e.kind === "secret") {
+      if (e.found && !old?.found) out.push({ key: e.key });
+    } else
+      for (let t = (old?.tier ?? -1) + 1; t <= e.tier; t++)
+        out.push({ key: e.key, tier: t });
+  }
+  const completed = (m) =>
+    [...m.sets]
+      .filter(([id, have]) => {
+        const set = bySet.get(id);
+        return set?.available && have >= set.available;
+      })
+      .map(([id]) => id);
+  const doneBefore = new Set(completed(myBadgeMetrics(before)));
+  for (const id of completed(myBadgeMetrics(after)))
+    if (!doneBefore.has(id)) out.push({ key: "s:" + id, tier: 3 });
+  return out.slice(0, 40);
+}
+
+// Nom d'un badge gagné, pour la petite fenêtre « +40 XP ».
+function levelBadgeLabel(key) {
+  const [kind, id, tier] = key.split(":");
+  if (kind === "f") {
+    const family = BADGE_FAMILIES.find((f) => f.id === id);
+    return `${family?.name || "Badge"} · ${BADGE_TIERS[Number(tier)]?.label || ""}`;
+  }
+  if (kind === "x")
+    return `Badge secret · ${BADGE_SECRETS.find((x) => x.id === id)?.name || ""}`;
+  const set = bySet.get(id);
+  return `Extension complétée${set?.name ? " · " + set.name : ""}`;
+}
 
 // Badge d'un niveau : un nouveau tous les 5 niveaux (1-4, 5-9… 95-100).
 function levelBadge(level) {
@@ -94,13 +145,14 @@ const Levels = {
     clearTimeout(this.timer);
     this.timer = setTimeout(() => this.load().catch(() => {}), 1500);
   },
-  take(result) {
+  // after : pas avant cette heure (le badge de collection s'annonce d'abord).
+  take(result, after = 0) {
     if (!result) return;
     this.data = result;
-    for (const g of result.gained || []) this.queue.push({ gain: g });
+    for (const g of result.gained || []) this.queue.push({ gain: g, after });
     if (result.levelUp)
       for (let l = result.levelUp.before + 1; l <= result.levelUp.after; l++)
-        this.queue.push({ level: l });
+        this.queue.push({ level: l, after });
     this.paint();
     this.next();
   },
@@ -118,12 +170,30 @@ const Levels = {
       (s?.wishes || []).reduce((n, l) => n + (l.entries?.length || 0), 0);
     const added = copies(state) - copies(previous);
     const scanning = typeof Scanner !== "undefined" && !!Scanner.dialog?.open;
+    const distinct = (s) =>
+      new Set((s?.cards || []).map((c) => c.cardId).filter(Boolean)).size;
+    let started = 0;
+    try {
+      started =
+        myBadgeMetrics(state).started - myBadgeMetrics(previous).started;
+    } catch {
+      /* catalogue en cours de chargement */
+    }
     const moves = {
       ajout: added,
       scan: scanning ? added : 0,
       classeur: filed(state) - filed(previous),
+      rangement: filed(state) - filed(previous),
       souhait: wishes(state) - wishes(previous),
+      nouvelle: distinct(state) - distinct(previous),
+      extension: started,
     };
+    let badges = [];
+    try {
+      badges = levelBadgesGained(previous, state);
+    } catch {
+      /* catalogue en cours de chargement */
+    }
     const open = this.data.objectives.filter(
       (o) => o.side === "collection" && !o.done && moves[o.kind] > 0,
     );
@@ -140,6 +210,16 @@ const Levels = {
           /* jamais bloquant */
         }
       }
+      if (badges.length)
+        try {
+          // Annoncé après la fenêtre du badge (collection/badges.js).
+          this.take(
+            await this.request("/badges", { badges }),
+            Date.now() + 3600,
+          );
+        } catch {
+          /* jamais bloquant */
+        }
     })();
   },
 
@@ -161,11 +241,25 @@ const Levels = {
       .join("")}</ul>
       <div class="lv-bonus${d.bonus.done ? " done" : ""}"><span>🎁 Les 3 objectifs réussis</span><em>${d.bonus.done ? "✓ " : ""}+${d.bonus.xp} XP</em></div>`;
   },
+  // 🔥 série de jours (éteinte tant qu'aucun objectif n'est réussi aujourd'hui).
+  streakChip() {
+    const st = this.data?.streak;
+    if (!st?.days) return "";
+    return `<span class="lv-streak${st.today ? "" : " off"}" aria-label="Série de ${st.days} jour${st.days > 1 ? "s" : ""}">🔥 ${st.days}</span>`;
+  },
+  streakHtml() {
+    const st = this.data?.streak || { days: 0 };
+    const next = st.next
+      ? `<em>${st.next.days} jours : +${st.next.xp} XP</em>`
+      : "";
+    return `<div class="lv-streak-row${st.today ? "" : " off"}"><span>🔥 Série : ${st.days} jour${st.days > 1 ? "s" : ""}</span>${next}</div>`;
+  },
   tileHtml() {
     const d = this.data;
     const done = d.objectives.filter((o) => o.done).length;
     return `<div class="lv-tile-head">
         <h3>Objectifs du jour</h3>
+        ${this.streakChip()}
         <span class="lv-count">${done}/${d.objectives.length}</span>
         <button type="button" class="lv-pill-button" data-level-open aria-label="Mon niveau : ${d.level}">${this.pill(d.level)}</button>
       </div>
@@ -280,6 +374,7 @@ const Levels = {
           : ""
       }
       <h3 class="lv-h">Objectifs du jour · ${d.objectives.filter((o) => o.done).length}/${d.objectives.length}</h3>
+      ${this.streakHtml()}
       ${this.objectivesHtml()}
       <h3 class="lv-h">Badges de niveau · ${owned}/${LEVEL_BADGES.length}</h3>
       <ul class="lv-grid">${LEVEL_BADGES.map((_, i) => {
@@ -294,7 +389,16 @@ const Levels = {
   // Une à la fois : objectif réussi, niveau atteint, nouveau badge.
   next() {
     if (this.showing || !this.queue.length) return;
-    if (document.querySelector(".badge-party, .booster-stage")) {
+    const wait = this.queue[0].after - Date.now();
+    if (wait > 0) {
+      setTimeout(() => this.next(), wait);
+      return;
+    }
+    if (
+      document.querySelector(
+        ".badge-party, .booster-stage, .celebrate, .badge-unlock:not(.lv-pop)",
+      )
+    ) {
       setTimeout(() => this.next(), 1500);
       return;
     }
@@ -311,6 +415,20 @@ const Levels = {
         `Niveau ${item.level} atteint !`,
         `Encore ${5 - (item.level % 5)} niveau${5 - (item.level % 5) > 1 ? "x" : ""} avant le badge ${levelBadge(item.level + 5 - (item.level % 5)).name}`,
         item.level,
+        done,
+      );
+    else if (item.gain.kind === "serie")
+      this.pop(
+        `🔥 Série de ${item.gain.days} jours ! +${item.gain.xp} XP`,
+        "Reviens demain pour la continuer",
+        level,
+        done,
+      );
+    else if (item.gain.kind === "badge")
+      this.pop(
+        `Badge gagné ! +${item.gain.xp} XP`,
+        levelBadgeLabel(item.gain.key),
+        level,
         done,
       );
     else

@@ -21,6 +21,14 @@ function levelsRoutes(db, auth, session) {
       res.json(await levels.addProgress(db, req.user.id, req.body));
     },
   );
+  router.post(
+    "/badges",
+    json({ limit: "4kb", strict: true }),
+    async (req, res) => {
+      await auth.limit("levels-badges", req.user.id, 300, 3600);
+      res.json(await levels.addBadges(db, req.user.id, req.body));
+    },
+  );
   router.get("/joueur/:id", async (req, res) => {
     await auth.limit("levels-player", req.user.id, 1200, 3600);
     res.json(await levels.playerLevel(db, req.user.id, req.params.id));

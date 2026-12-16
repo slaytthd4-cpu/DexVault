@@ -1,11 +1,14 @@
 const { HttpError } = require("./security.cjs");
 const { collectionTransaction } = require("./collection.cjs");
+const { badgeKey } = require("./community.cjs");
 
 // Niveaux des joueurs (migration 044, demande d'Evan du 12-13 décembre 2026).
 // L'XP ne vient que des objectifs du jour (ajouter des cartes rapporte peu,
 // choix d'Evan) et reste acquise : le niveau ne baisse jamais. Passer du
 // niveau n au niveau n+1 demande 50 × n XP. Tous les 5 niveaux : un nouveau
 // badge de niveau (images dans dist/img/niveaux/) et un booster de thème.
+// Migration 046 (16 décembre) : objectifs plus variés, série de jours et XP
+// des badges de collection, pour donner envie de revenir chaque jour.
 
 const MAX_LEVEL = 100;
 const BONUS = { kind: "bonus", xp: 50 };
@@ -13,6 +16,7 @@ const BONUS = { kind: "bonus", xp: 50 };
 // Objectifs possibles. Côté collection, la progression est envoyée par
 // l'appli (la collection est enregistrée en un bloc) et plafonnée ici ; côté
 // Espace Commu, le serveur compte lui-même (myvault.level_commu_today).
+// « group » : deux objectifs du même groupe ne tombent pas le même jour.
 const OBJECTIVES = {
   scan: {
     side: "collection",
@@ -24,12 +28,14 @@ const OBJECTIVES = {
     side: "collection",
     target: 10,
     xp: 20,
+    group: "ajout",
     label: "Ajoute 10 cartes à ta collection",
   },
   classeur: {
     side: "collection",
     target: 3,
     xp: 30,
+    group: "classeur",
     label: "Range 3 cartes dans un classeur",
   },
   souhait: {
@@ -37,6 +43,26 @@ const OBJECTIVES = {
     target: 2,
     xp: 30,
     label: "Ajoute 2 cartes à tes souhaits",
+  },
+  nouvelle: {
+    side: "collection",
+    target: 3,
+    xp: 30,
+    group: "ajout",
+    label: "Ajoute 3 cartes que tu n’avais pas encore",
+  },
+  extension: {
+    side: "collection",
+    target: 1,
+    xp: 30,
+    label: "Commence une nouvelle extension",
+  },
+  rangement: {
+    side: "collection",
+    target: 10,
+    xp: 40,
+    group: "classeur",
+    label: "Range 10 cartes dans tes classeurs",
   },
   post: {
     side: "commu",
@@ -58,6 +84,34 @@ const OBJECTIVES = {
     xp: 40,
     count: "votes",
     label: "Vote sur 2 demandes d’authentification",
+  },
+  like: {
+    side: "commu",
+    target: 3,
+    xp: 30,
+    count: "likes",
+    label: "Aime 3 publications",
+  },
+  message: {
+    side: "commu",
+    target: 1,
+    xp: 30,
+    count: "messages",
+    label: "Envoie un message à un joueur",
+  },
+  echange: {
+    side: "commu",
+    target: 1,
+    xp: 40,
+    count: "trades",
+    label: "Propose un échange",
+  },
+  annonce: {
+    side: "commu",
+    target: 1,
+    xp: 40,
+    count: "listings",
+    label: "Mets une annonce au Marché",
   },
 };
 const SIDE = (side) =>
@@ -84,17 +138,45 @@ function hash(text) {
 function pickObjectives(me, day) {
   const seed = hash(me + "|" + day);
   const collection = SIDE("collection");
-  const first = seed % collection.length;
-  const second =
-    (first + 1 + (Math.floor(seed / 7) % (collection.length - 1))) %
-    collection.length;
+  const first = collection[seed % collection.length];
+  const group = OBJECTIVES[first].group;
+  const rest = collection.filter(
+    (kind) => kind !== first && (!group || OBJECTIVES[kind].group !== group),
+  );
   const commu = SIDE("commu");
   return [
-    collection[first],
-    collection[second],
+    first,
+    rest[Math.floor(seed / 7) % rest.length],
     commu[Math.floor(seed / 101) % commu.length],
   ];
 }
+
+// Série de jours : récompenses à 3, 7, 14 et 30 jours, puis tous les 30 jours.
+const STREAK_REWARDS = { 3: 30, 7: 100, 14: 150, 30: 300 };
+const streakReward = (days) =>
+  STREAK_REWARDS[days] || (days > 30 && days % 30 === 0 ? 300 : 0);
+
+// XP d'un badge de collection, d'après sa clé enregistrée (badgeKey).
+const BADGE_XP = [20, 40, 80, 150];
+const BADGE_SECRET_XP = 60;
+const BADGE_SET_XP = 50;
+function badgeXp(key) {
+  if (key.startsWith("f:")) return BADGE_XP[Number(key.split(":")[2])];
+  if (key.startsWith("x:")) return BADGE_SECRET_XP;
+  return BADGE_SET_XP;
+}
+
+const dayBefore = (day) => {
+  const d = new Date(day + "T12:00:00Z");
+  d.setUTCDate(d.getUTCDate() - 1);
+  return d.toISOString().slice(0, 10);
+};
+const isoDay = (value) =>
+  value instanceof Date
+    ? value.toISOString().slice(0, 10)
+    : value
+      ? String(value).slice(0, 10)
+      : null;
 
 function summary(xp) {
   const level = levelOf(xp);
@@ -118,7 +200,15 @@ async function today(tx) {
 
 // Objectifs du jour du joueur (créés au premier passage de la journée).
 async function ensureDay(tx, me, day) {
-  const kinds = pickObjectives(me, day);
+  // Une journée déjà commencée garde ses objectifs, même si la liste des
+  // objectifs possibles a changé depuis.
+  const {
+    rows: [started],
+  } = await tx.query(
+    "SELECT 1 FROM myvault.daily_objectives WHERE user_id=$1 AND day=$2 AND kind<>'bonus' LIMIT 1",
+    [me, day],
+  );
+  const kinds = started ? [] : pickObjectives(me, day);
   for (const [position, kind] of kinds.entries()) {
     const o = OBJECTIVES[kind];
     await tx.query(
@@ -160,6 +250,7 @@ async function advance(tx, me, day, rows, kind, value, absolute) {
   if (!done) return [];
   row.done_at = new Date();
   const gained = [{ kind, xp: row.xp, label: OBJECTIVES[kind].label }];
+  gained.push(...(await extendStreak(tx, me, day)));
   const bonus = rows.find((r) => r.kind === BONUS.kind);
   const finished = rows.filter(
     (r) => r.kind !== BONUS.kind && r.done_at,
@@ -180,6 +271,28 @@ async function advance(tx, me, day, rows, kind, value, absolute) {
     }
   }
   return gained;
+}
+
+// Premier objectif réussi du jour : la série de jours monte (ou repart à 1
+// si la veille n'en avait aucun). Renvoie la récompense éventuelle.
+async function extendStreak(tx, me, day) {
+  const {
+    rows: [row],
+  } = await tx.query(
+    "SELECT streak, streak_day, best_streak FROM myvault.player_xp WHERE user_id=$1 FOR UPDATE",
+    [me],
+  );
+  const last = isoDay(row.streak_day);
+  if (last === day) return [];
+  const streak = last === dayBefore(day) ? row.streak + 1 : 1;
+  await tx.query(
+    "UPDATE myvault.player_xp SET streak=$2, streak_day=$3, best_streak=GREATEST(best_streak,$2) WHERE user_id=$1",
+    [me, streak, day],
+  );
+  const xp = streakReward(streak);
+  return xp
+    ? [{ kind: "serie", xp, days: streak, label: `Série de ${streak} jours` }]
+    : [];
 }
 
 // Ajoute l'XP gagnée ; un booster pour chaque palier de 5 niveaux franchi.
@@ -208,13 +321,32 @@ async function award(tx, me, gained) {
   return { before, after };
 }
 
+// Prochaine récompense de la série, pour l'afficher.
+function nextStreakReward(days) {
+  for (let d = days + 1; d <= days + 30; d++)
+    if (streakReward(d)) return { days: d, xp: streakReward(d) };
+  return null;
+}
+
 async function state(tx, me, day, rows, gained, levels) {
   const {
     rows: [row],
-  } = await tx.query("SELECT xp FROM myvault.player_xp WHERE user_id=$1", [me]);
+  } = await tx.query(
+    "SELECT xp, streak, streak_day, best_streak FROM myvault.player_xp WHERE user_id=$1",
+    [me],
+  );
+  // Série encore vivante : un objectif réussi aujourd'hui ou hier.
+  const last = isoDay(row.streak_day);
+  const alive = last === day || last === dayBefore(day);
   return {
     day,
     ...summary(row.xp),
+    streak: {
+      days: alive ? row.streak : 0,
+      today: last === day,
+      best: row.best_streak,
+      next: nextStreakReward(alive ? row.streak : 0),
+    },
     objectives: rows
       .filter((r) => r.kind !== BONUS.kind)
       .map((r) => ({
@@ -278,6 +410,32 @@ async function addProgress(db, me, body) {
   });
 }
 
+// Badges de collection que l'enregistrement de la collection vient de faire
+// gagner (envoyés par l'appli) : de l'XP une seule fois par badge.
+const MAX_BADGES = 40;
+async function addBadges(db, me, body) {
+  const list = body?.badges;
+  if (!Array.isArray(list) || !list.length || list.length > MAX_BADGES)
+    throw new HttpError(400, "Badges non valides.");
+  const keys = [...new Set(list.map(badgeKey))];
+  if (keys.some((key) => !key)) throw new HttpError(400, "Badges non valides.");
+  return collectionTransaction(db, me, async (tx) => {
+    const day = await today(tx);
+    const rows = await ensureDay(tx, me, day);
+    const gained = [];
+    for (const key of keys) {
+      const xp = badgeXp(key);
+      const { rows: added } = await tx.query(
+        "INSERT INTO myvault.level_badges(user_id,key,xp) VALUES ($1,$2,$3) ON CONFLICT DO NOTHING RETURNING 1",
+        [me, key, xp],
+      );
+      if (added.length) gained.push({ kind: "badge", key, xp });
+    }
+    const levels = await award(tx, me, gained);
+    return state(tx, me, day, rows, gained, levels);
+  });
+}
+
 // Niveau d'un autre joueur (pastille de son profil), si son profil est visible.
 async function playerLevel(db, me, target) {
   if (typeof target !== "string" || !/^[0-9a-f-]{36}$/i.test(target))
@@ -299,5 +457,8 @@ module.exports = {
   pickObjectives,
   readLevel,
   addProgress,
+  addBadges,
   playerLevel,
+  streakReward,
+  badgeXp,
 };

@@ -72,6 +72,12 @@ const Messages = {
     });
     const result = await response.json().catch(() => ({}));
     if (!response.ok) throw Error(result.error || "La demande n’a pas abouti.");
+    // Message envoyé : objectifs du jour de l'Espace Commu (core/niveaux.js).
+    if (
+      ["send", "start", "share"].includes(action) &&
+      typeof Levels !== "undefined"
+    )
+      Levels.soon();
     return result;
   },
   async load() {

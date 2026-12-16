@@ -117,12 +117,17 @@
 .lv-tile-head {
   display: flex;
   align-items: center;
-  gap: var(--ds-space-2);
+  gap: 6px;
   margin: 0 2px var(--ds-space-3);
 }
+/* Titre sur une ligne, même avec la 🔥 de la série. */
 .lv-tile-head h3 {
   flex: 1;
+  min-width: 0;
   margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: 19px;
   font-weight: 900;
 }
@@ -132,6 +137,47 @@
   background: rgb(255 255 255 / 16%);
   font-size: 14px;
   font-weight: 900;
+}
+
+/* Série de jours : 🔥 allumée quand un objectif est réussi aujourd'hui. */
+.lv-streak {
+  padding: 4px 9px;
+  border: 1px solid rgb(255 190 90 / 55%);
+  border-radius: 999px;
+  background: rgb(255 140 40 / 26%);
+  font-size: 14px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+.lv-streak.off {
+  border-color: var(--ds-glass-line);
+  background: rgb(255 255 255 / 10%);
+  filter: grayscale(0.7);
+}
+.lv-streak-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid rgb(255 190 90 / 55%);
+  border-radius: 16px;
+  background: rgb(255 140 40 / 20%);
+  font-size: 13.5px;
+  font-weight: 800;
+  text-align: left;
+}
+.lv-streak-row span {
+  flex: 1;
+}
+.lv-streak-row em {
+  color: #ffd86b;
+  font-style: normal;
+  font-weight: 900;
+}
+.lv-streak-row.off {
+  border-color: var(--ds-glass-line);
+  background: rgb(255 255 255 / 8%);
 }
 
 .lv-objectives {
