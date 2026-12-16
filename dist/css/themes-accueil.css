@@ -265,11 +265,11 @@ html[data-decor-theme="spectre"]
   content: "";
   position: absolute;
   z-index: 1;
-  top: -72.2px;
-  left: 31px;
-  width: 77.1px;
-  height: 79.8px;
-  background: url("../img/spectre/accueil-fantominus.webp?v=1") center / 100%
+  top: -47.3px;
+  left: 31.3px;
+  width: 71.6px;
+  height: 54.9px;
+  background: url("../img/spectre/accueil-fantominus.webp?v=2") center / 100%
     100% no-repeat;
 }
 html[data-decor-theme="spectre"] body[data-art="accueil"] #home-hero::before {
