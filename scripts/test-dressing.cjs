@@ -21,13 +21,39 @@ const result = {
 };
 const reply = (data) => ({ ok: true, json: async () => data });
 (async () => {
+  const express = require("express");
+  const { rewardsRoutes } = require("../server/http/rewards-routes.cjs");
+  const app = express();
+  app.use(
+    rewardsRoutes(null, null, {
+      requireAccount(req, res, next) {
+        req.user = { id: "b" };
+        next();
+      },
+    }),
+  );
+  const server = app.listen(0, "127.0.0.1");
+  try {
+    await require("node:events").once(server, "listening");
+    const response = await fetch(
+      "http://127.0.0.1:" + server.address().port + "/vu",
+      { method: "POST", headers: { "X-DexVault-Account": "a" } },
+    );
+    assert.equal(response.status, 409);
+    assert.equal(response.headers.get("cache-control"), "private, no-store");
+  } finally {
+    server.close();
+  }
   let finish,
     count = 0;
   d.pop = (_, __, done) => {
     count++;
     finish = done;
   };
-  context.fetch = async () => reply(result);
+  context.fetch = async (_, options) => {
+    assert.equal(options.headers["X-DexVault-Account"], "a");
+    return reply(result);
+  };
   await Promise.all([d.load(), d.load()]);
   assert.equal(count, 1);
   context.fetch = async () => {

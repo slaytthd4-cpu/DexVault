@@ -10,6 +10,15 @@ function rewardsRoutes(db, auth, session, priceService) {
     next();
   });
   router.use(session.requireAccount);
+  // Un autre onglet peut avoir changé le cookie depuis le dernier affichage.
+  router.use((req, res, next) => {
+    const expected = req.get("X-DexVault-Account");
+    if (expected !== undefined && expected !== req.user.id)
+      return res
+        .status(409)
+        .json({ error: "Le compte actif a changé. Rechargez DexVault." });
+    next();
+  });
   router.get("/", async (req, res) => {
     await auth.limit("rewards-read", req.user.id, 1200, 3600);
     res.json(await rewards.readRewards(db, req.user.id));

@@ -169,12 +169,15 @@ const Dressing = {
         credentials: "same-origin",
         cache: "no-store",
         signal: controller.signal,
-        ...(body && {
-          method: "POST",
-          headers: {
+        headers: {
+          "X-DexVault-Account": this.owner,
+          ...(body && {
             "Content-Type": "application/json",
             "X-CSRF-Token": Account.csrf,
-          },
+          }),
+        },
+        ...(body && {
+          method: "POST",
           body: JSON.stringify(body),
         }),
       });
