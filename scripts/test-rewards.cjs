@@ -165,15 +165,47 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
       rewards.addBadges(adapter, a, body),
       (e) => e.status === 400,
     );
-  s = await rewards.addBadges(adapter, a, {
-    badges: [
-      { key: "f:collector", tier: 2 },
-      { key: "f:explorer", tier: 1 },
-      { key: "x:twins" },
-      { key: "s:sv1", tier: 3 },
-      { key: "s:sv2", tier: 3 },
-    ],
-  });
+  const { writeCollection } = require("../server/collection.cjs");
+  const { cards } = require("../dist/data/catalog.json");
+  const binder = {
+    id: "album",
+    name: "Album",
+    pageSize: 9,
+    pageCount: 1,
+    slots: [],
+    cover: { pattern: "johto", color: "classic" },
+  };
+  const state = { cards: [], lists: [], wishes: [], binders: [binder] };
+  const save = (owner, revision) =>
+    writeCollection(adapter, owner, { accountId: owner, revision, state });
+  await assert.rejects(save(a, 0), (e) => e.status === 403);
+  state.binders = [];
+  const claim = () =>
+    rewards.addBadges(adapter, a, {
+      badges: [
+        { key: "f:collector", tier: 2 },
+        { key: "f:explorer", tier: 1 },
+        { key: "x:twins" },
+        { key: "s:xya", tier: 3 },
+        { key: "s:tk-ex-latio", tier: 3 },
+      ],
+    });
+  assert.deepEqual((await claim()).unlocked, []);
+  state.cards = cards
+    .filter((c) => ["xya", "tk-ex-latio"].includes(c.setId))
+    .map((c, i) => ({ id: "copy" + i, name: c.name, cardId: c.id, qty: 1 }));
+  const last = state.cards.pop();
+  state.cards.push({ ...state.cards[0], id: "reverse", variant: "Reverse" });
+  state.cards[0].qty = 1000;
+  await save(a, 0);
+  assert.equal((await claim()).sets, 1);
+  state.cards.push(last);
+  await save(a, 1);
+  s = await claim();
+  assert.equal((await claim()).unlocked.length, 4);
+  state.binders = [binder];
+  await save(a, 2);
+  await assert.rejects(save(b, 0), (e) => e.status === 403);
   assert.deepEqual(s.unlocked.slice().sort(), [
     "cover:evoli",
     "cover:johto",
@@ -324,7 +356,9 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
   );
 
   // Chaque compte ne voit que ses lignes.
-  await rewards.addBadges(adapter, b, { badges: [{ key: "x:vintage" }] });
+  state.binders = [];
+  await save(b, 0);
+  await rewards.addBadges(adapter, b, { badges: [{ key: "x:twins" }] });
   await db.query("SELECT set_config('myvault.user_id',$1,false)", [b]);
   for (const table of ["rewards", "reward_badges"]) {
     const { rows } = await db.query(`SELECT user_id FROM myvault.${table}`);

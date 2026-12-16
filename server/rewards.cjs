@@ -149,19 +149,38 @@ async function readRewards(db, me) {
 // Badges que le joueur a en ce moment (envoyés par l'appli) : titres et
 // couvertures. Les badges perdus ensuite ne retirent rien.
 const MAX_BADGES = 80;
-async function addBadges(db, me, body) {
+async function addBadges(db, me, body, priceOf) {
   const list = body?.badges;
   if (!Array.isArray(list) || list.length > MAX_BADGES)
     throw new HttpError(400, "Badges non valides.");
   const keys = [...new Set(list.map(badgeKey))];
   if (keys.some((key) => !key)) throw new HttpError(400, "Badges non valides.");
   return collectionTransaction(db, me, async (tx) => {
-    for (const key of keys)
-      await tx.query(
-        "INSERT INTO myvault.reward_badges(user_id,key) VALUES ($1,$2) ON CONFLICT DO NOTHING",
-        [me, key],
+    let accepted = true;
+    if (keys.length) {
+      const {
+        rows: [row],
+      } = await tx.query(
+        "SELECT content FROM myvault.collection_snapshots WHERE owner_id=$1",
+        [me],
       );
-    return sync(tx, me);
+      const source =
+        typeof row?.content === "string"
+          ? JSON.parse(row.content)
+          : row?.content;
+      const verified = require("./reward-proof.cjs").verifiedKeys(
+        keys,
+        source,
+        priceOf,
+      );
+      accepted = verified.length === keys.length;
+      if (verified.length)
+        await tx.query(
+          "INSERT INTO myvault.reward_badges(user_id,key) SELECT $1, key FROM unnest($2::text[]) AS verified(key) ON CONFLICT DO NOTHING",
+          [me, verified],
+        );
+    }
+    return { ...(await sync(tx, me)), verified: accepted };
   });
 }
 
@@ -217,7 +236,7 @@ async function wear(db, me, body, baseDecors) {
         `UPDATE myvault.player_xp SET ${kind === "title" ? "title" : "frame"}=$2 WHERE user_id=$1`,
         [me, id],
       );
-    return sync(tx, me);
+    return { ...state, [kind]: id };
   });
 }
 
@@ -232,7 +251,12 @@ async function hasReward(tx, me, reward) {
 
 // Titre et cadre d'un autre joueur, si son profil est visible.
 async function playerLook(db, me, target) {
-  if (typeof target !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(target))
+  if (
+    typeof target !== "string" ||
+    !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+      target,
+    )
+  )
     throw new HttpError(400, "Joueur non valide.");
   return collectionTransaction(db, me, async (tx) => {
     const {

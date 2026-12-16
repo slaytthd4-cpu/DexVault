@@ -129,7 +129,7 @@ function createApp(db, config) {
   app.use("/api/profile", profileRoutes(db, auth, session));
   app.use("/api/boosters", boostersRoutes(db, auth, session));
   app.use("/api/niveaux", levelsRoutes(db, auth, session));
-  app.use("/api/recompenses", rewardsRoutes(db, auth, session));
+  app.use("/api/recompenses", rewardsRoutes(db, auth, session, priceService));
   const push = createPushService(db, config.push);
   app.use("/api/push", pushRoutes(db, auth, session, push));
   // La collection d'un abonné fait partie de l'Espace Commu (âge, migration

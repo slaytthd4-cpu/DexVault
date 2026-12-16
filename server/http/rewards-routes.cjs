@@ -3,7 +3,7 @@ const rewards = require("../rewards.cjs");
 const { BANNERS } = require("../players.cjs");
 
 // Récompenses et Dressing (server/rewards.cjs), pour tous les comptes.
-function rewardsRoutes(db, auth, session) {
+function rewardsRoutes(db, auth, session, priceService) {
   const router = Router();
   router.use((req, res, next) => {
     res.set("Cache-Control", "private, no-store");
@@ -19,7 +19,14 @@ function rewardsRoutes(db, auth, session) {
     json({ limit: "8kb", strict: true }),
     async (req, res) => {
       await auth.limit("rewards-badges", req.user.id, 300, 3600);
-      res.json(await rewards.addBadges(db, req.user.id, req.body));
+      res.json(
+        await rewards.addBadges(
+          db,
+          req.user.id,
+          req.body,
+          priceService?.current()?.priceOf,
+        ),
+      );
     },
   );
   router.post("/vu", json({ limit: "8kb", strict: true }), async (req, res) => {

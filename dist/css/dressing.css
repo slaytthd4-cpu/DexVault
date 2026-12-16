@@ -595,3 +595,12 @@ html[data-moment]
     animation: none;
   }
 }
+@media (prefers-reduced-motion: reduce) {
+  .dv-party,
+  .dv-party *,
+  .dv-pop,
+  .dv-window * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

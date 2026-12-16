@@ -137,29 +137,59 @@ const Dressing = {
   announced: new Set(), // annonces déjà affichées pendant cette session
   pendingSeen: new Set(),
   flushingSeen: null,
-  looks: new Map(), // titre et cadre des autres joueurs
+  owner: null,
+  generation: 0,
+  scope() {
+    const owner = Account.user?.id || null;
+    if (owner !== this.owner) {
+      this.owner = owner;
+      this.generation++;
+      this.data = this.loading = this.flushingSeen = null;
+      this.sent = "";
+      this.queue = [];
+      this.showing = false;
+      this.announced.clear();
+      this.pendingSeen.clear();
+      this.cancelParty?.();
+      document
+        .querySelectorAll(".dv-party,.dv-pop,.dv-window")
+        .forEach((el) => el.remove());
+    }
+    return this.generation;
+  },
 
   async request(path = "", body) {
+    const generation = this.scope();
+    if (!this.owner) throw Error("Session expirée.");
     if (body && !Offline.canWrite()) throw Error(AUTH_OFFLINE);
-    const response = await fetch(DRESSING_API + path, {
-      credentials: "same-origin",
-      cache: "no-store",
-      signal: AbortSignal.timeout(15000),
-      ...(body && {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "X-CSRF-Token": Account.csrf,
-        },
-        body: JSON.stringify(body),
-      }),
-    });
-    const result = await response.json().catch(() => ({}));
-    if (!response.ok) throw Error(result.error || "La demande n’a pas abouti.");
-    return result;
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 15000);
+    try {
+      const response = await fetch(DRESSING_API + path, {
+        credentials: "same-origin",
+        cache: "no-store",
+        signal: controller.signal,
+        ...(body && {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-CSRF-Token": Account.csrf,
+          },
+          body: JSON.stringify(body),
+        }),
+      });
+      const result = await response.json();
+      if (generation !== this.scope()) throw Error("Compte modifié.");
+      if (!response.ok)
+        throw Error(result.error || "La demande n’a pas abouti.");
+      return result;
+    } finally {
+      clearTimeout(timeout);
+    }
   },
 
   has(reward) {
+    this.scope();
     return !!this.data?.unlocked.includes(reward);
   },
   titleName(id) {
@@ -170,15 +200,21 @@ const Dressing = {
 
   // Relit l'état (le serveur range au passage ce qui vient d'être mérité).
   async load() {
-    if (!Account.user) return null;
+    const generation = this.scope();
+    if (!this.owner) return null;
     this.loading ||= this.request()
-      .then((result) => this.take(result))
-      .finally(() => (this.loading = null));
+      .then((result) =>
+        generation === this.scope() ? this.take(result) : null,
+      )
+      .finally(() => {
+        if (generation === this.scope()) this.loading = null;
+      });
     return this.loading;
   },
   // Envoie les badges de collection s'ils ont changé depuis la dernière fois.
   async report(force = false) {
-    if (!Account.user) return null;
+    const generation = this.scope();
+    if (!this.owner) return null;
     let badges;
     try {
       badges = dressingBadges();
@@ -188,7 +224,8 @@ const Dressing = {
     const key = JSON.stringify(badges);
     if (!force && key === this.sent) return this.load();
     const result = await this.request("/badges", { badges });
-    this.sent = key;
+    if (generation !== this.scope()) return null;
+    this.sent = result.verified ? key : "";
     return this.take(result);
   },
   take(result) {
@@ -203,22 +240,33 @@ const Dressing = {
   },
   // Réessayer les confirmations perdues sans rejouer les animations.
   flushSeen() {
-    if (this.flushingSeen || !this.pendingSeen.size || !Account.user) return;
+    const generation = this.scope();
+    if (this.flushingSeen || !this.pendingSeen.size || !this.owner) return;
     const rewards = [...this.pendingSeen];
     this.flushingSeen = this.request("/vu", { rewards })
       .then(() => {
+        if (generation !== this.scope()) return;
         for (const reward of rewards) this.pendingSeen.delete(reward);
+        return true;
       })
-      .catch(() => {})
-      .finally(() => (this.flushingSeen = null));
+      .catch(() => false)
+      .then((ok) => {
+        if (generation !== this.scope()) return;
+        this.flushingSeen = null;
+        if (ok) this.flushSeen();
+      });
   },
   // Au démarrage, une fois la collection là.
   start() {
-    setTimeout(() => this.report().catch(() => {}), 6000);
+    const generation = this.scope();
+    setTimeout(() => {
+      if (generation === this.scope()) this.report().catch(() => {});
+    }, 6000);
   },
 
   // ---------- Annonces ----------
   next() {
+    const generation = this.scope();
     if (this.showing || !this.queue.length) return;
     if (document.querySelector(".badge-party, .booster-stage")) {
       setTimeout(() => this.next(), 1500);
@@ -228,6 +276,7 @@ const Dressing = {
     this.showing = true;
     this.announced.add(reward);
     const done = () => {
+      if (generation !== this.scope()) return;
       this.showing = false;
       this.pendingSeen.add(reward);
       this.flushSeen();
@@ -269,11 +318,18 @@ const Dressing = {
   },
   party(kind, id, done) {
     navigator.vibrate?.([40, 60, 40, 60, 90]);
-    const confetti = Array.from({ length: 34 }, (_, i) => {
-      const angle = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 1.7;
-      const reach = 110 + Math.random() * 150;
-      return `<i style="--x:${Math.round(Math.cos(angle) * reach)}px;--y:${Math.round(Math.sin(angle) * reach)}px;--r:${Math.round((Math.random() - 0.5) * 1080)}deg;--d:${Math.round(Math.random() * 120)}ms" class="c${i % 4}"></i>`;
-    }).join("");
+    const confetti = Array.from(
+      {
+        length: window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches
+          ? 0
+          : 34,
+      },
+      (_, i) => {
+        const angle = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 1.7;
+        const reach = 110 + Math.random() * 150;
+        return `<i style="--x:${Math.round(Math.cos(angle) * reach)}px;--y:${Math.round(Math.sin(angle) * reach)}px;--r:${Math.round((Math.random() - 0.5) * 1080)}deg;--d:${Math.round(Math.random() * 120)}ms" class="c${i % 4}"></i>`;
+      },
+    ).join("");
     const me = Players.mine;
     const medal =
       kind === "frame"
@@ -301,6 +357,7 @@ const Dressing = {
       </div>`;
     const close = () => {
       if (layer.classList.contains("leaving")) return;
+      this.cancelParty = null;
       document.removeEventListener("keydown", onKey);
       layer.classList.add("leaving");
       setTimeout(() => {
@@ -313,6 +370,7 @@ const Dressing = {
       event.preventDefault();
       close();
     };
+    this.cancelParty = close;
     document.addEventListener("keydown", onKey);
     layer.querySelector("[data-close]").onclick = close;
     layer.querySelector("[data-wear]").onclick = async () => {
@@ -340,7 +398,14 @@ const Dressing = {
   },
   // Cadre et titre sur le haut d'un profil (le sien ou celui d'un autre).
   decorate(root, playerId, mine) {
+    const generation = this.scope();
+    const avatarAtStart = root.querySelector(".cm-profile-avatar");
     const paint = (look) => {
+      if (
+        generation !== this.scope() ||
+        root.querySelector(".cm-profile-avatar") !== avatarAtStart
+      )
+        return;
       const avatar = root.querySelector(".cm-profile-avatar");
       if (!avatar?.isConnected) return;
       for (const c of [...avatar.classList])
@@ -364,10 +429,9 @@ const Dressing = {
       return;
     }
     if (!playerId) return;
-    if (this.looks.has(playerId)) paint(this.looks.get(playerId));
+    paint({});
     this.request("/joueur/" + encodeURIComponent(playerId))
       .then((look) => {
-        this.looks.set(playerId, look);
         paint(look);
       })
       .catch(() => {});
@@ -381,12 +445,14 @@ const Dressing = {
   // ---------- Fenêtre ----------
   // part : « title », « frame », « decor », « theme » ou « cover ».
   async open(tab = "title") {
+    this.scope();
     this.tab = tab;
     this.pick = null;
     modal(`<div class="cv-fenetre dv-window">
       <div class="cv-tete"><h2>Dressing</h2><button type="button" class="cv-fermer" data-dv-close aria-label="Fermer">✕</button></div>
       <div class="dv-body"><span class="skeleton skeleton-row"></span><span class="skeleton skeleton-row"></span></div>
     </div>`);
+    const panel = $("#modalbody .dv-body");
     $("#modalbody [data-dv-close]").onclick = closeModal;
     try {
       await Promise.all([
@@ -396,10 +462,13 @@ const Dressing = {
       ]);
     } catch (e) {
       const body = $("#modalbody .dv-body");
-      if (body) body.innerHTML = `<p class="dv-error">${esc(e.message)}</p>`;
+      if (body && body === panel) {
+        body.innerHTML = `<p class="dv-error">${esc(e.message)}</p><button class="primary" type="button">Réessayer</button>`;
+        body.querySelector("button").onclick = () => this.open(tab);
+      }
       return;
     }
-    this.draw();
+    if (panel?.isConnected) this.draw();
   },
   part() {
     return ["theme", "cover"].includes(this.tab) ? "appli" : "profil";
@@ -674,3 +743,8 @@ const Dressing = {
     return Object.keys(DRESSING_COVERS).filter((id) => this.has("cover:" + id));
   },
 };
+
+window.addEventListener("online", () => {
+  Dressing.flushSeen();
+  if (Dressing.owner) Dressing.report(true).catch(() => {});
+});
