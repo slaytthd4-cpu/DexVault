@@ -134,6 +134,9 @@ const Dressing = {
   sent: "", // derniers badges envoyés
   queue: [],
   showing: false,
+  announced: new Set(), // annonces déjà affichées pendant cette session
+  pendingSeen: new Set(),
+  flushingSeen: null,
   looks: new Map(), // titre et cadre des autres joueurs
 
   async request(path = "", body) {
@@ -192,9 +195,22 @@ const Dressing = {
     if (!result) return this.data;
     this.data = result;
     for (const reward of result.fresh || [])
-      if (!this.queue.includes(reward)) this.queue.push(reward);
+      if (!this.announced.has(reward) && !this.queue.includes(reward))
+        this.queue.push(reward);
+    this.flushSeen();
     this.next();
     return this.data;
+  },
+  // Réessayer les confirmations perdues sans rejouer les animations.
+  flushSeen() {
+    if (this.flushingSeen || !this.pendingSeen.size || !Account.user) return;
+    const rewards = [...this.pendingSeen];
+    this.flushingSeen = this.request("/vu", { rewards })
+      .then(() => {
+        for (const reward of rewards) this.pendingSeen.delete(reward);
+      })
+      .catch(() => {})
+      .finally(() => (this.flushingSeen = null));
   },
   // Au démarrage, une fois la collection là.
   start() {
@@ -210,9 +226,11 @@ const Dressing = {
     }
     const reward = this.queue.shift();
     this.showing = true;
+    this.announced.add(reward);
     const done = () => {
       this.showing = false;
-      this.request("/vu", { rewards: [reward] }).catch(() => {});
+      this.pendingSeen.add(reward);
+      this.flushSeen();
       setTimeout(() => this.next(), 400);
     };
     const [kind, id] = reward.split(":");
