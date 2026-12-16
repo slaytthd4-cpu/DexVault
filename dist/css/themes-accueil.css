@@ -3,16 +3,10 @@
    d'Evan (13/12/2026, captures/themes/placements-evan/).
    Thème choisi dans Paramètres → Mes thèmes : html[data-decor-theme].
    Nuit polaire (id hiver) a ses propres Pokémon (css/neige-accueil.css).
-   Chaque Pokémon est une image (img/<thème>/pk-<nom>.webp) déjà découpée
-   comme sur la capture : la partie cachée par une tuile n'y est pas.
-   Un seul ::before par tuile, avec un fond par Pokémon, accroché au bord
-   gauche ou droit de l'écran ; ceux que la barre du bas coupe sont posés
-   sur la barre (#bottomnav). Dans « Ajoutées récemment », ils passent
-   derrière les cartes et le titre (z-index -1 dans la tuile) ; ceux qui
-   descendent sur les tuiles du dessous sont accrochés en entier à ces
-   tuiles, devant. Ceux de la barre du bas passent 5 px dessous, avec un bas
-   en fondu (pas de coupure nette). Jamais le toucher.
-   Images et règles refaites par captures/themes/pokemon-sources/placements3.py.
+   Les quatre thèmes mobiles ci-dessous ont leurs silhouettes complètes
+   dans img/<thème>/mobile/. Les autres placements utilisent les détourages
+   d'origine de captures/themes/pokemon-sources/placements3.py.
+   Les décorations ne captent jamais le toucher.
    ========================================================================== */
 
 html[data-decor-theme]:not([data-decor-theme="hiver"])
@@ -269,126 +263,126 @@ html[data-decor-theme="jungle"] body[data-art="accueil"] .hero-recent::after {
   }
 }
 
-/* Spectre : détourages sans ombre, y compris la nuit. */
-html[data-decor-theme="spectre"][data-moment]
-  body[data-art="accueil"]
-  :is(#globalsearch, #home-hero, .hero-recent)::before {
-  filter: none;
-}
-
-/* Ectoplasma pend sous l'en-tête. Les pointes restent au-dessus du
-   texte de la recherche et à gauche de son bouton. */
-html[data-decor-theme="spectre"]
-  body[data-art="accueil"]
-  #globalsearch::before {
-  content: "";
-  left: auto;
-  right: 74px;
-  top: -37px;
-  width: 73px;
-  height: 48px;
-  z-index: 1;
-  background: url("../img/spectre/pk-ectoplasma.webp") center top / contain
-    no-repeat;
-  /* Écarter les pixels clairs de l'ancien fond près de la bouche. */
-  clip-path: polygon(
-    0 46%,
-    17.5% 22%,
-    19.3% 12%,
-    17% 0,
-    85.5% 0,
-    82.8% 12%,
-    84% 25%,
-    100% 51%,
-    100% 100%,
-    0 100%
-  );
-  mask-image: linear-gradient(transparent, #000 4px);
-}
-
-@media (max-width: 650px) {
-  html[data-decor-theme="spectre"] body.new-nav[data-art="accueil"] .app {
-    padding-top: calc(22px + env(safe-area-inset-top, 0px));
-  }
-  html[data-decor-theme="spectre"]
-    body.new-nav[data-art="accueil"]
-    #globalsearch {
-    margin-top: 34px;
-  }
-}
-
-/* Zoroark reste dans les 43 px avant le titre et le prix. Le tracé
-   retire le filet bleu du détourage à la largeur d'affichage de 38 px. */
-html[data-decor-theme="spectre"]
-  body[data-art="accueil"]
-  #home-hero:has(.hero-summary)::before {
-  content: "";
-  right: auto;
-  top: 22px;
-  width: 38px;
-  height: 95px;
-  z-index: 1;
-  background: url("../img/spectre/pk-zoroark.webp") left top / contain no-repeat;
-  clip-path: path(
-    "M0 8 L5 8 L5.5 0 Q11 7 20 10 L23 5 Q26 14 31 20 L35.5 17 Q34 23 36.6 33 Q37 38 35 44 L36.5 53 Q35 56 24 53 Q23 58 17 61 L17 83 L0 83 Z"
-  );
-  --raccord: linear-gradient(#000 56px, transparent 76px);
-}
-
-/* Le titre et la rangée de cartes défilent devant les deux silhouettes. */
-html[data-decor-theme="spectre"] body[data-art="accueil"] .hero-recent {
-  isolation: isolate;
-  z-index: 1;
-}
-
-/* Noctunoir pose la main sur le bord supérieur. Le bas de son corps
-   disparaît derrière le coin arrondi. */
-html[data-decor-theme="spectre"] body[data-art="accueil"] .hero-recent::before {
-  content: "";
-  top: -31px;
-  left: auto;
-  right: -18px;
-  width: 83px;
-  height: 71px;
-  background: url("../img/spectre/pk-noctunoir.webp") right top / contain
-    no-repeat;
-  /* Retirer le liseré violet entre l'épaule et l'antenne. */
-  clip-path: path(
-    "M0 0 H45 V15 Q49 12 52 12.5 L57 15.5 Q58 9 61.5 6.7 C55 3.2 61 1 66 1 C72 1 76 4 70.5 6.5 Q73 8.5 74 14 L76 0 H83 V71 H0 Z"
-  );
-  --raccord: linear-gradient(#000 41px, transparent 48px);
-  --vers-bord: to left;
-}
-
-/* Noctali suit le bas de la tuile, même sans « Mes doubles ». */
-html[data-decor-theme="spectre"] body[data-art="accueil"] .hero-recent::after {
-  content: "";
-  position: absolute;
-  pointer-events: none;
-  z-index: -1;
-  left: -18px;
-  bottom: -31px;
-  width: 65px;
-  height: 76px;
-  background: url("../img/spectre/pk-noctali.webp") left top / contain no-repeat;
-  --raccord: linear-gradient(#000 59px, transparent 70px);
-}
-
-/* Adoucir aussi les côtés quand les marges de l'ordinateur les révèlent. */
-html[data-decor-theme="spectre"] body[data-art="accueil"] #home-hero::before,
-html[data-decor-theme="spectre"] body[data-art="accueil"] .hero-recent::before,
-html[data-decor-theme="spectre"] body[data-art="accueil"] .hero-recent::after {
-  mask-image:
-    var(--raccord),
-    linear-gradient(
-      var(--vers-bord, to right),
-      transparent,
-      #000 var(--fondu-bord, 0px)
-    );
-  mask-composite: intersect;
-}
-
+/* Les détourages historiques de ces quatre thèmes restent sur ordinateur. */
 @media (min-width: 651px) {
+  /* Spectre : détourages sans ombre, y compris la nuit. */
+  html[data-decor-theme="spectre"][data-moment]
+    body[data-art="accueil"]
+    :is(#globalsearch, #home-hero, .hero-recent)::before {
+    filter: none;
+  }
+
+  /* Ectoplasma pend sous l'en-tête. Les pointes restent au-dessus du
+   texte de la recherche et à gauche de son bouton. */
+  html[data-decor-theme="spectre"]
+    body[data-art="accueil"]
+    #globalsearch::before {
+    content: "";
+    left: auto;
+    right: 74px;
+    top: -37px;
+    width: 73px;
+    height: 48px;
+    z-index: 1;
+    background: url("../img/spectre/pk-ectoplasma.webp") center top / contain
+      no-repeat;
+    /* Écarter les pixels clairs de l'ancien fond près de la bouche. */
+    clip-path: polygon(
+      0 46%,
+      17.5% 22%,
+      19.3% 12%,
+      17% 0,
+      85.5% 0,
+      82.8% 12%,
+      84% 25%,
+      100% 51%,
+      100% 100%,
+      0 100%
+    );
+    mask-image: linear-gradient(transparent, #000 4px);
+  }
+
+  /* Zoroark reste dans les 43 px avant le titre et le prix. Le tracé
+   retire le filet bleu du détourage à la largeur d'affichage de 38 px. */
+  html[data-decor-theme="spectre"]
+    body[data-art="accueil"]
+    #home-hero:has(.hero-summary)::before {
+    content: "";
+    right: auto;
+    top: 22px;
+    width: 38px;
+    height: 95px;
+    z-index: 1;
+    background: url("../img/spectre/pk-zoroark.webp") left top / contain
+      no-repeat;
+    clip-path: path(
+      "M0 8 L5 8 L5.5 0 Q11 7 20 10 L23 5 Q26 14 31 20 L35.5 17 Q34 23 36.6 33 Q37 38 35 44 L36.5 53 Q35 56 24 53 Q23 58 17 61 L17 83 L0 83 Z"
+    );
+    --raccord: linear-gradient(#000 56px, transparent 76px);
+  }
+
+  /* Le titre et la rangée de cartes défilent devant les deux silhouettes. */
+  html[data-decor-theme="spectre"] body[data-art="accueil"] .hero-recent {
+    isolation: isolate;
+    z-index: 1;
+  }
+
+  /* Noctunoir pose la main sur le bord supérieur. Le bas de son corps
+   disparaît derrière le coin arrondi. */
+  html[data-decor-theme="spectre"]
+    body[data-art="accueil"]
+    .hero-recent::before {
+    content: "";
+    top: -31px;
+    left: auto;
+    right: -18px;
+    width: 83px;
+    height: 71px;
+    background: url("../img/spectre/pk-noctunoir.webp") right top / contain
+      no-repeat;
+    /* Retirer le liseré violet entre l'épaule et l'antenne. */
+    clip-path: path(
+      "M0 0 H45 V15 Q49 12 52 12.5 L57 15.5 Q58 9 61.5 6.7 C55 3.2 61 1 66 1 C72 1 76 4 70.5 6.5 Q73 8.5 74 14 L76 0 H83 V71 H0 Z"
+    );
+    --raccord: linear-gradient(#000 41px, transparent 48px);
+    --vers-bord: to left;
+  }
+
+  /* Noctali suit le bas de la tuile, même sans « Mes doubles ». */
+  html[data-decor-theme="spectre"]
+    body[data-art="accueil"]
+    .hero-recent::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    z-index: -1;
+    left: -18px;
+    bottom: -31px;
+    width: 65px;
+    height: 76px;
+    background: url("../img/spectre/pk-noctali.webp") left top / contain
+      no-repeat;
+    --raccord: linear-gradient(#000 59px, transparent 70px);
+  }
+
+  /* Adoucir aussi les côtés quand les marges de l'ordinateur les révèlent. */
+  html[data-decor-theme="spectre"] body[data-art="accueil"] #home-hero::before,
+  html[data-decor-theme="spectre"]
+    body[data-art="accueil"]
+    .hero-recent::before,
+  html[data-decor-theme="spectre"]
+    body[data-art="accueil"]
+    .hero-recent::after {
+    mask-image:
+      var(--raccord),
+      linear-gradient(
+        var(--vers-bord, to right),
+        transparent,
+        #000 var(--fondu-bord, 0px)
+      );
+    mask-composite: intersect;
+  }
+
   html[data-decor-theme="spectre"] body[data-art="accueil"] #home-hero {
     --fondu-bord: 11px;
   }
@@ -403,362 +397,767 @@ html[data-decor-theme="spectre"] body[data-art="accueil"] .hero-recent::after {
     top: auto;
     bottom: calc(100% - 10px);
   }
+
+  /* Océan */
+  html[data-decor-theme="ocean"]
+    body[data-art="accueil"]
+    :is(.hero-summary, .hero-recent) {
+    isolation: isolate;
+    overflow: visible;
+  }
+  html[data-decor-theme="ocean"][data-moment]
+    body[data-art="accueil"]
+    :is(#home-hero, .hero-recent)::before {
+    filter: none;
+  }
+
+  /* Sharpedo sort derrière le bord haut de « Ma collection ». Seule la
+   nageoire remonte à gauche du texte de la recherche. */
+  html[data-decor-theme="ocean"]
+    body[data-art="accueil"]
+    #home-hero:has(.hero-summary)::before {
+    content: "";
+    left: 2px;
+    right: auto;
+    bottom: calc(100% - 10px);
+    width: 98px;
+    height: 62px;
+    z-index: 1;
+    background: url("../img/ocean/pk-sharpedo.webp?v=13") left top / 98px 87px
+      no-repeat;
+    clip-path: path("M0 0 H98 V52 H24 A26 26 0 0 0 0 68 Z");
+  }
+
+  /* Léviator : silhouette entière, derrière le contenu de la tuile. */
+  html[data-decor-theme="ocean"]
+    body[data-art="accueil"]
+    .hero-summary::before {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    z-index: -1;
+    right: -18px;
+    top: 37px;
+    width: 62px;
+    height: 128px;
+    background: url("../img/ocean/pk-leviator.webp?v=13") left top / 126px auto
+      no-repeat;
+    --raccord: linear-gradient(#000 115px, transparent);
+    --bord: to left;
+  }
+
+  /* Aligatueur passe une patte sur le coin gauche, derrière le titre. */
+  html[data-decor-theme="ocean"] body[data-art="accueil"] .hero-recent::before {
+    content: "";
+    left: -18px;
+    right: auto;
+    top: -51px;
+    width: 68px;
+    height: 116px;
+    background: url("../img/ocean/pk-aligatueur.webp") left top / contain
+      no-repeat;
+    --raccord: linear-gradient(#000 99px, transparent 115px);
+  }
+
+  /* La patte, absente de la découpe, prolonge le corps dans la marge.
+   La deuxième ligne de la grille suit la hauteur du graphique. */
+  html[data-decor-theme="ocean"]
+    body[data-art="accueil"]
+    #home-hero:has(.hero-recent)::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    z-index: -1;
+    grid-row: 2 / 3;
+    top: calc(var(--ds-space-4) + 27px);
+    left: -17px;
+    width: 17px;
+    height: 55px;
+    background: url("../img/ocean/pk-aligatueur-patte.webp?v=13") -5px bottom /
+      138px auto no-repeat;
+    transform: scaleX(-1);
+    --raccord: linear-gradient(transparent, #000 12px);
+    --bord: to left;
+  }
+
+  /* Les marges de l'ordinateur révèlent les deux côtés hors écran. */
+  html[data-decor-theme="ocean"] body[data-art="accueil"] .hero-summary::before,
+  html[data-decor-theme="ocean"] body[data-art="accueil"] #home-hero::after,
+  html[data-decor-theme="ocean"] body[data-art="accueil"] .hero-recent::before,
+  html[data-decor-theme="ocean"]
+    body[data-art="accueil"]
+    .hero-recent:has(.hero-card:nth-child(3))::after {
+    mask-image:
+      var(--raccord),
+      linear-gradient(
+        var(--bord, to right),
+        transparent,
+        #000 var(--fondu-bord, 0px)
+      );
+    mask-composite: intersect;
+  }
+  html[data-decor-theme="ocean"] body[data-art="accueil"] #home-hero {
+    --fondu-bord: 11px;
+  }
+
+  /* Pingoléon d'un seul tenant. Le tracé suit le haut de la tuile
+   suivante (12 px d'écart) et son arrondi de 18 px. Seule l'aile
+   dépasse à droite. */
+  html[data-decor-theme="ocean"] body[data-art="accueil"] .hero-recent::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    z-index: -1;
+    right: -18px;
+    bottom: -114px;
+    width: 142px;
+    height: 179px;
+    background: url("../img/ocean/pk-pingoleon.webp?v=13") left top / 138px auto
+      no-repeat;
+    clip-path: path("M0 0 H142 V179 H125 V97 A18 18 0 0 0 107 79 H0 Z");
+  }
+
+  /* Quand les cartes atteignent le coin droit, décaler le visage
+   dans la marge sans déplacer le bord de la tuile. */
+  html[data-decor-theme="ocean"]
+    body[data-art="accueil"]
+    .hero-recent:has(.hero-card:nth-child(3))::after {
+    background-position: 39px 2px;
+    --raccord: linear-gradient(#000 85px, transparent 125px);
+    --bord: to left;
+  }
+
+  /* electrique : elekable */
+  html[data-decor-theme="electrique"]
+    body[data-art="accueil"]
+    #globalsearch::before {
+    content: "";
+    top: -37.67px;
+    height: 43.67px;
+    background-image: url("../img/electrique/pk-elekable.webp");
+    background-position: right 95.33px top 0px;
+    background-size: 89.33px 43.67px;
+  }
+
+  /* electrique : luxray */
+  html[data-decor-theme="electrique"]
+    body[data-art="accueil"]
+    #home-hero::before {
+    content: "";
+    top: 54.67px;
+    height: 107.67px;
+    background-image: url("../img/electrique/pk-luxray.webp");
+    background-position: left 0px top 0px;
+    background-size: 41.33px 107.67px;
+  }
+
+  /* electrique : electhor, voltali */
+  html[data-decor-theme="electrique"]
+    body[data-art="accueil"]
+    .hero-recent::before {
+    content: "";
+    top: -30.67px;
+    height: 222.67px;
+    background-image:
+      url("../img/electrique/pk-electhor.webp"),
+      url("../img/electrique/pk-voltali.webp");
+    background-position:
+      right 0px top 0px,
+      left 0px top 148px;
+    background-size:
+      113.67px 115.33px,
+      75px 74.67px;
+  }
+
+  /* electrique : voltali-bas */
+  html[data-decor-theme="electrique"]
+    body[data-art="accueil"]
+    .home-duo::before {
+    content: "";
+    top: 0px;
+    height: 26px;
+    background-image: url("../img/electrique/pk-voltali-bas.webp");
+    background-position: left 0px top 0px;
+    background-size: 75px 26px;
+  }
+
+  /* electrique : raikou */
+  html[data-decor-theme="electrique"]
+    body[data-art="accueil"]
+    #bottomnav::before {
+    content: "";
+    height: 81.67px;
+    background-image: url("../img/electrique/pk-raikou.webp");
+    background-position: right 0px bottom 0.17px;
+    background-size: 106px 81.67px;
+  }
+
+  /* volcan : darumacho */
+  html[data-decor-theme="volcan"]
+    body[data-art="accueil"]
+    #globalsearch::before {
+    content: "";
+    top: -20.67px;
+    height: 61px;
+    background-image: url("../img/volcan/pk-darumacho.webp");
+    background-position: right 86.33px top 0px;
+    background-size: 80px 61px;
+  }
+
+  /* volcan : demolosse */
+  html[data-decor-theme="volcan"] body[data-art="accueil"] #home-hero::before {
+    content: "";
+    top: -15.33px;
+    height: 89.33px;
+    background-image: url("../img/volcan/pk-demolosse.webp");
+    background-position: left 0px top 0px;
+    background-size: 43.67px 89.33px;
+  }
+
+  /* volcan : dracaufeu, lugulabre */
+  html[data-decor-theme="volcan"]
+    body[data-art="accueil"]
+    .hero-recent::before {
+    content: "";
+    top: -30.33px;
+    height: 222.33px;
+    background-image:
+      url("../img/volcan/pk-dracaufeu.webp"),
+      url("../img/volcan/pk-lugulabre.webp");
+    background-position:
+      right 0px top 0px,
+      left 0px top 158.67px;
+    background-size:
+      80.67px 69.33px,
+      66.67px 63.67px;
+  }
+
+  /* volcan : lugulabre-bas */
+  html[data-decor-theme="volcan"] body[data-art="accueil"] .home-duo::before {
+    content: "";
+    top: 0px;
+    height: 11.33px;
+    background-image: url("../img/volcan/pk-lugulabre-bas.webp");
+    background-position: left 0px top 0px;
+    background-size: 66.67px 11.33px;
+  }
+
+  /* volcan : brasegali */
+  html[data-decor-theme="volcan"] body[data-art="accueil"] #bottomnav::before {
+    content: "";
+    height: 44px;
+    background-image: url("../img/volcan/pk-brasegali.webp");
+    background-position: right 3.33px bottom 0.17px;
+    background-size: 67.33px 44px;
+  }
 }
 
 @media (max-width: 650px) {
-  /* Darkrai suit le haut de la barre, même quand elle remonte. Le col
-     descend derrière son arrondi, sans couper l'œil. */
-  html[data-decor-theme="spectre"] body[data-art="accueil"] #main::after {
+  /* Silhouettes complètes sur mobile. Les tracés suivent le bord arrondi
+   des tuiles. Une griffe ou une aile peut passer sur le verre, les cartes
+   et leurs prix restent au premier plan. */
+  html:is(
+      [data-decor-theme="spectre"],
+      [data-decor-theme="ocean"],
+      [data-decor-theme="electrique"],
+      [data-decor-theme="volcan"]
+    )
+    body.new-nav[data-art="accueil"]
+    .app {
+    padding-top: calc(22px + env(safe-area-inset-top, 0px));
+  }
+  html:is(
+      [data-decor-theme="spectre"],
+      [data-decor-theme="ocean"],
+      [data-decor-theme="electrique"],
+      [data-decor-theme="volcan"]
+    )[data-moment]
+    body[data-art="accueil"]
+    :is(#globalsearch, #home-hero, .hero-recent)::before {
+    filter: none;
+  }
+  html:is(
+      [data-decor-theme="spectre"],
+      [data-decor-theme="ocean"],
+      [data-decor-theme="electrique"],
+      [data-decor-theme="volcan"]
+    )
+    body[data-art="accueil"]
+    #main
+    :is(.hero-summary, .hero-recent) {
+    overflow: visible;
+    isolation: isolate;
+  }
+  html:is(
+      [data-decor-theme="spectre"],
+      [data-decor-theme="ocean"],
+      [data-decor-theme="electrique"],
+      [data-decor-theme="volcan"]
+    )
+    body[data-art="accueil"]
+    .hero-recent {
+    z-index: 1;
+  }
+  html:is(
+      [data-decor-theme="spectre"],
+      [data-decor-theme="ocean"],
+      [data-decor-theme="electrique"],
+      [data-decor-theme="volcan"]
+    )
+    body[data-art="accueil"]
+    .hero-rail {
+    position: relative;
+    z-index: 3;
+  }
+  html:is(
+      [data-decor-theme="spectre"],
+      [data-decor-theme="ocean"],
+      [data-decor-theme="electrique"],
+      [data-decor-theme="volcan"]
+    )
+    body[data-art="accueil"]
+    .hero-recent::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    z-index: -1;
+  }
+
+  /* Le décor occupe ::before. La loupe conserve l'espace à gauche du champ. */
+  html:is(
+      [data-decor-theme="spectre"],
+      [data-decor-theme="ocean"],
+      [data-decor-theme="electrique"],
+      [data-decor-theme="volcan"]
+    )
+    body[data-art="accueil"]
+    #globalsearch::after {
+    content: "";
+    width: 20px;
+    height: 20px;
+    position: absolute;
+    left: 17px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='10.6' cy='10.6' r='8.1'/%3E%3Cpath d='M16.5 16.5L22 22'/%3E%3C/svg%3E")
+      center/contain no-repeat;
+    opacity: 0.63;
+    pointer-events: none;
+  }
+
+  /* La barre remonte avec la zone sûre du téléphone. Reculer seulement le
+   verre sous le Pokémon fixe pour préserver les icônes et les textes au
+   défilement, y compris si la hauteur de la collection change. */
+  html:is(
+      [data-decor-theme="spectre"],
+      [data-decor-theme="ocean"],
+      [data-decor-theme="electrique"],
+      [data-decor-theme="volcan"]
+    )
+    body[data-art="accueil"]:not(:has(#bottomnav[hidden]))
+    #main:has(.hero-summary)::after {
     content: "";
     position: fixed;
     pointer-events: none;
     z-index: -1;
-    right: 0;
-    bottom: calc(var(--dock-top) - 14px);
-    width: 62px;
-    height: 68px;
-    background: url("../img/spectre/pk-darkrai.webp?v=12") -29px top / 94px auto
-      no-repeat;
-    transform: scaleX(-1);
-    mask-image:
-      linear-gradient(#000 54px, transparent),
-      linear-gradient(to right, #000 37px, transparent 51px);
-    mask-composite: intersect;
   }
-
-  /* Sous Darkrai, reculer seulement le verre du dernier bouton des deux
-     rangées (dont « Illustrateurs »). Icônes et textes restent devant. */
-  html[data-decor-theme="spectre"]
-    body[data-art="accueil"]
-    #main
-    .home-image-tiles
-    > button:last-child {
+  :is(
+    html:is(
+        [data-decor-theme="spectre"],
+        [data-decor-theme="electrique"],
+        [data-decor-theme="volcan"]
+      )
+      body[data-art="accueil"]
+      #main
+      .home-image-tiles
+      > button:last-child,
+    html[data-decor-theme="ocean"]
+      body[data-art="accueil"]
+      #main
+      .home-image-tiles
+      > button:first-child
+  ) {
     position: relative;
     background: none;
+    border-color: transparent;
+    box-shadow: none;
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
-  html[data-decor-theme="spectre"]
-    body[data-art="accueil"]
-    #main
-    .home-image-tiles
-    > button:last-child::before {
+  :is(
+    html:is(
+        [data-decor-theme="spectre"],
+        [data-decor-theme="electrique"],
+        [data-decor-theme="volcan"]
+      )
+      body[data-art="accueil"]
+      #main
+      .home-image-tiles
+      > button:last-child,
+    html[data-decor-theme="ocean"]
+      body[data-art="accueil"]
+      #main
+      .home-image-tiles
+      > button:first-child
+  )::before {
     content: "";
     position: absolute;
-    inset: 0;
-    z-index: -2;
     pointer-events: none;
+    inset: -1px;
+    z-index: -2;
+    border: 1.5px solid var(--ds-glass-border);
     border-radius: inherit;
+    box-shadow: var(--ds-glass-shadow);
     background: var(--ds-glass-sheen), var(--ds-glass-tint);
     -webkit-backdrop-filter: var(--ds-glass-blur);
     backdrop-filter: var(--ds-glass-blur);
   }
-}
 
-/* Océan : seul Tortank passe devant les tuiles, sous les cartes. */
-html[data-decor-theme="ocean"]
-  body[data-art="accueil"]
-  :is(.hero-summary, .hero-recent) {
-  isolation: isolate;
-  overflow: visible;
-}
-html[data-decor-theme="ocean"][data-moment]
-  body[data-art="accueil"]
-  :is(#home-hero, .hero-recent)::before {
-  filter: none;
-}
-
-/* Sharpedo sort derrière le bord haut de « Ma collection ». Seule la
-   nageoire remonte à gauche du texte de la recherche. */
-html[data-decor-theme="ocean"]
-  body[data-art="accueil"]
-  #home-hero:has(.hero-summary)::before {
-  content: "";
-  left: 2px;
-  right: auto;
-  bottom: calc(100% - 10px);
-  width: 98px;
-  height: 62px;
-  z-index: 1;
-  background: url("../img/ocean/pk-sharpedo.webp?v=13") left top / 98px 87px
-    no-repeat;
-  clip-path: path("M0 0 H98 V52 H24 A26 26 0 0 0 0 68 Z");
-}
-
-/* Léviator : silhouette entière, derrière le contenu de la tuile. */
-html[data-decor-theme="ocean"] body[data-art="accueil"] .hero-summary::before {
-  content: "";
-  position: absolute;
-  pointer-events: none;
-  z-index: -1;
-  right: -18px;
-  top: 37px;
-  width: 62px;
-  height: 128px;
-  background: url("../img/ocean/pk-leviator.webp?v=13") left top / 126px auto
-    no-repeat;
-  --raccord: linear-gradient(#000 115px, transparent);
-  --bord: to left;
-}
-
-/* Aligatueur passe une patte sur le coin gauche, derrière le titre. */
-html[data-decor-theme="ocean"] body[data-art="accueil"] .hero-recent::before {
-  content: "";
-  left: -18px;
-  right: auto;
-  top: -51px;
-  width: 68px;
-  height: 116px;
-  background: url("../img/ocean/pk-aligatueur.webp") left top / contain
-    no-repeat;
-  --raccord: linear-gradient(#000 99px, transparent 115px);
-}
-
-/* La patte, absente de la découpe, prolonge le corps dans la marge.
-   La deuxième ligne de la grille suit la hauteur du graphique. */
-html[data-decor-theme="ocean"]
-  body[data-art="accueil"]
-  #home-hero:has(.hero-recent)::after {
-  content: "";
-  position: absolute;
-  pointer-events: none;
-  z-index: -1;
-  grid-row: 2 / 3;
-  top: calc(var(--ds-space-4) + 27px);
-  left: -17px;
-  width: 17px;
-  height: 55px;
-  background: url("../img/ocean/pk-aligatueur-patte.webp?v=13") -5px bottom /
-    138px auto no-repeat;
-  transform: scaleX(-1);
-  --raccord: linear-gradient(transparent, #000 12px);
-  --bord: to left;
-}
-
-/* Les marges de l'ordinateur révèlent les deux côtés hors écran. */
-html[data-decor-theme="ocean"] body[data-art="accueil"] .hero-summary::before,
-html[data-decor-theme="ocean"] body[data-art="accueil"] #home-hero::after,
-html[data-decor-theme="ocean"] body[data-art="accueil"] .hero-recent::before,
-html[data-decor-theme="ocean"]
-  body[data-art="accueil"]
-  .hero-recent:has(.hero-card:nth-child(3))::after {
-  mask-image:
-    var(--raccord),
-    linear-gradient(
-      var(--bord, to right),
-      transparent,
-      #000 var(--fondu-bord, 0px)
-    );
-  mask-composite: intersect;
-}
-@media (min-width: 651px) {
-  html[data-decor-theme="ocean"] body[data-art="accueil"] #home-hero {
-    --fondu-bord: 11px;
-  }
-}
-
-/* Pingoléon d'un seul tenant. Le tracé suit le haut de la tuile
-   suivante (12 px d'écart) et son arrondi de 18 px. Seule l'aile
-   dépasse à droite. */
-html[data-decor-theme="ocean"] body[data-art="accueil"] .hero-recent::after {
-  content: "";
-  position: absolute;
-  pointer-events: none;
-  z-index: -1;
-  right: -18px;
-  bottom: -114px;
-  width: 142px;
-  height: 179px;
-  background: url("../img/ocean/pk-pingoleon.webp?v=13") left top / 138px auto
-    no-repeat;
-  clip-path: path("M0 0 H142 V179 H125 V97 A18 18 0 0 0 107 79 H0 Z");
-}
-
-/* Quand les cartes atteignent le coin droit, décaler le visage
-   dans la marge sans déplacer le bord de la tuile. */
-html[data-decor-theme="ocean"]
-  body[data-art="accueil"]
-  .hero-recent:has(.hero-card:nth-child(3))::after {
-  background-position: 39px 2px;
-  --raccord: linear-gradient(#000 85px, transparent 125px);
-  --bord: to left;
-}
-
-@media (max-width: 650px) {
-  html[data-decor-theme="ocean"] body.new-nav[data-art="accueil"] .app {
-    padding-top: calc(22px + env(safe-area-inset-top, 0px));
+  html:is(
+      [data-decor-theme="spectre"],
+      [data-decor-theme="ocean"],
+      [data-decor-theme="electrique"],
+      [data-decor-theme="volcan"]
+    )
+    body[data-art="accueil"]
+    .home-image-tiles
+    .tile-name {
+    text-shadow:
+      0 1px 3px rgb(0 0 0 / 90%),
+      var(--ds-text-shadow);
   }
 
-  /* Tortank entier, debout sur le bord haut de la barre du bas (devant
-     elle, z-index au-dessus des 5 de #bottomnav), sans toucher ses icônes. */
-  html[data-decor-theme="ocean"] body[data-art="accueil"] #main::after {
+  /* Spectre */
+  html[data-decor-theme="spectre"]
+    body.new-nav[data-art="accueil"]
+    #globalsearch {
+    margin-top: 34px;
+  }
+  html[data-decor-theme="spectre"]
+    body[data-art="accueil"]
+    #globalsearch::before {
     content: "";
-    position: fixed;
-    pointer-events: none;
-    z-index: 6;
-    left: 2px;
-    bottom: calc(var(--dock-top) - 12px);
-    width: clamp(64px, 18vw, 80px);
-    aspect-ratio: 236 / 256;
-    background: url("../img/ocean/pk-tortank-carapace.webp?v=16") center
-      bottom / contain no-repeat;
+    left: auto;
+    right: clamp(54px, 14vw, 66px);
+    z-index: 1;
+    top: -70px;
+    width: 102px;
+    height: 102px;
+    clip-path: inset(35px 0 0);
+    background: url("../img/spectre/mobile/pk-ectoplasma.webp?v=22")
+      center/contain no-repeat;
+  }
+  html[data-decor-theme="spectre"]
+    body:not(.new-nav)[data-art="accueil"]
+    #globalsearch::before {
+    clip-path: none;
+  }
+  html[data-decor-theme="spectre"]
+    body[data-art="accueil"]
+    #globalsearch:focus-within::before {
+    top: -63px;
+    width: 90px;
+    height: 90px;
+    right: 60px;
+  }
+  html[data-decor-theme="spectre"]
+    body[data-art="accueil"]
+    #home-hero:has(.hero-summary)::before {
+    content: "";
+    right: auto;
+    left: -107px;
+    top: 12px;
+    z-index: 1;
+    width: 154px;
+    height: 154px;
+    background: url("../img/spectre/mobile/pk-zoroark.webp?v=22") center/contain
+      no-repeat;
+    clip-path: path("M0 0 H154 V76 H113 Q111 79 107 80 V154 H0 Z");
+  }
+  html[data-decor-theme="spectre"]
+    body[data-art="accueil"]
+    .hero-recent::before {
+    content: "";
+    top: -54px;
+    right: -18px;
+    left: auto;
+    width: 88px;
+    height: 133px;
+    background: url("../img/spectre/mobile/pk-noctunoir.webp?v=22") left
+      top/133px 133px no-repeat;
+    clip-path: path(
+      "M0 0 H133 V133 H70.9 V79 A26 26 0 0 0 44.9 53 H35.4 Q34.8 58 29 61 L27 64 H0 Z"
+    );
+  }
+  html[data-decor-theme="spectre"]
+    body[data-art="accueil"]
+    .hero-recent::after {
+    bottom: -64px;
+    left: -74px;
+    width: 122px;
+    height: 122px;
+    background: url("../img/spectre/mobile/pk-noctali.webp?v=22") center/contain
+      no-repeat;
+    clip-path: path("M0 0 H122 V71 H92 Q73 71 73 90 V96 H0 Z");
+  }
+  html[data-decor-theme="spectre"]
+    body[data-art="accueil"]
+    .hero-recent:not(:has(+ .home-duo))::after {
+    clip-path: none;
+    left: -78px;
+  }
+  html[data-decor-theme="spectre"] body[data-art="accueil"] #main::after {
+    right: 0;
+    bottom: calc(var(--dock-top) - 44px);
+    width: 82px;
+    height: 118px;
+    background: url("../img/spectre/mobile/pk-darkrai.webp?v=22") left top/118px
+      118px no-repeat;
   }
 
-  /* Comme pour la Jungle, séparer le flou des cartes pour que seules
-     les cartes passent devant Tortank sur les écrans courts. */
+  /* Océan */
   html[data-decor-theme="ocean"]
     body[data-art="accueil"]
-    #home-hero
-    .hero-recent {
-    isolation: auto;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
+    #home-hero:has(.hero-summary)::before {
+    content: "";
+    z-index: 1;
+    left: 5px;
+    right: auto;
+    top: -54.5px;
+    width: 99px;
+    height: 99px;
+    background: url("../img/ocean/mobile/pk-sharpedo.webp?v=22") left
+      top/contain no-repeat;
+    clip-path: path("M0 0 H99 V54.5 H21 A26 26 0 0 0 -5 80.5 Z");
   }
   html[data-decor-theme="ocean"]
     body[data-art="accueil"]
-    .hero-recent
-    h2::before {
+    .hero-summary::before {
     content: "";
     position: absolute;
-    inset: 0;
     pointer-events: none;
     z-index: -1;
-    border-radius: var(--ds-radius-glass);
-    -webkit-backdrop-filter: var(--ds-glass-blur);
-    backdrop-filter: var(--ds-glass-blur);
+    right: -18px;
+    top: 34px;
+    width: clamp(50px, calc(64vw - 180px), 76px);
+    height: 145px;
+    background: url("../img/ocean/mobile/pk-leviator.webp?v=22") left top /
+      clamp(108px, calc(86vw - 202px), 144px) auto no-repeat;
+  }
+  html[data-decor-theme="ocean"] body[data-art="accueil"] .hero-recent::before {
+    content: "";
+    left: -52px;
+    right: auto;
+    top: -53px;
+    width: 116px;
+    height: 116px;
+    background: url("../img/ocean/mobile/pk-aligatueur.webp?v=22") left
+      top/contain no-repeat;
+    clip-path: path(
+      "M0 0 H116 V76 H95 L90 66 L87 59 L84 56.2 Q77.5 56.7 72.3 52.45 A26 26 0 0 0 59.4 58.86 Q61.55 59.67 62.7 61.45 L60.75 61.45 Q61.65 64.9 61.47 66.27 Q61.36 66.59 61.03 66.43 Q59.2 64.69 57.55 63.81 Q57.95 66.8 56.96 68.92 L56.65 68.94 L54.73 66.24 Q53.52 65.18 52.69 63.85 Q53.16 67.7 51.95 70.06 A26 26 0 0 0 51 78 V116 H0 Z"
+    );
+  }
+  html[data-decor-theme="ocean"] body[data-art="accueil"] .hero-recent::after {
+    right: -18px;
+    bottom: -62px;
+    width: 124px;
+    height: 124px;
+    background: url("../img/ocean/mobile/pk-pingoleon.webp?v=22") 6px top/124px
+      124px no-repeat;
+    clip-path: path("M0 0 H124 V124 H107 V94 A18 18 0 0 0 89 76 H0 Z");
   }
   html[data-decor-theme="ocean"]
     body[data-art="accueil"]
-    #home-hero
-    .hero-recent::before,
+    .hero-recent:has(.hero-card:nth-child(4))::after {
+    background-position: 40px top;
+  }
   html[data-decor-theme="ocean"]
     body[data-art="accueil"]
-    #home-hero
+    .hero-recent:not(:has(+ .home-duo))::after {
+    clip-path: path("M0 0 H124 V124 H107 V92 A18 18 0 0 0 89 74 H0 Z");
+  }
+  html[data-decor-theme="ocean"] body[data-art="accueil"] #main::after {
+    left: -4px;
+    bottom: calc(var(--dock-top) - 9px);
+    width: clamp(62px, 17.1vw, 80px);
+    aspect-ratio: 1;
+    background: url("../img/ocean/mobile/pk-tortank.webp?v=22") left
+      bottom/contain no-repeat;
+  }
+
+  /* Électrique. Élekable tient la recherche des deux mains, entre le
+   titre de la page et la cloche. */
+  html[data-decor-theme="electrique"]
+    body[data-art="accueil"]
+    #globalsearch::before {
+    content: "";
+    left: auto;
+    top: auto;
+    bottom: calc(100% - 8px);
+    right: 99px;
+    width: clamp(36px, calc(100% - 245px), 112px);
+    height: auto;
+    aspect-ratio: 100/66;
+    background: url("../img/electrique/mobile/pk-elekable.webp?v=22") center
+      top/100% auto no-repeat;
+    clip-path: polygon(
+      0 0,
+      100% 0,
+      100% 100%,
+      74% 100%,
+      74% 88%,
+      26% 88%,
+      26% 100%,
+      0 100%
+    );
+  }
+  html[data-decor-theme="electrique"]
+    body[data-art="accueil"]
+    #home-hero:has(.hero-summary)::before {
+    content: "";
+    grid-row: 1/2;
+    top: auto;
+    bottom: -9px;
+    right: auto;
+    left: -92px;
+    z-index: 1;
+    width: 124px;
+    height: 124px;
+    background: url("../img/electrique/mobile/pk-luxray.webp?v=22") left
+      top/contain no-repeat;
+  }
+  html[data-decor-theme="electrique"]
+    body[data-art="accueil"]
+    .hero-recent::before {
+    content: "";
+    left: auto;
+    right: -18px;
+    top: -84px;
+    width: 152px;
+    height: 140px;
+    background: url("../img/electrique/mobile/pk-electhor.webp?v=22") left
+      top/168px auto no-repeat;
+  }
+  html[data-decor-theme="electrique"]
+    body[data-art="accueil"]
     .hero-recent::after {
-    z-index: 0;
+    left: -10px;
+    bottom: -28px;
+    width: 61px;
+    height: 61px;
+    z-index: 1;
+    background: url("../img/electrique/mobile/pk-voltali.webp?v=22")
+      center/contain no-repeat;
   }
-  html[data-decor-theme="ocean"] body[data-art="accueil"] .hero-rail {
-    position: relative;
-    z-index: 3;
+  /* Raikou reste derrière les libellés. Seule sa patte recouvre le bord
+   de la barre, à 10 px de l'écran avec 1 px de bordure. Les deux plans
+   utilisent le même fichier, la même échelle et le même pivot. */
+  html[data-decor-theme="electrique"][data-moment]
+    body[data-art="accueil"]:has(.hero-summary)
+    #main::after,
+  html[data-decor-theme="electrique"][data-moment]
+    body[data-art="accueil"]:has(.hero-summary)
+    #bottomnav::before {
+    width: 132px;
+    height: 132px;
+    transform-origin: 13px 105px;
+    transform: rotate(17deg);
+    background: url("../img/electrique/mobile/pk-raikou.webp?v=22")
+      center/contain no-repeat;
+    filter: none;
   }
-}
+  html[data-decor-theme="electrique"] body[data-art="accueil"] #main::after {
+    right: -51px;
+    bottom: calc(var(--dock-top) - 30px);
+  }
+  html[data-decor-theme="electrique"]
+    body[data-art="accueil"]:has(.hero-summary)
+    #bottomnav::before {
+    content: "";
+    left: auto;
+    right: -62px;
+    bottom: calc(100% - 29px);
+    -webkit-mask: none;
+    mask: none;
+    clip-path: polygon(2px 104.5px, 24px 97.8px, 24px 118px, 2px 118px);
+  }
 
-/* electrique : elekable */
-html[data-decor-theme="electrique"]
-  body[data-art="accueil"]
-  #globalsearch::before {
-  content: "";
-  top: -37.67px;
-  height: 43.67px;
-  background-image: url("../img/electrique/pk-elekable.webp");
-  background-position: right 95.33px top 0px;
-  background-size: 89.33px 43.67px;
-}
-
-/* electrique : luxray */
-html[data-decor-theme="electrique"]
-  body[data-art="accueil"]
-  #home-hero::before {
-  content: "";
-  top: 54.67px;
-  height: 107.67px;
-  background-image: url("../img/electrique/pk-luxray.webp");
-  background-position: left 0px top 0px;
-  background-size: 41.33px 107.67px;
-}
-
-/* electrique : electhor, voltali */
-html[data-decor-theme="electrique"]
-  body[data-art="accueil"]
-  .hero-recent::before {
-  content: "";
-  top: -30.67px;
-  height: 222.67px;
-  background-image:
-    url("../img/electrique/pk-electhor.webp"),
-    url("../img/electrique/pk-voltali.webp");
-  background-position:
-    right 0px top 0px,
-    left 0px top 148px;
-  background-size:
-    113.67px 115.33px,
-    75px 74.67px;
-}
-
-/* electrique : voltali-bas */
-html[data-decor-theme="electrique"] body[data-art="accueil"] .home-duo::before {
-  content: "";
-  top: 0px;
-  height: 26px;
-  background-image: url("../img/electrique/pk-voltali-bas.webp");
-  background-position: left 0px top 0px;
-  background-size: 75px 26px;
-}
-
-/* electrique : raikou */
-html[data-decor-theme="electrique"]
-  body[data-art="accueil"]
-  #bottomnav::before {
-  content: "";
-  height: 81.67px;
-  background-image: url("../img/electrique/pk-raikou.webp");
-  background-position: right 0px bottom 0.17px;
-  background-size: 106px 81.67px;
-}
-
-/* volcan : darumacho */
-html[data-decor-theme="volcan"] body[data-art="accueil"] #globalsearch::before {
-  content: "";
-  top: -20.67px;
-  height: 61px;
-  background-image: url("../img/volcan/pk-darumacho.webp");
-  background-position: right 86.33px top 0px;
-  background-size: 80px 61px;
-}
-
-/* volcan : demolosse */
-html[data-decor-theme="volcan"] body[data-art="accueil"] #home-hero::before {
-  content: "";
-  top: -15.33px;
-  height: 89.33px;
-  background-image: url("../img/volcan/pk-demolosse.webp");
-  background-position: left 0px top 0px;
-  background-size: 43.67px 89.33px;
-}
-
-/* volcan : dracaufeu, lugulabre */
-html[data-decor-theme="volcan"] body[data-art="accueil"] .hero-recent::before {
-  content: "";
-  top: -30.33px;
-  height: 222.33px;
-  background-image:
-    url("../img/volcan/pk-dracaufeu.webp"),
-    url("../img/volcan/pk-lugulabre.webp");
-  background-position:
-    right 0px top 0px,
-    left 0px top 158.67px;
-  background-size:
-    80.67px 69.33px,
-    66.67px 63.67px;
-}
-
-/* volcan : lugulabre-bas */
-html[data-decor-theme="volcan"] body[data-art="accueil"] .home-duo::before {
-  content: "";
-  top: 0px;
-  height: 11.33px;
-  background-image: url("../img/volcan/pk-lugulabre-bas.webp");
-  background-position: left 0px top 0px;
-  background-size: 66.67px 11.33px;
-}
-
-/* volcan : brasegali */
-html[data-decor-theme="volcan"] body[data-art="accueil"] #bottomnav::before {
-  content: "";
-  height: 44px;
-  background-image: url("../img/volcan/pk-brasegali.webp");
-  background-position: right 3.33px bottom 0.17px;
-  background-size: 67.33px 44px;
+  /* Volcan */
+  html[data-decor-theme="volcan"]
+    body[data-art="accueil"]
+    #globalsearch::before {
+    --simiabraz: clamp(109px, calc(77vw - 164px), 158px);
+    content: "";
+    z-index: 1;
+    left: auto;
+    top: -21px;
+    right: calc(50vw - 90px - var(--simiabraz) * 0.5);
+    width: var(--simiabraz);
+    height: calc(var(--simiabraz) * 0.476);
+    background: url("../img/volcan/mobile/pk-simiabraz.webp?v=22") center
+      bottom / 100% auto no-repeat;
+  }
+  /* Avec l'ancien en-tête, il n'y a pas de rebord derrière lequel
+   cacher le haut de Simiabraz. Garder la flamme au même endroit. */
+  html[data-decor-theme="volcan"]
+    body:not(.new-nav)[data-art="accueil"]
+    #globalsearch::before {
+    top: calc(-21px - var(--simiabraz) * 0.524);
+    height: var(--simiabraz);
+  }
+  html[data-decor-theme="volcan"]
+    body[data-art="accueil"]
+    #globalsearch:focus-within::before {
+    visibility: hidden;
+  }
+  html[data-decor-theme="volcan"]
+    body[data-art="accueil"]
+    #home-hero:has(.hero-summary)::before {
+    content: "";
+    z-index: 1;
+    left: -83px;
+    right: auto;
+    top: -18px;
+    width: 132px;
+    height: 132px;
+    transform-origin: 96px 25px;
+    transform: rotate(21deg);
+    background: url("../img/volcan/mobile/pk-demolosse.webp?v=22") left top /
+      contain no-repeat;
+    clip-path: path("M0 0 H132 V64.3 H102.7 Q98.95 77.8 85.2 83.3 V132 H0 Z");
+  }
+  html[data-decor-theme="volcan"]
+    body[data-art="accueil"]
+    .hero-recent::before {
+    content: "";
+    right: -18px;
+    left: auto;
+    top: -63px;
+    width: 119px;
+    height: 123px;
+    background: url("../img/volcan/mobile/pk-dracaufeu.webp?v=22") left top /
+      123px 123px no-repeat;
+    clip-path: path(
+      "M0 0 H119 V123 H102 V88 Q102 82 100 77 H86 L83 68 L78 62 H43 L45 74 H30 V62 H0 Z"
+    );
+  }
+  html[data-decor-theme="volcan"] body[data-art="accueil"] .hero-recent::after {
+    z-index: 1;
+    left: -64px;
+    width: 98px;
+    height: 98px;
+    bottom: -46px;
+    background: url("../img/volcan/mobile/pk-pyroli.webp?v=22") center/contain
+      no-repeat;
+  }
+  html[data-decor-theme="volcan"] body[data-art="accueil"] #main::after {
+    width: clamp(68px, 19.5vw, 86px);
+    aspect-ratio: 1;
+    right: -10px;
+    bottom: calc(var(--dock-top) - 7px);
+    background: url("../img/volcan/mobile/pk-arcanin.webp?v=22") center/contain
+      no-repeat;
+  }
 }
 
 /* Cerisiers : les textes et les cartes restent devant les Pokémon. */
