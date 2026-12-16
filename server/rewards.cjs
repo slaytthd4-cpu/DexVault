@@ -110,14 +110,15 @@ async function sync(tx, me) {
     "SELECT key FROM myvault.reward_badges WHERE user_id=$1",
     [me],
   );
-  for (const reward of eligible({
+  const earned = eligible({
     xp: row.xp,
     bestStreak: row.best_streak,
     badges: badgeRows.map((r) => r.key),
-  }))
+  });
+  if (earned.length)
     await tx.query(
-      "INSERT INTO myvault.rewards(user_id,reward) VALUES ($1,$2) ON CONFLICT DO NOTHING",
-      [me, reward],
+      "INSERT INTO myvault.rewards(user_id,reward) SELECT $1, reward FROM unnest($2::text[]) AS earned(reward) ON CONFLICT DO NOTHING",
+      [me, earned],
     );
   const { rows } = await tx.query(
     "SELECT reward, seen FROM myvault.rewards WHERE user_id=$1 ORDER BY created_at, reward",
@@ -231,7 +232,7 @@ async function hasReward(tx, me, reward) {
 
 // Titre et cadre d'un autre joueur, si son profil est visible.
 async function playerLook(db, me, target) {
-  if (typeof target !== "string" || !/^[0-9a-f-]{36}$/i.test(target))
+  if (typeof target !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(target))
     throw new HttpError(400, "Joueur non valide.");
   return collectionTransaction(db, me, async (tx) => {
     const {
