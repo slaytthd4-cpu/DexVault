@@ -109,7 +109,7 @@ const PremierLancement = {
         key: "decor",
         kicker: "TON ESPACE",
         title: "Ton thème",
-        sub: "Ce thème habille ton appli et ton profil. Tu pourras le modifier dans le Dressing.",
+        sub: "Ce thème habille ton appli et ton profil. Tu pourras le modifier dans Personnaliser.",
         ok: !!d.banner,
         hint: "Choisis un thème pour continuer.",
         draw: () => this.drawDecors(),
