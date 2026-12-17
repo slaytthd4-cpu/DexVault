@@ -50,6 +50,9 @@ const Trades = {
     });
     const result = await response.json().catch(() => ({}));
     if (!response.ok) throw Error(result.error || "La demande n’a pas abouti.");
+    // Échange proposé : objectifs du jour de l'Espace Commu (core/niveaux.js).
+    if (["publish", "propose"].includes(name) && typeof Levels !== "undefined")
+      Levels.soon();
     return result;
   },
   load(scope = this.scope) {

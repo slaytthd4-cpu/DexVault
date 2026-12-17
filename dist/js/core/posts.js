@@ -26,6 +26,8 @@ async function postsRequest(path, body) {
   });
   const result = await response.json().catch(() => ({}));
   if (!response.ok) throw Error(result.error || "La demande n’a pas abouti.");
+  // Publication, réponse… : objectifs du jour de l'Espace Commu.
+  if (body && typeof Levels !== "undefined") Levels.soon();
   return result;
 }
 

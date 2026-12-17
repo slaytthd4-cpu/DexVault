@@ -15,6 +15,8 @@ Account.init()
         );
         if (commuLink) Espace.set("commu");
         CollectionSync.refresh();
+        // Récompenses gagnées pendant l'absence (titres, cadres…) : Dressing.
+        Dressing.start();
         Friends.readInvite();
         Community.readLink();
         // Messagerie (comptes de test) : pastille 💬 et lien de notification.
@@ -32,7 +34,12 @@ Account.init()
           // est déjà choisi). Les autres le voient aussi à leur premier passage.
           if (Tutorial.pending) Tutorial.startAfterIntro();
           // Laisse l'animation d'ouverture se terminer avant de proposer.
-          else window.setTimeout(() => askForHandle().catch(() => {}), 2500);
+          else {
+            window.setTimeout(() => askForHandle().catch(() => {}), 2500);
+            // Booster encore fermé : la fête « Nouveau booster ! » (une fois
+            // par jour), quand rien d'autre n'est ouvert.
+            window.setTimeout(() => Boosters.announce().catch(() => {}), 4000);
+          }
         };
         // Espace Commu ouvert à ce compte : nouveau compte → premier lancement
         // (photo, bio, décor, règles…), puis on choisit sa porte.

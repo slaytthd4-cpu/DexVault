@@ -54,12 +54,14 @@ function cardSection(card) {
     return "secret";
   return "main";
 }
-const alternateCards = new Set(cardFilterMetadata.alternates);
+const filterMetadata =
+  typeof module !== "undefined" ? require("./rarities.js") : cardFilterMetadata;
+const alternateCards = new Set(filterMetadata.alternates);
 let rarityIndex;
 function cardRarities() {
   if (rarityIndex) return rarityIndex;
   rarityIndex = new Map();
-  for (const [raw, series] of Object.entries(cardFilterMetadata.rarities)) {
+  for (const [raw, series] of Object.entries(filterMetadata.rarities)) {
     const rarity = canonicalRarity(raw);
     for (const [prefix, packed] of Object.entries(series)) {
       for (const token of packed.split(" ")) {
@@ -707,3 +709,10 @@ function updateFilterResults(root, count) {
         ? "Afficher la carte"
         : "Afficher les " + count + " cartes";
 }
+if (typeof module !== "undefined")
+  module.exports = {
+    catalogSetId,
+    groupCatalogueSets,
+    cardRarities,
+    rarityHolo,
+  };

@@ -165,7 +165,15 @@ function badgeMetrics({
   value = null,
   topValue = null,
   wished = null,
+  catalog = null,
 }) {
+  const index = catalog || {
+    byCard,
+    bySet,
+    cardRarities,
+    catalogSetId,
+    rarityHolo,
+  };
   const distinct = new Set();
   const perCard = new Map();
   const versions = new Map();
@@ -173,7 +181,7 @@ function badgeMetrics({
   for (const x of cards) {
     const qty = Number(x.qty || 1);
     copies += qty;
-    if (!x.cardId || !byCard.has(x.cardId)) continue;
+    if (!x.cardId || !index.byCard.has(x.cardId)) continue;
     distinct.add(x.cardId);
     perCard.set(x.cardId, (perCard.get(x.cardId) || 0) + qty);
     const seen = versions.get(x.cardId) || new Set();
@@ -181,21 +189,25 @@ function badgeMetrics({
     versions.set(x.cardId, seen);
   }
   const sets = new Map();
-  const rarities = cardRarities();
+  const rarities = index.cardRarities();
   let special = 0,
     vintage = false;
   for (const id of distinct) {
-    const card = byCard.get(id);
-    const setId = catalogSetId(card.setId);
+    const card = index.byCard.get(id);
+    const setId = index.catalogSetId(card.setId);
     sets.set(setId, (sets.get(setId) || 0) + 1);
-    if (["art", "gold", "shiny"].includes(rarityHolo(rarities.get(id) || "")))
+    if (
+      ["art", "gold", "shiny"].includes(
+        index.rarityHolo(rarities.get(id) || ""),
+      )
+    )
       special++;
-    if ((bySet.get(setId)?.releaseDate || "9999") < "2003-01-01")
+    if ((index.bySet.get(setId)?.releaseDate || "9999") < "2003-01-01")
       vintage = true;
   }
   let complete = 0;
   for (const [id, have] of sets) {
-    const set = bySet.get(id);
+    const set = index.bySet.get(id);
     if (set?.available && have >= set.available) complete++;
   }
   return {
@@ -429,10 +441,11 @@ const BadgeSheet = {
       <ol class="badge-levels">${steps}</ol></div>`);
   },
 };
-document.addEventListener("click", (event) => {
-  const tile = event.target.closest?.("[data-badge]");
-  if (tile) BadgeSheet.open(tile.dataset.badge);
-});
+if (typeof document !== "undefined")
+  document.addEventListener("click", (event) => {
+    const tile = event.target.closest?.("[data-badge]");
+    if (tile) BadgeSheet.open(tile.dataset.badge);
+  });
 
 // Rappel sur l'accueil quand un niveau est tout proche.
 function badgeNudge(metrics) {
@@ -626,3 +639,5 @@ function showBadgeParty(entry, count) {
   host.append(layer);
   layer.querySelector("[data-go]").focus({ preventScroll: true });
 }
+if (typeof module !== "undefined")
+  module.exports = { badgeMetrics, badgeEntries };

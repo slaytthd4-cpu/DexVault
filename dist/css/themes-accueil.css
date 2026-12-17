@@ -1,0 +1,684 @@
+/* ==========================================================================
+   Pokémon des thèmes de booster sur l'Accueil de la collection, posés comme
+   sur les images d'Evan (16/12/2026, captures/themes/drive-16-12/) :
+   cinq petits Pokémon par thème, à moitié cachés derrière les tuiles.
+     1. sur la barre « Accueil »       header::before
+     2. sur « Ma collection »          #home-hero::before (même haut que la tuile)
+     3. sur « Ajoutées récemment »     .hero-recent::after
+     4-5. sur les deux tuiles du bas   .duo-tile::after
+   Chaque image est déjà coupée au bord de la tuile qui la cache (seules les
+   pattes posées sur le bord dépassent dessous) : posée en haut de sa tuile,
+   elle a l'air de sortir de derrière. Ancrée au bord gauche ou droit de la
+   tuile, elle suit toutes les largeurs d'écran. Jamais le toucher.
+   Thème choisi dans Paramètres → Mes thèmes : html[data-decor-theme].
+   ========================================================================== */
+
+html[data-decor-theme]
+  body[data-art="accueil"]
+  :where(#home-hero, .hero-recent, .home-duo > .duo-tile) {
+  position: relative;
+}
+
+html[data-decor-theme]
+  body[data-art="accueil"]
+  :where(
+    header.page-header,
+    #home-hero,
+    .hero-recent,
+    .home-duo > .duo-tile:first-child,
+    .home-duo > .duo-tile:last-child
+  )::before,
+html[data-decor-theme]
+  body[data-art="accueil"]
+  :where(.hero-recent, .home-duo > .duo-tile)::after {
+  pointer-events: none;
+}
+
+/* Les cartes récentes restent devant le Pokémon de leur tuile. */
+/* Sur ordinateur, la barre du haut n'est pas une tuile : pas de Pokémon. */
+@media (min-width: 651px) {
+  html[data-decor-theme] body[data-art="accueil"] header.page-header::before {
+    content: none !important;
+  }
+}
+
+html[data-decor-theme] body[data-art="accueil"] .hero-recent .hero-rail {
+  position: relative;
+  z-index: 2;
+}
+
+/* ---------- Nuit polaire ---------- */
+html[data-decor-theme="hiver"]
+  body[data-art="accueil"]
+  header.page-header::before {
+  /* givrali */
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -51.4px;
+  left: 23.1px;
+  width: 93.8px;
+  height: 74.5px;
+  background: url("../img/hiver/accueil-givrali.webp?v=1") center / 100% 100%
+    no-repeat;
+}
+html[data-decor-theme="hiver"] body[data-art="accueil"] #home-hero::before {
+  /* polarhume */
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -35.9px;
+  left: 23.7px;
+  width: 59.6px;
+  height: 52.6px;
+  background: url("../img/hiver/accueil-polarhume.webp?v=1") center / 100% 100%
+    no-repeat;
+}
+html[data-decor-theme="hiver"] body[data-art="accueil"] .hero-recent::after {
+  /* goupix-alola */
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -49.7px;
+  right: 10.2px;
+  width: 80.9px;
+  height: 56.1px;
+  background: url("../img/hiver/accueil-goupix-alola.webp?v=1") center / 100%
+    100% no-repeat;
+}
+html[data-decor-theme="hiver"]
+  body[data-art="accueil"]
+  .home-duo
+  > .duo-tile:first-child::after {
+  /* stalgamin */
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -44.7px;
+  left: 24.8px;
+  width: 51.1px;
+  height: 51.7px;
+  background: url("../img/hiver/accueil-stalgamin.webp?v=1") center / 100% 100%
+    no-repeat;
+}
+html[data-decor-theme="hiver"]
+  body[data-art="accueil"]
+  .home-duo
+  > .duo-tile:last-child::after {
+  /* sorbebe */
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -51.4px;
+  right: 11.4px;
+  width: 41.5px;
+  height: 64.6px;
+  background: url("../img/hiver/accueil-sorbebe.webp?v=1") center / 100% 100%
+    no-repeat;
+}
+
+/* ---------- Jungle ---------- */
+html[data-decor-theme="jungle"]
+  body[data-art="accueil"]
+  header.page-header::before {
+  /* germignon */
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -48.8px;
+  left: 32.7px;
+  width: 66.9px;
+  height: 58.4px;
+  background: url("../img/jungle/accueil-germignon.webp?v=1") center / 100% 100%
+    no-repeat;
+}
+html[data-decor-theme="jungle"] body[data-art="accueil"] #home-hero::before {
+  /* bulbizarre */
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -46.7px;
+  left: 14px;
+  width: 71.9px;
+  height: 62.8px;
+  background: url("../img/jungle/accueil-bulbizarre.webp?v=1") center / 100%
+    100% no-repeat;
+}
+html[data-decor-theme="jungle"] body[data-art="accueil"] .hero-recent::after {
+  /* feuillajou */
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -52.6px;
+  right: 19.6px;
+  width: 66.6px;
+  height: 73.9px;
+  background: url("../img/jungle/accueil-feuillajou.webp?v=1") center / 100%
+    100% no-repeat;
+}
+html[data-decor-theme="jungle"]
+  body[data-art="accueil"]
+  .home-duo
+  > .duo-tile:first-child::after {
+  /* brindibou */
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -42.4px;
+  left: 4.4px;
+  width: 92px;
+  height: 49.1px;
+  background: url("../img/jungle/accueil-brindibou.webp?v=1") center / 100% 100%
+    no-repeat;
+}
+html[data-decor-theme="jungle"]
+  body[data-art="accueil"]
+  .home-duo
+  > .duo-tile:last-child::after {
+  /* chlorobule */
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -62.2px;
+  right: 4.4px;
+  width: 47.6px;
+  height: 69.2px;
+  background: url("../img/jungle/accueil-chlorobule.webp?v=1") center / 100%
+    100% no-repeat;
+}
+
+/* ---------- Océan ---------- */
+html[data-decor-theme="ocean"]
+  body[data-art="accueil"]
+  header.page-header::before {
+  /* tiplouf */
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -39.1px;
+  left: 28px;
+  width: 68.7px;
+  height: 52.3px;
+  background: url("../img/ocean/accueil-tiplouf.webp?v=1") center / 100% 100%
+    no-repeat;
+}
+html[data-decor-theme="ocean"] body[data-art="accueil"] #home-hero::before {
+  /* carapuce */
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -35.9px;
+  left: -0.6px;
+  width: 93.2px;
+  height: 49.7px;
+  background: url("../img/ocean/accueil-carapuce.webp?v=1") center / 100% 100%
+    no-repeat;
+}
+html[data-decor-theme="ocean"] body[data-art="accueil"] .hero-recent::after {
+  /* psykokwak */
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -45px;
+  right: 17.2px;
+  width: 75.1px;
+  height: 60.5px;
+  background: url("../img/ocean/accueil-psykokwak.webp?v=1") center / 100% 100%
+    no-repeat;
+}
+html[data-decor-theme="ocean"]
+  body[data-art="accueil"]
+  .home-duo
+  > .duo-tile:first-child::after {
+  /* otaquin */
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -42.1px;
+  left: 20.7px;
+  width: 68.7px;
+  height: 59.3px;
+  background: url("../img/ocean/accueil-otaquin.webp?v=1") center / 100% 100%
+    no-repeat;
+}
+html[data-decor-theme="ocean"]
+  body[data-art="accueil"]
+  .home-duo
+  > .duo-tile:last-child::after {
+  /* lokhlass */
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -47.6px;
+  right: 1.8px;
+  width: 71.6px;
+  height: 66.9px;
+  background: url("../img/ocean/accueil-lokhlass.webp?v=1") center / 100% 100%
+    no-repeat;
+}
+
+/* ---------- Spectre ---------- */
+html[data-decor-theme="spectre"]
+  body[data-art="accueil"]
+  header.page-header::before {
+  /* fantominus */
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -47.3px;
+  left: 31.3px;
+  width: 71.6px;
+  height: 47.9px;
+  background: url("../img/spectre/accueil-fantominus.webp?v=3") center / 100%
+    100% no-repeat;
+}
+html[data-decor-theme="spectre"] body[data-art="accueil"] #home-hero::before {
+  /* ectoplasma */
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -40.6px;
+  left: 25.7px;
+  width: 66.3px;
+  height: 46.7px;
+  background: url("../img/spectre/accueil-ectoplasma.webp?v=1") center / 100%
+    100% no-repeat;
+}
+html[data-decor-theme="spectre"] body[data-art="accueil"] .hero-recent::after {
+  /* mimiqui */
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -62.5px;
+  right: 23.4px;
+  width: 56.1px;
+  height: 63.1px;
+  background: url("../img/spectre/accueil-mimiqui.webp?v=1") center / 100% 100%
+    no-repeat;
+}
+html[data-decor-theme="spectre"]
+  body[data-art="accueil"]
+  .home-duo
+  > .duo-tile:first-child::after {
+  /* polichombr */
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -43.8px;
+  left: 28px;
+  width: 42.7px;
+  height: 49.1px;
+  background: url("../img/spectre/accueil-polichombr.webp?v=1") center / 100%
+    100% no-repeat;
+}
+html[data-decor-theme="spectre"]
+  body[data-art="accueil"]
+  .home-duo
+  > .duo-tile:last-child::after {
+  /* tutafeh */
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -38px;
+  right: 8.8px;
+  width: 72.7px;
+  height: 68.7px;
+  background: url("../img/spectre/accueil-tutafeh.webp?v=1") center / 100% 100%
+    no-repeat;
+}
+
+/* ---------- Électrique ---------- */
+html[data-decor-theme="electrique"]
+  body[data-art="accueil"]
+  header.page-header::before {
+  /* pichu */
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -52.6px;
+  left: 31px;
+  width: 66.3px;
+  height: 59.9px;
+  background: url("../img/electrique/accueil-pichu.webp?v=1") center / 100% 100%
+    no-repeat;
+}
+html[data-decor-theme="electrique"]
+  body[data-art="accueil"]
+  #home-hero::before {
+  /* pikachu */
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -47px;
+  left: 2.3px;
+  width: 78px;
+  height: 54.3px;
+  background: url("../img/electrique/accueil-pikachu.webp?v=1") center / 100%
+    100% no-repeat;
+}
+html[data-decor-theme="electrique"]
+  body[data-art="accueil"]
+  .hero-recent::after {
+  /* voltoutou */
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -52.9px;
+  right: 12.9px;
+  width: 76.8px;
+  height: 59.6px;
+  background: url("../img/electrique/accueil-voltoutou.webp?v=1") center / 100%
+    100% no-repeat;
+}
+html[data-decor-theme="electrique"]
+  body[data-art="accueil"]
+  .home-duo
+  > .duo-tile:first-child::after {
+  /* wattouat */
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -44.1px;
+  left: 13.4px;
+  width: 71.9px;
+  height: 52.6px;
+  background: url("../img/electrique/accueil-wattouat.webp?v=1") center / 100%
+    100% no-repeat;
+}
+html[data-decor-theme="electrique"]
+  body[data-art="accueil"]
+  .home-duo
+  > .duo-tile:last-child::after {
+  /* pachirisu */
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -61.9px;
+  right: -7px;
+  width: 73.6px;
+  height: 62.5px;
+  background: url("../img/electrique/accueil-pachirisu.webp?v=1") center / 100%
+    100% no-repeat;
+}
+
+/* ---------- Volcan ---------- */
+html[data-decor-theme="volcan"]
+  body[data-art="accueil"]
+  header.page-header::before {
+  /* hericendre */
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -45.3px;
+  left: 17.5px;
+  width: 85.6px;
+  height: 52.9px;
+  background: url("../img/volcan/accueil-hericendre.webp?v=1") center / 100%
+    100% no-repeat;
+}
+html[data-decor-theme="volcan"] body[data-art="accueil"] #home-hero::before {
+  /* salameche */
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -38px;
+  left: 17.2px;
+  width: 68.9px;
+  height: 46.5px;
+  background: url("../img/volcan/accueil-salameche.webp?v=1") center / 100% 100%
+    no-repeat;
+}
+html[data-decor-theme="volcan"] body[data-art="accueil"] .hero-recent::after {
+  /* flamajou */
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -47.6px;
+  right: 22.5px;
+  width: 60.8px;
+  height: 54.9px;
+  background: url("../img/volcan/accueil-flamajou.webp?v=1") center / 100% 100%
+    no-repeat;
+}
+html[data-decor-theme="volcan"]
+  body[data-art="accueil"]
+  .home-duo
+  > .duo-tile:first-child::after {
+  /* ponyta */
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -51.1px;
+  left: 3.2px;
+  width: 67.8px;
+  height: 67.2px;
+  background: url("../img/volcan/accueil-ponyta.webp?v=1") center / 100% 100%
+    no-repeat;
+}
+html[data-decor-theme="volcan"]
+  body[data-art="accueil"]
+  .home-duo
+  > .duo-tile:last-child::after {
+  /* chartor */
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -37.4px;
+  right: 0.6px;
+  width: 78.3px;
+  height: 50.2px;
+  background: url("../img/volcan/accueil-chartor.webp?v=1") center / 100% 100%
+    no-repeat;
+}
+
+/* ---------- Cerisiers ---------- */
+html[data-decor-theme="cerisiers"]
+  body[data-art="accueil"]
+  header.page-header::before {
+  /* togepi */
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -43.2px;
+  left: 44.1px;
+  width: 63.7px;
+  height: 48.5px;
+  background: url("../img/cerisiers/accueil-togepi.webp?v=1") center / 100% 100%
+    no-repeat;
+}
+html[data-decor-theme="cerisiers"] body[data-art="accueil"] #home-hero::before {
+  /* nymphali */
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -61.9px;
+  left: -9.1px;
+  width: 79.5px;
+  height: 96.1px;
+  background: url("../img/cerisiers/accueil-nymphali.webp?v=1") center / 100%
+    100% no-repeat;
+}
+html[data-decor-theme="cerisiers"]
+  body[data-art="accueil"]
+  .hero-recent::after {
+  /* melofee */
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -43.2px;
+  right: 7.6px;
+  width: 63.1px;
+  height: 52.3px;
+  background: url("../img/cerisiers/accueil-melofee.webp?v=1") center / 100%
+    100% no-repeat;
+}
+html[data-decor-theme="cerisiers"]
+  body[data-art="accueil"]
+  .home-duo
+  > .duo-tile:first-child::after {
+  /* toudoudou */
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -45px;
+  left: 21px;
+  width: 47.9px;
+  height: 45.6px;
+  background: url("../img/cerisiers/accueil-toudoudou.webp?v=1") center / 100%
+    100% no-repeat;
+}
+html[data-decor-theme="cerisiers"]
+  body[data-art="accueil"]
+  .home-duo
+  > .duo-tile:last-child::after {
+  /* rondoudou */
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -47.3px;
+  right: -10.8px;
+  width: 65.7px;
+  height: 52.9px;
+  background: url("../img/cerisiers/accueil-rondoudou.webp?v=1") center / 100%
+    100% no-repeat;
+}
+
+/* ---------- Dragon ---------- */
+html[data-decor-theme="dragon"]
+  body[data-art="accueil"]
+  header.page-header::before {
+  /* minidraco */
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -45.3px;
+  left: 24.8px;
+  width: 76.8px;
+  height: 59px;
+  background: url("../img/dragon/accueil-minidraco.webp?v=1") center / 100% 100%
+    no-repeat;
+}
+html[data-decor-theme="dragon"] body[data-art="accueil"] #home-hero::before {
+  /* draby */
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -38px;
+  left: 24.5px;
+  width: 50px;
+  height: 44.4px;
+  background: url("../img/dragon/accueil-draby.webp?v=1") center / 100% 100%
+    no-repeat;
+}
+html[data-decor-theme="dragon"] body[data-art="accueil"] .hero-recent::after {
+  /* mucuscule */
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -49.7px;
+  right: 20.7px;
+  width: 52.6px;
+  height: 55.5px;
+  background: url("../img/dragon/accueil-mucuscule.webp?v=1") center / 100% 100%
+    no-repeat;
+}
+html[data-decor-theme="dragon"]
+  body[data-art="accueil"]
+  .home-duo
+  > .duo-tile:first-child::after {
+  /* rayquaza */
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -51.1px;
+  left: 11.4px;
+  width: 85.9px;
+  height: 61.9px;
+  background: url("../img/dragon/accueil-rayquaza.webp?v=1") center / 100% 100%
+    no-repeat;
+}
+html[data-decor-theme="dragon"]
+  body[data-art="accueil"]
+  .home-duo
+  > .duo-tile:last-child::after {
+  /* dracolosse */
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -46.7px;
+  right: -7.9px;
+  width: 86.8px;
+  height: 54.6px;
+  background: url("../img/dragon/accueil-dracolosse.webp?v=1") center / 100%
+    100% no-repeat;
+}
+
+/* ---------- Espace ---------- */
+html[data-decor-theme="espace"]
+  body[data-art="accueil"]
+  header.page-header::before {
+  /* mew */
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -37.4px;
+  left: 6.7px;
+  width: 92px;
+  height: 48.5px;
+  background: url("../img/espace/accueil-mew.webp?v=1") center / 100% 100%
+    no-repeat;
+}
+html[data-decor-theme="espace"] body[data-art="accueil"] #home-hero::before {
+  /* deoxys */
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -42.1px;
+  left: -12px;
+  width: 87.1px;
+  height: 130.3px;
+  background: url("../img/espace/accueil-deoxys.webp?v=1") center / 100% 100%
+    no-repeat;
+}
+html[data-decor-theme="espace"] body[data-art="accueil"] .hero-recent::after {
+  /* lunala */
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -50.2px;
+  right: 12.6px;
+  width: 92.9px;
+  height: 65.1px;
+  background: url("../img/espace/accueil-lunala.webp?v=1") center / 100% 100%
+    no-repeat;
+}
+html[data-decor-theme="espace"]
+  body[data-art="accueil"]
+  .home-duo
+  > .duo-tile:first-child::after {
+  /* cosmog */
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -47.6px;
+  left: 2.6px;
+  width: 68.9px;
+  height: 63.1px;
+  background: url("../img/espace/accueil-cosmog.webp?v=1") center / 100% 100%
+    no-repeat;
+}
+html[data-decor-theme="espace"]
+  body[data-art="accueil"]
+  .home-duo
+  > .duo-tile:last-child::after {
+  /* melofee */
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -36.2px;
+  right: 2px;
+  width: 55.5px;
+  height: 42.4px;
+  background: url("../img/espace/accueil-melofee.webp?v=1") center / 100% 100%
+    no-repeat;
+}

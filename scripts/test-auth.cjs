@@ -52,6 +52,17 @@ const { digest, verifyPassword } = require("../server/security.cjs");
     await db.exec(
       fs.readFileSync("database/migrations/035_connexion_pseudo.sql", "utf8"),
     );
+    // Colonne « Qui peut voir mon profil ? » de la migration 017 (le reste
+    // de 017 n'est pas utile ici), puis sa valeur par défaut de la 045.
+    await db.exec(`ALTER TABLE myvault.profiles
+      ADD COLUMN profile_visibility text NOT NULL DEFAULT 'friends'
+        CHECK (profile_visibility IN ('friends', 'players', 'public'));`);
+    await db.exec(
+      fs.readFileSync(
+        "database/migrations/045_profil_visible_joueurs.sql",
+        "utf8",
+      ),
+    );
     await db.exec("SET ROLE myvault_authapp;");
     const adapter = {
       query: (q, p) => db.query(q, p),
@@ -75,7 +86,9 @@ const { digest, verifyPassword } = require("../server/security.cjs");
       }
       async request(action, body, extra = {}) {
         const route =
-          action === "collection" || action === "profile"
+          action === "collection" ||
+          action === "collection/verifier" ||
+          action === "profile"
             ? "/api/" + action
             : "/api/auth/" + action;
         const response = await fetch(config.origin + route, {
@@ -210,6 +223,19 @@ const { digest, verifyPassword } = require("../server/security.cjs");
       register(" A@EXAMPLE.TEST ", "Alice"),
     );
     check(ra.status, 201, "Inscription A");
+    // Un nouveau compte est visible des joueurs DexVault (Fil, profil).
+    await db.exec("RESET ROLE;");
+    check(
+      (
+        await db.query(
+          "SELECT profile_visibility FROM myvault.profiles WHERE user_id=$1",
+          [ra.data.user.id],
+        )
+      ).rows[0]?.profile_visibility,
+      "players",
+      "Profil visible des joueurs à l'inscription",
+    );
+    await db.exec("SET ROLE myvault_authapp;");
     const collection = await page("/", a);
     check(collection.status, 200, "Collection accessible après inscription");
     check(
@@ -291,6 +317,33 @@ const { digest, verifyPassword } = require("../server/security.cjs");
         .status,
       403,
       "Écriture protégée contre le CSRF",
+    );
+    // « Importer ma collection » : vérification sans enregistrement.
+    const verifie = await a.request("collection/verifier", { state: content });
+    check(verifie.status, 200, "Fichier importé vérifié");
+    check(verifie.data.binders, content.binders.length, "… classeurs comptés");
+    check(
+      (await db.query("SELECT 1 FROM myvault.collection_snapshots")).rows
+        .length,
+      0,
+      "… sans rien enregistrer",
+    );
+    check(
+      (await a.request("collection/verifier", { state: { cards: "x" } }))
+        .status,
+      400,
+      "Fichier importé non valide refusé",
+    );
+    check(
+      [401, 403].includes(
+        (
+          await unauthenticated.request("collection/verifier", {
+            state: content,
+          })
+        ).status,
+      ),
+      true,
+      "Vérification réservée aux comptes connectés",
     );
     check(
       (await a.request("collection", save)).data.revision,

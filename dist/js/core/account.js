@@ -30,7 +30,12 @@ const Account = {
     this.emailAvailable = session.emailAvailable;
     this.devAccess = session.devAccess === true;
     this.moderator = session.moderator === true;
-    CollectionSync.apply(await CollectionSync.request());
+    Dressing.scope();
+    const [remote] = await Promise.all([
+      CollectionSync.request(),
+      Boosters.refreshTheme().catch(() => {}),
+    ]);
+    CollectionSync.apply(remote);
     this.showName();
     if (typeof BroadcastChannel !== "undefined") {
       this.channel = new BroadcastChannel("myvault-account");
@@ -40,6 +45,10 @@ const Account = {
       if (document.visibilityState === "visible") CollectionSync.refresh();
     };
     document.addEventListener("visibilitychange", refresh);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible")
+        Boosters.refreshTheme().catch(() => {});
+    });
     window.addEventListener("focus", refresh);
     window.addEventListener("online", () => {
       CollectionSync.retryAt = 0;
@@ -94,8 +103,10 @@ const Account = {
       following: mine?.following,
     };
     const actions = `<button type="button" class="cm-button" data-player-edit>Modifier le profil</button>
-      ${handle && dev ? '<button type="button" class="cm-button" data-player-share>Partager le profil</button>' : ""}`;
-    document.body.dataset.decorProfil = mine?.banner || "";
+      <button type="button" class="cm-button" data-dressing>👕 Dressing</button>
+      ${handle && dev ? `<button type="button" class="cm-round" data-player-share aria-label="Partager le profil">${COMMU_ICONS.send}</button>` : ""}`;
+    document.body.dataset.decorProfil =
+      Boosters.current() === "dexvault" ? "jardin" : Boosters.current();
     // Les onglets du Profil de l'Espace Commu (Posts, Vitrine, Souhaits,
     // Classeurs, Avis), une fois son profil chargé.
     const tabs = !!(dev && mine);
@@ -116,6 +127,10 @@ const Account = {
     avatar.tabIndex = 0;
     avatar.setAttribute("aria-label", "Modifier mon profil");
     avatar.onclick = edit;
+    if (typeof Levels !== "undefined") Levels.decorate(root, p.id, true);
+    // Titre et cadre gagnés (Dressing).
+    Dressing.decorate(root, p.id, true);
+    root.querySelector("[data-dressing]").onclick = () => Dressing.open();
     avatar.onkeydown = (event) => {
       if (event.key === "Enter" || event.key === " ") {
         event.preventDefault();
@@ -191,7 +206,7 @@ const Account = {
       <div class="cv-tete"><h2>Paramètres</h2><button type="button" class="cv-fermer" id="cv-close" aria-label="Fermer">✕</button></div>
       ${section("Mon profil", this.row("profile-edit", "✎", "Modifier mon profil", "", off) + this.row("badges-open", "🏅", "Mes badges", '<span id="account-badge-count"></span>'))}
       ${section("Notifications", this.row("push-row", "🔔", "Notifications sur ce téléphone", "…"))}
-      ${section("Apparence", this.row("theme-row", themeIcon[Theme.get()], "Mode nuit", theme[Theme.get()]))}
+      ${section("Apparence", this.row("theme-row", themeIcon[Theme.get()], "Mode nuit", theme[Theme.get()]) + this.row("themes-row", "👕", "Dressing", esc(Boosters.summary())))}
       ${section(
         "Confidentialité",
         this.row(
@@ -291,6 +306,14 @@ const Account = {
       $("#theme-row .cv-ico").textContent = themeIcon[next];
       $("#theme-row .cv-val").textContent = theme[next];
     };
+    $("#themes-row").onclick = () => Dressing.open("theme");
+    // Boosters encore fermés : chargés à l'ouverture des Paramètres.
+    Boosters.load()
+      .then(() => {
+        const value = $("#themes-row .cv-val");
+        if (value) value.textContent = Boosters.summary();
+      })
+      .catch(() => {});
     $("#privacy-edit").onclick = () => openPrivacySettings(back);
     if ($("#messages-setting"))
       $("#messages-setting").onclick = () => openMessageSettings();

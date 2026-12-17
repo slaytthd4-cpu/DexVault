@@ -57,6 +57,7 @@ const Theme = {
     const root = document.documentElement;
     root.dataset.theme = "sombre";
     root.dataset.moment = this.night() ? "nuit" : "jour";
+    this.paintTheme?.();
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta)
       meta.content = root.dataset.moment === "nuit" ? "#060c20" : "#0e1c34";

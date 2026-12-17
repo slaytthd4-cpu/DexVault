@@ -1,0 +1,1089 @@
+/* ==========================================================================
+   Boosters de thème (js/core/boosters.js)
+   1. Thèmes gagnés : fond jour et nuit sur tous les écrans
+      (html[data-decor-theme], posé par Theme.apply dans preferences.js).
+   2. Le booster : sachet holographique, logo DexVault.
+   3. Écran d'ouverture : on coupe le haut, une carte sort et se retourne.
+   4. Paramètres → Mes thèmes.
+   La fête « Nouveau booster ! » reprend celle des grands badges (badges.css).
+   ========================================================================== */
+:root {
+  --booster-holo: conic-gradient(
+    from 210deg at 60% 40%,
+    #2c6fe0,
+    #7fd6ff,
+    #c39bff,
+    #ff7ac0,
+    #ffd23a,
+    #7fd6ff,
+    #2c6fe0
+  );
+  --booster-crimp: repeating-linear-gradient(
+    90deg,
+    rgb(255 255 255 / 70%) 0 3px,
+    rgb(255 255 255 / 15%) 3px 7px
+  );
+  --booster-glow: rgb(127 214 255 / 75%);
+}
+
+/* ---------- 1. Thèmes ---------- */
+/* Verre des tuiles avec un thème, comme sur les captures d'Evan (13/12) :
+   plus transparent (moins flou, presque plus de reflet blanc) et plus
+   sombre, pour qu'on voie le décor au travers. « Ma collection » garde
+   juste une pointe de bleu. Navigateurs sans flou : verre opaque de verre.css. */
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  html[data-decor-theme]:not([data-decor-theme="hiver"]) {
+    --ds-glass-tint: rgb(10 16 34 / 62%);
+    --ds-glass-sheen: linear-gradient(
+      180deg,
+      rgb(255 255 255 / 5%),
+      rgb(255 255 255 / 1%)
+    );
+    --ds-glass-blue: rgb(30 70 200 / 26%);
+    --ds-glass-blur: blur(14px) saturate(1.1);
+  }
+  /* Décor très clair : un peu plus de teinte, sinon le texte se lit mal. */
+  html[data-decor-theme="cerisiers"][data-moment] {
+    --ds-glass-tint: rgb(10 16 34 / 66%);
+    --ds-glass-blue: rgb(30 70 200 / 52%);
+  }
+  html[data-decor-theme]:not([data-decor-theme="hiver"])[data-moment="nuit"] {
+    --ds-glass-tint: rgb(6 10 24 / 68%);
+    --ds-glass-blue: rgb(24 56 170 / 28%);
+  }
+}
+
+/* Hiver : un seul décor pour tous les écrans, en jour et en nuit. */
+html[data-decor-theme="hiver"][data-moment="jour"],
+html[data-decor-theme="hiver"][data-moment="jour"]
+  :is(
+    body,
+    body[data-art],
+    body[data-decor],
+    body[data-decor-profil],
+    body.auth-page,
+    body.lp,
+    #premier-lancement,
+    #premier-lancement[data-decor]
+  ) {
+  --decor: url("../img/hiver/fond-jour.webp?v=1") !important;
+  --garden-art: url("../img/hiver/fond-jour.webp?v=1") !important;
+  --hall-art: url("../img/hiver/fond-jour.webp?v=1") !important;
+  --pl-decor: url("../img/hiver/fond-jour.webp?v=1") !important;
+  --vitrine-mobile: url("../img/hiver/fond-jour.webp?v=1") !important;
+  --vitrine-large: url("../img/hiver/fond-jour.webp?v=1") !important;
+}
+html[data-decor-theme="hiver"][data-moment="nuit"],
+html[data-decor-theme="hiver"][data-moment="nuit"]
+  :is(
+    body,
+    body[data-art],
+    body[data-decor],
+    body[data-decor-profil],
+    body.auth-page,
+    body.lp,
+    #premier-lancement,
+    #premier-lancement[data-decor]
+  ) {
+  --decor: url("../img/hiver/fond-nuit.webp?v=1") !important;
+  --garden-art: url("../img/hiver/fond-nuit.webp?v=1") !important;
+  --hall-art: url("../img/hiver/fond-nuit.webp?v=1") !important;
+  --pl-decor: url("../img/hiver/fond-nuit.webp?v=1") !important;
+  --vitrine-mobile: url("../img/hiver/fond-nuit.webp?v=1") !important;
+  --vitrine-large: url("../img/hiver/fond-nuit.webp?v=1") !important;
+}
+html[data-decor-theme="hiver"][data-moment="jour"] #portes::before {
+  background-image: url("../img/hiver/fond-jour.webp?v=1") !important;
+}
+html[data-decor-theme="hiver"][data-moment="nuit"] #portes::before {
+  background-image: url("../img/hiver/fond-nuit.webp?v=1") !important;
+}
+
+/* Jungle : décor d'Evan, la nuit assombrie par code. */
+html[data-decor-theme="jungle"][data-moment="jour"],
+html[data-decor-theme="jungle"][data-moment="jour"]
+  :is(
+    body,
+    body[data-art],
+    body[data-decor],
+    body[data-decor-profil],
+    body.auth-page,
+    body.lp,
+    #premier-lancement,
+    #premier-lancement[data-decor]
+  ) {
+  --decor: url("../img/jungle/fond-jour-2.webp?v=1") !important;
+  --garden-art: url("../img/jungle/fond-jour-2.webp?v=1") !important;
+  --hall-art: url("../img/jungle/fond-jour-2.webp?v=1") !important;
+  --pl-decor: url("../img/jungle/fond-jour-2.webp?v=1") !important;
+  --vitrine-mobile: url("../img/jungle/fond-jour-2.webp?v=1") !important;
+  --vitrine-large: url("../img/jungle/fond-jour-2.webp?v=1") !important;
+}
+html[data-decor-theme="jungle"][data-moment="nuit"],
+html[data-decor-theme="jungle"][data-moment="nuit"]
+  :is(
+    body,
+    body[data-art],
+    body[data-decor],
+    body[data-decor-profil],
+    body.auth-page,
+    body.lp,
+    #premier-lancement,
+    #premier-lancement[data-decor]
+  ) {
+  --decor: url("../img/jungle/fond-nuit-2.webp?v=1") !important;
+  --garden-art: url("../img/jungle/fond-nuit-2.webp?v=1") !important;
+  --hall-art: url("../img/jungle/fond-nuit-2.webp?v=1") !important;
+  --pl-decor: url("../img/jungle/fond-nuit-2.webp?v=1") !important;
+  --vitrine-mobile: url("../img/jungle/fond-nuit-2.webp?v=1") !important;
+  --vitrine-large: url("../img/jungle/fond-nuit-2.webp?v=1") !important;
+}
+html[data-decor-theme="jungle"][data-moment="jour"] #portes::before {
+  background-image: url("../img/jungle/fond-jour-2.webp?v=1") !important;
+}
+html[data-decor-theme="jungle"][data-moment="nuit"] #portes::before {
+  background-image: url("../img/jungle/fond-nuit-2.webp?v=1") !important;
+}
+
+/* Océan : décor d'Evan, la nuit assombrie par code. */
+html[data-decor-theme="ocean"][data-moment="jour"],
+html[data-decor-theme="ocean"][data-moment="jour"]
+  :is(
+    body,
+    body[data-art],
+    body[data-decor],
+    body[data-decor-profil],
+    body.auth-page,
+    body.lp,
+    #premier-lancement,
+    #premier-lancement[data-decor]
+  ) {
+  --decor: url("../img/ocean/fond-jour.webp?v=1") !important;
+  --garden-art: url("../img/ocean/fond-jour.webp?v=1") !important;
+  --hall-art: url("../img/ocean/fond-jour.webp?v=1") !important;
+  --pl-decor: url("../img/ocean/fond-jour.webp?v=1") !important;
+  --vitrine-mobile: url("../img/ocean/fond-jour.webp?v=1") !important;
+  --vitrine-large: url("../img/ocean/fond-jour.webp?v=1") !important;
+}
+html[data-decor-theme="ocean"][data-moment="nuit"],
+html[data-decor-theme="ocean"][data-moment="nuit"]
+  :is(
+    body,
+    body[data-art],
+    body[data-decor],
+    body[data-decor-profil],
+    body.auth-page,
+    body.lp,
+    #premier-lancement,
+    #premier-lancement[data-decor]
+  ) {
+  --decor: url("../img/ocean/fond-nuit.webp?v=1") !important;
+  --garden-art: url("../img/ocean/fond-nuit.webp?v=1") !important;
+  --hall-art: url("../img/ocean/fond-nuit.webp?v=1") !important;
+  --pl-decor: url("../img/ocean/fond-nuit.webp?v=1") !important;
+  --vitrine-mobile: url("../img/ocean/fond-nuit.webp?v=1") !important;
+  --vitrine-large: url("../img/ocean/fond-nuit.webp?v=1") !important;
+}
+html[data-decor-theme="ocean"][data-moment="jour"] #portes::before {
+  background-image: url("../img/ocean/fond-jour.webp?v=1") !important;
+}
+html[data-decor-theme="ocean"][data-moment="nuit"] #portes::before {
+  background-image: url("../img/ocean/fond-nuit.webp?v=1") !important;
+}
+
+/* Spectre : décor d'Evan, la nuit assombrie par code. */
+html[data-decor-theme="spectre"][data-moment="jour"],
+html[data-decor-theme="spectre"][data-moment="jour"]
+  :is(
+    body,
+    body[data-art],
+    body[data-decor],
+    body[data-decor-profil],
+    body.auth-page,
+    body.lp,
+    #premier-lancement,
+    #premier-lancement[data-decor]
+  ) {
+  --decor: url("../img/spectre/fond-jour.webp?v=1") !important;
+  --garden-art: url("../img/spectre/fond-jour.webp?v=1") !important;
+  --hall-art: url("../img/spectre/fond-jour.webp?v=1") !important;
+  --pl-decor: url("../img/spectre/fond-jour.webp?v=1") !important;
+  --vitrine-mobile: url("../img/spectre/fond-jour.webp?v=1") !important;
+  --vitrine-large: url("../img/spectre/fond-jour.webp?v=1") !important;
+}
+html[data-decor-theme="spectre"][data-moment="nuit"],
+html[data-decor-theme="spectre"][data-moment="nuit"]
+  :is(
+    body,
+    body[data-art],
+    body[data-decor],
+    body[data-decor-profil],
+    body.auth-page,
+    body.lp,
+    #premier-lancement,
+    #premier-lancement[data-decor]
+  ) {
+  --decor: url("../img/spectre/fond-nuit.webp?v=1") !important;
+  --garden-art: url("../img/spectre/fond-nuit.webp?v=1") !important;
+  --hall-art: url("../img/spectre/fond-nuit.webp?v=1") !important;
+  --pl-decor: url("../img/spectre/fond-nuit.webp?v=1") !important;
+  --vitrine-mobile: url("../img/spectre/fond-nuit.webp?v=1") !important;
+  --vitrine-large: url("../img/spectre/fond-nuit.webp?v=1") !important;
+}
+html[data-decor-theme="spectre"][data-moment="jour"] #portes::before {
+  background-image: url("../img/spectre/fond-jour.webp?v=1") !important;
+}
+html[data-decor-theme="spectre"][data-moment="nuit"] #portes::before {
+  background-image: url("../img/spectre/fond-nuit.webp?v=1") !important;
+}
+
+/* Électrique : décor d'Evan, la nuit assombrie par code. */
+html[data-decor-theme="electrique"][data-moment="jour"],
+html[data-decor-theme="electrique"][data-moment="jour"]
+  :is(
+    body,
+    body[data-art],
+    body[data-decor],
+    body[data-decor-profil],
+    body.auth-page,
+    body.lp,
+    #premier-lancement,
+    #premier-lancement[data-decor]
+  ) {
+  --decor: url("../img/electrique/fond-jour.webp?v=1") !important;
+  --garden-art: url("../img/electrique/fond-jour.webp?v=1") !important;
+  --hall-art: url("../img/electrique/fond-jour.webp?v=1") !important;
+  --pl-decor: url("../img/electrique/fond-jour.webp?v=1") !important;
+  --vitrine-mobile: url("../img/electrique/fond-jour.webp?v=1") !important;
+  --vitrine-large: url("../img/electrique/fond-jour.webp?v=1") !important;
+}
+html[data-decor-theme="electrique"][data-moment="nuit"],
+html[data-decor-theme="electrique"][data-moment="nuit"]
+  :is(
+    body,
+    body[data-art],
+    body[data-decor],
+    body[data-decor-profil],
+    body.auth-page,
+    body.lp,
+    #premier-lancement,
+    #premier-lancement[data-decor]
+  ) {
+  --decor: url("../img/electrique/fond-nuit.webp?v=1") !important;
+  --garden-art: url("../img/electrique/fond-nuit.webp?v=1") !important;
+  --hall-art: url("../img/electrique/fond-nuit.webp?v=1") !important;
+  --pl-decor: url("../img/electrique/fond-nuit.webp?v=1") !important;
+  --vitrine-mobile: url("../img/electrique/fond-nuit.webp?v=1") !important;
+  --vitrine-large: url("../img/electrique/fond-nuit.webp?v=1") !important;
+}
+html[data-decor-theme="electrique"][data-moment="jour"] #portes::before {
+  background-image: url("../img/electrique/fond-jour.webp?v=1") !important;
+}
+html[data-decor-theme="electrique"][data-moment="nuit"] #portes::before {
+  background-image: url("../img/electrique/fond-nuit.webp?v=1") !important;
+}
+
+/* Volcan : décor d'Evan, la nuit assombrie par code. */
+html[data-decor-theme="volcan"][data-moment="jour"],
+html[data-decor-theme="volcan"][data-moment="jour"]
+  :is(
+    body,
+    body[data-art],
+    body[data-decor],
+    body[data-decor-profil],
+    body.auth-page,
+    body.lp,
+    #premier-lancement,
+    #premier-lancement[data-decor]
+  ) {
+  --decor: url("../img/volcan/fond-jour.webp?v=1") !important;
+  --garden-art: url("../img/volcan/fond-jour.webp?v=1") !important;
+  --hall-art: url("../img/volcan/fond-jour.webp?v=1") !important;
+  --pl-decor: url("../img/volcan/fond-jour.webp?v=1") !important;
+  --vitrine-mobile: url("../img/volcan/fond-jour.webp?v=1") !important;
+  --vitrine-large: url("../img/volcan/fond-jour.webp?v=1") !important;
+}
+html[data-decor-theme="volcan"][data-moment="nuit"],
+html[data-decor-theme="volcan"][data-moment="nuit"]
+  :is(
+    body,
+    body[data-art],
+    body[data-decor],
+    body[data-decor-profil],
+    body.auth-page,
+    body.lp,
+    #premier-lancement,
+    #premier-lancement[data-decor]
+  ) {
+  --decor: url("../img/volcan/fond-nuit.webp?v=1") !important;
+  --garden-art: url("../img/volcan/fond-nuit.webp?v=1") !important;
+  --hall-art: url("../img/volcan/fond-nuit.webp?v=1") !important;
+  --pl-decor: url("../img/volcan/fond-nuit.webp?v=1") !important;
+  --vitrine-mobile: url("../img/volcan/fond-nuit.webp?v=1") !important;
+  --vitrine-large: url("../img/volcan/fond-nuit.webp?v=1") !important;
+}
+html[data-decor-theme="volcan"][data-moment="jour"] #portes::before {
+  background-image: url("../img/volcan/fond-jour.webp?v=1") !important;
+}
+html[data-decor-theme="volcan"][data-moment="nuit"] #portes::before {
+  background-image: url("../img/volcan/fond-nuit.webp?v=1") !important;
+}
+
+/* Cerisiers : décor d'Evan, la nuit assombrie par code. */
+html[data-decor-theme="cerisiers"][data-moment="jour"],
+html[data-decor-theme="cerisiers"][data-moment="jour"]
+  :is(
+    body,
+    body[data-art],
+    body[data-decor],
+    body[data-decor-profil],
+    body.auth-page,
+    body.lp,
+    #premier-lancement,
+    #premier-lancement[data-decor]
+  ) {
+  --decor: url("../img/cerisiers/fond-jour.webp?v=1") !important;
+  --garden-art: url("../img/cerisiers/fond-jour.webp?v=1") !important;
+  --hall-art: url("../img/cerisiers/fond-jour.webp?v=1") !important;
+  --pl-decor: url("../img/cerisiers/fond-jour.webp?v=1") !important;
+  --vitrine-mobile: url("../img/cerisiers/fond-jour.webp?v=1") !important;
+  --vitrine-large: url("../img/cerisiers/fond-jour.webp?v=1") !important;
+}
+html[data-decor-theme="cerisiers"][data-moment="nuit"],
+html[data-decor-theme="cerisiers"][data-moment="nuit"]
+  :is(
+    body,
+    body[data-art],
+    body[data-decor],
+    body[data-decor-profil],
+    body.auth-page,
+    body.lp,
+    #premier-lancement,
+    #premier-lancement[data-decor]
+  ) {
+  --decor: url("../img/cerisiers/fond-nuit.webp?v=1") !important;
+  --garden-art: url("../img/cerisiers/fond-nuit.webp?v=1") !important;
+  --hall-art: url("../img/cerisiers/fond-nuit.webp?v=1") !important;
+  --pl-decor: url("../img/cerisiers/fond-nuit.webp?v=1") !important;
+  --vitrine-mobile: url("../img/cerisiers/fond-nuit.webp?v=1") !important;
+  --vitrine-large: url("../img/cerisiers/fond-nuit.webp?v=1") !important;
+}
+html[data-decor-theme="cerisiers"][data-moment="jour"] #portes::before {
+  background-image: url("../img/cerisiers/fond-jour.webp?v=1") !important;
+}
+html[data-decor-theme="cerisiers"][data-moment="nuit"] #portes::before {
+  background-image: url("../img/cerisiers/fond-nuit.webp?v=1") !important;
+}
+
+/* Dragon : décor d'Evan, la nuit assombrie par code. */
+html[data-decor-theme="dragon"][data-moment="jour"],
+html[data-decor-theme="dragon"][data-moment="jour"]
+  :is(
+    body,
+    body[data-art],
+    body[data-decor],
+    body[data-decor-profil],
+    body.auth-page,
+    body.lp,
+    #premier-lancement,
+    #premier-lancement[data-decor]
+  ) {
+  --decor: url("../img/dragon/fond-jour.webp?v=1") !important;
+  --garden-art: url("../img/dragon/fond-jour.webp?v=1") !important;
+  --hall-art: url("../img/dragon/fond-jour.webp?v=1") !important;
+  --pl-decor: url("../img/dragon/fond-jour.webp?v=1") !important;
+  --vitrine-mobile: url("../img/dragon/fond-jour.webp?v=1") !important;
+  --vitrine-large: url("../img/dragon/fond-jour.webp?v=1") !important;
+}
+html[data-decor-theme="dragon"][data-moment="nuit"],
+html[data-decor-theme="dragon"][data-moment="nuit"]
+  :is(
+    body,
+    body[data-art],
+    body[data-decor],
+    body[data-decor-profil],
+    body.auth-page,
+    body.lp,
+    #premier-lancement,
+    #premier-lancement[data-decor]
+  ) {
+  --decor: url("../img/dragon/fond-nuit.webp?v=1") !important;
+  --garden-art: url("../img/dragon/fond-nuit.webp?v=1") !important;
+  --hall-art: url("../img/dragon/fond-nuit.webp?v=1") !important;
+  --pl-decor: url("../img/dragon/fond-nuit.webp?v=1") !important;
+  --vitrine-mobile: url("../img/dragon/fond-nuit.webp?v=1") !important;
+  --vitrine-large: url("../img/dragon/fond-nuit.webp?v=1") !important;
+}
+html[data-decor-theme="dragon"][data-moment="jour"] #portes::before {
+  background-image: url("../img/dragon/fond-jour.webp?v=1") !important;
+}
+html[data-decor-theme="dragon"][data-moment="nuit"] #portes::before {
+  background-image: url("../img/dragon/fond-nuit.webp?v=1") !important;
+}
+
+/* Espace : décor d'Evan, la nuit assombrie par code. */
+html[data-decor-theme="espace"][data-moment="jour"],
+html[data-decor-theme="espace"][data-moment="jour"]
+  :is(
+    body,
+    body[data-art],
+    body[data-decor],
+    body[data-decor-profil],
+    body.auth-page,
+    body.lp,
+    #premier-lancement,
+    #premier-lancement[data-decor]
+  ) {
+  --decor: url("../img/espace/fond-jour.webp?v=1") !important;
+  --garden-art: url("../img/espace/fond-jour.webp?v=1") !important;
+  --hall-art: url("../img/espace/fond-jour.webp?v=1") !important;
+  --pl-decor: url("../img/espace/fond-jour.webp?v=1") !important;
+  --vitrine-mobile: url("../img/espace/fond-jour.webp?v=1") !important;
+  --vitrine-large: url("../img/espace/fond-jour.webp?v=1") !important;
+}
+html[data-decor-theme="espace"][data-moment="nuit"],
+html[data-decor-theme="espace"][data-moment="nuit"]
+  :is(
+    body,
+    body[data-art],
+    body[data-decor],
+    body[data-decor-profil],
+    body.auth-page,
+    body.lp,
+    #premier-lancement,
+    #premier-lancement[data-decor]
+  ) {
+  --decor: url("../img/espace/fond-nuit.webp?v=1") !important;
+  --garden-art: url("../img/espace/fond-nuit.webp?v=1") !important;
+  --hall-art: url("../img/espace/fond-nuit.webp?v=1") !important;
+  --pl-decor: url("../img/espace/fond-nuit.webp?v=1") !important;
+  --vitrine-mobile: url("../img/espace/fond-nuit.webp?v=1") !important;
+  --vitrine-large: url("../img/espace/fond-nuit.webp?v=1") !important;
+}
+html[data-decor-theme="espace"][data-moment="jour"] #portes::before {
+  background-image: url("../img/espace/fond-jour.webp?v=1") !important;
+}
+html[data-decor-theme="espace"][data-moment="nuit"] #portes::before {
+  background-image: url("../img/espace/fond-nuit.webp?v=1") !important;
+}
+
+/* Avec un thème, pas de « salle » dessinée en haut de Classeurs, Souhaits
+   et Mon compte (theme.css, --salle) : le décor du thème partout. */
+html[data-decor-theme] body[data-art] {
+  --salle: none !important;
+}
+
+/* ---------- 2. Le booster ---------- */
+.booster-pack {
+  --w: 150px;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--w);
+  aspect-ratio: 23 / 35;
+  overflow: hidden;
+  border-radius: calc(var(--w) * 0.06);
+  background: var(--booster-holo);
+  box-shadow:
+    0 18px 40px rgb(0 0 0 / 55%),
+    inset 0 0 0 2px rgb(255 255 255 / 55%);
+  color: #fff;
+}
+.booster-pack::before,
+.booster-pack::after {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  height: 7%;
+  background: var(--booster-crimp);
+  content: "";
+}
+.booster-pack::before {
+  top: 0;
+}
+.booster-pack::after {
+  bottom: 0;
+}
+.booster-pack.mini {
+  --w: clamp(120px, 36vw, 160px);
+  transform: rotate(-4deg);
+  animation: party-float 3.2s 1.2s ease-in-out infinite;
+}
+.booster-pack.big {
+  --w: min(64vw, 260px);
+}
+.booster-pack.thumb {
+  --w: 100%;
+}
+/* Reflet qui passe en diagonale. */
+.booster-shine {
+  position: absolute;
+  inset: -40%;
+  z-index: 1;
+  background: linear-gradient(
+    115deg,
+    transparent 42%,
+    rgb(255 255 255 / 55%) 50%,
+    transparent 58%
+  );
+  animation: booster-shine 3.4s ease-in-out infinite;
+}
+.booster-label {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  justify-items: center;
+  gap: calc(var(--w) * 0.03);
+  width: 76%;
+  padding: calc(var(--w) * 0.08) calc(var(--w) * 0.04);
+  border: 1px solid var(--ds-glass-border);
+  border-radius: calc(var(--w) * 0.08);
+  background: var(--ds-glass-tint);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  text-align: center;
+}
+.booster-label img {
+  width: 46%;
+}
+.booster-label small {
+  font-size: calc(var(--w) * 0.06);
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.9;
+}
+.booster-label b {
+  font-size: calc(var(--w) * 0.11);
+  font-weight: 900;
+  line-height: 1;
+}
+.booster-pack.thumb .booster-label small {
+  display: none;
+}
+
+/* ---------- 3. Ouverture ---------- */
+.booster-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 96;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--ds-space-4);
+  padding: calc(env(safe-area-inset-top) + var(--ds-space-6)) var(--ds-space-4)
+    calc(env(safe-area-inset-bottom) + var(--ds-space-4));
+  overflow: hidden;
+  background: radial-gradient(
+    circle at 50% 42%,
+    rgb(70 120 255 / 45%),
+    rgb(6 12 32 / 92%) 62%
+  );
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  color: #fff;
+  touch-action: none;
+  animation: party-fade 0.3s ease-out both;
+}
+.booster-stage.leaving {
+  animation: party-out 0.3s ease-in forwards;
+}
+.booster-close {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + var(--ds-space-3));
+  right: var(--ds-space-3);
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--ds-glass-border);
+  border-radius: 50%;
+  background: var(--ds-glass-tint);
+  color: #fff;
+  font-size: 18px;
+  font-weight: 900;
+}
+.booster-stage.torn .booster-close {
+  display: none;
+}
+.booster-rays {
+  position: absolute;
+  top: 42%;
+  left: 50%;
+  width: min(170vw, 720px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgb(255 255 255 / 0%) 0deg 7deg,
+    rgb(160 220 255 / 30%) 9deg 13deg,
+    rgb(255 255 255 / 0%) 15deg 22.5deg
+  );
+  -webkit-mask: radial-gradient(circle, #000 12%, transparent 62%);
+  mask: radial-gradient(circle, #000 12%, transparent 62%);
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.4);
+  pointer-events: none;
+  transition:
+    opacity 0.6s,
+    transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.booster-stage.revealed .booster-rays {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+  animation: booster-spin 28s 0.8s linear infinite;
+}
+
+.booster-scene {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(64vw, 260px);
+  aspect-ratio: 23 / 35;
+}
+.booster-tear {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  transform: rotate(-3deg);
+  transition:
+    transform 0.7s cubic-bezier(0.5, 0, 0.75, 0),
+    opacity 0.5s 0.2s;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.booster-tear:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 6px;
+  border-radius: 12px;
+}
+/* Morceau du haut : se détache quand la coupe est finie. */
+.booster-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 13%;
+  border-radius: calc(var(--w, 260px) * 0.06) calc(var(--w, 260px) * 0.06) 0 0;
+  background:
+    var(--booster-crimp) top / 100% 54% no-repeat,
+    var(--booster-holo);
+  opacity: 0;
+  pointer-events: none;
+}
+.booster-stage.torn .booster-top {
+  opacity: 1;
+  animation: booster-top-off 0.6s cubic-bezier(0.3, 0.6, 0.4, 1) forwards;
+}
+.booster-stage.torn .booster-pack.big {
+  -webkit-mask: linear-gradient(transparent 13%, #000 13%);
+  mask: linear-gradient(transparent 13%, #000 13%);
+}
+/* Pointillés à couper, avec le ciseau qui avance sous le doigt. */
+.booster-cut {
+  --cut: 0;
+  position: absolute;
+  top: 13%;
+  left: 5%;
+  right: 5%;
+  z-index: 4;
+  border-top: 3px dashed rgb(255 255 255 / 90%);
+  pointer-events: none;
+}
+.booster-cut-done {
+  position: absolute;
+  top: -3px;
+  left: 0;
+  width: calc(var(--cut) * 100%);
+  height: 3px;
+  background: #fff;
+  box-shadow: 0 0 10px #fff;
+}
+.booster-cut i {
+  position: absolute;
+  top: -17px;
+  left: calc(var(--cut) * 100% - 15px);
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 4px 10px rgb(0 0 0 / 40%);
+  color: #14264a;
+  font-size: 17px;
+  font-style: normal;
+  font-weight: 900;
+}
+.booster-stage.torn .booster-cut {
+  opacity: 0;
+}
+/* Le geste à faire, sans texte : une flèche qui glisse vers la droite. */
+.booster-hint {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-2);
+  font-size: 28px;
+  font-weight: 900;
+  opacity: 0.9;
+  animation: booster-hint 1.6s ease-in-out infinite;
+}
+.booster-hint span {
+  width: 110px;
+  height: 6px;
+  border-radius: 9px;
+  background: linear-gradient(90deg, transparent, #fff);
+}
+.booster-stage:is(.cutting, .torn) .booster-hint {
+  visibility: hidden;
+}
+.booster-error {
+  max-width: 300px;
+  margin: 0;
+  padding: var(--ds-space-2) var(--ds-space-3);
+  border-radius: var(--ds-radius-lg);
+  background: rgb(213 24 33 / 85%);
+  font-weight: 800;
+  text-align: center;
+}
+
+/* Carte du thème : cachée dans le booster, elle sort puis se retourne. */
+.booster-card {
+  position: absolute;
+  z-index: 1;
+  width: 86%;
+  aspect-ratio: 63 / 88;
+  transform: translateY(6%) rotate(-3deg);
+  transform-style: preserve-3d;
+  transition: transform 0.75s cubic-bezier(0.2, 0.8, 0.25, 1.1);
+}
+.booster-card > span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 16px;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  box-shadow:
+    0 0 0 3px #fff,
+    0 20px 40px rgb(0 0 0 / 50%);
+}
+.booster-card-back {
+  background:
+    radial-gradient(circle, rgb(255 255 255 / 25%), transparent 60%),
+    var(--ds-glass-blue);
+}
+.booster-card-back img {
+  width: 45%;
+}
+.booster-card-front {
+  background: #0e1c34 center / cover no-repeat;
+  transform: rotateY(180deg);
+}
+.booster-stage.rising .booster-card {
+  transform: translateY(-42%) rotate(0deg);
+}
+.booster-stage.rising .booster-tear {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(80%) rotate(-3deg);
+}
+.booster-stage.revealed .booster-card {
+  z-index: 3;
+  transform: translateY(0) rotateY(180deg) scale(1.04);
+}
+.booster-stage.revealed .booster-card > span {
+  box-shadow:
+    0 0 0 3px #fff,
+    0 0 50px var(--booster-glow),
+    0 20px 40px rgb(0 0 0 / 50%);
+}
+.booster-result {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: var(--ds-space-3);
+  width: min(calc(100vw - 2 * var(--ds-space-4)), 340px);
+  animation: party-rise 0.45s ease-out both;
+}
+.booster-name {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+}
+.booster-name small {
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+.booster-name b {
+  font-size: clamp(26px, 7.5vw, 32px);
+  font-weight: 900;
+  line-height: 1.1;
+  text-shadow: var(--ds-text-shadow);
+}
+.booster-actions {
+  display: grid;
+  gap: var(--ds-space-2);
+  width: 100%;
+}
+.booster-actions button {
+  min-height: 50px;
+  margin: 0;
+  border-radius: var(--ds-radius-lg);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 900;
+}
+
+/* ---------- 4. Mes thèmes ---------- */
+.booster-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--ds-space-3);
+}
+.booster-theme {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+}
+.booster-thumb {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 23 / 35;
+  border-radius: 12px;
+  background: #0e1c34 center / cover no-repeat;
+  box-shadow: 0 0 0 2px rgb(255 255 255 / 45%);
+}
+.booster-theme.on .booster-thumb {
+  box-shadow:
+    0 0 0 3px #fff,
+    0 0 18px var(--booster-glow);
+}
+.booster-theme.on .booster-thumb::after {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #2fbf6a;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 900;
+  content: "✓";
+}
+.booster-slot {
+  position: relative;
+}
+.booster-slot .booster-theme {
+  width: 100%;
+}
+/* Comptes d'essai : thème pas encore gagné, grisé (on peut l'essayer). */
+.booster-slot.locked .booster-theme:not(.on) .booster-thumb {
+  filter: grayscale(0.6) brightness(0.45);
+}
+.booster-slot.locked .booster-theme:not(.on) {
+  opacity: 0.85;
+}
+/* ▶ : revoir l'ouverture d'un thème gagné (thème avec vidéo). */
+.booster-replay {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin: 0;
+  padding: 0 0 0 2px;
+  border: 1px solid var(--ds-glass-border);
+  border-radius: 50%;
+  background: var(--ds-glass-tint);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 900;
+}
+.booster-replay:active {
+  transform: scale(0.92);
+}
+.booster-theme.closed .booster-pack {
+  border-radius: 12px;
+}
+.booster-theme:active {
+  transform: scale(0.97);
+}
+
+@keyframes booster-shine {
+  0%,
+  55% {
+    transform: translateX(-35%);
+  }
+  100% {
+    transform: translateX(35%);
+  }
+}
+@keyframes booster-spin {
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+@keyframes booster-top-off {
+  to {
+    opacity: 0;
+    transform: translate(40%, -160%) rotate(18deg);
+  }
+}
+@keyframes booster-hint {
+  0%,
+  100% {
+    transform: translateX(-14px);
+    opacity: 0.4;
+  }
+  50% {
+    transform: translateX(14px);
+    opacity: 1;
+  }
+}
+
+/* ---------- 4. Vidéo d'ouverture (thème qui en a une) ----------
+   Le cadre de la vidéo (9:16) tient dans l'écran ; la coupe et les boutons
+   sont posés en pourcentages de ce cadre, sur le booster de la vidéo. */
+.booster-stage.film {
+  background: #00030c;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.booster-stage.film :is(.booster-film, .booster-scene) {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: auto;
+  height: min(100dvh, 177.78vw);
+  aspect-ratio: 9 / 16;
+  transform: translate(-50%, -50%);
+}
+/* Thème tiré sans vidéo : on passe à l'ouverture dessinée, sans la vidéo. */
+.booster-stage:not(.film) .booster-film {
+  display: none;
+}
+.booster-film video {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #00030c;
+  pointer-events: none;
+}
+.booster-film video.on {
+  opacity: 1;
+}
+/* Bords de la vidéo fondus dans le noir de l'écran. */
+@media (min-aspect-ratio: 9 / 16) {
+  .booster-film video {
+    -webkit-mask: linear-gradient(90deg, transparent, #000 9% 91%, transparent);
+    mask: linear-gradient(90deg, transparent, #000 9% 91%, transparent);
+  }
+}
+@media (max-aspect-ratio: 9 / 16) {
+  .booster-film video {
+    -webkit-mask: linear-gradient(transparent, #000 7% 93%, transparent);
+    mask: linear-gradient(transparent, #000 7% 93%, transparent);
+  }
+}
+.booster-stage.film
+  :is(
+    .booster-rays,
+    .booster-card,
+    .booster-top,
+    .booster-pack.big,
+    .booster-name
+  ) {
+  display: none;
+}
+.booster-stage.film .booster-tear {
+  position: absolute;
+  inset: 0;
+  transform: none;
+  border-radius: 0;
+}
+.booster-stage.film .booster-tear:focus-visible {
+  outline: none;
+}
+.booster-stage.film .booster-tear:focus-visible .booster-cut i {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+.booster-stage.film.torn .booster-tear {
+  pointer-events: none;
+}
+.booster-stage.film .booster-cut {
+  top: 31.5%;
+  left: 25%;
+  right: 25%;
+  transition: opacity 0.25s;
+}
+.booster-stage.film .booster-hint {
+  position: absolute;
+  top: 83%;
+  left: 50%;
+  translate: -50% 0;
+  pointer-events: none;
+}
+.booster-stage.film:not(.ready) :is(.booster-cut, .booster-hint) {
+  visibility: hidden;
+}
+.booster-stage.film .booster-error {
+  position: absolute;
+  top: 18%;
+  left: 50%;
+  width: max-content;
+  translate: -50% 0;
+}
+.booster-stage.film .booster-result {
+  position: absolute;
+  bottom: max(
+    calc(env(safe-area-inset-bottom) + var(--ds-space-4)),
+    calc(50dvh - min(50dvh, 88.89vw) + min(100dvh, 177.78vw) * 0.04)
+  );
+  left: 50%;
+  translate: -50% 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .booster-stage *,
+  .booster-pack,
+  .booster-shine {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.booster-stage [hidden] {
+  display: none !important;
+}

@@ -114,6 +114,19 @@ const { createApp } = require("../server/app.cjs");
   await db.exec(
     fs.readFileSync("database/migrations/041_montrer_en_ligne.sql", "utf8"),
   );
+  await db.exec(
+    fs.readFileSync("database/migrations/042_mentions_abonnes.sql", "utf8"),
+  );
+  await db.exec(
+    fs.readFileSync("database/migrations/043_boosters.sql", "utf8"),
+  );
+  await db.exec(fs.readFileSync("database/migrations/044_niveaux.sql", "utf8"));
+  await db.exec(
+    fs.readFileSync("database/migrations/046_objectifs_varies.sql", "utf8"),
+  );
+  await db.exec(
+    fs.readFileSync("database/migrations/047_recompenses.sql", "utf8"),
+  );
   // Aperçu seulement : le compte qui choisit le pseudo « slaytthd » devient
   // modérateur, pour essayer la page Modération.
   await db.exec(`CREATE FUNCTION myvault.preview_moderator() RETURNS trigger

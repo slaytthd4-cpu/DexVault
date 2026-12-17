@@ -30,6 +30,18 @@ function binderPageFormat(selected = 9) {
     .join("")}</fieldset>`;
 }
 
+// Effets proposés : ceux de tout le monde, les couvertures exclusives gagnées
+// (Dressing) et l'effet déjà choisi, même ancien, pour pouvoir le garder.
+function binderPatternChoices(current) {
+  const won =
+    typeof Dressing === "object" && Dressing.data ? Dressing.covers() : [];
+  const choices = { ...coverPatternChoices };
+  for (const id of won) choices[id] = coverExclusives[id];
+  if (current && coverPatterns[current] && !choices[current])
+    choices[current] = coverPatterns[current];
+  return choices;
+}
+
 function binderAppearanceEditor(binder, withPreview = true) {
   const first = binder ? "banner" : "logo";
   const sections = [
@@ -50,13 +62,7 @@ function binderAppearanceEditor(binder, withPreview = true) {
       coverChoices(
         "pattern",
         "Effet de la bannière",
-        // Un ancien effet déjà choisi reste affiché pour pouvoir le garder.
-        coverPatternChoices[binder?.cover?.pattern] || !binder?.cover?.pattern
-          ? coverPatternChoices
-          : {
-              ...coverPatternChoices,
-              [binder.cover.pattern]: coverPatterns[binder.cover.pattern],
-            },
+        binderPatternChoices(binder?.cover?.pattern),
         binder?.cover?.pattern || "plain",
       ),
     ],

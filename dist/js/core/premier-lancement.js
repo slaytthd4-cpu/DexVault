@@ -108,10 +108,10 @@ const PremierLancement = {
       {
         key: "decor",
         kicker: "TON ESPACE",
-        title: "Le décor de ton profil",
-        sub: "C’est le fond que verront les autres en ouvrant ton profil.",
+        title: "Ton thème",
+        sub: "Ce thème habille ton appli et ton profil. Tu pourras le modifier dans le Dressing.",
         ok: !!d.banner,
-        hint: "Choisis un décor pour continuer.",
+        hint: "Choisis un thème pour continuer.",
         draw: () => this.drawDecors(),
       },
       {
@@ -365,7 +365,7 @@ const PremierLancement = {
     )
       .map(
         ([id, label]) =>
-          `<button type="button" data-decor="${id}" aria-pressed="${this.data.banner === id}"><span class="pl-decor-image"><img class="jour" src="img/entetes/${id}.webp" alt="" loading="lazy"><img class="nuit" src="img/entetes/${id}-nuit.webp" alt="" loading="lazy"></span>${label}</button>`,
+          `<button type="button" data-decor="${id}" aria-pressed="${this.data.banner === id}"><span class="pl-decor-image"><img class="jour" src="${Boosters.preview(id, false)}" alt="" loading="lazy"><img class="nuit" src="${Boosters.preview(id, true)}" alt="" loading="lazy"></span>${label}</button>`,
       )
       .join("")}</div>`;
     for (const b of box.querySelectorAll("[data-decor]"))
@@ -476,6 +476,7 @@ const PremierLancement = {
         },
       });
       if (!saved) throw Error("Pas de connexion : réessaie dans un instant.");
+      Boosters.accept(saved.banner || this.data.banner);
       for (const id of this.data.follows)
         await Players.act("follow", { id }).catch(() => null);
       if (PlayerProfile.data) {
