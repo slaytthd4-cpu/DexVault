@@ -219,7 +219,7 @@ Demande d'Evan des 12-13 décembre 2026. Un niveau de 1 à 100 qui **ne baisse j
 
 ## Récompenses et Dressing
 
-Demande d'Evan du 16 décembre 2026 : des choses à gagner, rangées à **un seul endroit**, le **Dressing** (bouton « 👕 Dressing » à côté de « Modifier le profil » sur Mon compte et sur son Profil Commu ; la ligne « Dressing » des Paramètres l'ouvre aussi). Deux parties : **Mon profil** (Titre, Cadre, Décor) et **Mon appli** (Thèmes des boosters, Couvertures des classeurs). Les 10 décors de base ont quitté « Modifier le profil » ; « Mes thèmes » a quitté les Paramètres.
+Demande d'Evan du 16 décembre 2026 : des choses à gagner, rangées à **un seul endroit**, le **Dressing**, renommé **« Personnaliser »** à l'écran le 17 décembre 2026 (bouton « 🎨 Personnaliser » à côté de « Modifier le profil » sur Mon compte et sur son Profil Commu ; la ligne « Personnaliser » des Paramètres l'ouvre aussi). Dans le code, il garde le nom `Dressing` (`core/dressing.js`, `css/dressing.css`, `/api/recompenses`). Deux parties : **Mon profil** (Titre, Cadre, Décor) et **Mon appli** (Thèmes des boosters, Couvertures des classeurs). Les 10 décors de base ont quitté « Modifier le profil » ; « Mes thèmes » a quitté les Paramètres.
 
 - **Titres** (pastille 🏆 sous le pseudo, visible des autres) : « Dresseur » pour tous ; un par famille de badges au niveau Or ou Diamant ; un par badge secret ; « Fidèle au poste » (série de 14 jours) et « Inarrêtable » (30 jours).
 - **Cadres holographiques** autour de la photo (visibles des autres) : meilleure série de jours 7 / 14 / 30 / 60 / 100 / 365 (holo bleu, holo vert, arc-en-ciel, holo or, prisme, cosmos).

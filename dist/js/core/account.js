@@ -103,7 +103,7 @@ const Account = {
       following: mine?.following,
     };
     const actions = `<button type="button" class="cm-button" data-player-edit>Modifier le profil</button>
-      <button type="button" class="cm-button" data-dressing>👕 Dressing</button>
+      <button type="button" class="cm-button" data-dressing>🎨 Personnaliser</button>
       ${handle && dev ? `<button type="button" class="cm-round" data-player-share aria-label="Partager le profil">${COMMU_ICONS.send}</button>` : ""}`;
     document.body.dataset.decorProfil =
       Boosters.current() === "dexvault" ? "jardin" : Boosters.current();
@@ -206,7 +206,7 @@ const Account = {
       <div class="cv-tete"><h2>Paramètres</h2><button type="button" class="cv-fermer" id="cv-close" aria-label="Fermer">✕</button></div>
       ${section("Mon profil", this.row("profile-edit", "✎", "Modifier mon profil", "", off) + this.row("badges-open", "🏅", "Mes badges", '<span id="account-badge-count"></span>'))}
       ${section("Notifications", this.row("push-row", "🔔", "Notifications sur ce téléphone", "…"))}
-      ${section("Apparence", this.row("theme-row", themeIcon[Theme.get()], "Mode nuit", theme[Theme.get()]) + this.row("themes-row", "👕", "Dressing", esc(Boosters.summary())))}
+      ${section("Apparence", this.row("theme-row", themeIcon[Theme.get()], "Mode nuit", theme[Theme.get()]) + this.row("themes-row", "🎨", "Personnaliser", esc(Boosters.summary())))}
       ${section(
         "Confidentialité",
         this.row(

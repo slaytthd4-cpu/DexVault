@@ -493,7 +493,7 @@ const Dressing = {
     this.tab = tab;
     this.pick = null;
     modal(`<div class="cv-fenetre dv-window">
-      <div class="cv-tete"><button type="button" class="cv-fermer" data-dv-light aria-label="Inverser le mode jour ou nuit de l’aperçu" aria-pressed="false"></button><h2>Dressing</h2><button type="button" class="cv-fermer" data-dv-close aria-label="Fermer">✕</button></div>
+      <div class="cv-tete"><button type="button" class="cv-fermer" data-dv-light aria-label="Inverser le mode jour ou nuit de l’aperçu" aria-pressed="false"></button><h2>Personnaliser</h2><button type="button" class="cv-fermer" data-dv-close aria-label="Fermer">✕</button></div>
       <div class="dv-body"><span class="skeleton skeleton-row"></span><span class="skeleton skeleton-row"></span></div>
     </div>`);
     const panel = $("#modalbody .dv-body");
