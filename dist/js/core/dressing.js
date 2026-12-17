@@ -493,7 +493,7 @@ const Dressing = {
     this.tab = tab;
     this.pick = null;
     modal(`<div class="cv-fenetre dv-window">
-      <div class="cv-tete"><button type="button" class="cv-fermer" data-dv-light aria-label="Inverser le mode jour ou nuit de l’aperçu" aria-pressed="false"></button><h2>Personnaliser</h2><button type="button" class="cv-fermer" data-dv-close aria-label="Fermer">✕</button></div>
+      <div class="cv-tete"><h2>Personnaliser</h2><div class="dv-head-buttons"><button type="button" class="cv-fermer" data-dv-light aria-label="Inverser le mode jour ou nuit de l’aperçu" aria-pressed="false"></button><button type="button" class="cv-fermer" data-dv-close aria-label="Fermer">✕</button></div></div>
       <div class="dv-body"><span class="skeleton skeleton-row"></span><span class="skeleton skeleton-row"></span></div>
     </div>`);
     const panel = $("#modalbody .dv-body");
@@ -596,6 +596,7 @@ const Dressing = {
   },
   preview() {
     const me = Players.mine || {};
+    const name = me.displayName || Account.user?.displayName || "";
     const id = this.pick ?? this.worn();
     const d = this.data || {};
     if (this.tab !== "cover") {
@@ -609,8 +610,8 @@ const Dressing = {
         ${decor === "jardin" ? '<img class="dv-mew" src="img/espace/accueil-mew.webp" alt="">' : ""}
         <span class="dv-mode">${this.pick != null && id !== this.worn() ? "Aperçu" : "Mon profil"}</span>
         <div class="dv-preview-card">
-          <span class="cm-profile-avatar${frame ? ` dv-frame dv-frame-${frame}` : ""}">${profileAvatar(me.displayName || "", me.avatarCardId, "big")}</span>
-          <div><b>${esc(me.displayName || "")}</b>${label ? `<p class="dv-title">${esc(label)}</p>` : ""}</div>
+          <span class="cm-profile-avatar${frame ? ` dv-frame dv-frame-${frame}` : ""}">${profileAvatar(name, me.avatarCardId, "big")}</span>
+          <div><b>${esc(name)}</b>${label ? `<p class="dv-title">${esc(label)}</p>` : ""}</div>
         </div>
       </div>`;
     }
@@ -727,7 +728,7 @@ const Dressing = {
         )
         .join("")}</div>
       <div class="dv-detail" aria-live="polite">${chosen ? `<strong>${esc(chosen.name)}</strong>` : ""}${this.actionHtml(chosen, worn)}
-      ${this.pick != null && this.pick !== worn ? '<button type="button" data-dv-reset>Réinitialiser</button>' : ""}</div></div>`;
+      ${this.pick != null && this.pick !== worn ? '<button type="button" class="cv-verre-bouton" data-dv-reset>Réinitialiser</button>' : ""}</div></div>`;
     body.querySelectorAll("[data-dv-filter]").forEach(
       (b) =>
         (b.onclick = () => {
@@ -808,7 +809,7 @@ const Dressing = {
         return `<p class="dv-need">Crée d’abord un classeur</p>`;
       return `<div class="dv-actions">
         <select id="dv-binder" aria-label="Classeur">${binders.map((b) => `<option value="${esc(b.id)}">${esc(b.name)}</option>`).join("")}</select>
-        <button type="button" class="primary" data-dv-action>Mettre sur ce classeur</button>
+        <button type="button" class="cv-blanc" data-dv-action>Mettre sur ce classeur</button>
       </div>`;
     }
     const replay =
@@ -817,7 +818,7 @@ const Dressing = {
         : "";
     if (chosen.id === worn)
       return `<div class="dv-actions"><p class="dv-worn">✓ ${this.tab === "theme" ? "Thème utilisé" : "Porté en ce moment"}</p>${replay}</div>`;
-    return `<div class="dv-actions"><button type="button" class="primary" data-dv-action>${this.tab === "theme" ? "Utiliser ce thème" : "Équiper"}</button>${replay}</div>`;
+    return `<div class="dv-actions"><button type="button" class="cv-blanc" data-dv-action>${this.tab === "theme" ? "Utiliser ce thème" : "Équiper"}</button>${replay}</div>`;
   },
   needText(it) {
     if (this.tab === "title") return DRESSING_TITLES[it.id]?.how || "";
