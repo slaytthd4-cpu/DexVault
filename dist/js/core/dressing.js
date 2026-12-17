@@ -703,7 +703,6 @@ const Dressing = {
             `<button type="button" role="tab" data-dv-tab="${key}" aria-selected="${this.tab === key}">${label}</button>`,
         )
         .join("")}</div>
-      ${this.tab === "theme" ? "<small>Le thème choisi habille ton appli et ton profil sur tous tes appareils.</small>" : ""}
       <div class="dv-summary"><strong>${heading}</strong><span>${count} / ${total}</span></div>
       <div class="dv-filters" role="group" aria-label="Filtrer les récompenses">${[
         ["all", "Tous"],
