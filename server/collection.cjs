@@ -33,8 +33,13 @@ async function writeCollection(db, owner, body) {
   const state = validateCollection(body.state);
   const content = JSON.stringify(state);
   return collectionTransaction(db, owner, async (tx) => {
-    const exclusive = [...new Set(state.binders.map((b) => b.cover?.pattern)
-      .filter((pattern) => Object.hasOwn(coverExclusives, pattern || "")))];
+    const exclusive = [
+      ...new Set(
+        state.binders
+          .map((b) => b.cover?.pattern)
+          .filter((pattern) => Object.hasOwn(coverExclusives, pattern || "")),
+      ),
+    ];
     if (exclusive.length) {
       const { rows } = await tx.query(
         "SELECT reward FROM myvault.rewards WHERE user_id=$1 AND reward = ANY($2::text[])",
