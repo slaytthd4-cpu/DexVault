@@ -86,7 +86,9 @@ const { digest, verifyPassword } = require("../server/security.cjs");
       }
       async request(action, body, extra = {}) {
         const route =
-          action === "collection" || action === "profile"
+          action === "collection" ||
+          action === "collection/verifier" ||
+          action === "profile"
             ? "/api/" + action
             : "/api/auth/" + action;
         const response = await fetch(config.origin + route, {
@@ -315,6 +317,33 @@ const { digest, verifyPassword } = require("../server/security.cjs");
         .status,
       403,
       "Écriture protégée contre le CSRF",
+    );
+    // « Importer ma collection » : vérification sans enregistrement.
+    const verifie = await a.request("collection/verifier", { state: content });
+    check(verifie.status, 200, "Fichier importé vérifié");
+    check(verifie.data.binders, content.binders.length, "… classeurs comptés");
+    check(
+      (await db.query("SELECT 1 FROM myvault.collection_snapshots")).rows
+        .length,
+      0,
+      "… sans rien enregistrer",
+    );
+    check(
+      (await a.request("collection/verifier", { state: { cards: "x" } }))
+        .status,
+      400,
+      "Fichier importé non valide refusé",
+    );
+    check(
+      [401, 403].includes(
+        (
+          await unauthenticated.request("collection/verifier", {
+            state: content,
+          })
+        ).status,
+      ),
+      true,
+      "Vérification réservée aux comptes connectés",
     );
     check(
       (await a.request("collection", save)).data.revision,
