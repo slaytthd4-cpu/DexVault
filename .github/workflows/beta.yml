@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       action:
-        description: "publier = envoyer le code ; installer = première mise en route (site, base, faux joueurs, code) ; faux-joueurs = remettre les comptes fictifs ; supprimer-faux-joueurs = retirer les comptes fictifs et tout ce qui leur appartient ; diagnostic = contrôles en lecture seule si le site ne répond pas ; compte-demo = remplit le compte nommé ci-dessous avec une collection et des publications fictives ; mot-de-passe = remet au compte nommé ci-dessous le mot de passe dont l'empreinte est donnée, et affiche son adresse e-mail"
+        description: "publier = envoyer le code ; installer = première mise en route (site, base, faux joueurs, code) ; faux-joueurs = remettre les comptes fictifs ; supprimer-faux-joueurs = retirer les comptes fictifs et tout ce qui leur appartient ; diagnostic = contrôles en lecture seule si le site ne répond pas ; compte-demo = remplit le compte nommé ci-dessous avec une collection et des publications fictives ; mot-de-passe = remet au compte nommé ci-dessous le mot de passe dont l'empreinte est donnée, et affiche son adresse e-mail masquée"
         required: true
         default: publier
         type: choice

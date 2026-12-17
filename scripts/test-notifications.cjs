@@ -106,6 +106,7 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
     await db.exec("SET ROLE proprio");
     await db.exec(read("039_commu_ferme_visibilite.sql"));
     await db.exec(read("041_montrer_en_ligne.sql"));
+    await db.exec(read("042_mentions_abonnes.sql"));
     await db.exec("RESET ROLE");
     await db.exec("SET ROLE myvault_authapp");
 
@@ -398,11 +399,30 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
     await delivered();
 
     // Réponse et @mention : prévenus sur le téléphone, jamais soi-même.
+    // @mention : seulement les joueurs qui suivent l'auteur (audit M2).
+    await post(emma, "Coucou @gael et @farid");
+    check(await delivered(), [], "Mention d'un inconnu : pas de téléphone");
+    check(
+      (await only(gael, "mention")).length,
+      1,
+      "… mais la mention est dans la cloche",
+    );
+    for (const [p, nom] of [
+      [farid, "Farid"],
+      [gael, "Gaël"],
+    ])
+      await expect(p, "players/follow", 200, nom + " suit Emma", {
+        id: emma.id,
+      });
+    await expect(emma, "players/follow", 200, "Emma suit Gaël", {
+      id: gael.id,
+    });
+    await delivered();
     const emmaPost = await post(emma, "Ma belle carte, merci @gael et @farid");
     check(
       (await delivered()).sort(),
       ["farid", "gael"],
-      "Les joueurs @mentionnés sont prévenus",
+      "Les joueurs @mentionnés qui suivent l'auteur sont prévenus",
     );
     await expect(farid, "community/posts/reply", 201, "Farid répond", {
       id: emmaPost,

@@ -276,7 +276,7 @@ const local = (sql) =>
     VALUES ('${"a".repeat(64)}', '${testId}', now() + interval '1 day', now() + interval '1 day')`);
   const sorties = await db.exec(local(beta.motDePasse("testeur", empreinte)));
   const affiche = sorties.flatMap((r) => r.rows).find((r) => r.adresse);
-  assert.equal(affiche.adresse, "test@exemple.invalid", "adresse affichée");
+  assert.equal(affiche.adresse, "t***@exemple.invalid", "adresse masquée");
   const { password_hash } = await one(
     `SELECT password_hash FROM myvault.users WHERE id = '${testId}'`,
   );

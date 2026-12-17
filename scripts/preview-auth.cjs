@@ -115,6 +115,9 @@ const { createApp } = require("../server/app.cjs");
     fs.readFileSync("database/migrations/041_montrer_en_ligne.sql", "utf8"),
   );
   await db.exec(
+    fs.readFileSync("database/migrations/042_mentions_abonnes.sql", "utf8"),
+  );
+  await db.exec(
     fs.readFileSync("database/migrations/043_boosters.sql", "utf8"),
   );
   await db.exec(fs.readFileSync("database/migrations/044_niveaux.sql", "utf8"));
