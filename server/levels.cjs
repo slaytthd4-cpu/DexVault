@@ -411,9 +411,11 @@ async function addProgress(db, me, body) {
 }
 
 // Badges de collection que l'enregistrement de la collection vient de faire
-// gagner (envoyés par l'appli) : de l'XP une seule fois par badge.
+// gagner (envoyés par l'appli) : de l'XP une seule fois par badge. Le serveur
+// vérifie chaque badge sur la collection enregistrée (comme le Dressing) :
+// un badge que la collection ne justifie pas ne rapporte rien.
 const MAX_BADGES = 40;
-async function addBadges(db, me, body) {
+async function addBadges(db, me, body, priceOf) {
   const list = body?.badges;
   if (!Array.isArray(list) || !list.length || list.length > MAX_BADGES)
     throw new HttpError(400, "Badges non valides.");
@@ -422,8 +424,24 @@ async function addBadges(db, me, body) {
   return collectionTransaction(db, me, async (tx) => {
     const day = await today(tx);
     const rows = await ensureDay(tx, me, day);
+    const {
+      rows: [snapshot],
+    } = await tx.query(
+      "SELECT content FROM myvault.collection_snapshots WHERE owner_id=$1",
+      [me],
+    );
+    const source =
+      typeof snapshot?.content === "string"
+        ? JSON.parse(snapshot.content)
+        : snapshot?.content;
+    const verified = require("./reward-proof.cjs").verifiedKeys(
+      keys,
+      source,
+      priceOf,
+      0,
+    );
     const gained = [];
-    for (const key of keys) {
+    for (const key of verified) {
       const xp = badgeXp(key);
       const { rows: added } = await tx.query(
         "INSERT INTO myvault.level_badges(user_id,key,xp) VALUES ($1,$2,$3) ON CONFLICT DO NOTHING RETURNING 1",

@@ -336,12 +336,38 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
       levels.addBadges(adapter, a, body),
       (e) => e.status === 400,
     );
+  const claimed = [
+    { key: "f:collector", tier: 0 },
+    { key: "f:collector", tier: 1 },
+    { key: "x:twins" },
+    { key: "s:tk-ex-latio", tier: 3 },
+  ];
+  // Sans collection enregistrée, aucun badge n'est vérifié : pas d'XP.
+  s = await levels.addBadges(adapter, a, { badges: claimed });
+  assert.deepEqual(s.gained, []);
+  assert.equal(s.xp, expected);
+  // Avec la collection qui les justifie : 310 cartes (Collectionneur Argent),
+  // la même carte en normale et en Reverse, une extension complète.
+  const { writeCollection } = require("../server/collection.cjs");
+  const { cards } = require("../dist/data/catalog.json");
+  const saveCards = (owner, list) =>
+    writeCollection(adapter, owner, {
+      accountId: owner,
+      revision: 0,
+      state: { cards: list, lists: [], wishes: [], binders: [] },
+    });
+  const latio = cards
+    .filter((c) => c.setId === "tk-ex-latio")
+    .map((c, i) => ({ id: "copy" + i, name: c.name, cardId: c.id, qty: 1 }));
+  latio[0].qty = 300;
+  latio.push({ ...latio[0], id: "reverse", variant: "Reverse", qty: 1 });
+  await saveCards(a, latio);
+  // Une extension inventée ou un niveau pas atteint ne rapportent rien.
   s = await levels.addBadges(adapter, a, {
     badges: [
-      { key: "f:collector", tier: 0 },
-      { key: "f:collector", tier: 1 },
-      { key: "x:twins" },
-      { key: "s:base1", tier: 3 },
+      ...claimed,
+      { key: "s:inventee", tier: 3 },
+      { key: "f:collector", tier: 3 },
     ],
   });
   assert.deepEqual(
@@ -350,7 +376,7 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
       ["f:collector:0", 20],
       ["f:collector:1", 40],
       ["x:twins", 60],
-      ["s:base1", 50],
+      ["s:tk-ex-latio", 50],
     ],
   );
   expected += 170;
@@ -424,7 +450,12 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
   // Palier de 5 niveaux : un booster « niveau-5 », une seule fois.
   await db.query("SELECT set_config('myvault.user_id',$1,false)", [a]);
   await asOwner("DELETE FROM myvault.daily_objectives WHERE user_id=$1", [a]);
-  await asOwner("UPDATE myvault.player_xp SET xp=440 WHERE user_id=$1", [a]);
+  // La nouvelle journée peut déjà donner l'objectif Espace Commu (compté par
+  // le serveur) : on le laisse passer, puis 480 XP = niveau 4, et le moins
+  // payé des objectifs (20 XP) suffit pour le niveau 5 (500 XP), quel que
+  // soit l'objectif tiré ce jour-là.
+  await levels.readLevel(adapter, a);
+  await asOwner("UPDATE myvault.player_xp SET xp=480 WHERE user_id=$1", [a]);
   s = await levels.readLevel(adapter, a);
   assert.equal(s.level, 4);
   s = await levels.addProgress(adapter, a, {
@@ -457,7 +488,17 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
   // Chaque compte ne voit et ne modifie que ses lignes.
   await levels.readLevel(adapter, b);
   await db.query("SELECT set_config('myvault.user_id',$1,false)", [b]);
-  await levels.addBadges(adapter, b, { badges: [{ key: "x:vintage" }] });
+  await saveCards(b, [
+    { id: "n", name: latio[1].name, cardId: latio[1].cardId, qty: 1 },
+    {
+      id: "r",
+      name: latio[1].name,
+      cardId: latio[1].cardId,
+      qty: 1,
+      variant: "Reverse",
+    },
+  ]);
+  await levels.addBadges(adapter, b, { badges: [{ key: "x:twins" }] });
   await db.query("SELECT set_config('myvault.user_id',$1,false)", [b]);
   for (const table of ["player_xp", "daily_objectives", "level_badges"]) {
     const { rows } = await db.query(`SELECT user_id FROM myvault.${table}`);

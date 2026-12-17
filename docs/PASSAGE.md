@@ -55,7 +55,7 @@ Conseillé : dans l'environnement « production », cocher « Required reviewers
 
 ## Répétition (B3)
 
-Déjà faite en local le 9 décembre 2026 : une base de l'ancienne version (19) remplie par l'ancien code, puis toutes les migrations jusqu'à la dernière, sans erreur. Le 10 décembre, même essai avec un vrai PostgreSQL et un propriétaire ni superutilisateur ni BYPASSRLS (comme chez alwaysdata) : copie par `pg_dump` puis rechargement sans perte, migrations 020 à 040 en une transaction.
+Déjà faite en local le 9 décembre 2026 : une base de l'ancienne version (19) remplie par l'ancien code, puis toutes les migrations jusqu'à la dernière, sans erreur. Le 10 décembre, même essai avec un vrai PostgreSQL et un propriétaire ni superutilisateur ni BYPASSRLS (comme chez alwaysdata) : copie par `pg_dump` puis rechargement sans perte, migrations 020 à 040 en une transaction. Le 17 décembre, même essai local de la version 19 à la version 47, sans erreur.
 
 Sur la **vraie base**, avec l'accord d'Evan (10 décembre 2026) : « Vrai site dexvault.fr » → **`repeter`** (pas de mot de confirmation : le site et sa base ne changent pas). L'outil :
 
@@ -65,6 +65,8 @@ Sur la **vraie base**, avec l'accord d'Evan (10 décembre 2026) : « Vrai site d
 4. compte les lignes de chaque table, applique les migrations manquantes (le même SQL que `publier`, réservé à `myvault_repetition`), compte de nouveau ;
 5. efface la base de répétition, **même en cas d'erreur** ;
 6. affiche seulement des nombres : durées, version avant → après, lignes par table, comptes sans date de naissance ou sans pseudo, demandes d'ami en attente devenues abonnements.
+
+La répétition sur la vraie base du 10 décembre s'arrêtait à la version 40 : à relancer avant le passage pour essayer les migrations 041 à 047 (et les suivantes).
 
 Elle échoue (en rouge) si une migration casse, si la copie n'arrive pas à la dernière version, si une table de comptes, collections, classeurs ou souhaits perd des lignes, ou si le propriétaire ne peut pas lire une table protégée en entier (la sauvegarde d'avant publication la perdrait). Comme elle recharge une copie faite par `pg_dump`, elle essaie aussi le chemin de `revenir`. À relancer la veille du passage : elle donne aussi la durée à prévoir.
 

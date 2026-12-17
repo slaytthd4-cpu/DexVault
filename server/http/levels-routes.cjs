@@ -2,7 +2,7 @@ const { Router, json } = require("express");
 const levels = require("../levels.cjs");
 
 // Niveaux et objectifs du jour (server/levels.cjs), pour tous les comptes.
-function levelsRoutes(db, auth, session) {
+function levelsRoutes(db, auth, session, priceService) {
   const router = Router();
   router.use((req, res, next) => {
     res.set("Cache-Control", "private, no-store");
@@ -26,7 +26,14 @@ function levelsRoutes(db, auth, session) {
     json({ limit: "4kb", strict: true }),
     async (req, res) => {
       await auth.limit("levels-badges", req.user.id, 300, 3600);
-      res.json(await levels.addBadges(db, req.user.id, req.body));
+      res.json(
+        await levels.addBadges(
+          db,
+          req.user.id,
+          req.body,
+          priceService?.current()?.priceOf,
+        ),
+      );
     },
   );
   router.get("/joueur/:id", async (req, res) => {

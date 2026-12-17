@@ -22,7 +22,9 @@ function catalogIndex() {
 
 // Les annonces du client ne sont que des demandes. Le serveur vérifie
 // chaque seuil sur le dernier état enregistré dans la même transaction.
-function verifiedKeys(keys, source, priceOf = () => null) {
+// minTier : premier niveau de badge de famille vérifié (2 = Or pour les
+// titres du Dressing, 0 = Bronze pour l'XP des niveaux).
+function verifiedKeys(keys, source, priceOf = () => null, minTier = 2) {
   if (!source) return [];
   const catalog = catalogIndex();
   const cards = source.cards.filter((c) => catalog.byCard.has(c.cardId));
@@ -47,8 +49,8 @@ function verifiedKeys(keys, source, priceOf = () => null) {
   const allowed = new Set();
   for (const entry of badgeEntries(metrics)) {
     if (entry.found) allowed.add(entry.key);
-    if (entry.kind === "family" && entry.tier >= 2)
-      for (let tier = 2; tier <= entry.tier; tier++)
+    if (entry.kind === "family" && entry.tier >= minTier)
+      for (let tier = minTier; tier <= entry.tier; tier++)
         allowed.add(entry.key + ":" + tier);
   }
   for (const [id, count] of metrics.sets) {
