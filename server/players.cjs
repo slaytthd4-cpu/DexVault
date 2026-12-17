@@ -10,7 +10,7 @@ const { collectionTransaction } = require("./collection.cjs");
 const { catalogId } = require("./collection-validation.cjs");
 const { containsLink, communityName } = require("./community-text.cjs");
 const { readPhotos } = require("./post-photos.cjs");
-const { LEGEND_DECORS, hasReward } = require("./rewards.cjs");
+const { LEGEND_DECORS, hasReward, ownsBoosterTheme } = require("./rewards.cjs");
 const {
   accountProfile,
   profileIdentity,
@@ -18,6 +18,7 @@ const {
 } = require("./profile.cjs");
 
 // Décors DexVault proposés en bannière (dist/img/entetes, jour et nuit).
+const { BOOSTER_THEMES } = require("./boosters.cjs");
 const BANNERS = [
   "jardin",
   "hall",
@@ -60,7 +61,10 @@ function playerCard(row, me = null) {
     showcaseCards: Array.isArray(row.showcase_cards) ? row.showcase_cards : [],
     badges: Array.isArray(row.showcase) ? row.showcase : [],
     banner:
-      BANNERS.includes(row.banner) || Object.hasOwn(LEGEND_DECORS, row.banner)
+      BANNERS.includes(row.banner) ||
+      row.banner === "dexvault" ||
+      BOOSTER_THEMES.includes(row.banner) ||
+      Object.hasOwn(LEGEND_DECORS, row.banner)
         ? row.banner
         : BANNERS[0],
     memberSince: row.member_since,
@@ -145,7 +149,15 @@ async function savePlayer(db, me, body) {
     );
   // Décor légendaire (Dressing) : seulement s'il est gagné (vérifié plus bas).
   const legend = Object.hasOwn(LEGEND_DECORS, String(body.banner));
-  if (!BANNERS.includes(body.banner) && !legend)
+  const booster = BOOSTER_THEMES.includes(body.banner);
+  const keepTheme = body.keepTheme === true;
+  if (
+    !keepTheme &&
+    body.banner !== "dexvault" &&
+    !booster &&
+    !BANNERS.includes(body.banner) &&
+    !legend
+  )
     throw new HttpError(400, "Bannière non valide.");
   if (!VISIBILITIES.includes(body.visibility))
     throw new HttpError(
@@ -158,7 +170,11 @@ async function savePlayer(db, me, body) {
     throw new HttpError(400, "Choisis un pseudo.");
   try {
     return await collectionTransaction(db, me, async (tx) => {
-      if (legend && !(await hasReward(tx, me, "decor:" + body.banner)))
+      if (
+        !keepTheme &&
+        ((booster && !(await ownsBoosterTheme(tx, me, body.banner))) ||
+          (legend && !(await hasReward(tx, me, "decor:" + body.banner))))
+      )
         throw new HttpError(400, "Bannière non valide.");
       const params = [
         me,
@@ -166,7 +182,7 @@ async function savePlayer(db, me, body) {
         pokemon,
         grail,
         showcase,
-        body.banner,
+        keepTheme ? null : body.banner,
         body.visibility,
       ];
       const user = identity
@@ -178,7 +194,7 @@ async function savePlayer(db, me, body) {
         rows: [saved],
       } = await tx.query(
         `UPDATE myvault.profiles SET bio=$2, favorite_pokemon=$3, grail_card_id=$4,
-          showcase_cards=$5::text[], banner=$6, profile_visibility=$7, updated_at=now()
+          showcase_cards=$5::text[], banner=COALESCE($6,banner), profile_visibility=$7, updated_at=now()
           ${identity ? ", handle=$8, avatar_card_id=$9" : ""}
         WHERE user_id=$1${identity ? "" : " AND handle IS NOT NULL"}
         RETURNING handle,avatar_card_id,collection_visibility,show_value,showcase`,

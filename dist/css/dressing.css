@@ -475,85 +475,39 @@ html[data-moment] .dv-replay {
   inset: 0;
 }
 
-/* ---------- Décors légendaires ----------
-   Ils passent devant le thème de l'appli (css/boosters.css) : c'est la
-   récompense qu'on vient montrer. Images provisoires : fonds des thèmes. */
-html[data-moment="jour"]
+/* Les thèmes de booster conservent leurs illustrations d’accueil. Les
+   anciens décors et les légendaires couvrent maintenant toute l’appli. */
+html[data-custom-theme][data-moment],
+html[data-custom-theme][data-moment]
   :is(
-    body[data-decor="legende-cosmos"],
-    body[data-decor-profil="legende-cosmos"]
-  ):not(#dv):not(#dv) {
-  --decor: url("../img/espace/fond-jour.webp?v=1") !important;
+    body,
+    body[data-art],
+    body[data-decor],
+    body[data-decor-profil],
+    #premier-lancement
+  ) {
+  --decor: var(--dv-account-art) !important;
+  --garden-art: var(--dv-account-art) !important;
+  --hall-art: var(--dv-account-art) !important;
+  --pl-decor: var(--dv-account-art) !important;
+  --vitrine-mobile: var(--dv-account-art) !important;
+  --vitrine-large: var(--dv-account-art) !important;
 }
-html[data-moment="nuit"]
-  :is(
-    body[data-decor="legende-cosmos"],
-    body[data-decor-profil="legende-cosmos"]
-  ):not(#dv):not(#dv) {
-  --decor: url("../img/espace/fond-nuit.webp?v=1") !important;
+html[data-custom-theme][data-moment] #portes::before {
+  background-image: var(--dv-account-art) !important;
 }
-html[data-moment="jour"]
-  :is(
-    body[data-decor="legende-abysses"],
-    body[data-decor-profil="legende-abysses"]
-  ):not(#dv):not(#dv) {
-  --decor: url("../img/ocean/fond-jour.webp?v=1") !important;
+html[data-moment][data-theme] #modal .dv-sheet .dv-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 1.5fr;
+  gap: 4px;
 }
-html[data-moment="nuit"]
-  :is(
-    body[data-decor="legende-abysses"],
-    body[data-decor-profil="legende-abysses"]
-  ):not(#dv):not(#dv) {
-  --decor: url("../img/ocean/fond-nuit.webp?v=1") !important;
-}
-html[data-moment="jour"]
-  :is(
-    body[data-decor="legende-pilier"],
-    body[data-decor-profil="legende-pilier"]
-  ):not(#dv):not(#dv) {
-  --decor: url("../img/dragon/fond-jour.webp?v=1") !important;
-}
-html[data-moment="nuit"]
-  :is(
-    body[data-decor="legende-pilier"],
-    body[data-decor-profil="legende-pilier"]
-  ):not(#dv):not(#dv) {
-  --decor: url("../img/dragon/fond-nuit.webp?v=1") !important;
-}
-html[data-moment="jour"]
-  :is(
-    body[data-decor="legende-mew"],
-    body[data-decor-profil="legende-mew"]
-  ):not(#dv):not(#dv) {
-  --decor: url("../img/cerisiers/fond-jour.webp?v=1") !important;
-}
-html[data-moment="nuit"]
-  :is(
-    body[data-decor="legende-mew"],
-    body[data-decor-profil="legende-mew"]
-  ):not(#dv):not(#dv) {
-  --decor: url("../img/cerisiers/fond-nuit.webp?v=1") !important;
-}
-html[data-moment="jour"]
-  :is(
-    body[data-decor="legende-hooh"],
-    body[data-decor-profil="legende-hooh"]
-  ):not(#dv):not(#dv) {
-  --decor: url("../img/volcan/fond-jour.webp?v=1") !important;
-}
-html[data-moment="nuit"]
-  :is(
-    body[data-decor="legende-hooh"],
-    body[data-decor-profil="legende-hooh"]
-  ):not(#dv):not(#dv) {
-  --decor: url("../img/volcan/fond-nuit.webp?v=1") !important;
+html[data-moment][data-theme] #modal .dv-sheet .dv-tabs button {
+  min-width: 0;
+  padding: 4px 1px;
+  font-size: clamp(11px, 3.2vw, 14px);
 }
 /* Petites étincelles qui scintillent par-dessus. */
-html[data-moment]
-  :is(
-    body[data-decor^="legende-"],
-    body[data-decor-profil^="legende-"]
-  )::after {
+html[data-custom-theme^="legende-"] body::after {
   background:
     radial-gradient(2px 2px at 18% 24%, #fff, transparent),
     radial-gradient(1.5px 1.5px at 72% 18%, #fff, transparent),
@@ -579,11 +533,7 @@ html[data-moment]
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  html[data-moment]
-    :is(
-      body[data-decor^="legende-"],
-      body[data-decor-profil^="legende-"]
-    )::after {
+  html[data-custom-theme^="legende-"] body::after {
     animation: none;
   }
 }

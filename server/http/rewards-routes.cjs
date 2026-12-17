@@ -19,6 +19,10 @@ function rewardsRoutes(db, auth, session, priceService) {
         .json({ error: "Le compte actif a changé. Rechargez DexVault." });
     next();
   });
+  router.get("/theme", async (req, res) => {
+    await auth.limit("rewards-read", req.user.id, 1200, 3600);
+    res.json(await rewards.readTheme(db, req.user.id));
+  });
   router.get("/", async (req, res) => {
     await auth.limit("rewards-read", req.user.id, 1200, 3600);
     res.json(await rewards.readRewards(db, req.user.id));

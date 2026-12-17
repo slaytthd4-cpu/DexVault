@@ -30,7 +30,12 @@ const Account = {
     this.emailAvailable = session.emailAvailable;
     this.devAccess = session.devAccess === true;
     this.moderator = session.moderator === true;
-    CollectionSync.apply(await CollectionSync.request());
+    Dressing.scope();
+    const [remote] = await Promise.all([
+      CollectionSync.request(),
+      Boosters.refreshTheme().catch(() => {}),
+    ]);
+    CollectionSync.apply(remote);
     this.showName();
     if (typeof BroadcastChannel !== "undefined") {
       this.channel = new BroadcastChannel("myvault-account");
@@ -40,6 +45,10 @@ const Account = {
       if (document.visibilityState === "visible") CollectionSync.refresh();
     };
     document.addEventListener("visibilitychange", refresh);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible")
+        Boosters.refreshTheme().catch(() => {});
+    });
     window.addEventListener("focus", refresh);
     window.addEventListener("online", () => {
       CollectionSync.retryAt = 0;
@@ -96,7 +105,8 @@ const Account = {
     const actions = `<button type="button" class="cm-button" data-player-edit>Modifier le profil</button>
       <button type="button" class="cm-button" data-dressing>👕 Dressing</button>
       ${handle && dev ? `<button type="button" class="cm-round" data-player-share aria-label="Partager le profil">${COMMU_ICONS.send}</button>` : ""}`;
-    document.body.dataset.decorProfil = mine?.banner || "";
+    document.body.dataset.decorProfil =
+      Boosters.current() === "dexvault" ? "jardin" : Boosters.current();
     // Les onglets du Profil de l'Espace Commu (Posts, Vitrine, Souhaits,
     // Classeurs, Avis), une fois son profil chargé.
     const tabs = !!(dev && mine);

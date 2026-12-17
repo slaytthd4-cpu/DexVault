@@ -188,7 +188,7 @@ function playerCardHtml(
       ? `<button type="button" class="player-tag player-privacy" id="privacy-chip">${PlayerProfile.data.visibility === "private" ? "🔒 Collection privée" : "👥 Collection visible par tes abonnés"}${PlayerProfile.data.visibility !== "private" && !PlayerProfile.data.showValue ? " · valeur cachée" : ""}</button>`
       : "";
   return `<div class="player-card">
-    ${account ? "" : `<div class="player-banner"><img class="day" src="${esc(DRESSING_LEGENDS[p.banner]?.jour || `img/entetes/${p.banner}.webp`)}" alt=""><img class="night" src="${esc(DRESSING_LEGENDS[p.banner]?.nuit || `img/entetes/${p.banner}-nuit.webp`)}" alt=""></div>`}
+    ${account ? "" : `<div class="player-banner"><img class="day" src="${esc(Boosters.preview(p.banner, false))}" alt=""><img class="night" src="${esc(Boosters.preview(p.banner, true))}" alt=""></div>`}
     <div class="player-body">
       ${account ? `<button type="button" class="player-avatar account-avatar-button" id="profile-avatar" aria-label="Changer mon nom, mon pseudo ou mon avatar">${avatar}</button>` : `<div class="player-avatar">${avatar}</div>`}
       <div class="player-identity"><h2 class="player-name" id="profile-name">${esc(p.displayName)}</h2>
@@ -418,6 +418,7 @@ function playerView() {
       render();
     });
   if (!p) {
+    Boosters.visit(null);
     const failed = mine ? Players.mineFailed : Players.failed;
     main.innerHTML = `<section class="cm-page">${
       failed
@@ -441,12 +442,10 @@ function playerView() {
     $("#title").textContent = p.handle || p.displayName;
     document.body.dataset.own = "1";
   }
-  // Décor de base ou légendaire (Dressing).
+  Boosters.visit(mine ? null : p.banner || "dexvault");
+  const theme = mine ? Boosters.current() : p.banner;
   document.body.dataset.decor =
-    PLAYER_BANNERS.includes(p.banner) ||
-    Object.hasOwn(DRESSING_LEGENDS, p.banner)
-      ? p.banner
-      : "jardin";
+    theme && theme !== "dexvault" ? theme : "jardin";
   const tabs = PLAYER_TABS.filter(
     ([key]) =>
       mine ||
@@ -936,7 +935,7 @@ function playerProfileFields(p) {
 
 function bindPlayerProfileFields(p, owned) {
   // Le décor se choisit dans le Dressing : celui en place est gardé.
-  const banner = p.banner;
+
   let showcase = [...p.showcaseCards];
   const cardImage = (c) => {
     const src = c ? avatarSource(c) : null;
@@ -993,7 +992,7 @@ function bindPlayerProfileFields(p, owned) {
       $("#profile-form").elements["player-visibility"].value || "friends",
     bio: $("#player-bio").value,
     favoritePokemon: p.favoritePokemon,
-    banner,
+    keepTheme: true,
     grailCardId: p.grailCardId,
     showcaseCards: showcase,
   });

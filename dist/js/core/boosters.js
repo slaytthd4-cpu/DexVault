@@ -7,7 +7,7 @@
  * toute l'appli, en jour et en nuit (css/boosters.css, html[data-decor-theme]).
  * Le serveur tire le thème au hasard parmi ceux que le joueur n'a pas encore
  * (server/boosters.cjs, mêmes identifiants que BOOSTER_THEMES ci-dessous).
- * Le thème choisi est une préférence de l'appareil, comme le mode nuit.
+ * Le profil conserve le thème sur tous les appareils.
  * Un thème peut avoir sa vidéo d'ouverture (faite par Evan). Toutes
  * commencent pareil : la vidéo se met en pause sur le booster fermé
  * (BOOSTER_PAUSE), on coupe le haut, puis elle reprend ; une fois le thème
@@ -115,36 +115,79 @@ const Boosters = {
   },
 
   async load() {
-    this.data = await this.request("");
-    // Thème d'un autre compte sur cet appareil : on revient au thème de base.
-    // (Les comptes d'essai peuvent garder un thème pas encore gagné.)
-    const current = this.current();
-    if (
-      current !== "dexvault" &&
-      !this.data.themes.includes(current) &&
-      !this.tester()
-    )
-      this.use("dexvault");
+    const user = Account.user?.id;
+    const data = await this.request("");
+    if (user !== Account.user?.id) throw Error("Compte modifié.");
+    this.data = data;
     return this.data;
   },
-
-  tester() {
-    return typeof Account !== "undefined" && Account.devAccess === true;
-  },
+  // Le thème visité ne remplace jamais le choix du propriétaire du compte.
+  equipped: "dexvault",
+  visiting: null,
+  revision: 0,
   current() {
-    const value = DisplayPreferences.read().decorTheme;
-    return BOOSTER_THEMES[value] ? value : "dexvault";
+    return this.equipped;
   },
   themeOf(id) {
-    return id === "dexvault" ? BOOSTER_BASE : BOOSTER_THEMES[id];
+    if (id === "dexvault") return BOOSTER_BASE;
+    if (Object.hasOwn(BOOSTER_THEMES, id)) return BOOSTER_THEMES[id];
+    if (Object.hasOwn(DRESSING_LEGENDS, id)) return DRESSING_LEGENDS[id];
+    if (PLAYER_BANNERS.includes(id)) {
+      const file = ["classeurs", "souhaits"].includes(id) ? id + "-salle" : id;
+      return {
+        name: PREMIER_LANCEMENT_DECORS[id] || id,
+        jour: "img/entetes/" + file + ".webp",
+        nuit: "img/entetes/" + file + "-nuit.webp",
+      };
+    }
+    return null;
   },
-  preview(id) {
-    const theme = this.themeOf(id);
-    return Theme.night() ? theme.nuit : theme.jour;
+  preview(id, night = Theme.night()) {
+    const theme = this.themeOf(id) || BOOSTER_BASE;
+    return night ? theme.nuit : theme.jour;
   },
-  use(id) {
-    DisplayPreferences.set("decorTheme", id === "dexvault" ? null : id);
-    Theme.apply();
+  paint() {
+    const root = document.documentElement;
+    const id = this.visiting ?? this.equipped;
+    if (id === "dexvault") delete root.dataset.decorTheme;
+    else root.dataset.decorTheme = id;
+    if (id !== "dexvault" && !Object.hasOwn(BOOSTER_THEMES, id)) {
+      root.dataset.customTheme = id;
+      root.style.setProperty(
+        "--dv-account-art",
+        `url("${new URL(this.preview(id), document.baseURI).href}")`,
+      );
+    } else {
+      delete root.dataset.customTheme;
+      root.style.removeProperty("--dv-account-art");
+    }
+  },
+  visit(id) {
+    const next = id == null ? null : this.themeOf(id) ? id : "dexvault";
+    if (this.visiting === next) return;
+    this.visiting = next;
+    this.paint();
+  },
+  accept(id) {
+    this.revision++;
+    this.equipped = this.themeOf(id) ? id : "dexvault";
+    if (document.body?.dataset.art === "salon")
+      document.body.dataset.decorProfil =
+        this.equipped === "dexvault" ? "jardin" : this.equipped;
+    if (document.body?.dataset.own === "1" && !this.visiting)
+      document.body.dataset.decor =
+        this.equipped === "dexvault" ? "jardin" : this.equipped;
+    if (Players.mine) Players.mine.banner = this.equipped;
+    if (Dressing.data) Dressing.data.decor = this.equipped;
+    this.paint();
+  },
+  async refreshTheme() {
+    const version = this.revision;
+    const { theme } = await Dressing.request("/theme");
+    if (version === this.revision) this.accept(theme);
+  },
+  async use(id) {
+    await Dressing.wear("theme", id);
   },
 
   // Une fois par jour au plus, la fête « Nouveau booster ! » pour un booster
@@ -516,103 +559,24 @@ const Boosters = {
       if (event.detail === 0) autoCut();
     });
 
-    stage.querySelector("[data-use]").onclick = () => {
-      this.use(theme);
-      close();
-      toast(`Thème ${this.themeOf(theme)?.name || ""} appliqué`);
+    stage.querySelector("[data-use]").onclick = async (event) => {
+      const button = event.currentTarget;
+      button.disabled = true;
+      try {
+        await this.use(theme);
+        close();
+        toast(`Thème ${this.themeOf(theme)?.name || ""} appliqué`);
+      } catch (e) {
+        button.disabled = false;
+        toast(e.message, "warning");
+      }
     };
     stage.querySelector("[data-later]").onclick = close;
     tear.focus({ preventScroll: true });
   },
 
-  // Paramètres → Mes thèmes.
-  async openList() {
-    try {
-      await this.load();
-    } catch (e) {
-      toast(e.message, "warning");
-      return;
-    }
-    const current = this.current();
-    const tile = (id) => {
-      const theme = this.themeOf(id);
-      return `<div class="booster-slot">
-        <button type="button" class="booster-theme${id === current ? " on" : ""}" data-theme="${id}" aria-pressed="${id === current}">
-          <span class="booster-thumb" style="background-image:url('${this.preview(id)}')"></span>
-          <span>${esc(theme.name)}</span>
-        </button>
-        ${theme.video ? `<button type="button" class="booster-replay" data-replay="${id}" aria-label="Revoir l’ouverture de ${esc(theme.name)}">▶</button>` : ""}
-      </div>`;
-    };
-    // Comptes d'essai : les thèmes pas encore gagnés, à essayer, et leur
-    // ouverture (▶) quand ils ont une vidéo.
-    const trials = this.tester()
-      ? Object.keys(BOOSTER_THEMES).filter(
-          (id) => !this.data.themes.includes(id),
-        )
-      : [];
-    const trial = (id) => `<div class="booster-slot locked">
-        <button type="button" class="booster-theme${id === current ? " on" : ""}" data-theme="${id}" aria-pressed="${id === current}">
-          <span class="booster-thumb" style="background-image:url('${this.preview(id)}')"></span>
-          <span>🔒 ${esc(BOOSTER_THEMES[id].name)}</span>
-        </button>
-        ${BOOSTER_THEMES[id].video ? `<button type="button" class="booster-replay" data-replay="${id}" aria-label="Voir l’ouverture de ${esc(BOOSTER_THEMES[id].name)}">▶</button>` : ""}
-      </div>`;
-    const packs = this.data.closed
-      .map(
-        (b) =>
-          `<button type="button" class="booster-theme closed" data-booster="${esc(b.reason)}">
-          ${this.pack("thumb")}
-          <span>À ouvrir</span>
-        </button>`,
-      )
-      .join("");
-    modal(`<div class="pop booster-list">
-      <h2>Mes thèmes</h2>
-      <div class="booster-grid">
-        ${tile("dexvault")}
-        ${this.data.themes
-          .filter((id) => BOOSTER_THEMES[id])
-          .map(tile)
-          .join("")}
-        ${trials.map(trial).join("")}
-        ${packs}
-      </div>
-    </div>`);
-    $("#modalbody")
-      .querySelectorAll("[data-theme]")
-      .forEach(
-        (button) =>
-          (button.onclick = () => {
-            const id = button.dataset.theme;
-            // On ferme la fenêtre pour voir tout de suite le nouveau décor.
-            closeModal();
-            if (id === this.current()) return;
-            this.use(id);
-            toast(`Thème ${this.themeOf(id).name} appliqué`);
-          }),
-      );
-    $("#modalbody")
-      .querySelectorAll("[data-replay]")
-      .forEach(
-        (button) =>
-          (button.onclick = () => {
-            closeModal();
-            this.open({ reason: "revoir" }, button.dataset.replay);
-          }),
-      );
-    $("#modalbody")
-      .querySelectorAll("[data-booster]")
-      .forEach(
-        (button) =>
-          (button.onclick = () => {
-            const booster = this.data.closed.find(
-              (b) => b.reason === button.dataset.booster,
-            );
-            closeModal();
-            if (booster) this.open(booster);
-          }),
-      );
+  openList() {
+    return Dressing.open("theme");
   },
 
   // Valeur affichée sur la ligne « Mes thèmes » des Paramètres.
@@ -622,3 +586,5 @@ const Boosters = {
     return this.themeOf(this.current())?.name || "";
   },
 };
+
+Theme.paintTheme = () => Boosters.paint();

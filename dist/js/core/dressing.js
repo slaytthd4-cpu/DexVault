@@ -2,10 +2,7 @@
  * Dressing (demande d'Evan, 16 décembre 2026) : un seul endroit pour tout ce
  * qui se gagne et se choisit. Bouton « Dressing » de Mon compte (et ligne
  * « Dressing » des Paramètres). Deux parties :
- *  - Mon profil : Titre (sous le pseudo), Cadre (autour de la photo), Décor
- *    (derrière le profil, les 10 décors de base + 5 légendaires) ;
- *  - Mon appli : Thèmes (gagnés dans les boosters, core/boosters.js) et
- *    Couvertures exclusives des classeurs.
+ * Titres, cadres, thèmes communs au profil et à l’application, couvertures.
  * En haut, un aperçu qui change dès qu'on touche une case. Ce qui n'est pas
  * encore gagné est grisé avec un 🔒 et ce qu'il faut faire.
  * Le serveur décide de ce qui est gagné (server/rewards.cjs, mêmes
@@ -167,6 +164,13 @@ const Dressing = {
       this.owner = owner;
       this.generation++;
       this.data = this.loading = this.flushingSeen = null;
+      if (typeof Boosters !== "undefined") {
+        Boosters.data = null;
+        Boosters.equipped = "dexvault";
+        Boosters.visiting = null;
+        Boosters.revision++;
+        Boosters.paint();
+      }
       this.sent = "";
       this.badgeProgress = null;
       this.queue = [];
@@ -386,9 +390,9 @@ const Dressing = {
       </div>
       <div class="glass badge-party-card">
         <span class="badge-party-tier">${esc(this.rewardName(kind, id))}</span>
-        <h2 id="dv-party-name">${kind === "frame" ? "Nouveau cadre !" : "Décor légendaire !"}</h2>
+        <h2 id="dv-party-name">${kind === "frame" ? "Nouveau cadre !" : "Thème légendaire !"}</h2>
         <div class="badge-party-actions">
-          <button type="button" class="primary" data-wear>${kind === "frame" ? "Porter ce cadre" : "Mettre ce décor"}</button>
+          <button type="button" class="primary" data-wear>${kind === "frame" ? "Porter ce cadre" : "Utiliser ce thème"}</button>
           <button type="button" class="badge-party-later" data-close>Plus tard</button>
         </div>
       </div>`;
@@ -414,7 +418,7 @@ const Dressing = {
       close();
       try {
         await this.wear(kind, id);
-        toast(kind === "frame" ? "Cadre porté" : "Décor changé");
+        toast(kind === "frame" ? "Cadre porté" : "Thème changé");
       } catch (e) {
         toast(e.message, "warning");
       }
@@ -473,13 +477,16 @@ const Dressing = {
       .catch(() => {});
   },
   async wear(kind, id) {
-    this.take(await this.request("/porter", { kind, id }));
-    if (kind === "decor" && Players.mine) Players.mine.banner = id;
+    const generation = this.scope();
+    const result = await this.request("/porter", { kind, id });
+    if (generation !== this.scope()) throw Error("Compte modifié.");
+    this.take(result);
+    if (kind === "decor" || kind === "theme") Boosters.accept(id);
     if (typeof redrawMyProfile === "function") redrawMyProfile();
   },
 
   // ---------- Fenêtre ----------
-  // part : « title », « frame », « decor », « theme » ou « cover ».
+  // Un seul thème pour l’application et le profil.
   async open(tab = "title") {
     this.scope();
     this.filter = "all";
@@ -514,15 +521,12 @@ const Dressing = {
     }
     if (panel?.isConnected) this.draw();
   },
-  part() {
-    return ["theme", "cover"].includes(this.tab) ? "appli" : "profil";
-  },
   // Ce qui est porté / utilisé en ce moment, pour l'onglet ouvert.
   worn() {
     const d = this.data || {};
     if (this.tab === "title") return d.title || "";
     if (this.tab === "frame") return d.frame || "";
-    if (this.tab === "decor") return d.decor || Players.mine?.banner || "";
+
     if (this.tab === "theme") return Boosters.current();
     return "";
   },
@@ -549,33 +553,26 @@ const Dressing = {
         owned: this.has("frame:" + id),
         lock: `Série ${f.days} j`,
       }));
-    if (this.tab === "decor")
-      return [
-        ...PLAYER_BANNERS.map((id) => ({
-          id,
-          name:
-            (typeof PREMIER_LANCEMENT_DECORS === "object" &&
-              PREMIER_LANCEMENT_DECORS[id]) ||
-            id,
-          owned: true,
-        })),
-        ...Object.entries(DRESSING_LEGENDS).map(([id, l]) => ({
-          id,
-          name: l.name,
-          owned: this.has("decor:" + id),
-          lock: `Niv. ${l.level}`,
-          legend: true,
-        })),
-      ];
     if (this.tab === "theme") {
       const gained = Boosters.data?.themes || [];
       return [
-        { id: "dexvault", name: BOOSTER_BASE.name, owned: true },
-        ...Object.keys(BOOSTER_THEMES).map((id) => ({
+        ...["dexvault", ...PLAYER_BANNERS].map((id) => ({
           id,
-          name: BOOSTER_THEMES[id].name,
-          owned: gained.includes(id) || Boosters.tester(),
+          name: Boosters.themeOf(id).name,
+          owned: true,
+        })),
+        ...Object.entries(BOOSTER_THEMES).map(([id, t]) => ({
+          id,
+          name: t.name,
+          owned: gained.includes(id),
           lock: "Booster",
+        })),
+        ...Object.entries(DRESSING_LEGENDS).map(([id, t]) => ({
+          id,
+          name: t.name,
+          owned: this.has("decor:" + id),
+          lock: "Niv. " + t.level,
+          legend: true,
         })),
       ];
     }
@@ -593,8 +590,6 @@ const Dressing = {
       const me = Players.mine || {};
       return `<span class="cm-profile-avatar dv-frame dv-frame-${it.id} dv-ring">${profileAvatar(me.displayName || Account.user?.displayName || "", me.avatarCardId, "small")}</span>`;
     }
-    if (this.tab === "decor")
-      return `<span class="dv-thumb" style="background-image:url('${this.decorImage(it.id)}')"></span>`;
     if (this.tab === "theme")
       return `<span class="dv-thumb" style="background-image:url('${Boosters.preview(it.id)}')"></span>`;
     return `<span class="dv-cover" data-pattern="${it.id}"></span>`;
@@ -603,9 +598,8 @@ const Dressing = {
     const me = Players.mine || {};
     const id = this.pick ?? this.worn();
     const d = this.data || {};
-    if (this.part() === "profil") {
-      const decor =
-        this.tab === "decor" ? id : d.decor || me.banner || "jardin";
+    if (this.tab !== "cover") {
+      const decor = this.tab === "theme" ? id : Boosters.current();
       const frame = this.tab === "frame" ? id : d.frame;
       const title = this.tab === "title" ? id : d.title;
       const hidden =
@@ -620,8 +614,6 @@ const Dressing = {
         </div>
       </div>`;
     }
-    if (this.tab === "theme")
-      return `<div class="dv-preview" style="background-image:url('${Boosters.preview(id)}')"><span class="dv-preview-name">${esc(Boosters.themeOf(id)?.name || "")}</span></div>`;
     const cover = id || Object.keys(DRESSING_COVERS)[0];
     return `<div class="dv-preview dv-preview-cover" style="background-image:url('${this.decorImage("classeurs-salle")}')">
       <span class="dv-cover dv-cover-big" data-pattern="${cover}"><b>${esc(coverPatterns[cover] || "")}</b></span>
@@ -638,7 +630,7 @@ const Dressing = {
     if (goal) return [this.data?.currentStreak ?? 0, goal, "jours consécutifs"];
     if (this.tab === "title")
       return this.badgeProgress?.get(DRESSING_TITLES[it.id]?.badge) ?? null;
-    if (this.tab === "decor" && it.legend)
+    if (this.tab === "theme" && it.legend)
       return [this.data?.level ?? 1, DRESSING_LEGENDS[it.id].level, "niveaux"];
     if (this.tab === "cover")
       return [this.data?.sets ?? 0, DRESSING_COVERS[it.id], "extensions"];
@@ -661,48 +653,37 @@ const Dressing = {
     const body = $("#modalbody .dv-body");
     if (!body) return;
     const active = document.activeElement;
-    const focusKey = ["data-dv-tab", "data-dv-part", "data-dv-filter"].find(
-      (key) => active?.hasAttribute(key),
+    const focusKey = ["data-dv-tab", "data-dv-filter"].find((key) =>
+      active?.hasAttribute(key),
     );
-    const part = this.part();
-    const tabs =
-      part === "profil"
-        ? [
-            ["title", "Titre"],
-            ["frame", "Cadre"],
-            ["decor", "Décor"],
-          ]
-        : [
-            ["theme", "Thèmes"],
-            ["cover", "Couvertures"],
-          ];
+    const tabs = [
+      ["title", "Titres"],
+      ["frame", "Cadres"],
+      ["theme", "Thèmes"],
+      ["cover", "Couvertures"],
+    ];
     const worn = this.worn();
     const pick = this.pick ?? worn;
     const items = this.items();
     const visible = items.filter((it) => this.matches(it));
     const chosen = visible.find((it) => it.id === pick);
 
-    const decor =
-      this.tab === "decor" ? pick : this.data?.decor || Players.mine?.banner;
-    const banner =
-      PLAYER_BANNERS.includes(decor) || Object.hasOwn(DRESSING_LEGENDS, decor)
-        ? decor
-        : "jardin";
+    const banner = this.tab === "theme" ? pick : Boosters.current();
     const shell = body.closest(".dv-window");
     shell.style.setProperty(
       "--dv-day",
-      `url("${new URL(this.decorImage(banner, false), document.baseURI).href}")`,
+      `url("${new URL(Boosters.preview(banner, false), document.baseURI).href}")`,
     );
     shell.style.setProperty(
       "--dv-night",
-      `url("${new URL(this.decorImage(banner, true), document.baseURI).href}")`,
+      `url("${new URL(Boosters.preview(banner, true), document.baseURI).href}")`,
     );
     const count = items.filter((it) => it.id && it.owned).length;
     const total = items.filter((it) => it.id).length;
     const heading = {
       frame: "Mes cadres",
       title: "Mes titres",
-      decor: "Mes décors",
+
       theme: "Mes thèmes",
       cover: "Mes couvertures",
     }[this.tab];
@@ -716,16 +697,13 @@ const Dressing = {
             .join("")
         : "";
     body.innerHTML = `${this.preview()}
-      <div class="dv-sheet"><div class="dv-parts" role="tablist" aria-label="Dressing">
-        <button type="button" role="tab" data-dv-part="title" aria-selected="${part === "profil"}">Mon profil</button>
-        <button type="button" role="tab" data-dv-part="theme" aria-selected="${part === "appli"}">Mon appli</button>
-      </div>
-      <div class="dv-tabs" role="tablist">${tabs
+      <div class="dv-sheet">      <div class="dv-tabs" role="tablist">${tabs
         .map(
           ([key, label]) =>
             `<button type="button" role="tab" data-dv-tab="${key}" aria-selected="${this.tab === key}">${label}</button>`,
         )
         .join("")}</div>
+      ${this.tab === "theme" ? "<small>Le thème choisi habille ton appli et ton profil sur tous tes appareils.</small>" : ""}
       <div class="dv-summary"><strong>${heading}</strong><span>${count} / ${total}</span></div>
       <div class="dv-filters" role="group" aria-label="Filtrer les récompenses">${[
         ["all", "Tous"],
@@ -769,16 +747,6 @@ const Dressing = {
         this.filter = "all";
         this.draw();
       };
-    body.querySelectorAll("[data-dv-part]").forEach(
-      (b) =>
-        (b.onclick = () => {
-          if (b.getAttribute("aria-selected") === "true") return;
-          this.filter = "all";
-          this.tab = b.dataset.dvPart;
-          this.pick = null;
-          this.draw();
-        }),
-    );
     body.querySelectorAll("[data-dv-tab]").forEach(
       (b) =>
         (b.onclick = () => {
@@ -856,7 +824,7 @@ const Dressing = {
     if (this.tab === "title") return DRESSING_TITLES[it.id]?.how || "";
     if (this.tab === "frame")
       return `Série de ${DRESSING_FRAMES[it.id].days} jours d’affilée`;
-    if (this.tab === "decor") return `Niveau ${DRESSING_LEGENDS[it.id].level}`;
+    if (it.legend) return `Niveau ${DRESSING_LEGENDS[it.id].level}`;
     if (this.tab === "theme") return "À gagner dans un booster";
     const n = DRESSING_COVERS[it.id];
     return n > 1 ? `${n} extensions complétées` : "1 extension complétée";
@@ -866,7 +834,7 @@ const Dressing = {
     if (button) button.disabled = true;
     try {
       if (this.tab === "theme") {
-        Boosters.use(chosen.id);
+        await Boosters.use(chosen.id);
         toast(`Thème ${chosen.name} appliqué`);
       } else if (this.tab === "cover") {
         const id = $("#dv-binder").value;
@@ -889,7 +857,7 @@ const Dressing = {
               : "Titre retiré"
             : this.tab === "frame"
               ? "Cadre porté"
-              : "Décor changé",
+              : "Thème changé",
         );
       }
       this.pick = null;
@@ -908,5 +876,6 @@ const Dressing = {
 
 window.addEventListener("online", () => {
   Dressing.flushSeen();
+  if (Dressing.owner) Boosters.refreshTheme().catch(() => {});
   if (Dressing.owner) Dressing.report(true).catch(() => {});
 });

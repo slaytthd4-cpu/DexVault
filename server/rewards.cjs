@@ -1,6 +1,7 @@
 const { HttpError } = require("./security.cjs");
 const { collectionTransaction } = require("./collection.cjs");
 const { badgeKey } = require("./community.cjs");
+const { BOOSTER_THEMES } = require("./boosters.cjs");
 const { levelOf } = require("./levels.cjs");
 
 // Récompenses à gagner, rangées dans le Dressing (migration 047, demande
@@ -207,34 +208,54 @@ async function markSeen(db, me, body) {
   });
 }
 
+// Une seule préférence par compte, également renvoyée par player_profile.
+async function readTheme(db, me) {
+  return collectionTransaction(db, me, async (tx) => {
+    const {
+      rows: [profile],
+    } = await tx.query("SELECT banner FROM myvault.profiles WHERE user_id=$1", [
+      me,
+    ]);
+    return { theme: profile?.banner || "dexvault" };
+  });
+}
+
+async function ownsBoosterTheme(tx, me, id) {
+  if (!BOOSTER_THEMES.includes(id)) return false;
+  const { rows } = await tx.query(
+    "SELECT 1 FROM myvault.boosters WHERE user_id=$1 AND theme=$2 AND opened_at IS NOT NULL",
+    [me, id],
+  );
+  return rows.length > 0;
+}
+
 // Porter un titre, un cadre ou un décor (null : le retirer).
 async function wear(db, me, body, baseDecors) {
-  const kind = body?.kind;
+  // Compatibilité avec les anciens clients et les récompenses decor:.
+  const kind = body?.kind === "theme" ? "decor" : body?.kind;
   const id = body?.id ?? null;
   if (!["title", "frame", "decor"].includes(kind))
     throw new HttpError(400, "Choix non valide.");
   if (id !== null && (typeof id !== "string" || !/^[a-z0-9-]{1,40}$/.test(id)))
     throw new HttpError(400, "Choix non valide.");
   if (kind === "decor" && id === null)
-    throw new HttpError(400, "Choisis un décor.");
+    throw new HttpError(400, "Choisis un thème.");
   return collectionTransaction(db, me, async (tx) => {
     const state = await sync(tx, me);
     const free =
       id === null ||
       (kind === "title" && id === BASE_TITLE) ||
-      (kind === "decor" && baseDecors.includes(id));
+      (kind === "decor" &&
+        (id === "dexvault" ||
+          baseDecors.includes(id) ||
+          (await ownsBoosterTheme(tx, me, id))));
     if (!free && !state.unlocked.includes(kind + ":" + id))
       throw new HttpError(403, "Cette récompense n’est pas encore gagnée.");
     if (kind === "decor") {
-      const { rows } = await tx.query(
-        "UPDATE myvault.profiles SET banner=$2, updated_at=now() WHERE user_id=$1 RETURNING 1",
+      await tx.query(
+        "INSERT INTO myvault.profiles(user_id,banner) VALUES($1,$2) ON CONFLICT(user_id) DO UPDATE SET banner=EXCLUDED.banner, updated_at=now()",
         [me, id],
       );
-      if (!rows.length)
-        throw new HttpError(
-          400,
-          "Choisis d’abord ton pseudo (⚙ → Modifier mon profil).",
-        );
     } else
       await tx.query(
         `UPDATE myvault.player_xp SET ${kind === "title" ? "title" : "frame"}=$2 WHERE user_id=$1`,
@@ -284,6 +305,8 @@ module.exports = {
   TITLES,
   eligible,
   readRewards,
+  ownsBoosterTheme,
+  readTheme,
   addBadges,
   markSeen,
   wear,

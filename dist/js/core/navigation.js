@@ -144,6 +144,8 @@ function render() {
   delete document.body.dataset.sub;
   delete document.body.dataset.own;
   delete document.body.dataset.decor;
+  delete document.body.dataset.decorProfil;
+  if (page !== "Profil") Boosters.visit(null);
   // Illustration d'en-tête déclinée en jour et en nuit dans css/theme.css.
   const art = {
     Accueil: "accueil",

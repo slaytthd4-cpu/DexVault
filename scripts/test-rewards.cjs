@@ -320,6 +320,22 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
     players.BANNERS,
   );
 
+  // Le thème est personnel et suit le compte, même après une série interrompue.
+  const equip = (who, id) =>
+    rewards.wear(adapter, who, { kind: "theme", id }, players.BANNERS);
+  await assert.rejects(equip(a, "spectre"), (e) => e.status === 403);
+  await assert.rejects(equip(a, "legende-hooh"), (e) => e.status === 403);
+  await asAdmin(
+    "INSERT INTO myvault.boosters(user_id,reason,theme,opened_at) VALUES($1,'niveau-5','spectre',now())",
+    [a],
+  );
+  await equip(a, "spectre");
+  assert.equal((await rewards.readTheme(adapter, a)).theme, "spectre");
+  await assert.rejects(equip(b, "spectre"), (e) => e.status === 403);
+  assert.equal((await rewards.readTheme(adapter, b)).theme, "jardin");
+  await equip(a, "dexvault");
+  assert.equal((await rewards.readTheme(adapter, a)).theme, "dexvault");
+  await equip(a, "legende-cosmos");
   // Modifier mon profil : un décor légendaire gagné passe, pas un autre.
   const profile = {
     bio: "",
@@ -329,6 +345,17 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
   };
   let player = await players.savePlayer(adapter, a, profile);
   assert.equal(player.banner, "legende-cosmos");
+  await assert.rejects(
+    players.savePlayer(adapter, b, { ...profile, banner: "spectre" }),
+    (e) => e.status === 400,
+  );
+  await equip(a, "spectre");
+  const kept = await players.savePlayer(adapter, a, {
+    ...profile,
+    keepTheme: true,
+  });
+  assert.equal(kept.banner, "spectre");
+  await equip(a, "legende-cosmos");
   await assert.rejects(
     players.savePlayer(adapter, a, { ...profile, banner: "legende-mew" }),
     (e) => e.status === 400,

@@ -4,7 +4,20 @@ const fs = require("node:fs");
 const listeners = {};
 const context = {
   window: { addEventListener: (key, fn) => (listeners[key] = fn) },
-  document: { querySelectorAll: () => [], querySelector: () => null },
+  document: {
+    baseURI: "https://example.test/",
+    documentElement: {
+      dataset: {},
+      style: { setProperty() {}, removeProperty() {} },
+    },
+    querySelectorAll: () => [],
+    querySelector: () => null,
+  },
+  URL,
+  Theme: { night: () => false },
+  Players: { mine: {} },
+  PLAYER_BANNERS: ["jardin"],
+  PREMIER_LANCEMENT_DECORS: { jardin: "Jardin" },
   Account: { user: { id: "a" } },
   Offline: { canWrite: () => true },
   AbortController,
@@ -12,7 +25,10 @@ const context = {
   clearTimeout: () => {},
 };
 const d = vm.runInNewContext(
-  fs.readFileSync("dist/js/core/dressing.js", "utf8") + "\nDressing",
+  fs.readFileSync("dist/js/core/boosters.js", "utf8") +
+    "\n" +
+    fs.readFileSync("dist/js/core/dressing.js", "utf8") +
+    "\nDressing",
   context,
 );
 const result = {
@@ -81,10 +97,32 @@ const reply = (data) => ({ ok: true, json: async () => data });
   d.tab = "cover";
   assert.equal(d.progress({ id: "evoli" })[1], 2);
   assert.equal(d.progress({ id: "johto", owned: true }), null);
-  d.tab = "decor";
+  d.tab = "theme";
   assert.equal(d.progress({ id: "legende-cosmos", legend: true })[1], 20);
   assert.equal(d.decorImage("jardin", true), "img/entetes/jardin-nuit.webp");
   assert.equal(d.decorImage("jardin", false), "img/entetes/jardin.webp");
+  const themes = vm.runInNewContext("Boosters", context);
+  themes.data = { themes: ["spectre"], closed: [] };
+  const items = d.items();
+  assert.ok(items.find((it) => it.id === "spectre").owned);
+  assert.ok(!items.find((it) => it.id === "jungle").owned);
+  assert.equal(items.filter((it) => it.legend).length, 5);
+  themes.accept("spectre");
+  const root = context.document.documentElement.dataset;
+  themes.visit("legende-hooh");
+  assert.equal(root.customTheme, "legende-hooh");
+  assert.equal(themes.current(), "spectre");
+  themes.visit(null);
+  assert.equal(root.decorTheme, "spectre");
+  assert.equal(root.customTheme, undefined);
+  context.fetch = async () => {
+    throw Error("hors ligne");
+  };
+  await assert.rejects(themes.use("jardin"), /hors ligne/);
+  assert.equal(themes.current(), "spectre");
+  context.fetch = async () => reply({ theme: "jardin" });
+  await themes.refreshTheme();
+  assert.equal(themes.current(), "jardin");
   let resolve;
   context.fetch = () => new Promise((r) => (resolve = r));
   const old = d.load();
@@ -93,6 +131,7 @@ const reply = (data) => ({ ok: true, json: async () => data });
   resolve(reply(result));
   await assert.rejects(old, /Compte/);
   assert.equal(d.data, null);
+  assert.equal(themes.current(), "dexvault");
   assert.equal(d.announced.size, 0);
   finish();
   assert.equal(d.pendingSeen.size, 0);
