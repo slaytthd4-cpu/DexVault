@@ -103,7 +103,10 @@ async function sync(tx, me) {
   const {
     rows: [row],
   } = await tx.query(
-    "SELECT xp, best_streak, title, frame FROM myvault.player_xp WHERE user_id=$1",
+    `SELECT xp, best_streak, title, frame,
+         CASE WHEN (now() AT TIME ZONE 'Europe/Paris')::date - streak_day IN (0,1)
+              THEN streak ELSE 0 END AS current_streak
+       FROM myvault.player_xp WHERE user_id=$1`,
     [me],
   );
   const { rows: badgeRows } = await tx.query(
@@ -137,6 +140,7 @@ async function sync(tx, me) {
     decor: profile?.banner || null,
     level: levelOf(row.xp),
     bestStreak: row.best_streak,
+    currentStreak: row.current_streak,
     sets: badgeRows.filter((r) => r.key.startsWith("s:")).length,
   };
 }

@@ -17,22 +17,45 @@
 const DRESSING_TITLES = {
   dresseur: { name: "Dresseur", how: "" },
   "grand-collectionneur": {
+    badge: "collector",
     name: "Grand collectionneur",
     how: "Badge Collectionneur Or",
   },
-  encyclopediste: { name: "Encyclopédiste", how: "Badge Pokédex Or" },
-  "globe-trotteur": { name: "Globe-trotteur", how: "Badge Voyageur Or" },
-  perfectionniste: { name: "Perfectionniste", how: "Badge Complétiste Or" },
+  encyclopediste: {
+    badge: "encyclopedist",
+    name: "Encyclopédiste",
+    how: "Badge Pokédex Or",
+  },
+  "globe-trotteur": {
+    badge: "explorer",
+    name: "Globe-trotteur",
+    how: "Badge Voyageur Or",
+  },
+  perfectionniste: {
+    badge: "completist",
+    name: "Perfectionniste",
+    how: "Badge Complétiste Or",
+  },
   "chasseur-de-tresors": {
+    badge: "hunter",
     name: "Chasseur de trésors",
     how: "Badge Chasseur de raretés Or",
   },
   "archiviste-en-chef": {
+    badge: "archivist",
     name: "Archiviste en chef",
     how: "Badge Archiviste Or",
   },
-  "grand-argentier": { name: "Grand argentier", how: "Badge Trésorier Or" },
-  "bonne-etoile": { name: "Bonne étoile", how: "Badge Vœux exaucés Or" },
+  "grand-argentier": {
+    badge: "treasurer",
+    name: "Grand argentier",
+    how: "Badge Trésorier Or",
+  },
+  "bonne-etoile": {
+    badge: "wishes",
+    name: "Bonne étoile",
+    how: "Badge Vœux exaucés Or",
+  },
   "fidele-au-poste": { name: "Fidèle au poste", how: "Série de 14 jours" },
   inarretable: { name: "Inarrêtable", how: "Série de 30 jours" },
   "maniaque-du-rangement": {
@@ -110,8 +133,7 @@ const DRESSING_API = "/api/recompenses";
 
 // Badges de collection que le joueur a en ce moment : badges au niveau Or ou
 // plus, badges secrets trouvés, extensions complétées.
-function dressingBadges() {
-  const metrics = myBadgeMetrics(state);
+function dressingBadges(metrics) {
   const out = [];
   for (const e of badgeEntries(metrics)) {
     if (e.kind === "family" && e.tier >= 2)
@@ -146,6 +168,7 @@ const Dressing = {
       this.generation++;
       this.data = this.loading = this.flushingSeen = null;
       this.sent = "";
+      this.badgeProgress = null;
       this.queue = [];
       this.showing = false;
       this.announced.clear();
@@ -220,7 +243,18 @@ const Dressing = {
     if (!this.owner) return null;
     let badges;
     try {
-      badges = dressingBadges();
+      const metrics = myBadgeMetrics(state);
+      badges = dressingBadges(metrics);
+      this.badgeProgress = new Map();
+      for (const family of BADGE_FAMILIES) {
+        const value = metrics[family.metric];
+        if (Number.isFinite(value))
+          this.badgeProgress.set(family.id, [
+            value,
+            family.steps[2],
+            family.id === "treasurer" ? "€" : family.unit[1],
+          ]);
+      }
     } catch {
       return this.load(); // catalogue en cours de chargement
     }
@@ -393,8 +427,7 @@ const Dressing = {
   },
 
   // ---------- Profil ----------
-  decorImage(id) {
-    const night = Theme.night();
+  decorImage(id, night = Theme.night()) {
     if (DRESSING_LEGENDS[id])
       return night ? DRESSING_LEGENDS[id].nuit : DRESSING_LEGENDS[id].jour;
     return `img/entetes/${id}${night ? "-nuit" : ""}.webp`;
@@ -449,14 +482,22 @@ const Dressing = {
   // part : « title », « frame », « decor », « theme » ou « cover ».
   async open(tab = "title") {
     this.scope();
+    this.filter = "all";
     this.tab = tab;
     this.pick = null;
     modal(`<div class="cv-fenetre dv-window">
-      <div class="cv-tete"><h2>Dressing</h2><button type="button" class="cv-fermer" data-dv-close aria-label="Fermer">✕</button></div>
+      <div class="cv-tete"><button type="button" class="cv-fermer" data-dv-light aria-label="Inverser le mode jour ou nuit de l’aperçu" aria-pressed="false"></button><h2>Dressing</h2><button type="button" class="cv-fermer" data-dv-close aria-label="Fermer">✕</button></div>
       <div class="dv-body"><span class="skeleton skeleton-row"></span><span class="skeleton skeleton-row"></span></div>
     </div>`);
     const panel = $("#modalbody .dv-body");
     $("#modalbody [data-dv-close]").onclick = closeModal;
+    const light = $("#modalbody [data-dv-light]");
+    light.onclick = () => {
+      const reversed = panel
+        .closest(".dv-window")
+        .classList.toggle("dv-reverse");
+      light.setAttribute("aria-pressed", String(reversed));
+    };
     try {
       await Promise.all([
         this.report(),
@@ -548,8 +589,10 @@ const Dressing = {
   thumb(it) {
     if (this.tab === "title")
       return `<span class="dv-title dv-title-chip">${esc(it.name)}</span>`;
-    if (this.tab === "frame")
-      return `<span class="cm-profile-avatar dv-frame dv-frame-${it.id} dv-ring"><span class="dv-ring-core"></span></span>`;
+    if (this.tab === "frame") {
+      const me = Players.mine || {};
+      return `<span class="cm-profile-avatar dv-frame dv-frame-${it.id} dv-ring">${profileAvatar(me.displayName || Account.user?.displayName || "", me.avatarCardId, "small")}</span>`;
+    }
     if (this.tab === "decor")
       return `<span class="dv-thumb" style="background-image:url('${this.decorImage(it.id)}')"></span>`;
     if (this.tab === "theme")
@@ -565,10 +608,15 @@ const Dressing = {
         this.tab === "decor" ? id : d.decor || me.banner || "jardin";
       const frame = this.tab === "frame" ? id : d.frame;
       const title = this.tab === "title" ? id : d.title;
-      return `<div class="dv-preview" style="background-image:url('${this.decorImage(decor)}')">
+      const hidden =
+        DRESSING_TITLES[title]?.secret && !this.has("title:" + title);
+      const label = hidden ? "Titre secret" : this.titleName(title);
+      return `<div class="dv-preview" data-profile>
+        ${decor === "jardin" ? '<img class="dv-mew" src="img/espace/accueil-mew.webp" alt="">' : ""}
+        <span class="dv-mode">${this.pick != null && id !== this.worn() ? "Aperçu" : "Mon profil"}</span>
         <div class="dv-preview-card">
           <span class="cm-profile-avatar${frame ? ` dv-frame dv-frame-${frame}` : ""}">${profileAvatar(me.displayName || "", me.avatarCardId, "big")}</span>
-          <div><b>${esc(me.displayName || "")}</b>${this.titleName(title) ? `<p class="dv-title">${esc(this.titleName(title))}</p>` : ""}</div>
+          <div><b>${esc(me.displayName || "")}</b>${label ? `<p class="dv-title">${esc(label)}</p>` : ""}</div>
         </div>
       </div>`;
     }
@@ -579,9 +627,43 @@ const Dressing = {
       <span class="dv-cover dv-cover-big" data-pattern="${cover}"><b>${esc(coverPatterns[cover] || "")}</b></span>
     </div>`;
   },
+  progress(it) {
+    if (!it || it.owned) return null;
+    const goal =
+      this.tab === "frame"
+        ? DRESSING_FRAMES[it.id]?.days
+        : this.tab === "title"
+          ? { "fidele-au-poste": 14, inarretable: 30 }[it.id]
+          : null;
+    if (goal) return [this.data?.currentStreak ?? 0, goal, "jours consécutifs"];
+    if (this.tab === "title")
+      return this.badgeProgress?.get(DRESSING_TITLES[it.id]?.badge) ?? null;
+    if (this.tab === "decor" && it.legend)
+      return [this.data?.level ?? 1, DRESSING_LEGENDS[it.id].level, "niveaux"];
+    if (this.tab === "cover")
+      return [this.data?.sets ?? 0, DRESSING_COVERS[it.id], "extensions"];
+    return null;
+  },
+  meter(it) {
+    const progress = this.progress(it);
+    if (!progress) return "";
+    const [value, max, unit] = progress;
+    return `<small>${value} / ${max} ${unit === "jours consécutifs" ? "j" : unit === "extensions" ? "ext." : unit === "niveaux" ? "niv." : esc(unit)}</small><progress aria-label="${esc(it.name)} · ${unit}" value="${value}" max="${max}"></progress>`;
+  },
+  matches(it) {
+    return this.filter === "owned"
+      ? it.owned
+      : this.filter === "locked"
+        ? !it.owned
+        : true;
+  },
   draw() {
     const body = $("#modalbody .dv-body");
     if (!body) return;
+    const active = document.activeElement;
+    const focusKey = ["data-dv-tab", "data-dv-part", "data-dv-filter"].find(
+      (key) => active?.hasAttribute(key),
+    );
     const part = this.part();
     const tabs =
       part === "profil"
@@ -597,9 +679,35 @@ const Dressing = {
     const worn = this.worn();
     const pick = this.pick ?? worn;
     const items = this.items();
-    const chosen = items.find((it) => it.id === pick);
+    const visible = items.filter((it) => this.matches(it));
+    const chosen = visible.find((it) => it.id === pick);
+
+    const decor =
+      this.tab === "decor" ? pick : this.data?.decor || Players.mine?.banner;
+    const banner =
+      PLAYER_BANNERS.includes(decor) || Object.hasOwn(DRESSING_LEGENDS, decor)
+        ? decor
+        : "jardin";
+    const shell = body.closest(".dv-window");
+    shell.style.setProperty(
+      "--dv-day",
+      `url("${new URL(this.decorImage(banner, false), document.baseURI).href}")`,
+    );
+    shell.style.setProperty(
+      "--dv-night",
+      `url("${new URL(this.decorImage(banner, true), document.baseURI).href}")`,
+    );
+    const count = items.filter((it) => it.id && it.owned).length;
+    const total = items.filter((it) => it.id).length;
+    const heading = {
+      frame: "Mes cadres",
+      title: "Mes titres",
+      decor: "Mes décors",
+      theme: "Mes thèmes",
+      cover: "Mes couvertures",
+    }[this.tab];
     const packs =
-      this.tab === "theme"
+      this.tab === "theme" && this.filter === "all"
         ? (Boosters.data?.closed || [])
             .map(
               (b) =>
@@ -608,7 +716,7 @@ const Dressing = {
             .join("")
         : "";
     body.innerHTML = `${this.preview()}
-      <div class="dv-parts" role="tablist" aria-label="Dressing">
+      <div class="dv-sheet"><div class="dv-parts" role="tablist" aria-label="Dressing">
         <button type="button" role="tab" data-dv-part="title" aria-selected="${part === "profil"}">Mon profil</button>
         <button type="button" role="tab" data-dv-part="theme" aria-selected="${part === "appli"}">Mon appli</button>
       </div>
@@ -618,21 +726,54 @@ const Dressing = {
             `<button type="button" role="tab" data-dv-tab="${key}" aria-selected="${this.tab === key}">${label}</button>`,
         )
         .join("")}</div>
-      <div class="dv-grid${this.tab === "title" ? " dv-grid-titles" : ""}">${packs}${items
+      <div class="dv-summary"><strong>${heading}</strong><span>${count} / ${total}</span></div>
+      <div class="dv-filters" role="group" aria-label="Filtrer les récompenses">${[
+        ["all", "Tous"],
+        ["owned", "Obtenus"],
+        ["locked", "À débloquer"],
+      ]
+        .map(
+          ([key, label]) =>
+            `<button type="button" data-dv-filter="${key}" aria-pressed="${this.filter === key}">${label}</button>`,
+        )
+        .join("")}</div>
+      ${visible.length ? "" : '<p class="dv-empty">Aucun élément pour ce filtre.</p>'}
+      <div class="dv-grid${this.tab === "title" ? " dv-grid-titles" : ""}">${packs}${visible
         .map(
           (
             it,
           ) => `<button type="button" class="dv-item${it.owned ? "" : " locked"}${it.id === worn ? " on" : ""}${it.id === pick ? " picked" : ""}" data-dv-item="${esc(it.id)}" aria-pressed="${it.id === pick}">
-            <span class="dv-pic">${this.thumb(it)}${it.owned ? "" : `<span class="dv-lock"><b aria-hidden="true">🔒</b>${esc(it.lock || "")}</span>`}</span>
+            <span class="dv-pic">${this.thumb(it)}${it.owned ? "" : `<span class="dv-lock"><b aria-hidden="true">🔒</b>${this.progress(it) ? "" : esc(it.lock || "")}</span>`}</span>
             ${this.tab === "title" ? "" : `<span class="dv-name">${esc(it.name)}</span>`}
+            ${this.meter(it)}
           </button>`,
         )
         .join("")}</div>
-      ${this.actionHtml(chosen, worn)}`;
+      <div class="dv-detail" aria-live="polite">${chosen ? `<strong>${esc(chosen.name)}</strong>` : ""}${this.actionHtml(chosen, worn)}
+      ${this.pick != null && this.pick !== worn ? '<button type="button" data-dv-reset>Réinitialiser</button>' : ""}</div></div>`;
+    body.querySelectorAll("[data-dv-filter]").forEach(
+      (b) =>
+        (b.onclick = () => {
+          this.filter = b.dataset.dvFilter;
+          this.pick =
+            items.find((it) => it.id === pick && this.matches(it))?.id ??
+            items.find((it) => this.matches(it))?.id ??
+            null;
+          this.draw();
+        }),
+    );
+    const reset = body.querySelector("[data-dv-reset]");
+    if (reset)
+      reset.onclick = () => {
+        this.pick = null;
+        this.filter = "all";
+        this.draw();
+      };
     body.querySelectorAll("[data-dv-part]").forEach(
       (b) =>
         (b.onclick = () => {
           if (b.getAttribute("aria-selected") === "true") return;
+          this.filter = "all";
           this.tab = b.dataset.dvPart;
           this.pick = null;
           this.draw();
@@ -641,6 +782,7 @@ const Dressing = {
     body.querySelectorAll("[data-dv-tab]").forEach(
       (b) =>
         (b.onclick = () => {
+          this.filter = "all";
           this.tab = b.dataset.dvTab;
           this.pick = null;
           this.draw();
@@ -650,7 +792,10 @@ const Dressing = {
       (b) =>
         (b.onclick = () => {
           this.pick = b.dataset.dvItem;
+          const scroll = b.closest(".dv-grid").scrollTop;
           this.draw();
+          body.querySelector(".dv-grid").scrollTop = scroll;
+          body.querySelector(".picked")?.focus({ preventScroll: true });
         }),
     );
     body.querySelectorAll("[data-dv-booster]").forEach(
@@ -671,9 +816,23 @@ const Dressing = {
       };
     const action = body.querySelector("[data-dv-action]");
     if (action) action.onclick = () => this.act(chosen);
+    if (focusKey)
+      [...body.querySelectorAll("[" + focusKey + "]")]
+        .find((b) => b.getAttribute(focusKey) === active.getAttribute(focusKey))
+        ?.focus({ preventScroll: true });
   },
   actionHtml(chosen, worn) {
     if (!chosen) return "";
+    const progress = this.progress(chosen);
+    if (progress) {
+      const [value, max, unit] = progress;
+      const remaining = Math.max(0, max - value);
+      const text =
+        unit === "jours consécutifs"
+          ? `Encore ${remaining} ${remaining === 1 ? "jour" : "jours"} de suite avec au moins un objectif réussi.`
+          : this.needText(chosen);
+      return `<p class="dv-need">${esc(text)}</p>${this.meter(chosen)}`;
+    }
     if (!chosen.owned)
       return `<p class="dv-need">🔒 ${esc(this.needText(chosen))}</p>`;
     if (this.tab === "cover") {
@@ -691,7 +850,7 @@ const Dressing = {
         : "";
     if (chosen.id === worn)
       return `<div class="dv-actions"><p class="dv-worn">✓ ${this.tab === "theme" ? "Thème utilisé" : "Porté en ce moment"}</p>${replay}</div>`;
-    return `<div class="dv-actions"><button type="button" class="primary" data-dv-action>${this.tab === "theme" ? "Utiliser ce thème" : "Porter"}</button>${replay}</div>`;
+    return `<div class="dv-actions"><button type="button" class="primary" data-dv-action>${this.tab === "theme" ? "Utiliser ce thème" : "Équiper"}</button>${replay}</div>`;
   },
   needText(it) {
     if (this.tab === "title") return DRESSING_TITLES[it.id]?.how || "";

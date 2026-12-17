@@ -241,6 +241,20 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
   ]);
   assert.equal(s.level, 20);
   assert.equal(s.bestStreak, 14);
+  assert.equal(s.currentStreak, 0);
+  for (const [age, days] of [
+    [0, 5],
+    [1, 5],
+    [2, 0],
+  ]) {
+    await asAdmin(
+      "UPDATE myvault.player_xp SET streak=5, streak_day=(now() AT TIME ZONE 'Europe/Paris')::date - $2::integer WHERE user_id=$1",
+      [a, age],
+    );
+    const snapshot = await rewards.readRewards(adapter, a);
+    assert.equal(snapshot.currentStreak, days);
+    assert.ok(snapshot.unlocked.includes("frame:holo-vert"));
+  }
 
   // Porter : seulement ce qui est gagné.
   for (const [body, status] of [
