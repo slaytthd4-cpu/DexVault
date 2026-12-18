@@ -20,6 +20,9 @@ Commandes, dans l'ordre de la première installation :
   droits        rétablit les droits précis du site sur la base (alwaysdata
                 les remplace quand il ouvre la connexion)
   publier       envoie le code (dist/, server/, node_modules) et redémarre
+  renouveler-secrets  tire de nouveaux mots de passe pour les deux comptes
+                PostgreSQL de l'essai, une nouvelle clé AUTH_SECRET et de
+                nouvelles clés de notifications (à suivre de « publier »)
 
 Les mots de passe ne quittent pas le serveur : le propriétaire de la base est
 gardé dans ~/admin-beta/ (dossier privé, hors de tout site), celui du site
@@ -375,6 +378,11 @@ def comptes():
                                       "permissions": {PROPRIETAIRE: "FULL"},
                                       "annotation": "Essai beta.dexvault.fr (faux joueurs)"})
             print(f"Base {BASE} créée.")
+    ouvrir_base_au_site()
+    print("Comptes et base de l'essai prêts.")
+
+
+def ouvrir_base_au_site():
     # La base appartient au compte alwaysdata : seul son panneau (ou l'API)
     # peut donner au site le droit de s'y connecter. « READONLY » n'ouvre que
     # la connexion ; les droits précis du site viennent du SQL, et le site
@@ -384,7 +392,105 @@ def comptes():
     if (base.get("permissions") or {}) != droits:
         api("PATCH", f"database/{base['id']}/", {"permissions": droits})
         print(f"Droits de la base : {PROPRIETAIRE} complet, {ROLE_SITE} connexion seulement.")
-    print("Comptes et base de l'essai prêts.")
+
+
+# --- Renouvellement des secrets (après l'intrusion chez alwaysdata, 15-16/12/2026)
+
+# Lignes de myvault.env retirées puis recréées : les clés des notifications
+# sont refaites par Node.js sur le serveur à la publication qui suit.
+CLES_NOTIFICATIONS = ("VAPID_PUBLIC_KEY", "VAPID_PRIVATE_KEY", "VAPID_SUBJECT")
+COMMENTAIRE_NOTIFICATIONS = "# Notifications sur le téléphone (deployment/beta.py)"
+
+
+def remplacer_lignes(texte, valeurs, retirer=(), retirer_lignes=()):
+    """Remplace les lignes CLE=… de `valeurs` (ajoutées à la fin si absentes),
+    retire les clés de `retirer` et les lignes exactes de `retirer_lignes`.
+    Les autres lignes restent telles quelles, dans le même ordre."""
+    reste = dict(valeurs)
+    sortie = []
+    for ligne in texte.splitlines():
+        cle = ligne.split("=", 1)[0].strip().removeprefix("export ").strip() if "=" in ligne else None
+        if ligne.strip() in retirer_lignes or (cle and cle in retirer and cle not in valeurs):
+            continue
+        if cle in reste:
+            sortie.append(f"{cle}={reste.pop(cle)}")
+        elif cle in valeurs:
+            continue  # doublon d'une clé déjà remplacée
+        else:
+            sortie.append(ligne)
+    sortie += [f"{cle}={valeur}" for cle, valeur in reste.items()]
+    return "\n".join(sortie) + "\n"
+
+
+def remplacer_fichier(sftp, chemin, texte, droits):
+    """Écrit un fichier de réglages d'un coup : copie à côté (droits posés
+    avant d'y écrire), puis échange atomique avec l'ancien."""
+    neuf = chemin + ".neuf"
+    with sftp.open(neuf, "w") as f:
+        f.chmod(droits)
+        f.write(texte.encode())
+    sftp.posix_rename(neuf, chemin)
+    sftp.chmod(chemin, droits)
+
+
+def env_renouvele(env, mdp_site, secret):
+    return remplacer_lignes(
+        env,
+        {"PGPASSWORD_B64": base64.b64encode(mdp_site.encode()).decode(), "AUTH_SECRET": secret},
+        retirer=("PGPASSWORD",) + CLES_NOTIFICATIONS,
+        retirer_lignes=(COMMENTAIRE_NOTIFICATIONS,),
+    )
+
+
+def proprietaire_renouvele(texte, mdp):
+    return remplacer_lignes(
+        texte, {"PGPASSWORD_B64": base64.b64encode(mdp.encode()).decode()}, retirer=("PGPASSWORD",)
+    )
+
+
+def renouveler_secrets():
+    """Nouveaux mots de passe pour les comptes PostgreSQL de l'essai (via
+    l'API alwaysdata), nouvelle clé AUTH_SECRET, clés des notifications
+    retirées (recréées par « publier », qui redémarre le site juste après).
+    Rien n'est affiché ; une copie des anciens fichiers reste dans ~/admin-beta."""
+    utilisateurs = api("GET", "database/user/?type=POSTGRESQL")
+    ids = {}
+    for nom in (PROPRIETAIRE, ROLE_SITE):
+        if nom in PROD_NOMS:
+            raise SystemExit("Refusé : compte de la production.")
+        trouves = [u for u in utilisateurs if u.get("name") == nom]
+        if len(trouves) != 1:
+            raise SystemExit(f"Utilisateur PostgreSQL {nom} introuvable (lancer « installer »).")
+        ids[nom] = trouves[0]["id"]
+    with ouvrir_serveur() as transport, transport.open_sftp_client() as sftp:
+        dossier_prive(sftp, ADMIN)
+        env = lire(sftp, APP + "/myvault.env")
+        proprio = lire(sftp, ADMIN + "/proprietaire.env")
+        if env is None or proprio is None:
+            raise SystemExit("Réglages de l'essai absents : lancer d'abord « installer ».")
+        remplacer_fichier(sftp, ADMIN + "/myvault.env.avant-renouvellement", env, 0o600)
+        remplacer_fichier(sftp, ADMIN + "/proprietaire.env.avant-renouvellement", proprio, 0o600)
+
+        mdp = secrets.token_urlsafe(32)
+        api("PATCH", f"database/user/{ids[PROPRIETAIRE]}/", {"password": mdp})
+        remplacer_fichier(sftp, ADMIN + "/proprietaire.env", proprietaire_renouvele(proprio, mdp), 0o600)
+        print(f"Nouveau mot de passe pour {PROPRIETAIRE} (propriétaire de la base d'essai).", flush=True)
+
+        mdp = secrets.token_urlsafe(32)
+        api("PATCH", f"database/user/{ids[ROLE_SITE]}/", {"password": mdp})
+        remplacer_fichier(sftp, APP + "/myvault.env", env_renouvele(env, mdp, secrets.token_hex(32)),
+                          DROITS_REGLAGES_SITE)
+        print(f"Nouveau mot de passe pour {ROLE_SITE} (site), nouvelle clé AUTH_SECRET.", flush=True)
+        print("Anciennes clés des notifications retirées : la publication en crée de nouvelles.")
+    ouvrir_base_au_site()
+    # Contrôle : le nouveau mot de passe du propriétaire fonctionne, et on note
+    # si alwaysdata a rendu au site la lecture de tout en changeant son mot de
+    # passe (bon à savoir avant de faire pareil sur dexvault.fr). L'étape
+    # « droits » qui suit remet de toute façon les droits précis.
+    lancer_sql_texte(
+        f"SELECT has_table_privilege('{ROLE_SITE}', 'myvault.owned_copies', 'SELECT') AS site_lit_les_collections;",
+        afficher=True,
+    )
 
 
 def lancer_sql(fichier_sql, verifier_installee=False):
@@ -564,5 +670,7 @@ if __name__ == "__main__":
         publier(sys.argv[2])
     elif action == "diagnostic":
         diagnostic()
+    elif action == "renouveler-secrets":
+        renouveler_secrets()
     else:
-        raise SystemExit("Usage : beta.py site|comptes|base FICHIER|migrations FICHIER|faux-joueurs FICHIER|supprimer-faux-joueurs FICHIER|compte-demo FICHIER|mot-de-passe FICHIER|droits FICHIER|publier ARCHIVE|diagnostic")
+        raise SystemExit("Usage : beta.py site|comptes|base FICHIER|migrations FICHIER|faux-joueurs FICHIER|supprimer-faux-joueurs FICHIER|compte-demo FICHIER|mot-de-passe FICHIER|droits FICHIER|publier ARCHIVE|diagnostic|renouveler-secrets")

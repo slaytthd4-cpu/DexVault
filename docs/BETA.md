@@ -46,6 +46,18 @@ Les mots de passe de l'essai sont tirés au hasard pendant l'installation et ne 
 - celui du site est dans `beta-dexvault/myvault-app/myvault.env` (droits 640 : l'utilisateur SSH de l'essai n'est pas celui qui fait tourner le site, ils partagent le groupe du compte), encodé comme en production (`PGPASSWORD_B64`), avec un `AUTH_SECRET` propre à l'essai ;
 - celui du propriétaire de la base est dans `~/admin-beta/proprietaire.env` (dossier 700, hors de tout site). Il sert aux mises à jour de la base de l'essai.
 
+## Renouveler les secrets de l'essai
+
+Action **renouveler-secrets** (créée après l'intrusion chez alwaysdata des 15 et 16 décembre 2026) :
+
+- tire de nouveaux mots de passe pour `myvault_beta` et `myvault_betaapp` et les donne à alwaysdata par l'API ;
+- réécrit `myvault.env` (nouveau `PGPASSWORD_B64`, nouvelle `AUTH_SECRET`) et `~/admin-beta/proprietaire.env`, sans toucher aux autres lignes ; une copie des anciens fichiers reste dans `~/admin-beta/*.avant-renouvellement` (droits 600) ;
+- retire les clés des notifications, puis publie comme « publier » : la publication en crée de nouvelles et redémarre le site.
+
+Rien n'est affiché. Effets : une page ouverte avant le changement dit une fois « La page a expiré » (il suffit de la recharger) ; les téléphones abonnés aux notifications se réabonnent seuls avec les nouvelles clés à la prochaine ouverture de DexVault (`Push.renew`, `dist/js/core/push.js`).
+
+Les mots de passe SSH et le jeton API restent à changer par le propriétaire dans l'administration alwaysdata, puis à recoller dans les secrets GitHub ci-dessus.
+
 ## Si alwaysdata refuse une étape
 
 - **Passage en Node.js refusé** : dans l'administration alwaysdata, **Web → Sites → beta.dexvault.fr → Modifier**, type **Node.js**, version 22, commande `node --env-file=/home/myvault/beta-dexvault/myvault-app/myvault.env /home/myvault/beta-dexvault/myvault-app/server/start.cjs`, répertoire de travail `/home/myvault/beta-dexvault/myvault-app`. Puis relancer « installer ».
