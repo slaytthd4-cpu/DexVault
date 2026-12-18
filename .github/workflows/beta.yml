@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       action:
-        description: "publier = envoyer le code ; installer = première mise en route (site, base, faux joueurs, code) ; faux-joueurs = remettre les comptes fictifs ; supprimer-faux-joueurs = retirer les comptes fictifs et tout ce qui leur appartient ; diagnostic = contrôles en lecture seule si le site ne répond pas ; compte-demo = remplit le compte nommé ci-dessous avec une collection et des publications fictives ; mot-de-passe = remet au compte nommé ci-dessous le mot de passe dont l'empreinte est donnée, et affiche son adresse e-mail masquée"
+        description: "publier = envoyer le code ; installer = première mise en route (site, base, faux joueurs, code) ; faux-joueurs = remettre les comptes fictifs ; supprimer-faux-joueurs = retirer les comptes fictifs et tout ce qui leur appartient ; diagnostic = contrôles en lecture seule si le site ne répond pas ; compte-demo = remplit le compte nommé ci-dessous avec une collection et des publications fictives ; mot-de-passe = remet au compte nommé ci-dessous le mot de passe dont l'empreinte est donnée, et affiche son adresse e-mail masquée ; renouveler-secrets = nouveaux mots de passe de la base d'essai, nouvelle clé de session et nouvelles clés des notifications, puis publie"
         required: true
         default: publier
         type: choice
@@ -21,6 +21,7 @@ on:
             diagnostic,
             compte-demo,
             mot-de-passe,
+            renouveler-secrets,
           ]
       branche:
         description: "Branche dont le code part sur l'essai"
@@ -79,6 +80,13 @@ jobs:
         if: inputs.action == 'installer'
         run: /usr/bin/python3 deployment/beta.py comptes
 
+      # Après l'intrusion chez alwaysdata (15-16/12/2026) : nouveaux secrets de
+      # l'essai, tirés au hasard et jamais affichés, puis publication (qui
+      # recrée les clés des notifications et redémarre le site).
+      - name: Renouveler les secrets de l'essai
+        if: inputs.action == 'renouveler-secrets'
+        run: /usr/bin/python3 deployment/beta.py renouveler-secrets
+
       - name: Installer le schéma et le catalogue
         if: inputs.action == 'installer'
         run: |
@@ -86,13 +94,13 @@ jobs:
           /usr/bin/python3 deployment/beta.py base "$RUNNER_TEMP/beta-installation.sql"
 
       - name: Appliquer les nouvelles migrations de la base
-        if: inputs.action == 'installer' || inputs.action == 'publier'
+        if: inputs.action == 'installer' || inputs.action == 'publier' || inputs.action == 'renouveler-secrets'
         run: |
           node scripts/beta-database.cjs migrations > "$RUNNER_TEMP/beta-migrations.sql"
           /usr/bin/python3 deployment/beta.py migrations "$RUNNER_TEMP/beta-migrations.sql"
 
       - name: Rétablir les droits précis du site sur la base
-        if: inputs.action == 'installer' || inputs.action == 'publier'
+        if: inputs.action == 'installer' || inputs.action == 'publier' || inputs.action == 'renouveler-secrets'
         run: |
           node scripts/beta-database.cjs droits > "$RUNNER_TEMP/beta-droits.sql"
           /usr/bin/python3 deployment/beta.py droits "$RUNNER_TEMP/beta-droits.sql"
@@ -131,7 +139,7 @@ jobs:
         run: /usr/bin/python3 deployment/beta.py diagnostic
 
       - name: Préparer le code (dist, server et modules Node)
-        if: inputs.action == 'installer' || inputs.action == 'publier'
+        if: inputs.action == 'installer' || inputs.action == 'publier' || inputs.action == 'renouveler-secrets'
         run: |
           set -euo pipefail
           pkg="$RUNNER_TEMP/paquet"
@@ -143,11 +151,11 @@ jobs:
           tar -czf "$RUNNER_TEMP/publication.tar.gz" -C "$pkg" dist server node_modules package.json
 
       - name: Envoyer le code et redémarrer l'essai
-        if: inputs.action == 'installer' || inputs.action == 'publier'
+        if: inputs.action == 'installer' || inputs.action == 'publier' || inputs.action == 'renouveler-secrets'
         run: /usr/bin/python3 deployment/beta.py publier "$RUNNER_TEMP/publication.tar.gz"
 
       - name: Vérifier que beta.dexvault.fr répond et reste caché des moteurs
-        if: inputs.action == 'installer' || inputs.action == 'publier'
+        if: inputs.action == 'installer' || inputs.action == 'publier' || inputs.action == 'renouveler-secrets'
         run: |
           set -euo pipefail
           for attempt in {1..15}; do

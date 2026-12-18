@@ -47,6 +47,21 @@ lu = beta.lire_reglages_pg(env)
 assert lu["PGPASSWORD"] == "mot de passe é" and lu["PGDATABASE"] == "myvault_beta"
 proprio = beta.lire_reglages_pg(beta.fichier_proprietaire("x" * 40))
 assert proprio["PGUSER"] == "myvault_beta" and proprio["PGPASSWORD"] == "x" * 40
+# Renouvellement des secrets : seules les lignes visées changent.
+ancien = env + "# Notifications sur le téléphone (deployment/beta.py)\nVAPID_PUBLIC_KEY=pub\nVAPID_PRIVATE_KEY=priv\nVAPID_SUBJECT=https://beta.dexvault.fr\n"
+neuf = beta.env_renouvele(ancien, "nouveau é", "b" * 64)
+assert "VAPID" not in neuf and "Notifications sur le téléphone" not in neuf, "clés des notifications retirées"
+assert "AUTH_SECRET=" + "b" * 64 + "\n" in neuf and "a" * 64 not in neuf
+assert beta.lire_reglages_pg(neuf)["PGPASSWORD"] == "nouveau é"
+assert neuf.count("PGPASSWORD_B64=") == 1 and "\nPGPASSWORD=" not in neuf
+for ligne in ("PUBLIC_ORIGIN=https://beta.dexvault.fr", "ACCES_DEVELOPPEMENT=*", "PGUSER=myvault_betaapp", "TRUST_PROXY=1"):
+    assert ligne + "\n" in neuf, ligne
+assert neuf.splitlines()[0] == env.splitlines()[0], "ordre gardé"
+# Ancien format (PGPASSWORD en clair) : remplacé par la version encodée.
+vieux = beta.env_renouvele("PGHOST=h\nPGDATABASE=b\nPGUSER=x\nPGPASSWORD=vieux\nAUTH_SECRET=c\n", "m", "d" * 64)
+assert "vieux" not in vieux and beta.lire_reglages_pg(vieux)["PGPASSWORD"] == "m"
+p2 = beta.proprietaire_renouvele(beta.fichier_proprietaire("x" * 40), "y" * 40)
+assert beta.lire_reglages_pg(p2)["PGPASSWORD"] == "y" * 40 and "PGUSER=myvault_beta\n" in p2
 assert "/admin-beta" in beta.ADMIN and not beta.ADMIN.startswith(beta.DOSSIER + "/"), "hors du site"
 
 try:
