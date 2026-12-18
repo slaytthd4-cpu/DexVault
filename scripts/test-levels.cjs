@@ -1,7 +1,8 @@
 // Niveaux (migration 044, server/levels.cjs) : courbe d'XP, objectifs du
 // jour tirés pour chaque joueur, progression plafonnée côté collection,
 // objectifs de l'Espace Commu comptés par le serveur, bonus des 3 objectifs,
-// booster tous les 5 niveaux, niveau visible des autres seulement si le
+// pièces gagnées avec l'XP (migration 048, plus de booster offert tous les
+// 5 niveaux), niveau visible des autres seulement si le
 // profil l'est, comptes bien séparés. Migration 046 : objectifs variés
 // (likes, messages, échanges, annonces), série de jours, XP des badges de
 // collection une seule fois. Comptes fictifs.
@@ -125,6 +126,8 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
   await db.exec(read("043_boosters.sql"));
   await db.exec(read("044_niveaux.sql"));
   await db.exec(read("046_objectifs_varies.sql"));
+  await db.exec(read("047_recompenses.sql"));
+  await db.exec(read("048_pieces_boutique.sql"));
   await db.exec("RESET ROLE");
 
   const ids = [];
@@ -447,7 +450,8 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
     ["ancien"],
   );
 
-  // Palier de 5 niveaux : un booster « niveau-5 », une seule fois.
+  // Palier de 5 niveaux : plus de booster offert (ils s'achètent dans la
+  // Boutique) ; l'XP gagnée rapporte autant de pièces.
   await db.query("SELECT set_config('myvault.user_id',$1,false)", [a]);
   await asOwner("DELETE FROM myvault.daily_objectives WHERE user_id=$1", [a]);
   // La nouvelle journée peut déjà donner l'objectif Espace Commu (compté par
@@ -458,6 +462,8 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
   await asOwner("UPDATE myvault.player_xp SET xp=480 WHERE user_id=$1", [a]);
   s = await levels.readLevel(adapter, a);
   assert.equal(s.level, 4);
+  const coinsBefore = s.coins;
+  const xpBefore = s.xp;
   s = await levels.addProgress(adapter, a, {
     kind: s.objectives[0].kind,
     count: 100,
@@ -469,10 +475,9 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
     "SELECT reason FROM myvault.boosters WHERE user_id=$1",
     [a],
   );
-  assert.deepEqual(
-    given.map((r) => r.reason),
-    ["niveau-5"],
-  );
+  assert.deepEqual(given, []);
+  assert.equal(s.coins - coinsBefore, s.xp - xpBefore);
+  assert.ok(s.coins > coinsBefore);
 
   // Niveau des autres : seulement si leur profil est visible.
   assert.deepEqual(await levels.playerLevel(adapter, a, a), { level: 5 });

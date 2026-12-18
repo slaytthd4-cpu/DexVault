@@ -17,9 +17,9 @@ const BOOSTER_THEMES = [
   "espace",
 ];
 
-// Un booster tous les 5 niveaux (« niveau-5 », « niveau-10 »…), donné par
-// server/levels.cjs. Le booster de bienvenue d'avant les niveaux
-// (« bienvenue ») reste valable pour ceux qui l'ont reçu.
+// Depuis le 18 décembre 2026, un booster s'achète dans la Boutique
+// (« achat-… », server/boutique.cjs). Ceux reçus avant, tous les 5 niveaux
+// (« niveau-5 »…) ou à la bienvenue (« bienvenue »), restent valables.
 const REASON = /^[a-z0-9-]{1,40}$/;
 
 // Boosters encore fermés et thèmes déjà gagnés du compte connecté.

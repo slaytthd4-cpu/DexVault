@@ -509,6 +509,7 @@ const Dressing = {
       await Promise.all([
         this.report(),
         Boosters.load(),
+        Boutique.load().catch(() => null),
         Players.mine ? null : Players.loadMine(),
       ]);
     } catch (e) {
@@ -551,7 +552,7 @@ const Dressing = {
         id,
         name: f.name,
         owned: this.has("frame:" + id),
-        lock: `Série ${f.days} j`,
+        lock: this.priceLabel("frame:" + id),
       }));
     if (this.tab === "theme") {
       const gained = Boosters.data?.themes || [];
@@ -576,11 +577,11 @@ const Dressing = {
         })),
       ];
     }
-    return Object.entries(DRESSING_COVERS).map(([id, sets]) => ({
+    return Object.keys(DRESSING_COVERS).map((id) => ({
       id,
       name: coverPatterns[id],
       owned: this.has("cover:" + id),
-      lock: `${sets} ext.`,
+      lock: this.priceLabel("cover:" + id),
     }));
   },
   thumb(it) {
@@ -623,18 +624,14 @@ const Dressing = {
   progress(it) {
     if (!it || it.owned) return null;
     const goal =
-      this.tab === "frame"
-        ? DRESSING_FRAMES[it.id]?.days
-        : this.tab === "title"
-          ? { "fidele-au-poste": 14, inarretable: 30 }[it.id]
-          : null;
+      this.tab === "title"
+        ? { "fidele-au-poste": 14, inarretable: 30 }[it.id]
+        : null;
     if (goal) return [this.data?.currentStreak ?? 0, goal, "jours consécutifs"];
     if (this.tab === "title")
       return this.badgeProgress?.get(DRESSING_TITLES[it.id]?.badge) ?? null;
     if (this.tab === "theme" && it.legend)
       return [this.data?.level ?? 1, DRESSING_LEGENDS[it.id].level, "niveaux"];
-    if (this.tab === "cover")
-      return [this.data?.sets ?? 0, DRESSING_COVERS[it.id], "extensions"];
     return null;
   },
   meter(it) {
@@ -721,7 +718,7 @@ const Dressing = {
           (
             it,
           ) => `<button type="button" class="dv-item${it.owned ? "" : " locked"}${it.id === worn ? " on" : ""}${it.id === pick ? " picked" : ""}" data-dv-item="${esc(it.id)}" aria-pressed="${it.id === pick}">
-            <span class="dv-pic">${this.thumb(it)}${it.owned ? "" : `<span class="dv-lock"><b aria-hidden="true">🔒</b>${this.progress(it) ? "" : esc(it.lock || "")}</span>`}</span>
+            <span class="dv-pic">${this.thumb(it)}${it.owned ? "" : this.tab === "frame" || this.tab === "cover" ? `<span class="dv-lock dv-lock-price">${coinIcon()}${esc(it.lock || "")}</span>` : `<span class="dv-lock"><b aria-hidden="true">🔒</b>${this.progress(it) ? "" : esc(it.lock || "")}</span>`}</span>
             ${this.tab === "title" ? "" : `<span class="dv-name">${esc(it.name)}</span>`}
             ${this.meter(it)}
           </button>`,
@@ -784,6 +781,12 @@ const Dressing = {
       };
     const action = body.querySelector("[data-dv-action]");
     if (action) action.onclick = () => this.act(chosen);
+    const shop = body.querySelector("[data-dv-shop]");
+    if (shop)
+      shop.onclick = () => {
+        const item = shop.dataset.dvShop;
+        Boutique.open(item === "booster" ? "booster" : this.tab, item);
+      };
     if (focusKey)
       [...body.querySelectorAll("[" + focusKey + "]")]
         .find((b) => b.getAttribute(focusKey) === active.getAttribute(focusKey))
@@ -801,6 +804,12 @@ const Dressing = {
           : this.needText(chosen);
       return `<p class="dv-need">${esc(text)}</p>${this.meter(chosen)}`;
     }
+    if (!chosen.owned && (this.tab === "frame" || this.tab === "cover")) {
+      const item = this.tab + ":" + chosen.id;
+      return `<div class="dv-actions"><button type="button" class="cv-blanc" data-dv-shop="${esc(item)}">${coinIcon()}${this.priceLabel(item) === "Boutique" ? "Boutique" : "Acheter · " + esc(this.priceLabel(item))}</button></div>`;
+    }
+    if (!chosen.owned && this.tab === "theme" && !chosen.legend)
+      return `<p class="dv-need">${esc(this.needText(chosen))}</p><div class="dv-actions"><button type="button" class="cv-blanc" data-dv-shop="booster">${coinIcon()}Acheter un booster</button></div>`;
     if (!chosen.owned)
       return `<p class="dv-need">🔒 ${esc(this.needText(chosen))}</p>`;
     if (this.tab === "cover") {
@@ -822,12 +831,14 @@ const Dressing = {
   },
   needText(it) {
     if (this.tab === "title") return DRESSING_TITLES[it.id]?.how || "";
-    if (this.tab === "frame")
-      return `Série de ${DRESSING_FRAMES[it.id].days} jours d’affilée`;
     if (it.legend) return `Niveau ${DRESSING_LEGENDS[it.id].level}`;
     if (this.tab === "theme") return "À gagner dans un booster";
-    const n = DRESSING_COVERS[it.id];
-    return n > 1 ? `${n} extensions complétées` : "1 extension complétée";
+    return "Dans la Boutique";
+  },
+  // Prix d'un cadre ou d'une couverture (Boutique, lu sur le serveur).
+  priceLabel(item) {
+    const price = Boutique.data?.items.find((it) => it.item === item)?.price;
+    return price ? price.toLocaleString("fr-FR") : "Boutique";
   },
   async act(chosen) {
     const button = $("#modalbody [data-dv-action]");
