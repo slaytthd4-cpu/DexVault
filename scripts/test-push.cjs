@@ -599,6 +599,32 @@ function device() {
   console.log(
     `PASS: notifications — ${checks} contrôles (chiffrement relu par l'appareil, signature VAPID, services autorisés, demande et acceptation d'ami, non-amis exclus, abonnement expiré, appareil repris, 10 au plus, suppression du compte, serveur sans clés).`,
   );
+  // Côté navigateur (dist/js/core/push.js) : un abonnement fait avec
+  // d'anciennes clés du serveur (renouvelées) est repéré pour être refait.
+  {
+    const vm = require("node:vm");
+    const fs = require("node:fs");
+    const context = {
+      atob: (t) => Buffer.from(t, "base64").toString("latin1"),
+      navigator: {},
+    };
+    vm.createContext(context);
+    vm.runInContext(
+      fs.readFileSync(require.resolve("../dist/js/core/push.js"), "utf8") +
+        "\nthis.Push = Push;",
+      context,
+    );
+    const { Push } = context;
+    const key = Buffer.from([1, 2, 250, 251]).toString("base64url");
+    const sub = (bytes) => ({
+      options: { applicationServerKey: Uint8Array.from(bytes).buffer },
+    });
+    assert.equal(Push.stale(sub([1, 2, 250, 251]), key), false);
+    assert.equal(Push.stale(sub([1, 2, 250, 252]), key), true);
+    assert.equal(Push.stale(sub([1, 2, 250]), key), true);
+    assert.equal(Push.stale(null, key), false);
+    assert.equal(Push.stale(sub([1]), null), false);
+  }
 })().catch((error) => {
   console.error(error);
   process.exit(1);

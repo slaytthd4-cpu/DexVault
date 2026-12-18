@@ -80,6 +80,35 @@ const Push = {
       );
     return result;
   },
+  keyBytes(key) {
+    return Uint8Array.from(
+      atob(key.replace(/-/g, "+").replace(/_/g, "/")),
+      (c) => c.charCodeAt(0),
+    );
+  },
+  // Abonnement fait avec d'anciennes clés du serveur (clés renouvelées) :
+  // il ne reçoit plus rien, il faut le refaire.
+  stale(subscription, key) {
+    const used = subscription?.options?.applicationServerKey;
+    if (!used || !key) return false;
+    const a = new Uint8Array(used);
+    const b = this.keyBytes(key);
+    return a.length !== b.length || a.some((v, i) => v !== b[i]);
+  },
+  async subscribe(registration, key) {
+    let subscription = await registration.pushManager.getSubscription();
+    if (this.stale(subscription, key)) {
+      await subscription.unsubscribe();
+      subscription = null;
+    }
+    if (!subscription)
+      subscription = await registration.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: this.keyBytes(key),
+      });
+    const json = subscription.toJSON();
+    await this.send("subscribe", { endpoint: json.endpoint, keys: json.keys });
+  },
   async enable() {
     if (!Offline.canWrite()) return false;
     const key = await this.serverKey();
@@ -92,19 +121,18 @@ const Push = {
       throw Error(
         "Notifications refusées. Autorise-les pour DexVault dans les réglages du téléphone, puis réessaie.",
       );
-    const registration = await this.registration();
-    let subscription = await registration.pushManager.getSubscription();
-    if (!subscription)
-      subscription = await registration.pushManager.subscribe({
-        userVisibleOnly: true,
-        applicationServerKey: Uint8Array.from(
-          atob(key.replace(/-/g, "+").replace(/_/g, "/")),
-          (c) => c.charCodeAt(0),
-        ),
-      });
-    const json = subscription.toJSON();
-    await this.send("subscribe", { endpoint: json.endpoint, keys: json.keys });
+    await this.subscribe(await this.registration(), key);
     return true;
+  },
+  // À l'ouverture : si ce téléphone était abonné avec d'anciennes clés, le
+  // réabonne sans rien demander (la permission est déjà donnée).
+  async renew() {
+    if (!this.supported() || Notification.permission !== "granted") return;
+    const registration = await this.registration();
+    const subscription = await registration?.pushManager.getSubscription();
+    if (!subscription) return;
+    const key = await this.serverKey();
+    if (this.stale(subscription, key)) await this.subscribe(registration, key);
   },
   // Désactive sur cet appareil (aussi à la déconnexion : le prochain compte
   // utilisé sur ce téléphone ne reçoit pas les notifications du précédent).
