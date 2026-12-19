@@ -20,6 +20,8 @@ const context = {
   PREMIER_LANCEMENT_DECORS: { jardin: "Jardin" },
   Account: { user: { id: "a" } },
   Offline: { canWrite: () => true },
+  // Prix lus sur le serveur par la Boutique (core/boutique.js).
+  Boutique: { data: { items: [{ item: "frame:arc-en-ciel", price: 800 }] } },
   AbortController,
   setTimeout: () => 0,
   clearTimeout: () => {},
@@ -88,14 +90,16 @@ const reply = (data) => ({ ok: true, json: async () => data });
   d.tab = "frame";
   d.data = { ...result, bestStreak: 29, currentStreak: 4, level: 12, sets: 1 };
   const rainbow = d.items().find((it) => it.id === "arc-en-ciel");
-  assert.equal(d.progress(rainbow)[0], 4);
-  assert.equal(d.progress(rainbow)[1], 30);
+  // Les cadres s'achètent : un prix, plus de série à atteindre.
+  assert.equal(d.progress(rainbow), null);
+  assert.equal(rainbow.lock, "800");
+  assert.equal(d.items().find((it) => it.id === "prisme").lock, "Boutique");
   d.filter = "locked";
   assert.ok(d.matches(rainbow));
   d.filter = "owned";
   assert.ok(!d.matches(rainbow));
   d.tab = "cover";
-  assert.equal(d.progress({ id: "evoli" })[1], 2);
+  assert.equal(d.progress({ id: "evoli" }), null);
   assert.equal(d.progress({ id: "johto", owned: true }), null);
   d.tab = "theme";
   assert.equal(d.progress({ id: "legende-cosmos", legend: true })[1], 20);

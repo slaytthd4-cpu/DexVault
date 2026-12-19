@@ -6,7 +6,10 @@ const { badgeKey } = require("./community.cjs");
 // L'XP ne vient que des objectifs du jour (ajouter des cartes rapporte peu,
 // choix d'Evan) et reste acquise : le niveau ne baisse jamais. Passer du
 // niveau n au niveau n+1 demande 50 × n XP. Tous les 5 niveaux : un nouveau
-// badge de niveau (images dans dist/img/niveaux/) et un booster de thème.
+// badge de niveau (images dans dist/img/niveaux/). Depuis le 18 décembre
+// (migration 048), chaque XP gagnée rapporte aussi une pièce, à dépenser
+// dans la Boutique (server/boutique.cjs) : les boosters de thème s'y
+// achètent au lieu d'arriver tous les 5 niveaux.
 // Migration 046 (16 décembre) : objectifs plus variés, série de jours et XP
 // des badges de collection, pour donner envie de revenir chaque jour.
 
@@ -295,7 +298,7 @@ async function extendStreak(tx, me, day) {
     : [];
 }
 
-// Ajoute l'XP gagnée ; un booster pour chaque palier de 5 niveaux franchi.
+// Ajoute l'XP gagnée, et autant de pièces.
 async function award(tx, me, gained) {
   const total = gained.reduce((sum, g) => sum + g.xp, 0);
   const {
@@ -308,17 +311,10 @@ async function award(tx, me, gained) {
   if (!total) return { before, after: before };
   const xp = row.xp + total;
   await tx.query(
-    "UPDATE myvault.player_xp SET xp=$2, updated_at=now() WHERE user_id=$1",
-    [me, xp],
+    "UPDATE myvault.player_xp SET xp=$2, coins=coins+$3, updated_at=now() WHERE user_id=$1",
+    [me, xp, total],
   );
-  const after = levelOf(xp);
-  for (let level = before + 1; level <= after; level += 1)
-    if (level % 5 === 0)
-      await tx.query(
-        "INSERT INTO myvault.boosters(user_id,reason) VALUES ($1,$2) ON CONFLICT DO NOTHING",
-        [me, "niveau-" + level],
-      );
-  return { before, after };
+  return { before, after: levelOf(xp) };
 }
 
 // Prochaine récompense de la série, pour l'afficher.
@@ -332,7 +328,7 @@ async function state(tx, me, day, rows, gained, levels) {
   const {
     rows: [row],
   } = await tx.query(
-    "SELECT xp, streak, streak_day, best_streak FROM myvault.player_xp WHERE user_id=$1",
+    "SELECT xp, coins, streak, streak_day, best_streak FROM myvault.player_xp WHERE user_id=$1",
     [me],
   );
   // Série encore vivante : un objectif réussi aujourd'hui ou hier.
@@ -341,6 +337,7 @@ async function state(tx, me, day, rows, gained, levels) {
   return {
     day,
     ...summary(row.xp),
+    coins: row.coins,
     streak: {
       days: alive ? row.streak : 0,
       today: last === day,

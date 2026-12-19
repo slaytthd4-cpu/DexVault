@@ -66,7 +66,7 @@ Sur la **vraie base**, avec l'accord d'Evan (10 décembre 2026) : « Vrai site d
 5. efface la base de répétition, **même en cas d'erreur** ;
 6. affiche seulement des nombres : durées, version avant → après, lignes par table, comptes sans date de naissance ou sans pseudo, demandes d'ami en attente devenues abonnements.
 
-La répétition sur la vraie base du 10 décembre s'arrêtait à la version 40 : à relancer avant le passage pour essayer les migrations 041 à 047 (et les suivantes).
+La répétition sur la vraie base du 10 décembre s'arrêtait à la version 40 : à relancer avant le passage pour essayer les migrations 041 à 048 (et les suivantes).
 
 Elle échoue (en rouge) si une migration casse, si la copie n'arrive pas à la dernière version, si une table de comptes, collections, classeurs ou souhaits perd des lignes, ou si le propriétaire ne peut pas lire une table protégée en entier (la sauvegarde d'avant publication la perdrait). Comme elle recharge une copie faite par `pg_dump`, elle essaie aussi le chemin de `revenir`. À relancer la veille du passage : elle donne aussi la durée à prévoir.
 

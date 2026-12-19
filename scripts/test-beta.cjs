@@ -288,6 +288,20 @@ const local = (sql) =>
     0,
     "sessions fermées",
   );
+  // Pièces pour essayer la Boutique : seulement un vrai compte, ajoutées au
+  // solde, nombre borné.
+  assert.throws(() => beta.pieces("Test", "0"), /non valide/);
+  assert.throws(() => beta.pieces("Test", "100001"), /non valide/);
+  assert.throws(() => beta.pieces("x'; DROP", "10"), /non valide/);
+  await assert.rejects(
+    () => db.exec(local(beta.pieces("Personne", "10"))),
+    /0 compte\(s\) trouvé/,
+  );
+  await db.exec("ROLLBACK");
+  await db.exec(local(beta.pieces("testeur", "500")));
+  const soldes = await db.exec(local(beta.pieces("Test", "250")));
+  const solde = soldes.flatMap((r) => r.rows).find((r) => r.pieces != null);
+  assert.equal(solde.pieces, 750);
   // Suppression des faux joueurs : eux et leurs données partent, le compte
   // Test garde sa collection, ses publications et ses abonnés réels.
   const supprimer = beta.supprimerFauxJoueurs();

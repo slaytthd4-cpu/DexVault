@@ -457,7 +457,7 @@ function playerView() {
   if (!tabs.some(([key]) => key === Players.tab)) Players.tab = "posts";
   const actions = mine
     ? `<button type="button" class="cm-button" data-player-edit>Modifier le profil</button>
-       <button type="button" class="cm-button" data-dressing>👕 Dressing</button>
+       <button type="button" class="cm-button" data-dressing>🎨 Personnaliser</button>
        <button type="button" class="cm-round" data-player-share aria-label="Partager le profil">${COMMU_ICONS.send}</button>`
     : `<button type="button" class="cm-button${p.iFollow ? "" : " white"}" data-player-follow aria-pressed="${p.iFollow}">${p.iFollow ? "Abonné ✓" : "Suivre"}</button>
        <button type="button" class="cm-button" data-player-message>Message</button>
