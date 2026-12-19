@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       action:
-        description: "publier = envoyer le code ; installer = première mise en route (site, base, faux joueurs, code) ; faux-joueurs = remettre les comptes fictifs ; supprimer-faux-joueurs = retirer les comptes fictifs et tout ce qui leur appartient ; diagnostic = contrôles en lecture seule si le site ne répond pas ; compte-demo = remplit le compte nommé ci-dessous avec une collection et des publications fictives ; mot-de-passe = remet au compte nommé ci-dessous le mot de passe dont l'empreinte est donnée, et affiche son adresse e-mail masquée ; renouveler-secrets = nouveaux mots de passe de la base d'essai, nouvelle clé de session et nouvelles clés des notifications, puis publie"
+        description: "publier = envoyer le code ; installer = première mise en route (site, base, faux joueurs, code) ; faux-joueurs = remettre les comptes fictifs ; supprimer-faux-joueurs = retirer les comptes fictifs et tout ce qui leur appartient ; diagnostic = contrôles en lecture seule si le site ne répond pas ; compte-demo = remplit le compte nommé ci-dessous avec une collection et des publications fictives ; mot-de-passe = remet au compte nommé ci-dessous le mot de passe dont l'empreinte est donnée, et affiche son adresse e-mail masquée ; pieces = ajoute au compte nommé ci-dessous le nombre de pièces donné (Boutique) ; renouveler-secrets = nouveaux mots de passe de la base d'essai, nouvelle clé de session et nouvelles clés des notifications, puis publie"
         required: true
         default: publier
         type: choice
@@ -21,6 +21,7 @@ on:
             diagnostic,
             compte-demo,
             mot-de-passe,
+            pieces,
             renouveler-secrets,
           ]
       branche:
@@ -29,9 +30,14 @@ on:
         default: main
         type: string
       compte:
-        description: "compte-demo et mot-de-passe : nom affiché ou pseudo du compte de l'essai"
+        description: "compte-demo, mot-de-passe et pieces : nom affiché ou pseudo du compte de l'essai"
         required: false
         default: Test
+        type: string
+      pieces:
+        description: "pieces : nombre de pièces à ajouter (1 à 100 000)"
+        required: false
+        default: "10000"
         type: string
       empreinte:
         description: "mot-de-passe : empreinte scrypt du nouveau mot de passe (jamais le mot de passe lui-même, docs/BETA.md)"
@@ -133,6 +139,15 @@ jobs:
         run: |
           node scripts/beta-database.cjs mot-de-passe "$COMPTE" "$EMPREINTE" > "$RUNNER_TEMP/beta-mot-de-passe.sql"
           /usr/bin/python3 deployment/beta.py mot-de-passe "$RUNNER_TEMP/beta-mot-de-passe.sql"
+
+      - name: Ajouter des pièces au compte nommé
+        if: inputs.action == 'pieces'
+        env:
+          COMPTE: ${{ inputs.compte }}
+          PIECES: ${{ inputs.pieces }}
+        run: |
+          node scripts/beta-database.cjs pieces "$COMPTE" "$PIECES" > "$RUNNER_TEMP/beta-pieces.sql"
+          /usr/bin/python3 deployment/beta.py pieces "$RUNNER_TEMP/beta-pieces.sql"
 
       - name: Diagnostic (lecture seule)
         if: inputs.action == 'diagnostic'
