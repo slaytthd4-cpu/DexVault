@@ -537,68 +537,68 @@ html[data-moment]
   background-position: center;
 }
 
-/* Illustration posée sur un classeur (data-art), sous l'effet choisi : elle
+/* Illustration posée sur un classeur (data-cover-art), sous l'effet choisi : elle
    sert d'image de fond, l'effet (::before) se dessine par-dessus. Bannière
    large partout, version en hauteur sur les tuiles de la page Classeurs,
    avec le bas assombri pour garder le nom lisible. */
-[data-art="johto"] {
+[data-cover-art="johto"] {
   --cover-art: url("../img/couvertures/johto.webp?v=1");
   --cover-art-tall: url("../img/couvertures/johto-portrait.webp?v=1");
   --cover-art-pos: right center;
 }
-[data-art="cosmos"] {
+[data-cover-art="cosmos"] {
   --cover-art: url("../img/couvertures/cosmos.webp?v=1");
   --cover-art-tall: url("../img/couvertures/cosmos-portrait.webp?v=1");
   --cover-art-pos: 74% center;
 }
-[data-art="spectres"] {
+[data-cover-art="spectres"] {
   --cover-art: url("../img/couvertures/spectres.webp?v=1");
   --cover-art-tall: url("../img/couvertures/spectres-portrait.webp?v=1");
   --cover-art-pos: 86% center;
 }
-[data-art="flammes"] {
+[data-cover-art="flammes"] {
   --cover-art: url("../img/couvertures/flammes.webp?v=1");
   --cover-art-tall: url("../img/couvertures/flammes-portrait.webp?v=1");
   --cover-art-pos: 66% center;
 }
-[data-art="hoenn"] {
+[data-cover-art="hoenn"] {
   --cover-art: url("../img/couvertures/hoenn.webp?v=1");
   --cover-art-tall: url("../img/couvertures/hoenn-portrait.webp?v=1");
   --cover-art-pos: 66% center;
 }
-[data-art="evoli"] {
+[data-cover-art="evoli"] {
   --cover-art: url("../img/couvertures/evoli.webp?v=1");
   --cover-art-tall: url("../img/couvertures/evoli-portrait.webp?v=1");
   --cover-art-pos: 50% center;
 }
-[data-art="kanto"] {
+[data-cover-art="kanto"] {
   --cover-art: url("../img/couvertures/kanto.webp?v=1");
   --cover-art-tall: url("../img/couvertures/kanto-portrait.webp?v=1");
   --cover-art-pos: 82% center;
 }
-[data-art="mewtwo"] {
+[data-cover-art="mewtwo"] {
   --cover-art: url("../img/couvertures/mewtwo.webp?v=1");
   --cover-art-tall: url("../img/couvertures/mewtwo-portrait.webp?v=1");
   --cover-art-pos: 78% center;
 }
-[data-art="dragons"] {
+[data-cover-art="dragons"] {
   --cover-art: url("../img/couvertures/dragons.webp?v=1");
   --cover-art-tall: url("../img/couvertures/dragons-portrait.webp?v=1");
   --cover-art-pos: 80% center;
 }
-[data-art="sinnoh"] {
+[data-cover-art="sinnoh"] {
   --cover-art: url("../img/couvertures/sinnoh.webp?v=1");
   --cover-art-tall: url("../img/couvertures/sinnoh-portrait.webp?v=1");
   --cover-art-pos: 82% center;
 }
-html[data-moment] [data-art] {
+html[data-moment] [data-cover-art] {
   background-color: #0b1424 !important;
   background-image: var(--cover-art) !important;
   background-position: var(--cover-art-pos) !important;
   background-size: cover !important;
   background-repeat: no-repeat !important;
 }
-html[data-moment] .binder-tile[data-art] {
+html[data-moment] .binder-tile[data-cover-art] {
   background-image:
     linear-gradient(to top, rgb(0 0 0 / 50%), transparent 55%),
     var(--cover-art-tall) !important;

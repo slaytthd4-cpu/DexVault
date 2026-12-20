@@ -147,8 +147,8 @@ function bindAppearanceEditor(form, binder) {
     editor.dataset.color = preview.dataset.color = form.elements.color.value;
     preview.dataset.pattern = form.elements.pattern.value;
     const art = form.elements.art?.value || "";
-    if (art) preview.dataset.art = art;
-    else delete preview.dataset.art;
+    if (art) preview.dataset.coverArt = art;
+    else delete preview.dataset.coverArt;
     reset.disabled = !selectedBinderCover(form);
   }
   const buttons = editor.querySelectorAll("[data-section]");

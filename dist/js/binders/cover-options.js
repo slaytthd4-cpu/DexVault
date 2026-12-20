@@ -101,11 +101,11 @@ function coverLayers(cover) {
     art,
   };
 }
-// Attributs HTML d'une couverture (data-color, data-pattern, data-art).
+// Attributs HTML d'une couverture (data-color, data-pattern, data-cover-art).
 function coverAttrs(cover) {
   const { color, effect, art } = coverLayers(cover);
   const clean = (v) => String(v).replace(/[^a-z0-9-]/gi, "");
-  return `data-color="${clean(color)}" data-pattern="${clean(effect)}"${art ? ` data-art="${clean(art)}"` : ""}`;
+  return `data-color="${clean(color)}" data-pattern="${clean(effect)}"${art ? ` data-cover-art="${clean(art)}"` : ""}`;
 }
 if (typeof module !== "undefined")
   module.exports = {
