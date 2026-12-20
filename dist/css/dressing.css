@@ -1183,3 +1183,42 @@ html[data-moment] #modal .dv-sheet .dv-item.picked {
     padding: 10px 8px;
   }
 }
+
+/* Hauteur fixe (20/12/2026) : la fenêtre ne grandit plus quand le bas change
+   (titre à débloquer, boutons), donc le décor derrière ne zoome plus. La
+   liste des cases prend la place qui reste et défile seule. */
+html[data-moment][data-theme] .cv-fenetre.dv-window {
+  box-sizing: border-box;
+  height: min(96dvh, 860px);
+  overflow: hidden;
+}
+.dv-window .dv-body {
+  flex: 1;
+  min-height: 0;
+}
+html[data-moment][data-theme] .dv-window .dv-sheet {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+.dv-window .dv-preview,
+html[data-moment][data-theme] #modal .dv-sheet .dv-tabs,
+html[data-moment][data-theme] .dv-window .dv-detail {
+  flex: none;
+}
+.dv-sheet .dv-list {
+  flex: 1;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-height: 0;
+}
+.dv-sheet .dv-grid {
+  max-height: none;
+  min-height: 0;
+}
+@media (max-width: 650px) {
+  html[data-moment][data-theme] .cv-fenetre.dv-window {
+    height: 100dvh;
+    min-height: 0;
+  }
+}
