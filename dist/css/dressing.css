@@ -614,6 +614,38 @@ html[data-moment][data-theme] .cm-shelf-page[data-color][data-page-art] {
     #0b1424 var(--page-art) center / cover no-repeat;
 }
 
+/* Plus d'espace autour et entre les cartes pour que le décor se voie aussi
+   quand la page est pleine. */
+html[data-moment][data-theme] .binder-view .binder-canvas[data-page-art] {
+  padding: 16px;
+}
+html[data-moment][data-theme]
+  .binder-view
+  .binder-canvas[data-page-art]
+  .binder-sheet {
+  gap: 12px;
+}
+html[data-moment][data-theme]
+  .binder-view
+  .binder-canvas[data-page-art]
+  .binder-sheet.cols-4 {
+  gap: 9px;
+}
+html[data-moment][data-theme] .cm-shelf-page[data-color][data-page-art] {
+  gap: 12px;
+  padding: 16px;
+}
+@media (max-width: 650px) {
+  html[data-moment][data-theme] .binder-view .binder-canvas[data-page-art] {
+    padding: 13px;
+  }
+  html[data-moment][data-theme]
+    .binder-view
+    .binder-canvas[data-page-art]
+    .binder-sheet.cols-4 {
+    gap: 8px;
+  }
+}
 /* Pochettes vides en pointillés, pour laisser voir le décor. */
 html[data-moment]
   .binder-view
