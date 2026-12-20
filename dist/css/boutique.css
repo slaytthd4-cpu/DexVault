@@ -255,6 +255,10 @@ html[data-moment] .bq-window .bq-cover-tile {
   margin: 0;
 }
 html[data-moment][data-theme] .bq-window .bq-cover-tile > .binder-tile {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  height: 100%;
   min-height: 160px;
   padding: 10px 10px 12px;
   cursor: default;
@@ -285,4 +289,8 @@ html[data-moment][data-theme] .bq-window .bq-cover-side .dv-actions > * {
 }
 .bq-window .bq-cover-tile .binder-tile-count {
   font-size: 11px;
+}
+/* Nom, cartes et barre toujours en bas de l'image (pas de prix ici). */
+.bq-window .bq-cover-tile .binder-tile-top {
+  display: none;
 }
