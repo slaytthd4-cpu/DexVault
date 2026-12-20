@@ -238,7 +238,28 @@ const Boutique = {
       Dressing.open(kind);
     });
   },
+  // Couverture choisie : posée sur un vrai classeur du joueur (le premier,
+  // sinon un classeur vide) pour la voir en grand avant d'acheter.
+  coverPreview(id) {
+    const own =
+      typeof state === "object" && state?.binders?.length
+        ? state.binders[0]
+        : null;
+    const binder = {
+      name: own?.name || "Mon classeur",
+      icon: own?.icon,
+      slots: own?.slots || [],
+      pageSize: own?.pageSize || 9,
+      pageCount: own?.pageCount || 1,
+    };
+    return `<div class="binder-shelf single bq-cover-tile" aria-hidden="true"><div class="binder-tile" data-color="${esc(own?.cover?.color || "classic")}" data-pattern="${esc(id)}">${binderTileContent(binder)}</div></div>`;
+  },
   detailHtml(chosen) {
+    const html = this.detailInner(chosen);
+    if (!html || chosen.kind !== "cover") return html;
+    return `<div class="bq-cover-pick">${this.coverPreview(chosen.id)}<div class="bq-cover-side">${html}</div></div>`;
+  },
+  detailInner(chosen) {
     if (!chosen) return "";
     const coins = this.data.coins;
     const head = `<strong>${esc(chosen.name)}</strong>`;
