@@ -474,36 +474,21 @@ html[data-decor-theme] body[data-art] {
 }
 
 /* ---------- 2. Le booster ---------- */
+/* Paquet réaliste DexVault (demande d'Evan du 20/12/2026) : l'image du
+   paquet de sa vidéo d'ouverture, détourée (img/booster-paquet.webp,
+   bords dentelés compris). Le reflet (.booster-shine) est découpé à sa
+   forme. */
 .booster-pack {
   --w: 150px;
+  --booster-art: url("../img/booster-paquet.webp?v=1");
   position: relative;
   display: grid;
   place-items: center;
   width: var(--w);
-  aspect-ratio: 23 / 35;
-  overflow: hidden;
-  border-radius: calc(var(--w) * 0.06);
-  background: var(--booster-holo);
-  box-shadow:
-    0 18px 40px rgb(0 0 0 / 55%),
-    inset 0 0 0 2px rgb(255 255 255 / 55%);
+  aspect-ratio: 365 / 676;
+  background: var(--booster-art) center / 100% 100% no-repeat;
+  filter: drop-shadow(0 16px 22px rgb(0 0 0 / 55%));
   color: #fff;
-}
-.booster-pack::before,
-.booster-pack::after {
-  position: absolute;
-  left: 0;
-  right: 0;
-  z-index: 2;
-  height: 7%;
-  background: var(--booster-crimp);
-  content: "";
-}
-.booster-pack::before {
-  top: 0;
-}
-.booster-pack::after {
-  bottom: 0;
 }
 .booster-pack.mini {
   --w: clamp(120px, 36vw, 160px);
@@ -511,7 +496,7 @@ html[data-decor-theme] body[data-art] {
   animation: party-float 3.2s 1.2s ease-in-out infinite;
 }
 .booster-pack.big {
-  --w: min(64vw, 260px);
+  --w: min(58vw, 240px);
 }
 .booster-pack.thumb {
   --w: 100%;
@@ -519,15 +504,21 @@ html[data-decor-theme] body[data-art] {
 /* Reflet qui passe en diagonale. */
 .booster-shine {
   position: absolute;
-  inset: -40%;
+  inset: 0;
   z-index: 1;
+  -webkit-mask: var(--booster-art) center / 100% 100% no-repeat;
+  mask: var(--booster-art) center / 100% 100% no-repeat;
   background: linear-gradient(
     115deg,
     transparent 42%,
     rgb(255 255 255 / 55%) 50%,
     transparent 58%
   );
+  background-size: 250% 250%;
   animation: booster-shine 3.4s ease-in-out infinite;
+}
+.booster-pack .booster-label {
+  display: none; /* le nom est imprimé sur le paquet */
 }
 .booster-label {
   position: relative;
@@ -657,8 +648,8 @@ html[data-decor-theme] body[data-art] {
   position: relative;
   display: grid;
   place-items: center;
-  width: min(64vw, 260px);
-  aspect-ratio: 23 / 35;
+  width: min(58vw, 240px);
+  aspect-ratio: 365 / 676;
 }
 .booster-tear {
   position: relative;
@@ -688,11 +679,8 @@ html[data-decor-theme] body[data-art] {
   top: 0;
   left: 0;
   right: 0;
-  height: 13%;
-  border-radius: calc(var(--w, 260px) * 0.06) calc(var(--w, 260px) * 0.06) 0 0;
-  background:
-    var(--booster-crimp) top / 100% 54% no-repeat,
-    var(--booster-holo);
+  height: 10.5%;
+  background: url("../img/booster-paquet.webp?v=1") top / 100% auto no-repeat;
   opacity: 0;
   pointer-events: none;
 }
@@ -701,14 +689,14 @@ html[data-decor-theme] body[data-art] {
   animation: booster-top-off 0.6s cubic-bezier(0.3, 0.6, 0.4, 1) forwards;
 }
 .booster-stage.torn .booster-pack.big {
-  -webkit-mask: linear-gradient(transparent 13%, #000 13%);
-  mask: linear-gradient(transparent 13%, #000 13%);
+  -webkit-mask: linear-gradient(transparent 10.5%, #000 10.5%);
+  mask: linear-gradient(transparent 10.5%, #000 10.5%);
 }
 /* Pointillés à couper, avec le ciseau qui avance sous le doigt. */
 .booster-cut {
   --cut: 0;
   position: absolute;
-  top: 13%;
+  top: 10.5%;
   left: 5%;
   right: 5%;
   z-index: 4;
@@ -1099,10 +1087,10 @@ html[data-decor-theme] body[data-art] {
 @keyframes booster-shine {
   0%,
   55% {
-    transform: translateX(-35%);
+    background-position: 100% 0;
   }
   100% {
-    transform: translateX(35%);
+    background-position: 0 0;
   }
 }
 @keyframes booster-spin {
@@ -1246,6 +1234,7 @@ html[data-decor-theme] body[data-art] {
 }
 .booster-stage:not(.film) .booster-tear .booster-shine {
   inset: 0;
+  background-size: 100% 100%;
   background:
     radial-gradient(
       circle at var(--gx, 50%) var(--gy, 30%),
@@ -1266,12 +1255,8 @@ html[data-decor-theme] body[data-art] {
 /* Épaisseur du paquet : bords plus sombres et liseré clair sur le côté
    qui fait face à la lumière. */
 .booster-stage:not(.film) .booster-pack.big {
-  box-shadow:
-    0 24px 50px rgb(0 0 0 / 60%),
-    0 0 40px rgb(var(--reveal) / 35%),
-    inset 0 0 0 2px rgb(255 255 255 / 60%),
-    inset 8px 0 14px rgb(255 255 255 / 28%),
-    inset 0 0 26px rgb(10 20 60 / 45%);
+  filter: drop-shadow(0 22px 30px rgb(0 0 0 / 60%))
+    drop-shadow(0 0 26px rgb(var(--reveal) / 45%));
 }
 .booster-card-front::after {
   position: absolute;
