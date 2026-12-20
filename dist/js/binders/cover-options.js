@@ -66,6 +66,9 @@ const coverExclusives = {
   spectres: "Royaume des spectres",
   flammes: "Flammes légendaires",
   hoenn: "Trio de Hoenn",
+  kanto: "Départ de Kanto",
+  mewtwo: "Mewtwo et Mew",
+  dragons: "Puissance des dragons",
 };
 // Tous les effets acceptés : les anciens restent valables pour les classeurs
 // qui les utilisent déjà, mais ne sont plus proposés.

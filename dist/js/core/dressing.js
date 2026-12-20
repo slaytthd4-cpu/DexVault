@@ -125,6 +125,9 @@ const DRESSING_COVERS = {
   spectres: 5,
   flammes: 10,
   hoenn: 20,
+  kanto: 0,
+  mewtwo: 0,
+  dragons: 0,
 };
 const DRESSING_API = "/api/recompenses";
 

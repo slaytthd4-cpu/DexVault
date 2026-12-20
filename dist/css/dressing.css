@@ -464,6 +464,21 @@ html[data-moment] .dv-replay {
   background: #1d2a1a url("../img/couvertures/evoli.webp?v=1") 50% center /
     cover no-repeat;
 }
+[data-pattern="kanto"]::before {
+  content: "";
+  background: #16301c url("../img/couvertures/kanto.webp?v=1") 82% center /
+    cover no-repeat;
+}
+[data-pattern="mewtwo"]::before {
+  content: "";
+  background: #1b1a3a url("../img/couvertures/mewtwo.webp?v=1") 78% center /
+    cover no-repeat;
+}
+[data-pattern="dragons"]::before {
+  content: "";
+  background: #1a2230 url("../img/couvertures/dragons.webp?v=1") 80% center /
+    cover no-repeat;
+}
 /* Vignettes en hauteur (Boutique, Personnaliser, choix des illustrations
    dans l'onglet Bannière) : version portrait 3:4 de chaque bannière. */
 html[data-moment]
@@ -494,6 +509,21 @@ html[data-moment]
 html[data-moment]
   :is(.dv-cover, .cover-illustration-sample)[data-pattern="hoenn"]::before {
   background-image: url("../img/couvertures/hoenn-portrait.webp?v=1");
+  background-position: center;
+}
+html[data-moment]
+  :is(.dv-cover, .cover-illustration-sample)[data-pattern="kanto"]::before {
+  background-image: url("../img/couvertures/kanto-portrait.webp?v=1");
+  background-position: center;
+}
+html[data-moment]
+  :is(.dv-cover, .cover-illustration-sample)[data-pattern="mewtwo"]::before {
+  background-image: url("../img/couvertures/mewtwo-portrait.webp?v=1");
+  background-position: center;
+}
+html[data-moment]
+  :is(.dv-cover, .cover-illustration-sample)[data-pattern="dragons"]::before {
+  background-image: url("../img/couvertures/dragons-portrait.webp?v=1");
   background-position: center;
 }
 
@@ -531,6 +561,21 @@ html[data-moment]
   --cover-art-tall: url("../img/couvertures/evoli-portrait.webp?v=1");
   --cover-art-pos: 50% center;
 }
+[data-art="kanto"] {
+  --cover-art: url("../img/couvertures/kanto.webp?v=1");
+  --cover-art-tall: url("../img/couvertures/kanto-portrait.webp?v=1");
+  --cover-art-pos: 82% center;
+}
+[data-art="mewtwo"] {
+  --cover-art: url("../img/couvertures/mewtwo.webp?v=1");
+  --cover-art-tall: url("../img/couvertures/mewtwo-portrait.webp?v=1");
+  --cover-art-pos: 78% center;
+}
+[data-art="dragons"] {
+  --cover-art: url("../img/couvertures/dragons.webp?v=1");
+  --cover-art-tall: url("../img/couvertures/dragons-portrait.webp?v=1");
+  --cover-art-pos: 80% center;
+}
 html[data-moment] [data-art] {
   background-color: #0b1424 !important;
   background-image: var(--cover-art) !important;
@@ -551,7 +596,10 @@ html[data-moment] .binder-tile[data-art] {
     [data-pattern="cosmos"],
     [data-pattern="spectres"],
     [data-pattern="flammes"],
-    [data-pattern="hoenn"]
+    [data-pattern="hoenn"],
+    [data-pattern="kanto"],
+    [data-pattern="mewtwo"],
+    [data-pattern="dragons"]
   )::before {
   inset: 0;
 }
