@@ -374,12 +374,7 @@ html[data-moment]
     min-height: 0;
     padding: 10px 14px 12px;
   }
-  html[data-moment] .cover-live .binder-tile .binder-avatar {
-    width: 40px;
-    height: 40px;
-  }
   html[data-moment] .cover-live .binder-tile-top {
-    min-height: 40px;
     margin-bottom: 4px;
   }
   html[data-moment] .cover-live .binder-tile-name {
