@@ -7,6 +7,9 @@
  * s'achètent pas : ils se gagnent (core/dressing.js).
  * Même fenêtre de verre que Personnaliser (css/dressing.css) : on choisit
  * une case, puis « Acheter », puis on confirme.
+ * Le booster a sa propre vitrine en haut (demande d'Evan du 20 décembre
+ * 2026) : le sachet en grand, les thèmes gagnés, l'achat direct, les
+ * boosters encore fermés, puis la grille des thèmes à gagner.
  */
 const BOUTIQUE_API = "/api/boutique";
 
@@ -136,6 +139,9 @@ const Boutique = {
       await Promise.all([
         this.load(),
         Players.mine ? null : Players.loadMine?.(),
+        // Thèmes gagnés et boosters fermés : sans eux, la vitrine du
+        // booster s'affiche quand même (compteur du serveur).
+        Boosters.load().catch(() => null),
       ]);
     } catch (e) {
       if (panel?.isConnected) {
@@ -186,7 +192,7 @@ const Boutique = {
         )
         .join("")}</div>
       <div class="bq-scroll">
-        ${this.section("Booster de thème", of("booster"), `${d.booster.total - d.booster.left} / ${d.booster.total} thèmes`)}
+        ${of("booster").length ? this.boosterHtml() : ""}
         ${this.section("Cadres", of("frame"), `${owned("frame")} / ${total("frame")}`)}
         ${this.section("Couvertures", of("cover"), `${owned("cover")} / ${total("cover")}`)}
       </div>
@@ -227,11 +233,29 @@ const Boutique = {
       this.draw();
     });
     on("confirm", () => this.buy(chosen));
+    on("hero-buy", () => {
+      this.pick = "booster";
+      this.confirming = true;
+      this.bought = null;
+      this.draw();
+    });
     on("booster", () => {
       const reason = this.bought?.reason;
       closeModal();
       if (reason) Boosters.open({ reason });
     });
+    on("waiting", () => {
+      const booster = Boosters.data?.closed?.[0];
+      closeModal();
+      if (booster) Boosters.open(booster);
+    });
+    body.querySelectorAll("[data-bq-theme]").forEach(
+      (b) =>
+        (b.onclick = () => {
+          closeModal();
+          Dressing.open("theme");
+        }),
+    );
     on("wear", () => {
       const kind = chosen?.kind;
       closeModal();
@@ -255,7 +279,80 @@ const Boutique = {
     const { color, effect } = coverLayers(own?.cover);
     return `<div class="binder-shelf single bq-cover-tile" aria-hidden="true"><div class="binder-tile" ${coverAttrs({ color, pattern: effect, art: id })}>${binderTileContent(binder)}</div></div>`;
   },
+  // ---------- Vitrine du booster ----------
+  // Thèmes gagnés : la liste des boosters si on l'a, sinon le compteur du
+  // serveur (un booster fermé promet déjà un thème).
+  themesWon() {
+    const d = this.data;
+    const known = Boosters.data?.themes;
+    return known
+      ? known.length
+      : d.booster.total - d.booster.left - this.closedBoosters().length;
+  },
+  closedBoosters() {
+    return Boosters.data?.closed || [];
+  },
+  boosterHtml() {
+    const d = this.data;
+    const won = this.themesWon();
+    const total = d.booster.total;
+    const coins = d.coins;
+    const price = d.booster.price;
+    const picked = this.pick === "booster";
+    let action;
+    if (this.bought?.item === "booster")
+      action = `<button type="button" class="cv-blanc" data-bq-booster>Ouvrir mon booster</button>`;
+    else if (d.booster.left < 1)
+      action = `<p class="bq-hero-done">✓ Tous les thèmes sont à toi</p>`;
+    else if (picked && this.confirming)
+      action = `<p class="bq-line"><span>Il te restera</span><span>${coinIcon()}${coinText(coins - price)}</span></p>
+        <div class="dv-actions"><button type="button" class="cv-verre-bouton" data-bq-cancel>Annuler</button><button type="button" class="cv-blanc" data-bq-confirm>${coinIcon()}Acheter</button></div>`;
+    else if (coins < price) {
+      const missing = price - coins;
+      action = `<p class="dv-need">Encore ${coinText(missing)} pièce${missing > 1 ? "s" : ""}</p><progress aria-label="Pièces" value="${coins}" max="${price}"></progress>`;
+    } else
+      action = `<button type="button" class="cv-blanc" data-bq-hero-buy>${coinIcon()}Acheter · ${coinText(price)}</button>`;
+    const closed = this.closedBoosters().length;
+    const waiting =
+      closed && this.bought?.item !== "booster"
+        ? `<button type="button" class="bq-waiting" data-bq-waiting>
+          ${Boosters.pack("thumb bq-waiting-pack")}
+          <span>${closed > 1 ? `${closed} boosters à ouvrir` : "1 booster à ouvrir"}</span>
+          <em>Ouvrir</em>
+        </button>`
+        : "";
+    return `<section class="bq-hero" aria-label="Booster de thème">
+        <span class="bq-hero-pack">${Boosters.pack("bq-hero-sachet")}<span class="bq-hero-mystery" aria-hidden="true">?</span></span>
+        <div class="bq-hero-side">
+          <strong>Booster de thème</strong>
+          <span class="bq-hero-count"><progress aria-label="Thèmes gagnés" value="${won}" max="${total}"></progress><small>${won} / ${total} thèmes</small></span>
+          <div class="bq-hero-action" aria-live="polite">${action}</div>
+        </div>
+      </section>
+      ${waiting}
+      ${this.tab === "booster" ? this.themesHtml(won, total) : ""}`;
+  },
+  // Grille des thèmes : gagnés en clair (on peut les mettre), les autres
+  // floutés avec un « ? ».
+  themesHtml(won, total) {
+    const owned = new Set(Boosters.data?.themes || []);
+    if (!Boosters.data) return "";
+    const tiles = Object.keys(BOOSTER_THEMES)
+      .map((id) => {
+        const theme = BOOSTER_THEMES[id];
+        const art = `style="--bq-art:url('${new URL(Boosters.preview(id), document.baseURI).href}')"`;
+        return owned.has(id)
+          ? `<button type="button" class="bq-theme won" data-bq-theme="${id}" ${art}><span>${esc(theme.name)}</span></button>`
+          : `<span class="bq-theme locked" ${art}><b aria-hidden="true">?</b><span>${esc(theme.name)}</span></span>`;
+      })
+      .join("");
+    const left = total - won;
+    return `<div class="dv-summary"><strong>Thèmes à gagner</strong><span>${left > 0 ? `${left} restant${left > 1 ? "s" : ""}` : "Tous gagnés"}</span></div>
+      <div class="bq-themes">${tiles}</div>`;
+  },
   detailHtml(chosen) {
+    // Le booster s'achète dans sa vitrine, en haut.
+    if (chosen?.kind === "booster") return "";
     const html = this.detailInner(chosen);
     if (!html || chosen.kind !== "cover") return html;
     return `<div class="bq-cover-pick">${this.coverPreview(chosen.id)}<div class="bq-cover-side">${html}</div></div>`;
@@ -306,7 +403,11 @@ const Boutique = {
     } catch (e) {
       this.confirming = false;
       this.draw();
-      const detail = $("#modalbody .bq-window .dv-detail");
+      const detail = $(
+        chosen.kind === "booster"
+          ? "#modalbody .bq-window .bq-hero-action"
+          : "#modalbody .bq-window .dv-detail",
+      );
       if (detail)
         detail.insertAdjacentHTML(
           "beforeend",

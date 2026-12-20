@@ -16,10 +16,16 @@
  * CSS prend le relais. Une musique (BOOSTER_MUSIC) tourne en boucle tant que
  * le booster attend, et à la fin pour les thèmes marqués `music`.
  * Paramètres → « Mes thèmes » : thème DexVault, thèmes gagnés, boosters fermés.
+ * Sans vidéo (20 décembre 2026), la fin est dessinée aux couleurs du thème :
+ * `color` (rouge vert bleu) teinte le fond et fait briller le dos de la
+ * carte avant qu'elle se retourne, puis des `particles` du thème
+ * (css/boosters.css, .booster-burst) jaillissent autour d'elle.
  */
 const BOOSTER_THEMES = {
   hiver: {
     name: "Nuit polaire",
+    color: "150 215 255",
+    particles: "neige",
     jour: "img/hiver/fond-jour.webp?v=1",
     nuit: "img/hiver/fond-nuit.webp?v=1",
     // music : la musique d'attente reprend aussi à la fin de la vidéo.
@@ -27,42 +33,58 @@ const BOOSTER_THEMES = {
   },
   jungle: {
     name: "Jungle",
+    color: "95 208 104",
+    particles: "feuilles",
     jour: "img/jungle/fond-jour-2.webp?v=1",
     nuit: "img/jungle/fond-nuit-2.webp?v=1",
     video: { src: "video/booster-jungle.mp4?v=1" },
   },
   ocean: {
     name: "Océan",
+    color: "63 182 255",
+    particles: "bulles",
     jour: "img/ocean/fond-jour.webp?v=1",
     nuit: "img/ocean/fond-nuit.webp?v=1",
   },
   spectre: {
     name: "Spectre",
+    color: "161 115 255",
+    particles: "feux",
     jour: "img/spectre/fond-jour.webp?v=1",
     nuit: "img/spectre/fond-nuit.webp?v=1",
   },
   electrique: {
     name: "Électrique",
+    color: "255 216 74",
+    particles: "eclairs",
     jour: "img/electrique/fond-jour.webp?v=1",
     nuit: "img/electrique/fond-nuit.webp?v=1",
   },
   volcan: {
     name: "Volcan",
+    color: "255 106 58",
+    particles: "braises",
     jour: "img/volcan/fond-jour.webp?v=1",
     nuit: "img/volcan/fond-nuit.webp?v=1",
   },
   cerisiers: {
     name: "Cerisiers",
+    color: "255 156 200",
+    particles: "petales",
     jour: "img/cerisiers/fond-jour.webp?v=1",
     nuit: "img/cerisiers/fond-nuit.webp?v=1",
   },
   dragon: {
     name: "Dragon",
+    color: "110 130 255",
+    particles: "ecailles",
     jour: "img/dragon/fond-jour.webp?v=1",
     nuit: "img/dragon/fond-nuit.webp?v=1",
   },
   espace: {
     name: "Espace",
+    color: "150 120 255",
+    particles: "etoiles",
     jour: "img/espace/fond-jour.webp?v=1",
     nuit: "img/espace/fond-nuit.webp?v=1",
   },
@@ -269,15 +291,14 @@ const Boosters = {
   // au serveur (bouton ▶ de « Mes thèmes »).
   open(booster, replay = null) {
     document.querySelector(".booster-stage")?.remove();
-    // Vidéos des thèmes qui peuvent sortir : on lance la première ; une fois
-    // le thème tiré, on passe sur la sienne au même instant (même début).
-    const candidates = (
-      replay
-        ? [replay]
-        : Object.keys(BOOSTER_THEMES).filter(
-            (id) => !this.data?.themes?.includes(id),
-          )
-    ).filter((id) => BOOSTER_THEMES[id]?.video);
+    // Depuis le 20 décembre 2026, un booster s'ouvre en 3D dessinée, la
+    // même pour tous les thèmes (choix d'Evan). Les vidéos d'Evan ne servent
+    // plus qu'à revoir l'ouverture d'un thème qui en a une (▶ de Mes
+    // thèmes) : avant, 7 fois sur 9, le paquet filmé laissait place d'un
+    // coup au paquet dessiné.
+    const candidates = (replay ? [replay] : []).filter(
+      (id) => BOOSTER_THEMES[id]?.video,
+    );
     const film = candidates.length > 0;
     const stage = document.createElement("div");
     stage.className = "booster-stage" + (film ? " film" : "");
@@ -310,7 +331,7 @@ const Boosters = {
       <span class="booster-hint" aria-hidden="true"><span></span>›</span>
       <p class="booster-error" role="alert" hidden></p>
       <div class="booster-result" hidden>
-        <div class="booster-name"><small>Nouveau thème</small><b></b></div>
+        <div class="booster-name"><small>Nouveau thème</small><b></b><span class="booster-count" hidden></span></div>
         <div class="booster-actions">
           <button type="button" class="primary" data-use>Utiliser ce thème</button>
           <button type="button" class="badge-party-later" data-later>Plus tard</button>
@@ -347,7 +368,50 @@ const Boosters = {
       progress = Math.max(0, Math.min(1, value));
       cut.style.setProperty("--cut", progress);
     };
+    // 3D : le paquet (puis la carte) penche sous le doigt, la souris ou
+    // l'inclinaison du téléphone ; le reflet holo suit.
+    const scene = stage.querySelector(".booster-scene");
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const clamp = (v) => Math.max(-1, Math.min(1, v));
+    const setTilt = (x, y) => {
+      if (still) return;
+      scene.style.setProperty("--tx", (-y * 14).toFixed(1) + "deg");
+      scene.style.setProperty("--ty", (x * 18).toFixed(1) + "deg");
+      scene.style.setProperty("--gx", (50 + x * 45).toFixed(1) + "%");
+      scene.style.setProperty("--gy", (45 + y * 40).toFixed(1) + "%");
+    };
+    // Sans toucher, le paquet (puis la carte) se balance doucement.
+    let touched = 0;
+    const sway = (now) => {
+      if (!stage.isConnected) return;
+      if (now - touched > 1600 && !start)
+        setTilt(Math.sin(now / 900) * 0.45, Math.cos(now / 1300) * 0.25);
+      requestAnimationFrame(sway);
+    };
+    if (!still) requestAnimationFrame(sway);
+    const onPoint = (event) => {
+      if (start) return; // pendant la coupe, le geste sert au ciseau
+      touched = performance.now();
+      const r = scene.getBoundingClientRect();
+      setTilt(
+        clamp((event.clientX - (r.left + r.width / 2)) / (r.width / 2 + 60)),
+        clamp((event.clientY - (r.top + r.height / 2)) / (r.height / 2 + 60)),
+      );
+    };
+    const onLeave = () => setTilt(0, 0);
+    const onDevice = (event) => {
+      if (start || event.gamma == null || event.beta == null) return;
+      touched = performance.now();
+      setTilt(clamp(event.gamma / 30), clamp((event.beta - 45) / 30));
+    };
+    stage.addEventListener("pointermove", onPoint);
+    stage.addEventListener("pointerleave", onLeave);
+    stage.addEventListener("pointerup", (event) => {
+      if (event.pointerType === "touch") onLeave();
+    });
+    addEventListener("deviceorientation", onDevice);
     const close = () => {
+      removeEventListener("deviceorientation", onDevice);
       document.removeEventListener("keydown", onKey);
       films.forEach((v) => v.pause());
       music?.pause();
@@ -367,16 +431,19 @@ const Boosters = {
       if (shown) return;
       shown = true;
       stage.classList.add("revealed");
+      if (!stage.classList.contains("film")) this.burst(stage, theme);
       const result = stage.querySelector(".booster-result");
       result.hidden = false;
       result.querySelector("[data-use]").focus({ preventScroll: true });
       busy = false;
     };
-    // Ouverture dessinée : le haut part, la carte sort et se retourne.
+    // Ouverture dessinée : le haut part, la carte sort, son dos s'allume
+    // de la couleur du thème, puis elle se retourne.
     const drawnReveal = () => {
       stage.classList.add("torn");
-      setTimeout(() => stage.classList.add("rising"), 450);
-      setTimeout(showResult, 1250);
+      setTimeout(() => stage.classList.add("rising", "tinted"), 450);
+      setTimeout(() => stage.classList.add("charging"), 900);
+      setTimeout(showResult, 1700);
     };
     // Vidéo impossible (fichier, lecture refusée) : on repasse au dessin.
     const dropFilm = () => {
@@ -501,6 +568,14 @@ const Boosters = {
       stage.querySelector(".booster-card-front").style.backgroundImage =
         `url("${this.preview(theme)}")`;
       stage.querySelector(".booster-name b").textContent = info.name;
+      if (info.color) stage.style.setProperty("--reveal", info.color);
+      // Nombre de thèmes gagnés, celui-ci compris.
+      const won = this.data?.themes?.length;
+      const count = stage.querySelector(".booster-count");
+      if (won && !replay) {
+        count.textContent = `${won} / ${Object.keys(BOOSTER_THEMES).length} thèmes`;
+        count.hidden = false;
+      }
       navigator.vibrate?.([30, 40, 60]);
       if (stage.classList.contains("film") && films.has(theme))
         return filmReveal(theme);
@@ -573,6 +648,24 @@ const Boosters = {
     };
     stage.querySelector("[data-later]").onclick = close;
     tear.focus({ preventScroll: true });
+  },
+
+  // Particules du thème qui jaillissent autour de la carte retournée.
+  burst(stage, id) {
+    const kind = BOOSTER_THEMES[id]?.particles;
+    const scene = stage.querySelector(".booster-scene");
+    if (!kind || !scene || scene.querySelector(".booster-burst")) return;
+    const layer = document.createElement("span");
+    layer.className = "booster-burst";
+    layer.dataset.kind = kind;
+    layer.setAttribute("aria-hidden", "true");
+    layer.innerHTML = Array.from({ length: 26 }, (_, i) => {
+      const angle = (i / 26) * Math.PI * 2 + Math.random() * 0.4;
+      const reach = 120 + Math.random() * 110;
+      const size = 7 + Math.round(Math.random() * 12);
+      return `<i style="--x:${Math.round(Math.cos(angle) * reach * 0.8)}px;--y:${Math.round(Math.sin(angle) * reach)}px;--r:${Math.round((Math.random() - 0.5) * 540)}deg;--s:${size}px;--d:${Math.round(Math.random() * 180)}ms;--f:${(2.4 + Math.random() * 2).toFixed(1)}s"></i>`;
+    }).join("");
+    scene.append(layer);
   },
 
   openList() {
