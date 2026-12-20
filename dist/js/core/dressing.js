@@ -661,7 +661,7 @@ const Dressing = {
   preview() {
     const me = Players.mine || {};
     const name = me.displayName || Account.user?.displayName || "";
-    const id = this.pick ?? this.worn();
+    const id = this.pick ?? this.defaultPick();
     const d = this.data || {};
     if (this.tab !== "cover") {
       const decor = this.tab === "theme" ? id : Boosters.current();
@@ -679,10 +679,19 @@ const Dressing = {
         </div>
       </div>`;
     }
-    const cover = id || Object.keys(DRESSING_COVERS)[0];
+    // La couverture sur une vraie tuile de classeur (la même que dans la
+    // Boutique), nom et cartes en bas, l'illustration bien visible.
     return `<div class="dv-preview dv-preview-cover" style="background-image:url('${this.decorImage("classeurs-salle")}')">
-      <span class="dv-cover dv-cover-big" data-pattern="${cover}"><b>${esc(coverPatterns[cover] || "")}</b></span>
+      ${Boutique.coverPreview(id)}
     </div>`;
+  },
+  // Case choisie d'office : ce qui est porté, ou pour les couvertures (rien
+  // n'est « porté ») la première qu'on a, pour voir l'aperçu et son bouton.
+  defaultPick() {
+    const worn = this.worn();
+    if (this.tab !== "cover") return worn;
+    const items = this.items();
+    return (items.find((it) => it.owned) || items[0])?.id ?? worn;
   },
   // Case d'un titre : la pastille, et sous cadenas ce qu'il reste à faire.
   titleTile(it) {
@@ -727,7 +736,7 @@ const Dressing = {
       ["cover", "Couvertures"],
     ];
     const worn = this.worn();
-    const pick = this.pick ?? worn;
+    const pick = this.pick ?? this.defaultPick();
     const items = this.items();
     const chosen = items.find((it) => it.id === pick);
 
@@ -782,7 +791,7 @@ const Dressing = {
           </button>`,
         )
         .join("")}</div></div>
-      <div class="dv-detail" aria-live="polite">${chosen ? `<strong>${esc(chosen.name)}</strong>` : ""}${this.actionHtml(chosen, worn)}${this.pick != null && this.pick !== worn ? '<button type="button" class="cv-verre-bouton" data-dv-reset>Réinitialiser</button>' : ""}</div></div>`;
+      <div class="dv-detail" aria-live="polite">${chosen ? `<strong>${esc(chosen.name)}</strong>` : ""}${this.actionHtml(chosen, worn)}${this.pick != null && this.pick !== this.defaultPick() ? '<button type="button" class="cv-verre-bouton" data-dv-reset>Réinitialiser</button>' : ""}</div></div>`;
     const reset = body.querySelector("[data-dv-reset]");
     if (reset)
       reset.onclick = () => {

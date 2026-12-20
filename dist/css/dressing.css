@@ -1222,3 +1222,27 @@ html[data-moment][data-theme] .dv-window .dv-detail {
     min-height: 0;
   }
 }
+
+/* Couvertures : aperçu sur une vraie tuile de classeur (Boutique.coverPreview)
+   au lieu du nom écrit en plein milieu de l'illustration. */
+html[data-moment] .dv-window .dv-preview-cover .bq-cover-tile {
+  width: 150px;
+  margin: 0 auto;
+}
+html[data-moment][data-theme] .dv-window .bq-cover-tile > .binder-tile {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 200px;
+  padding: 10px 10px 12px;
+  cursor: default;
+}
+html[data-moment][data-theme] .dv-window .bq-cover-tile > .binder-tile:active {
+  transform: none;
+}
+.dv-window .bq-cover-tile .binder-tile-top {
+  display: none;
+}
+.dv-window .bq-cover-tile .binder-tile-count {
+  font-size: 11px;
+}
