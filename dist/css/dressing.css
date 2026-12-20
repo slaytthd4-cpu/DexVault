@@ -11,11 +11,18 @@
   inherits: false;
   initial-value: 0deg;
 }
+/* La photo tient dans le cadre (sinon sa taille fixe le recouvrait d'un côté). */
+.cm-profile-avatar.dv-frame > .account-avatar {
+  width: 100%;
+  height: 100%;
+}
 .cm-profile-avatar.dv-frame {
   isolation: isolate;
-  padding: 4px;
+  padding: 6px;
   background: conic-gradient(from var(--dv-turn), var(--dv-colors));
-  box-shadow: 0 0 16px var(--dv-glow);
+  box-shadow:
+    0 0 6px var(--dv-glow),
+    0 0 22px var(--dv-glow);
   animation: dv-turn 6s linear infinite;
 }
 /* Reflet qui passe sur le cadre. */
@@ -79,7 +86,7 @@
   animation: none;
 }
 .cm-profile-avatar.dv-frame-anneau-de-feu::before {
-  inset: -11%;
+  inset: -12%;
   z-index: 1;
   border-radius: 0;
   background: url("../img/cadres/anneau-de-feu.webp?v=1") center / contain
@@ -172,8 +179,8 @@ html[data-moment][data-theme] #modal:has(.dv-window) {
   backdrop-filter: var(--ds-glass-blur);
 }
 .dv-preview-card .cm-profile-avatar {
-  width: 76px;
-  height: 76px;
+  width: 86px;
+  height: 86px;
 }
 .dv-preview-card b {
   display: block;
@@ -917,6 +924,9 @@ html[data-moment] #modal .dv-sheet .dv-item.picked {
 .dv-sheet .dv-ring {
   width: 54px;
   height: 54px;
+}
+.dv-ring.dv-frame {
+  padding: 4px;
 }
 .dv-ring .account-avatar {
   width: 100%;
