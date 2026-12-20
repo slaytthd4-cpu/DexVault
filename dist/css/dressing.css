@@ -71,6 +71,29 @@
   --dv-colors: #10103a, #7d5cff, #ff7ad9, #49c6ff, #10103a, #7d5cff, #10103a;
   --dv-glow: rgb(140 100 255 / 80%);
 }
+/* Cadres illustrés (image d'Evan, fond retiré) : l'anneau déborde autour de
+   la photo, ses flammes passent un peu par-dessus le bord. */
+.cm-profile-avatar.dv-frame.dv-frame-anneau-de-feu {
+  background: linear-gradient(135deg, #ff8a3c, #8e1d0c);
+  box-shadow: 0 0 18px rgb(255 120 40 / 60%);
+  animation: none;
+}
+.cm-profile-avatar.dv-frame-anneau-de-feu::before {
+  inset: -11%;
+  z-index: 1;
+  border-radius: 0;
+  background: url("../img/cadres/anneau-de-feu.webp?v=1") center / contain
+    no-repeat;
+  mix-blend-mode: normal;
+  pointer-events: none;
+  animation: dv-fire 1.8s ease-in-out infinite alternate;
+}
+@keyframes dv-fire {
+  to {
+    filter: brightness(1.18) saturate(1.1);
+    transform: scale(1.025);
+  }
+}
 @keyframes dv-turn {
   to {
     --dv-turn: 360deg;
@@ -78,7 +101,8 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .cm-profile-avatar.dv-frame,
-  .cm-profile-avatar.dv-frame::before {
+  .cm-profile-avatar.dv-frame::before,
+  .cm-profile-avatar.dv-frame-anneau-de-feu::before {
     animation: none;
   }
 }

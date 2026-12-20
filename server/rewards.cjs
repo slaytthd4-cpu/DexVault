@@ -42,6 +42,7 @@ const FRAMES = {
   "holo-vert": 500,
   "arc-en-ciel": 800,
   "holo-or": 1200,
+  "anneau-de-feu": 1500,
   prisme: 2000,
   cosmos: 3000,
 };

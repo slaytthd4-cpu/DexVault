@@ -96,7 +96,7 @@ const reply = (data) => ({ ok: true, json: async () => data });
   assert.equal(d.items().find((it) => it.id === "prisme").lock, "Boutique");
   // Une seule liste : ce qu'on a d'abord, puis ce qui reste à débloquer.
   const frames = d.items();
-  assert.equal(frames.length, 6);
+  assert.equal(frames.length, 7);
   assert.ok(
     frames.findIndex((it) => !it.owned) >=
       frames.filter((it) => it.owned).length,

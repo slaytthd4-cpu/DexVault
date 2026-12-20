@@ -78,6 +78,8 @@ const DRESSING_FRAMES = {
   "holo-vert": { name: "Holo vert", days: 14 },
   "arc-en-ciel": { name: "Arc-en-ciel", days: 30 },
   "holo-or": { name: "Holo or", days: 60 },
+  // Cadres dessinés par Evan (image découpée dans img/cadres/).
+  "anneau-de-feu": { name: "Anneau de feu" },
   prisme: { name: "Prisme", days: 100 },
   cosmos: { name: "Cosmos", days: 365 },
 };
