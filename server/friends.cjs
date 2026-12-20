@@ -114,6 +114,9 @@ function publicCollection(content) {
           ? {
               color: String(b.cover.color || "").slice(0, 32),
               pattern: String(b.cover.pattern || "").slice(0, 32),
+              ...(typeof b.cover.art === "string" && {
+                art: b.cover.art.slice(0, 32),
+              }),
             }
           : null,
       // Mise en page du classeur : case vide, carte rangée ou place réservée.

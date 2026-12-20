@@ -464,79 +464,85 @@ html[data-moment] .dv-replay {
   background: #1d2a1a url("../img/couvertures/evoli.webp?v=1") 50% center /
     cover no-repeat;
 }
-/* Vignettes en hauteur (Boutique, Personnaliser, tuiles de la page Classeurs,
-   choix des illustrations dans l'onglet Bannière
-   et aperçu du Nouveau classeur) : version portrait 3:4 de chaque bannière.
-   Le bandeau d'un classeur ouvert et les lignes du profil gardent la
-   bannière large. */
+/* Vignettes en hauteur (Boutique, Personnaliser, choix des illustrations
+   dans l'onglet Bannière) : version portrait 3:4 de chaque bannière. */
 html[data-moment]
-  :is(
-    .dv-cover,
-    .binder-tile,
-    .cover-illustration-sample
-  )[data-pattern="johto"]::before {
+  :is(.dv-cover, .cover-illustration-sample)[data-pattern="johto"]::before {
   background-image: url("../img/couvertures/johto-portrait.webp?v=1");
   background-position: center;
 }
 html[data-moment]
-  :is(
-    .dv-cover,
-    .binder-tile,
-    .cover-illustration-sample
-  )[data-pattern="evoli"]::before {
+  :is(.dv-cover, .cover-illustration-sample)[data-pattern="evoli"]::before {
   background-image: url("../img/couvertures/evoli-portrait.webp?v=1");
   background-position: center;
 }
 html[data-moment]
-  :is(
-    .dv-cover,
-    .binder-tile,
-    .cover-illustration-sample
-  )[data-pattern="cosmos"]::before {
+  :is(.dv-cover, .cover-illustration-sample)[data-pattern="cosmos"]::before {
   background-image: url("../img/couvertures/cosmos-portrait.webp?v=1");
   background-position: center;
 }
 html[data-moment]
-  :is(
-    .dv-cover,
-    .binder-tile,
-    .cover-illustration-sample
-  )[data-pattern="spectres"]::before {
+  :is(.dv-cover, .cover-illustration-sample)[data-pattern="spectres"]::before {
   background-image: url("../img/couvertures/spectres-portrait.webp?v=1");
   background-position: center;
 }
 html[data-moment]
-  :is(
-    .dv-cover,
-    .binder-tile,
-    .cover-illustration-sample
-  )[data-pattern="flammes"]::before {
+  :is(.dv-cover, .cover-illustration-sample)[data-pattern="flammes"]::before {
   background-image: url("../img/couvertures/flammes-portrait.webp?v=1");
   background-position: center;
 }
 html[data-moment]
-  :is(
-    .dv-cover,
-    .binder-tile,
-    .cover-illustration-sample
-  )[data-pattern="hoenn"]::before {
+  :is(.dv-cover, .cover-illustration-sample)[data-pattern="hoenn"]::before {
   background-image: url("../img/couvertures/hoenn-portrait.webp?v=1");
   background-position: center;
 }
 
-/* Sur la tuile de la page Classeurs, l'illustration se voit en entier ; le
-   bas s'assombrit un peu pour garder le nom lisible. */
-html[data-moment]
-  .binder-shelf
-  > .binder-tile[data-pattern]:not([data-pattern="plain"]):is(
-    [data-pattern="johto"],
-    [data-pattern="evoli"],
-    [data-pattern="cosmos"],
-    [data-pattern="spectres"],
-    [data-pattern="flammes"],
-    [data-pattern="hoenn"]
-  )::before {
-  mask-image: linear-gradient(to top, rgb(0 0 0 / 45%), #000 50%);
+/* Illustration posée sur un classeur (data-art), sous l'effet choisi : elle
+   sert d'image de fond, l'effet (::before) se dessine par-dessus. Bannière
+   large partout, version en hauteur sur les tuiles de la page Classeurs,
+   avec le bas assombri pour garder le nom lisible. */
+[data-art="johto"] {
+  --cover-art: url("../img/couvertures/johto.webp?v=1");
+  --cover-art-tall: url("../img/couvertures/johto-portrait.webp?v=1");
+  --cover-art-pos: right center;
+}
+[data-art="cosmos"] {
+  --cover-art: url("../img/couvertures/cosmos.webp?v=1");
+  --cover-art-tall: url("../img/couvertures/cosmos-portrait.webp?v=1");
+  --cover-art-pos: 74% center;
+}
+[data-art="spectres"] {
+  --cover-art: url("../img/couvertures/spectres.webp?v=1");
+  --cover-art-tall: url("../img/couvertures/spectres-portrait.webp?v=1");
+  --cover-art-pos: 86% center;
+}
+[data-art="flammes"] {
+  --cover-art: url("../img/couvertures/flammes.webp?v=1");
+  --cover-art-tall: url("../img/couvertures/flammes-portrait.webp?v=1");
+  --cover-art-pos: 66% center;
+}
+[data-art="hoenn"] {
+  --cover-art: url("../img/couvertures/hoenn.webp?v=1");
+  --cover-art-tall: url("../img/couvertures/hoenn-portrait.webp?v=1");
+  --cover-art-pos: 66% center;
+}
+[data-art="evoli"] {
+  --cover-art: url("../img/couvertures/evoli.webp?v=1");
+  --cover-art-tall: url("../img/couvertures/evoli-portrait.webp?v=1");
+  --cover-art-pos: 50% center;
+}
+html[data-moment] [data-art] {
+  background-color: #0b1424 !important;
+  background-image: var(--cover-art) !important;
+  background-position: var(--cover-art-pos) !important;
+  background-size: cover !important;
+  background-repeat: no-repeat !important;
+}
+html[data-moment] .binder-tile[data-art] {
+  background-image:
+    linear-gradient(to top, rgb(0 0 0 / 50%), transparent 55%),
+    var(--cover-art-tall) !important;
+  background-position: center !important;
 }
 
 :is(.collectionitem, .cover-effect-sample):is(

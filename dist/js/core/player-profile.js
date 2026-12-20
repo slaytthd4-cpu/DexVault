@@ -631,7 +631,7 @@ function shelfBinderStats(b) {
   };
 }
 function shelfBinderCover(b) {
-  return `data-color="${esc(b.cover?.color || "classic")}" data-pattern="${esc(b.cover?.pattern || "plain")}"`;
+  return coverAttrs(b.cover);
 }
 function shelfBinderIcon(b) {
   const icon = binderIcons.has(b.icon) ? b.icon : "poke-ball";

@@ -489,3 +489,38 @@ html[data-moment][data-theme]
     flex-basis: calc((100vw - 34px - 24px) / 2.2);
   }
 }
+
+/* « Aucune » illustration et raccourci vers la Boutique, dans la même
+   rangée que les illustrations. */
+.cover-illustration-sample.cover-no-art {
+  border: 1.5px dashed rgb(255 255 255 / 35%);
+  background: rgb(255 255 255 / 6%);
+}
+html[data-moment][data-theme] .appearance-panes .cover-more {
+  display: grid;
+  place-content: center;
+  gap: 4px;
+  min-height: 0;
+  margin: 0;
+  padding: 6px;
+  border: 1.5px dashed rgb(255 255 255 / 45%);
+  border-radius: 14px;
+  background: rgb(255 255 255 / 6%);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.15;
+  text-align: center;
+}
+.appearance-panes .cover-more b {
+  font-size: 22px;
+  line-height: 1;
+}
+.appearance-panes div.cover-illustrations {
+  margin-bottom: 14px;
+}
+.appearance-panes div.cover-illustrations > div {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}

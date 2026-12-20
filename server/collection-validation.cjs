@@ -3,6 +3,7 @@ const { HttpError } = require("./security.cjs");
 const {
   coverColors,
   coverPatterns,
+  coverExclusives,
 } = require("../dist/js/binders/cover-options.js");
 
 // Identifiants internes : exemplaire (`recordId`), classeur, liste.
@@ -104,7 +105,10 @@ function validateCollection(state) {
           typeof binder.cover.color !== "string" ||
           !Object.hasOwn(coverColors, binder.cover.color) ||
           typeof binder.cover.pattern !== "string" ||
-          !Object.hasOwn(coverPatterns, binder.cover.pattern))) ||
+          !Object.hasOwn(coverPatterns, binder.cover.pattern) ||
+          (binder.cover.art != null &&
+            (typeof binder.cover.art !== "string" ||
+              !Object.hasOwn(coverExclusives, binder.cover.art))))) ||
       ![9, 12].includes(binder.pageSize) ||
       !Number.isInteger(binder.pageCount) ||
       binder.pageCount < 1 ||

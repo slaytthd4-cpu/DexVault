@@ -252,7 +252,8 @@ const Boutique = {
       pageSize: own?.pageSize || 9,
       pageCount: own?.pageCount || 1,
     };
-    return `<div class="binder-shelf single bq-cover-tile" aria-hidden="true"><div class="binder-tile" data-color="${esc(own?.cover?.color || "classic")}" data-pattern="${esc(id)}">${binderTileContent(binder)}</div></div>`;
+    const { color, effect } = coverLayers(own?.cover);
+    return `<div class="binder-shelf single bq-cover-tile" aria-hidden="true"><div class="binder-tile" ${coverAttrs({ color, pattern: effect, art: id })}>${binderTileContent(binder)}</div></div>`;
   },
   detailHtml(chosen) {
     const html = this.detailInner(chosen);

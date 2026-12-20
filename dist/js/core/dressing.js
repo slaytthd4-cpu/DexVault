@@ -852,10 +852,9 @@ const Dressing = {
         const done = await CollectionSync.change(() => {
           const binder = state.binders.find((b) => b.id === id);
           if (!binder) throw Error("Classeur introuvable.");
-          binder.cover = {
-            color: binder.cover?.color || "classic",
-            pattern: chosen.id,
-          };
+          // L'illustration se pose par-dessus l'effet déjà choisi.
+          const { color, effect } = coverLayers(binder.cover);
+          binder.cover = { color, pattern: effect, art: chosen.id };
         });
         if (!done) return;
         toast("Couverture posée");

@@ -5,6 +5,8 @@ const fs = require("node:fs"),
 const {
   coverPatterns,
   coverPatternChoices,
+  coverExclusives,
+  coverLayers,
 } = require("../dist/js/binders/cover-options.js");
 const { validateCollection } = require("../server/collection-validation.cjs");
 
@@ -31,6 +33,32 @@ for (const legacy of ["stars", "aurora", "prism", "gold", "orbits"]) {
   assert(!coverPatternChoices[legacy], "ancien effet plus proposé : " + legacy);
 }
 assert.throws(() => validateCollection(binder("inconnu")));
+
+// Illustration (art) par-dessus un effet ; les anciens classeurs qui
+// rangeaient l'illustration dans pattern la relisent comme art.
+const withArt = (art) => {
+  const state = binder("snow");
+  state.binders[0].cover.art = art;
+  return state;
+};
+for (const art of Object.keys(coverExclusives))
+  validateCollection(withArt(art));
+assert.throws(() => validateCollection(withArt("snow")));
+assert.throws(() => validateCollection(withArt(42)));
+assert.deepEqual(coverLayers({ color: "ocean", pattern: "johto" }), {
+  color: "ocean",
+  effect: "plain",
+  art: "johto",
+});
+assert.deepEqual(
+  coverLayers({ color: "ocean", pattern: "snow", art: "hoenn" }),
+  { color: "ocean", effect: "snow", art: "hoenn" },
+);
+assert.deepEqual(coverLayers(undefined), {
+  color: "classic",
+  effect: "plain",
+  art: "",
+});
 
 const css = fs.readFileSync("dist/css/classeurs.css", "utf8");
 for (const pattern of Object.keys(coverPatternChoices).filter(
