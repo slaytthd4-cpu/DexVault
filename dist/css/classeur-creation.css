@@ -274,6 +274,60 @@ html[data-moment][data-theme]
   background: none;
 }
 
+/* Illustrations débloquées : en premier dans Bannière, vignettes en hauteur
+   avec leur nom, avant les pastilles de couleur. */
+.appearance-panes [data-pane="banner"] .cover-illustrations {
+  margin-bottom: 14px;
+}
+.appearance-panes [data-pane="banner"] .cover-illustrations > div {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+html[data-moment][data-theme]
+  .appearance-panes
+  [data-pane="banner"]
+  .cover-illustrations
+  label
+  span {
+  display: grid;
+  place-items: stretch;
+  gap: 4px;
+  aspect-ratio: auto;
+  padding: 4px 4px 6px;
+  border: 1.5px solid var(--ds-glass-line);
+  border-radius: 14px;
+  background: rgb(255 255 255 / 6%);
+  color: rgb(255 255 255 / 85%);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.15;
+  text-align: center;
+}
+html[data-moment][data-theme]
+  .appearance-panes
+  [data-pane="banner"]
+  .cover-illustrations
+  input:checked
+  + span {
+  border-color: #fff;
+  background: rgb(255 255 255 / 20%);
+  color: #fff;
+}
+.cover-illustration-sample {
+  position: relative;
+  isolation: isolate;
+  display: block;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  border-radius: 9px;
+  background: #0b1424;
+}
+.cover-illustration-sample::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+}
+
 /* Effets : vignettes aux couleurs de la bannière choisie, nom dessous. */
 .appearance-panes [data-pane="effect"] .cover-options > div {
   display: grid;

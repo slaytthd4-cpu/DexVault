@@ -30,16 +30,42 @@ function binderPageFormat(selected = 9) {
     .join("")}</fieldset>`;
 }
 
-// Effets proposés : ceux de tout le monde, les couvertures exclusives gagnées
-// (Dressing) et l'effet déjà choisi, même ancien, pour pouvoir le garder.
+// Effets proposés : ceux de tout le monde et l'effet déjà choisi, même
+// ancien, pour pouvoir le garder. Les illustrations ont leur propre liste.
 function binderPatternChoices(current) {
-  const won =
-    typeof Dressing === "object" && Dressing.data ? Dressing.covers() : [];
   const choices = { ...coverPatternChoices };
-  for (const id of won) choices[id] = coverExclusives[id];
-  if (current && coverPatterns[current] && !choices[current])
+  if (
+    current &&
+    coverPatterns[current] &&
+    !coverExclusives[current] &&
+    !choices[current]
+  )
     choices[current] = coverPatterns[current];
   return choices;
+}
+
+// Illustrations débloquées (Personnaliser, Boutique), plus celle déjà posée
+// sur le classeur. Aucune : la liste n'apparaît pas.
+function binderIllustrationChoices(current) {
+  const won =
+    typeof Dressing === "object" && Dressing.data ? Dressing.covers() : [];
+  const choices = {};
+  for (const id of won)
+    if (coverExclusives[id]) choices[id] = coverExclusives[id];
+  if (coverExclusives[current]) choices[current] = coverExclusives[current];
+  return choices;
+}
+
+function illustrationChoices(options, selected) {
+  if (!Object.keys(options).length) return "";
+  return `<fieldset class="cover-options cover-illustrations"><legend>Illustrations</legend><div>${Object.entries(
+    options,
+  )
+    .map(
+      ([key, label]) =>
+        `<label><input type="radio" name="pattern" value="${key}" ${selected === key ? "checked" : ""}><span><i class="cover-illustration-sample" data-pattern="${key}" aria-hidden="true"></i>${label}</span></label>`,
+    )
+    .join("")}</div></fieldset>`;
 }
 
 function binderAppearanceEditor(binder, withPreview = true) {
@@ -49,12 +75,16 @@ function binderAppearanceEditor(binder, withPreview = true) {
     [
       "banner",
       "Bannière",
-      coverChoices(
-        "color",
-        "Couleur de la bannière",
-        coverColors,
-        binder?.cover?.color || "classic",
-      ),
+      illustrationChoices(
+        binderIllustrationChoices(binder?.cover?.pattern),
+        binder?.cover?.pattern,
+      ) +
+        coverChoices(
+          "color",
+          "Couleur de la bannière",
+          coverColors,
+          binder?.cover?.color || "classic",
+        ),
     ],
     [
       "effect",
