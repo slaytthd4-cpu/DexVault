@@ -464,6 +464,51 @@ html[data-moment] .dv-replay {
   background: #1d2a1a url("../img/couvertures/evoli.webp?v=1") 50% center /
     cover no-repeat;
 }
+/* Vignettes en hauteur (Boutique, Personnaliser, tuiles de la page Classeurs
+   et aperçu du Nouveau classeur) : version portrait 3:4 de chaque bannière.
+   Le bandeau d'un classeur ouvert et les lignes du profil gardent la
+   bannière large. */
+html[data-moment] :is(.dv-cover, .binder-tile)[data-pattern="johto"]::before {
+  background-image: url("../img/couvertures/johto-portrait.webp?v=1");
+  background-position: center;
+}
+html[data-moment] :is(.dv-cover, .binder-tile)[data-pattern="evoli"]::before {
+  background-image: url("../img/couvertures/evoli-portrait.webp?v=1");
+  background-position: center;
+}
+html[data-moment] :is(.dv-cover, .binder-tile)[data-pattern="cosmos"]::before {
+  background-image: url("../img/couvertures/cosmos-portrait.webp?v=1");
+  background-position: center;
+}
+html[data-moment]
+  :is(.dv-cover, .binder-tile)[data-pattern="spectres"]::before {
+  background-image: url("../img/couvertures/spectres-portrait.webp?v=1");
+  background-position: center;
+}
+html[data-moment] :is(.dv-cover, .binder-tile)[data-pattern="flammes"]::before {
+  background-image: url("../img/couvertures/flammes-portrait.webp?v=1");
+  background-position: center;
+}
+html[data-moment] :is(.dv-cover, .binder-tile)[data-pattern="hoenn"]::before {
+  background-image: url("../img/couvertures/hoenn-portrait.webp?v=1");
+  background-position: center;
+}
+
+/* Sur la tuile de la page Classeurs, l'illustration se voit en entier ; le
+   bas s'assombrit un peu pour garder le nom lisible. */
+html[data-moment]
+  .binder-shelf
+  > .binder-tile[data-pattern]:not([data-pattern="plain"]):is(
+    [data-pattern="johto"],
+    [data-pattern="evoli"],
+    [data-pattern="cosmos"],
+    [data-pattern="spectres"],
+    [data-pattern="flammes"],
+    [data-pattern="hoenn"]
+  )::before {
+  mask-image: linear-gradient(to top, rgb(0 0 0 / 45%), #000 50%);
+}
+
 :is(.collectionitem, .cover-effect-sample):is(
     [data-pattern="johto"],
     [data-pattern="evoli"],
