@@ -791,8 +791,7 @@ html[data-moment][data-theme] .dv-sheet {
 html[data-moment="nuit"][data-theme] .dv-sheet {
   background: var(--ds-glass-sheen), rgb(6 12 32 / 86%);
 }
-.dv-summary,
-.dv-filters {
+.dv-summary {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -814,9 +813,9 @@ html[data-moment="nuit"][data-theme] .dv-sheet {
   font-weight: 900;
 }
 
-/* Onglets et filtres : pastille blanche sur verre, comme « Qui peut voir ma
+/* Onglets : pastille blanche sur verre, comme « Qui peut voir ma
    collection ». */
-html[data-moment][data-theme] #modal .dv-sheet :is(.dv-tabs, .dv-filters) {
+html[data-moment][data-theme] #modal .dv-sheet .dv-tabs {
   display: grid;
   gap: 2px;
   width: 100%;
@@ -828,15 +827,7 @@ html[data-moment][data-theme] #modal .dv-sheet :is(.dv-tabs, .dv-filters) {
 html[data-moment][data-theme] #modal .dv-sheet .dv-tabs {
   grid-template-columns: 1fr 1fr 1fr 1.45fr;
 }
-html[data-moment][data-theme] #modal .dv-sheet .dv-filters {
-  grid-template-columns: 1fr 1fr 1.3fr;
-  background: rgb(255 255 255 / 10%);
-}
-html[data-moment][data-theme]
-  #modal
-  .dv-sheet
-  :is(.dv-tabs, .dv-filters)
-  button {
+html[data-moment][data-theme] #modal .dv-sheet .dv-tabs button {
   min-width: 0;
   min-height: 36px;
   padding: 6px 2px;
@@ -850,17 +841,11 @@ html[data-moment][data-theme]
   font-weight: 900;
   text-shadow: none;
 }
-html[data-moment][data-theme] #modal .dv-sheet .dv-filters button {
-  min-height: 32px;
-  font-size: clamp(11px, 3.1vw, 13px);
-}
 html[data-moment][data-theme]
   #modal
   .dv-sheet
-  :is(
-    .dv-tabs button[aria-selected="true"],
-    .dv-filters button[aria-pressed="true"]
-  ) {
+  .dv-tabs
+  button[aria-selected="true"] {
   background: #fff;
   color: #13204a;
 }

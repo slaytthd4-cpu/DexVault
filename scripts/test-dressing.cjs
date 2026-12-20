@@ -94,10 +94,13 @@ const reply = (data) => ({ ok: true, json: async () => data });
   assert.equal(d.progress(rainbow), null);
   assert.equal(rainbow.lock, "800");
   assert.equal(d.items().find((it) => it.id === "prisme").lock, "Boutique");
-  d.filter = "locked";
-  assert.ok(d.matches(rainbow));
-  d.filter = "owned";
-  assert.ok(!d.matches(rainbow));
+  // Une seule liste : ce qu'on a d'abord, puis ce qui reste à débloquer.
+  const frames = d.items();
+  assert.equal(frames.length, 6);
+  assert.ok(
+    frames.findIndex((it) => !it.owned) >=
+      frames.filter((it) => it.owned).length,
+  );
   d.tab = "cover";
   assert.equal(d.progress({ id: "evoli" }), null);
   assert.equal(d.progress({ id: "johto", owned: true }), null);

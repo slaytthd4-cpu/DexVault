@@ -493,7 +493,6 @@ const Dressing = {
   // Un seul thème pour l’application et le profil.
   async open(tab = "title") {
     this.scope();
-    this.filter = "all";
     this.tab = tab;
     this.pick = null;
     modal(`<div class="cv-fenetre dv-window">
@@ -535,7 +534,16 @@ const Dressing = {
     if (this.tab === "theme") return Boosters.current();
     return "";
   },
+  // Une seule liste par onglet (demande d'Evan, 20/12) : ce qu'on a d'abord,
+  // puis ce qui reste à débloquer, fermé par un cadenas.
   items() {
+    const list = this.allItems();
+    return [
+      ...list.filter((it) => it.owned),
+      ...list.filter((it) => !it.owned),
+    ];
+  },
+  allItems() {
     if (this.tab === "title")
       return [
         { id: "", name: "Aucun", free: true },
@@ -548,9 +556,7 @@ const Dressing = {
           free: id === "dresseur",
           lock: t.how,
         })),
-      ]
-        .map((it) => ({ ...it, owned: it.free || this.has("title:" + it.id) }))
-        .sort((a, b) => b.owned - a.owned);
+      ].map((it) => ({ ...it, owned: it.free || this.has("title:" + it.id) }));
     if (this.tab === "frame")
       return Object.entries(DRESSING_FRAMES).map(([id, f]) => ({
         id,
@@ -644,20 +650,11 @@ const Dressing = {
     const [value, max, unit] = progress;
     return `<small>${value} / ${max} ${unit === "jours consécutifs" ? "j" : unit === "extensions" ? "ext." : unit === "niveaux" ? "niv." : esc(unit)}</small><progress aria-label="${esc(it.name)} · ${unit}" value="${value}" max="${max}"></progress>`;
   },
-  matches(it) {
-    return this.filter === "owned"
-      ? it.owned
-      : this.filter === "locked"
-        ? !it.owned
-        : true;
-  },
   draw() {
     const body = $("#modalbody .dv-body");
     if (!body) return;
     const active = document.activeElement;
-    const focusKey = ["data-dv-tab", "data-dv-filter"].find((key) =>
-      active?.hasAttribute(key),
-    );
+    const focusKey = active?.hasAttribute("data-dv-tab") ? "data-dv-tab" : "";
     const tabs = [
       ["title", "Titres"],
       ["frame", "Cadres"],
@@ -667,8 +664,7 @@ const Dressing = {
     const worn = this.worn();
     const pick = this.pick ?? worn;
     const items = this.items();
-    const visible = items.filter((it) => this.matches(it));
-    const chosen = visible.find((it) => it.id === pick);
+    const chosen = items.find((it) => it.id === pick);
 
     const banner = this.tab === "theme" ? pick : Boosters.current();
     const shell = body.closest(".dv-window");
@@ -690,7 +686,7 @@ const Dressing = {
       cover: "Mes couvertures",
     }[this.tab];
     const packs =
-      this.tab === "theme" && this.filter === "all"
+      this.tab === "theme"
         ? (Boosters.data?.closed || [])
             .map(
               (b) =>
@@ -706,23 +702,12 @@ const Dressing = {
         )
         .join("")}</div>
       <div class="dv-summary"><strong>${heading}</strong><span>${count} / ${total}</span></div>
-      <div class="dv-filters" role="group" aria-label="Filtrer les récompenses">${[
-        ["all", "Tous"],
-        ["owned", "Obtenus"],
-        ["locked", "À débloquer"],
-      ]
-        .map(
-          ([key, label]) =>
-            `<button type="button" data-dv-filter="${key}" aria-pressed="${this.filter === key}">${label}</button>`,
-        )
-        .join("")}</div>
-      ${visible.length ? "" : '<p class="dv-empty">Aucun élément pour ce filtre.</p>'}
-      <div class="dv-grid${this.tab === "title" ? " dv-grid-titles" : ""}">${packs}${visible
+      <div class="dv-grid${this.tab === "title" ? " dv-grid-titles" : ""}">${packs}${items
         .map(
           (
             it,
           ) => `<button type="button" class="dv-item${it.owned ? "" : " locked"}${it.id === worn ? " on" : ""}${it.id === pick ? " picked" : ""}" data-dv-item="${esc(it.id)}" aria-pressed="${it.id === pick}">
-            <span class="dv-pic">${this.thumb(it)}${it.owned ? "" : this.tab === "frame" || this.tab === "cover" ? `<span class="dv-lock dv-lock-price">${coinIcon()}${esc(it.lock || "")}</span>` : `<span class="dv-lock"><b aria-hidden="true">🔒</b>${this.progress(it) ? "" : esc(it.lock || "")}</span>`}</span>
+            <span class="dv-pic">${this.thumb(it)}${it.owned ? "" : this.tab === "frame" || this.tab === "cover" ? `<span class="dv-lock dv-lock-price"><b aria-hidden="true">🔒</b><span>${coinIcon()}${esc(it.lock || "")}</span></span>` : `<span class="dv-lock"><b aria-hidden="true">🔒</b>${this.progress(it) ? "" : esc(it.lock || "")}</span>`}</span>
             ${this.tab === "title" ? "" : `<span class="dv-name">${esc(it.name)}</span>`}
             ${this.meter(it)}
           </button>`,
@@ -730,28 +715,15 @@ const Dressing = {
         .join("")}</div>
       <div class="dv-detail" aria-live="polite">${chosen ? `<strong>${esc(chosen.name)}</strong>` : ""}${this.actionHtml(chosen, worn)}
       ${this.pick != null && this.pick !== worn ? '<button type="button" class="cv-verre-bouton" data-dv-reset>Réinitialiser</button>' : ""}</div></div>`;
-    body.querySelectorAll("[data-dv-filter]").forEach(
-      (b) =>
-        (b.onclick = () => {
-          this.filter = b.dataset.dvFilter;
-          this.pick =
-            items.find((it) => it.id === pick && this.matches(it))?.id ??
-            items.find((it) => this.matches(it))?.id ??
-            null;
-          this.draw();
-        }),
-    );
     const reset = body.querySelector("[data-dv-reset]");
     if (reset)
       reset.onclick = () => {
         this.pick = null;
-        this.filter = "all";
         this.draw();
       };
     body.querySelectorAll("[data-dv-tab]").forEach(
       (b) =>
         (b.onclick = () => {
-          this.filter = "all";
           this.tab = b.dataset.dvTab;
           this.pick = null;
           this.draw();

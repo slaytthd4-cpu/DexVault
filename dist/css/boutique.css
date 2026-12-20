@@ -219,13 +219,19 @@ html[data-moment][data-theme] .bq-window .dv-actions .cv-verre-bouton {
 
 /* Personnaliser : prix sur les cadres et couvertures pas encore achetés. */
 .dv-sheet .dv-lock.dv-lock-price {
-  flex-direction: row;
-  gap: 4px;
+  flex-direction: column;
+  gap: 2px;
   color: var(--bq-gold-text);
   font-size: 12px;
   font-weight: 900;
 }
+.dv-lock-price > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
 .dv-sheet .dv-pic:has(.dv-ring) .dv-lock.dv-lock-price {
+  flex-direction: row;
   inset: auto 0 0 auto;
   width: auto;
   height: auto;
