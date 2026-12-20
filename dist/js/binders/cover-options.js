@@ -69,6 +69,7 @@ const coverExclusives = {
   kanto: "Départ de Kanto",
   mewtwo: "Mewtwo et Mew",
   dragons: "Puissance des dragons",
+  sinnoh: "Créateurs de Sinnoh",
 };
 // Tous les effets acceptés : les anciens restent valables pour les classeurs
 // qui les utilisent déjà, mais ne sont plus proposés.

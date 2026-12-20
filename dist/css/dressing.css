@@ -479,6 +479,11 @@ html[data-moment] .dv-replay {
   background: #1a2230 url("../img/couvertures/dragons.webp?v=1") 80% center /
     cover no-repeat;
 }
+[data-pattern="sinnoh"]::before {
+  content: "";
+  background: #120f2a url("../img/couvertures/sinnoh.webp?v=1") 82% center /
+    cover no-repeat;
+}
 /* Vignettes en hauteur (Boutique, Personnaliser, choix des illustrations
    dans l'onglet Bannière) : version portrait 3:4 de chaque bannière. */
 html[data-moment]
@@ -524,6 +529,11 @@ html[data-moment]
 html[data-moment]
   :is(.dv-cover, .cover-illustration-sample)[data-pattern="dragons"]::before {
   background-image: url("../img/couvertures/dragons-portrait.webp?v=1");
+  background-position: center;
+}
+html[data-moment]
+  :is(.dv-cover, .cover-illustration-sample)[data-pattern="sinnoh"]::before {
+  background-image: url("../img/couvertures/sinnoh-portrait.webp?v=1");
   background-position: center;
 }
 
@@ -576,6 +586,11 @@ html[data-moment]
   --cover-art-tall: url("../img/couvertures/dragons-portrait.webp?v=1");
   --cover-art-pos: 80% center;
 }
+[data-art="sinnoh"] {
+  --cover-art: url("../img/couvertures/sinnoh.webp?v=1");
+  --cover-art-tall: url("../img/couvertures/sinnoh-portrait.webp?v=1");
+  --cover-art-pos: 82% center;
+}
 html[data-moment] [data-art] {
   background-color: #0b1424 !important;
   background-image: var(--cover-art) !important;
@@ -599,7 +614,8 @@ html[data-moment] .binder-tile[data-art] {
     [data-pattern="hoenn"],
     [data-pattern="kanto"],
     [data-pattern="mewtwo"],
-    [data-pattern="dragons"]
+    [data-pattern="dragons"],
+    [data-pattern="sinnoh"]
   )::before {
   inset: 0;
 }

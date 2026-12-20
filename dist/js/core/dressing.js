@@ -128,6 +128,7 @@ const DRESSING_COVERS = {
   kanto: 0,
   mewtwo: 0,
   dragons: 0,
+  sinnoh: 0,
 };
 const DRESSING_API = "/api/recompenses";
 

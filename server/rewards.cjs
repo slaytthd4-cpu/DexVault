@@ -65,6 +65,7 @@ const COVERS = {
   kanto: 600,
   mewtwo: 600,
   dragons: 600,
+  sinnoh: 600,
 };
 // « Dresseur » : le titre de tout le monde, sans rien gagner.
 const BASE_TITLE = "dresseur";
