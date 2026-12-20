@@ -99,6 +99,9 @@ function coverLayers(cover) {
     effect:
       legacy || !Object.hasOwn(coverPatterns, pattern) ? "plain" : pattern,
     art,
+    // Pages du classeur posées sur le décor de l'illustration, sans les
+    // Pokémon (option du menu du classeur).
+    fond: Boolean(art) && cover?.fond === true,
   };
 }
 // Attributs HTML d'une couverture (data-color, data-pattern, data-cover-art).
@@ -107,6 +110,13 @@ function coverAttrs(cover) {
   const clean = (v) => String(v).replace(/[^a-z0-9-]/gi, "");
   return `data-color="${clean(color)}" data-pattern="${clean(effect)}"${art ? ` data-cover-art="${clean(art)}"` : ""}`;
 }
+// Attributs d'une page ouverte du classeur : sa couleur et, si l'option est
+// activée, le décor de son illustration (data-page-art).
+function coverPageAttrs(cover) {
+  const { color, art, fond } = coverLayers(cover);
+  const clean = (v) => String(v).replace(/[^a-z0-9-]/gi, "");
+  return `data-color="${clean(color)}"${fond ? ` data-page-art="${clean(art)}"` : ""}`;
+}
 if (typeof module !== "undefined")
   module.exports = {
     coverColors,
@@ -114,4 +124,5 @@ if (typeof module !== "undefined")
     coverPatternChoices,
     coverExclusives,
     coverLayers,
+    coverPageAttrs,
   };

@@ -117,6 +117,7 @@ function publicCollection(content) {
               ...(typeof b.cover.art === "string" && {
                 art: b.cover.art.slice(0, 32),
               }),
+              ...(b.cover.fond === true && { fond: true }),
             }
           : null,
       // Mise en page du classeur : case vide, carte rangée ou place réservée.

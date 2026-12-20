@@ -25,7 +25,7 @@ function renderBinder() {
   binderPage = Math.min(binderPage, b.pageCount - 1);
   $("#title").textContent = b.name;
   $("#main").innerHTML =
-    `<div class="binder-topbar"><button id="bindersback" class="binder-pill" aria-label="Retour aux classeurs"><span aria-hidden="true">‹</span><span class="pill-text"> Classeurs</span></button><div class="binder-banner collectionitem" ${coverAttrs(b.cover)}>${binderBannerContent(b)}<button type="button" id="bindercover" class="binder-cover-button" aria-label="Modifier le classeur"><span aria-hidden="true">🎨</span><span class="pill-text">Couverture</span></button></div><button id="bindermenu" class="binder-pill" aria-label="Options du classeur" aria-haspopup="dialog"><span aria-hidden="true">···</span><span class="pill-text"> Options</span></button></div>${binderMove !== null ? `<p class="selectionnotice reorder-notice" role="status">Carte ${binderMove + 1} sélectionnée : touche une autre carte pour les intervertir, ou une case vide pour la déplacer. Tu peux changer de page.<button id="cancelmove">Annuler la sélection</button></p>` : ""}<div class="binder-canvas" data-color="${esc(b.cover?.color || "classic")}"><div class="binder-sheet cols-${b.pageSize === 12 ? 4 : 3}">${'<button type="button" class="binder-slot"></button>'.repeat(b.pageSize)}</div></div><div class="binder-pagination" data-color="${esc(b.cover?.color || "classic")}"><button id="prevpage" ${binderPage === 0 ? "disabled" : ""} aria-label="Page précédente">‹</button><select id="binderpage" aria-label="Page du classeur">${Array.from({ length: b.pageCount }, (_, i) => `<option value="${i}" ${i === binderPage ? "selected" : ""}>Page ${i + 1} sur ${b.pageCount}</option>`).join("")}</select><button id="nextpage" ${binderPage === b.pageCount - 1 ? "disabled" : ""} aria-label="Page suivante">›</button></div><section id="bindertray" aria-label="Cartes à ranger"></section>`;
+    `<div class="binder-topbar"><button id="bindersback" class="binder-pill" aria-label="Retour aux classeurs"><span aria-hidden="true">‹</span><span class="pill-text"> Classeurs</span></button><div class="binder-banner collectionitem" ${coverAttrs(b.cover)}>${binderBannerContent(b)}<button type="button" id="bindercover" class="binder-cover-button" aria-label="Modifier le classeur"><span aria-hidden="true">🎨</span><span class="pill-text">Couverture</span></button></div><button id="bindermenu" class="binder-pill" aria-label="Options du classeur" aria-haspopup="dialog"><span aria-hidden="true">···</span><span class="pill-text"> Options</span></button></div>${binderMove !== null ? `<p class="selectionnotice reorder-notice" role="status">Carte ${binderMove + 1} sélectionnée : touche une autre carte pour les intervertir, ou une case vide pour la déplacer. Tu peux changer de page.<button id="cancelmove">Annuler la sélection</button></p>` : ""}<div class="binder-canvas" ${coverPageAttrs(b.cover)}><div class="binder-sheet cols-${b.pageSize === 12 ? 4 : 3}">${'<button type="button" class="binder-slot"></button>'.repeat(b.pageSize)}</div></div><div class="binder-pagination" data-color="${esc(b.cover?.color || "classic")}"><button id="prevpage" ${binderPage === 0 ? "disabled" : ""} aria-label="Page précédente">‹</button><select id="binderpage" aria-label="Page du classeur">${Array.from({ length: b.pageCount }, (_, i) => `<option value="${i}" ${i === binderPage ? "selected" : ""}>Page ${i + 1} sur ${b.pageCount}</option>`).join("")}</select><button id="nextpage" ${binderPage === b.pageCount - 1 ? "disabled" : ""} aria-label="Page suivante">›</button></div><section id="bindertray" aria-label="Cartes à ranger"></section>`;
   showBinderPage(b, binderPage);
   renderInventoryTray(b);
   $("#bindersback").onclick = () => go("Classeurs");
@@ -208,6 +208,8 @@ function editBinder() {
     const icon = form.elements.binderIcon.value;
     const size = Number(form.elements.pageSize.value);
     const cover = selectedBinderCover(form);
+    // L'option « Illustration en fond » suit l'illustration gardée.
+    if (cover?.art && b.cover?.fond === true) cover.fond = true;
     if (
       await CollectionSync.change(() => {
         const current = state.binders.find((item) => item.id === b.id);
@@ -367,7 +369,7 @@ function binderMenu() {
     `<button type="button" class="pop-row${extra}" id="${id}"><span class="pop-ico" aria-hidden="true">${icon}</span><span class="pop-label">${label}</span><i aria-hidden="true">›</i></button>`;
   modal(
     `<div class="pop"><h2>${esc(b.name)}</h2>
-    <div class="pop-list"><label class="pop-row pop-switch" for="menubadges"><span class="pop-ico" aria-hidden="true">🏷️</span><span class="pop-label">Étiquettes sur les cartes</span><input type="checkbox" role="switch" id="menubadges" ${binderBadges ? "checked" : ""}><i aria-hidden="true"></i></label>${row("menusettings", "✎", "Modifier le classeur")}${row("menucatalog", "＋", "Ajouter plusieurs cartes")}${row("addpage", "📄", "Ajouter une page")}</div>
+    <div class="pop-list"><label class="pop-row pop-switch" for="menubadges"><span class="pop-ico" aria-hidden="true">🏷️</span><span class="pop-label">Étiquettes sur les cartes</span><input type="checkbox" role="switch" id="menubadges" ${binderBadges ? "checked" : ""}><i aria-hidden="true"></i></label>${coverLayers(b.cover).art ? `<label class="pop-row pop-switch" for="menufond"><span class="pop-ico" aria-hidden="true">🏞️</span><span class="pop-label">Illustration en fond</span><input type="checkbox" role="switch" id="menufond" ${coverLayers(b.cover).fond ? "checked" : ""}><i aria-hidden="true"></i></label>` : ""}${row("menusettings", "✎", "Modifier le classeur")}${row("menucatalog", "＋", "Ajouter plusieurs cartes")}${row("addpage", "📄", "Ajouter une page")}</div>
     <div class="pop-list">${b.pageCount > 1 ? row("removepage", "🗑", `Supprimer la page ${binderPage + 1}`, " danger") : ""}${row("removebinder", "🗑", "Supprimer le classeur", " danger")}</div></div>`,
   );
 
@@ -376,6 +378,21 @@ function binderMenu() {
     binderBadges = event.target.checked;
     showBinderPage(b, binderPage);
   };
+  if ($("#menufond"))
+    $("#menufond").onchange = async (event) => {
+      const on = event.target.checked;
+      const saved = await CollectionSync.change(() => {
+        const current = state.binders.find((item) => item.id === b.id);
+        if (!current?.cover) throw Error("Classeur introuvable.");
+        if (on) current.cover.fond = true;
+        else delete current.cover.fond;
+      });
+      if (!saved) event.target.checked = !on;
+      const { art, fond } = coverLayers(currentBinder()?.cover);
+      const canvas = $(".binder-canvas");
+      if (canvas && fond) canvas.dataset.pageArt = art;
+      else if (canvas) delete canvas.dataset.pageArt;
+    };
   $("#removebinder").onclick = confirmRemoveBinder;
   $("#menucatalog").onclick = chooseBinderCards;
   $("#menusettings").onclick = editBinder;

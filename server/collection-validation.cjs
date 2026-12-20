@@ -108,7 +108,9 @@ function validateCollection(state) {
           !Object.hasOwn(coverPatterns, binder.cover.pattern) ||
           (binder.cover.art != null &&
             (typeof binder.cover.art !== "string" ||
-              !Object.hasOwn(coverExclusives, binder.cover.art))))) ||
+              !Object.hasOwn(coverExclusives, binder.cover.art))) ||
+          (binder.cover.fond != null &&
+            typeof binder.cover.fond !== "boolean"))) ||
       ![9, 12].includes(binder.pageSize) ||
       !Number.isInteger(binder.pageCount) ||
       binder.pageCount < 1 ||
