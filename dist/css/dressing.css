@@ -574,6 +574,58 @@ html[data-moment] .binder-tile[data-cover-art] {
   background-position: center !important;
 }
 
+/* Option « Illustration en fond » d'un classeur : ses pages (collection et
+   profil Commu) posées sur le décor de l'illustration, sans les Pokémon. */
+[data-page-art="johto"] {
+  --page-art: url("../img/couvertures/johto-fond.webp?v=1");
+}
+[data-page-art="evoli"] {
+  --page-art: url("../img/couvertures/evoli-fond.webp?v=1");
+}
+[data-page-art="cosmos"] {
+  --page-art: url("../img/couvertures/cosmos-fond.webp?v=1");
+}
+[data-page-art="spectres"] {
+  --page-art: url("../img/couvertures/spectres-fond.webp?v=1");
+}
+[data-page-art="flammes"] {
+  --page-art: url("../img/couvertures/flammes-fond.webp?v=1");
+}
+[data-page-art="hoenn"] {
+  --page-art: url("../img/couvertures/hoenn-fond.webp?v=1");
+}
+[data-page-art="kanto"] {
+  --page-art: url("../img/couvertures/kanto-fond.webp?v=1");
+}
+[data-page-art="mewtwo"] {
+  --page-art: url("../img/couvertures/mewtwo-fond.webp?v=1");
+}
+[data-page-art="dragons"] {
+  --page-art: url("../img/couvertures/dragons-fond.webp?v=1");
+}
+[data-page-art="sinnoh"] {
+  --page-art: url("../img/couvertures/sinnoh-fond.webp?v=1");
+}
+html[data-moment][data-theme] .binder-view .binder-canvas[data-page-art],
+html[data-moment][data-theme] .cm-shelf-page[data-color][data-page-art] {
+  border-color: var(--ds-glass-border);
+  background:
+    linear-gradient(rgb(6 12 28 / 6%), rgb(6 12 28 / 6%)),
+    #0b1424 var(--page-art) center / cover no-repeat;
+}
+
+/* Pochettes vides en pointillés, pour laisser voir le décor. */
+html[data-moment]
+  .binder-view
+  .binder-canvas[data-page-art]
+  .binder-slot:not(.filled) {
+  border: 1.5px dashed rgb(255 255 255 / 42%);
+  background: rgb(255 255 255 / 5%);
+}
+html[data-moment] .binder-view .binder-canvas[data-page-art] .slot-empty {
+  background: none;
+}
+
 :is(.collectionitem, .cover-effect-sample):is(
     [data-pattern="johto"],
     [data-pattern="evoli"],
