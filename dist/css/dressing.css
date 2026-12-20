@@ -633,14 +633,11 @@ html[data-moment][data-theme] #modal:has(.dv-window) {
   background: #162743;
 }
 html[data-moment][data-theme] .cv-fenetre.dv-window {
-  --dv-icon: "☾";
   gap: 0;
   padding: 10px 12px 14px;
   background: #162743 var(--dv-day) 85% top / cover no-repeat;
 }
-html[data-moment="nuit"][data-theme] .dv-window.cv-fenetre:not(.dv-reverse),
-html[data-moment="jour"][data-theme] .dv-window.cv-fenetre.dv-reverse {
-  --dv-icon: "☀";
+html[data-moment="nuit"][data-theme] .dv-window.cv-fenetre {
   background-image: var(--dv-night);
 }
 .dv-window .cv-tete {
@@ -659,9 +656,72 @@ html[data-moment][data-theme] .dv-window .cv-fermer {
   -webkit-backdrop-filter: var(--ds-glass-blur);
   backdrop-filter: var(--ds-glass-blur);
 }
-.dv-window [data-dv-light]::before {
-  content: var(--dv-icon);
-  font-size: 20px;
+/* Pastille 👁 Aperçu (à la place de l'ancien rond jour/nuit). */
+html[data-moment][data-theme] .dv-window .dv-eye {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--ds-glass-line);
+  border-radius: 999px;
+  background: var(--ds-glass-sheen), var(--ds-glass-tint);
+  -webkit-backdrop-filter: var(--ds-glass-blur);
+  backdrop-filter: var(--ds-glass-blur);
+  box-shadow: none;
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 900;
+}
+.dv-eye span {
+  font-size: 17px;
+  line-height: 1;
+}
+
+/* Aperçu du profil : le haut du profil sur le décor du thème choisi. */
+html[data-moment][data-theme] .cv-fenetre.dv-window {
+  position: relative;
+}
+.dv-look {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  border-radius: inherit;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 10px 12px 16px;
+  overflow-y: auto;
+  background: #162743 center top / cover no-repeat;
+  color: #fff;
+  animation: dv-look-in 0.2s ease-out;
+}
+@keyframes dv-look-in {
+  from {
+    opacity: 0;
+  }
+}
+.dv-look .cv-tete {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.dv-look .cv-tete h2 {
+  flex: 1;
+  margin: 0;
+  color: #fff;
+  text-shadow: 0 2px 8px rgb(0 0 0 / 45%);
+}
+html[data-moment][data-theme] .dv-look .cv-fermer {
+  border: 1px solid var(--ds-glass-line);
+  background: var(--ds-glass-sheen), var(--ds-glass-tint);
+  -webkit-backdrop-filter: var(--ds-glass-blur);
+  backdrop-filter: var(--ds-glass-blur);
+}
+.dv-look-profile {
+  width: 100%;
+  margin-top: 4px;
 }
 
 /* Aperçu : le haut de profil posé sur le décor. */

@@ -450,20 +450,7 @@ const Dressing = {
         root.querySelector(".cm-profile-avatar") !== avatarAtStart
       )
         return;
-      const avatar = root.querySelector(".cm-profile-avatar");
-      if (!avatar?.isConnected) return;
-      for (const c of [...avatar.classList])
-        if (c.startsWith("dv-frame")) avatar.classList.remove(c);
-      if (look.frame && DRESSING_FRAMES[look.frame])
-        avatar.classList.add("dv-frame", "dv-frame-" + look.frame);
-      root.querySelector(".dv-title")?.remove();
-      const name = this.titleName(look.title);
-      if (name) {
-        const pill = document.createElement("p");
-        pill.className = "dv-title";
-        pill.textContent = name;
-        root.querySelector(".cm-profile-name")?.after(pill);
-      }
+      this.paintLook(root, look);
     };
     if (mine) {
       if (this.data) paint(this.data);
@@ -479,6 +466,78 @@ const Dressing = {
         paint(look);
       })
       .catch(() => {});
+  },
+  paintLook(root, look) {
+    const avatar = root.querySelector(".cm-profile-avatar");
+    if (!avatar?.isConnected) return;
+    for (const c of [...avatar.classList])
+      if (c.startsWith("dv-frame")) avatar.classList.remove(c);
+    if (look.frame && DRESSING_FRAMES[look.frame])
+      avatar.classList.add("dv-frame", "dv-frame-" + look.frame);
+    root.querySelector(".dv-title")?.remove();
+    const name = this.titleName(look.title);
+    if (name) {
+      const pill = document.createElement("p");
+      pill.className = "dv-title";
+      pill.textContent = name;
+      root.querySelector(".cm-profile-name")?.after(pill);
+    }
+  },
+  // Pastille 👁 (demande d'Evan, 20/12) : le haut de son profil tel que les
+  // autres le voient, avec le titre, le cadre et le thème choisis en ce
+  // moment dans la fenêtre (même pas encore portés).
+  look() {
+    // Sans profil de l'Espace Commu, le nom du compte suffit.
+    const me = Players.mine || {
+      id: Account.user?.id,
+      displayName: Account.user?.displayName || "",
+      followers: 0,
+      following: 0,
+    };
+    const d = this.data || {};
+    const pick = this.pick ?? this.worn();
+    const look = {
+      title: this.tab === "title" ? pick : d.title,
+      frame: this.tab === "frame" ? pick : d.frame,
+    };
+    const theme = this.tab === "theme" ? pick : Boosters.current();
+    const host = $("#modalbody .dv-window");
+    if (!host || host.querySelector(".dv-look")) return;
+    const layer = document.createElement("div");
+    layer.className = "dv-look";
+    layer.setAttribute("role", "dialog");
+    layer.setAttribute("aria-modal", "true");
+    layer.setAttribute("aria-label", "Aperçu de mon profil");
+    layer.style.backgroundImage = `url("${new URL(Boosters.preview(theme, document.documentElement.dataset.moment === "nuit"), document.baseURI).href}")`;
+    layer.innerHTML = `<div class="cv-tete"><h2>Aperçu</h2><button type="button" class="cv-fermer" data-look-close aria-label="Fermer l’aperçu">✕</button></div>
+      <div class="dv-look-profile" inert>${profileTopHtml(me, { coll: myCollectionStats() })}</div>`;
+    host.append(layer);
+    const profile = layer.querySelector(".dv-look-profile");
+    this.paintLook(profile, look);
+    if (typeof Levels !== "undefined") Levels.decorate(profile, me.id, false);
+    const posts = profile.querySelector("[data-player-posts] b");
+    if (!Players.mine) posts.textContent = "0";
+    else
+      Players.postCount(me.id)
+        .then((count) => {
+          if (posts.isConnected)
+            posts.textContent = count.toLocaleString("fr-FR");
+        })
+        .catch(() => {});
+    const close = () => {
+      document.removeEventListener("keydown", onKey, true);
+      layer.remove();
+      host.querySelector("[data-dv-look]")?.focus({ preventScroll: true });
+    };
+    const onKey = (event) => {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      event.stopPropagation();
+      close();
+    };
+    document.addEventListener("keydown", onKey, true);
+    layer.querySelector("[data-look-close]").onclick = close;
+    layer.querySelector("[data-look-close]").focus({ preventScroll: true });
   },
   async wear(kind, id) {
     const generation = this.scope();
@@ -496,18 +555,12 @@ const Dressing = {
     this.tab = tab;
     this.pick = null;
     modal(`<div class="cv-fenetre dv-window">
-      <div class="cv-tete"><h2>Personnaliser</h2><div class="dv-head-buttons"><button type="button" class="cv-fermer" data-dv-light aria-label="Inverser le mode jour ou nuit de l’aperçu" aria-pressed="false"></button><button type="button" class="cv-fermer" data-dv-close aria-label="Fermer">✕</button></div></div>
+      <div class="cv-tete"><h2>Personnaliser</h2><div class="dv-head-buttons"><button type="button" class="dv-eye" data-dv-look aria-label="Aperçu de mon profil"><span aria-hidden="true">👁</span>Voir</button><button type="button" class="cv-fermer" data-dv-close aria-label="Fermer">✕</button></div></div>
       <div class="dv-body"><span class="skeleton skeleton-row"></span><span class="skeleton skeleton-row"></span></div>
     </div>`);
     const panel = $("#modalbody .dv-body");
     $("#modalbody [data-dv-close]").onclick = closeModal;
-    const light = $("#modalbody [data-dv-light]");
-    light.onclick = () => {
-      const reversed = panel
-        .closest(".dv-window")
-        .classList.toggle("dv-reverse");
-      light.setAttribute("aria-pressed", String(reversed));
-    };
+    $("#modalbody [data-dv-look]").onclick = () => this.look();
     try {
       await Promise.all([
         this.report(),
