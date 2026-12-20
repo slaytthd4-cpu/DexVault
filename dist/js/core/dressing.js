@@ -595,8 +595,6 @@ const Dressing = {
     }));
   },
   thumb(it) {
-    if (this.tab === "title")
-      return `<span class="dv-title dv-title-chip">${esc(it.name)}</span>`;
     if (this.tab === "frame") {
       const me = Players.mine || {};
       return `<span class="cm-profile-avatar dv-frame dv-frame-${it.id} dv-ring">${profileAvatar(me.displayName || Account.user?.displayName || "", me.avatarCardId, "small")}</span>`;
@@ -630,6 +628,18 @@ const Dressing = {
     return `<div class="dv-preview dv-preview-cover" style="background-image:url('${this.decorImage("classeurs-salle")}')">
       <span class="dv-cover dv-cover-big" data-pattern="${cover}"><b>${esc(coverPatterns[cover] || "")}</b></span>
     </div>`;
+  },
+  // Case d'un titre : la pastille, et sous cadenas ce qu'il reste à faire.
+  titleTile(it) {
+    const pill = `<span class="dv-title">${esc(it.name)}</span>`;
+    if (it.owned) return pill;
+    const progress = this.progress(it);
+    if (!progress)
+      return `${pill}<span class="dv-title-need"><b aria-hidden="true">🔒</b>${esc(it.lock || "")}</span>`;
+    const [value, max, unit] = progress;
+    const short =
+      unit === "jours consécutifs" ? " j" : unit === "€" ? " €" : "";
+    return `${pill}<span class="dv-title-need"><b aria-hidden="true">🔒</b>${Math.min(value, max).toLocaleString("fr-FR")} / ${max.toLocaleString("fr-FR")}${short}</span><progress aria-label="${esc(it.name)} · ${esc(unit)}" value="${value}" max="${max}"></progress>`;
   },
   progress(it) {
     if (!it || it.owned) return null;
@@ -707,9 +717,13 @@ const Dressing = {
           (
             it,
           ) => `<button type="button" class="dv-item${it.owned ? "" : " locked"}${it.id === worn ? " on" : ""}${it.id === pick ? " picked" : ""}" data-dv-item="${esc(it.id)}" aria-pressed="${it.id === pick}">
-            <span class="dv-pic">${this.thumb(it)}${it.owned ? "" : this.tab === "frame" || this.tab === "cover" ? `<span class="dv-lock dv-lock-price"><b aria-hidden="true">🔒</b><span>${coinIcon()}${esc(it.lock || "")}</span></span>` : `<span class="dv-lock"><b aria-hidden="true">🔒</b>${this.progress(it) ? "" : esc(it.lock || "")}</span>`}</span>
-            ${this.tab === "title" ? "" : `<span class="dv-name">${esc(it.name)}</span>`}
-            ${this.meter(it)}
+            ${
+              this.tab === "title"
+                ? this.titleTile(it)
+                : `<span class="dv-pic">${this.thumb(it)}${it.owned ? "" : this.tab === "frame" || this.tab === "cover" ? `<span class="dv-lock dv-lock-price"><b aria-hidden="true">🔒</b><span>${coinIcon()}${esc(it.lock || "")}</span></span>` : `<span class="dv-lock"><b aria-hidden="true">🔒</b>${this.progress(it) ? "" : esc(it.lock || "")}</span>`}</span>
+            <span class="dv-name">${esc(it.name)}</span>
+            ${this.meter(it)}`
+            }
           </button>`,
         )
         .join("")}</div>

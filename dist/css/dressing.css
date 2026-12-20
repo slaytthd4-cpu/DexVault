@@ -212,11 +212,6 @@ html[data-moment] .dv-tabs button[aria-selected="true"] {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
 }
-.dv-grid-titles {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
 html[data-moment] .dv-item {
   display: flex;
   flex-direction: column;
@@ -289,63 +284,6 @@ html[data-moment] .dv-item {
 .dv-ring {
   width: 62px;
   height: 62px;
-}
-/* Titres : des pastilles qui se suivent. */
-.dv-grid-titles .dv-item {
-  width: auto;
-}
-.dv-grid-titles .dv-pic {
-  display: flex;
-  gap: 6px;
-  width: auto;
-  aspect-ratio: auto;
-  padding: 3px;
-  overflow: visible;
-  border: 0;
-  border-radius: 999px;
-  background: none;
-}
-.dv-grid-titles .dv-title {
-  margin: 0;
-}
-.dv-grid-titles .dv-item:not(.locked) .dv-title:empty,
-.dv-grid-titles .dv-item[data-dv-item=""] .dv-title {
-  border-color: var(--ds-glass-line);
-  background: rgb(255 255 255 / 10%);
-}
-.dv-grid-titles .dv-item[data-dv-item=""] .dv-title::before {
-  content: none;
-}
-.dv-grid-titles .dv-item.locked {
-  flex-basis: 100%;
-  align-items: flex-start;
-  text-align: left;
-}
-.dv-grid-titles .dv-item.locked .dv-pic {
-  justify-content: flex-start;
-}
-.dv-grid-titles .dv-item.locked .dv-title {
-  flex: none;
-  border-color: var(--ds-glass-line);
-  background: rgb(255 255 255 / 8%);
-  color: #fff;
-}
-.dv-grid-titles .dv-lock {
-  position: static;
-  flex-direction: row;
-  gap: 4px;
-  opacity: 0.85;
-}
-.dv-grid-titles .dv-lock b {
-  font-size: 12px;
-}
-.dv-grid-titles .dv-item.picked .dv-pic {
-  outline-offset: 0;
-  border-radius: 999px;
-}
-.dv-grid-titles .dv-item.on .dv-pic::after {
-  top: -6px;
-  right: -6px;
 }
 .dv-pack .booster-pack {
   width: 48px;
@@ -946,36 +884,70 @@ html[data-moment] #modal .dv-sheet .dv-item.picked {
   background: linear-gradient(90deg, #7fb3ff, #2c6fe0);
 }
 
-/* Titres : pastilles centrées, les verrouillés en ligne. */
-.dv-sheet .dv-grid-titles {
+/* Titres (20/12/2026) : des cases toutes pareilles sur deux colonnes, comme
+   les autres onglets. Ce qu'on a d'abord, puis le reste sous cadenas avec son
+   avancement. */
+.dv-sheet .dv-grid.dv-grid-titles {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+html[data-moment] #modal .dv-sheet .dv-grid-titles .dv-item {
+  position: relative;
   justify-content: center;
-}
-.dv-sheet .dv-grid-titles .dv-item {
-  max-width: 100%;
-}
-.dv-sheet .dv-grid-titles .dv-pic {
-  padding: 3px;
-}
-.dv-sheet .dv-grid-titles .dv-item.locked .dv-pic {
-  max-width: 100%;
-  flex-wrap: wrap;
-}
-.dv-sheet .dv-grid-titles .dv-lock {
-  padding: 4px 7px;
-  color: #fff;
+  min-height: 78px;
+  padding: 8px 6px;
+  gap: 6px;
 }
 .dv-window .dv-title {
   max-width: 100%;
   overflow-wrap: anywhere;
 }
+.dv-sheet .dv-grid-titles .dv-title {
+  justify-content: center;
+  margin: 0;
+  text-align: center;
+}
+.dv-sheet .dv-grid-titles .dv-item[data-dv-item=""] .dv-title,
 .dv-window .dv-sheet .dv-grid-titles .dv-item.locked .dv-title {
   border-color: var(--ds-glass-line);
-  background: rgb(255 255 255 / 14%);
+  background: rgb(255 255 255 / 12%);
   color: #fff;
 }
-.dv-sheet .dv-grid-titles .dv-item small {
-  overflow-wrap: anywhere;
-  white-space: normal;
+.dv-sheet .dv-grid-titles .dv-item[data-dv-item=""] .dv-title::before {
+  content: none;
+}
+.dv-sheet .dv-grid-titles .dv-item.locked .dv-title::before {
+  filter: grayscale(1);
+  opacity: 0.6;
+}
+.dv-title-need {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 900;
+  opacity: 0.9;
+}
+.dv-title-need b {
+  font-size: 11px;
+}
+.dv-sheet .dv-grid-titles progress {
+  width: 80%;
+  height: 6px;
+}
+.dv-grid-titles .dv-item.on::after {
+  content: "✓";
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #2fb36b;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 900;
 }
 
 /* Bas de la feuille : la case choisie et son bouton. */
