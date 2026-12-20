@@ -664,14 +664,12 @@ const Dressing = {
     const id = this.pick ?? this.defaultPick();
     const d = this.data || {};
     if (this.tab !== "cover") {
-      const decor = this.tab === "theme" ? id : Boosters.current();
       const frame = this.tab === "frame" ? id : d.frame;
       const title = this.tab === "title" ? id : d.title;
       const hidden =
         DRESSING_TITLES[title]?.secret && !this.has("title:" + title);
       const label = hidden ? "Titre secret" : this.titleName(title);
       return `<div class="dv-preview" data-profile>
-        ${decor === "jardin" ? '<img class="dv-mew" src="img/espace/accueil-mew.webp" alt="">' : ""}
         <span class="dv-mode">${this.pick != null && id !== this.worn() ? "Aperçu" : "Mon profil"}</span>
         <div class="dv-preview-card">
           <span class="cm-profile-avatar${frame ? ` dv-frame dv-frame-${frame}` : ""}">${profileAvatar(name, me.avatarCardId, "big")}</span>

@@ -794,13 +794,6 @@ html[data-moment][data-theme] .dv-look .cv-fermer {
   font-size: 12px;
   font-weight: 900;
 }
-.dv-mew {
-  position: absolute;
-  top: 0;
-  right: 4%;
-  width: 33%;
-  pointer-events: none;
-}
 
 /* La feuille de verre. */
 html[data-moment][data-theme] .dv-sheet {
