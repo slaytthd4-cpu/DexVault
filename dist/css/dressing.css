@@ -1137,3 +1137,49 @@ html[data-moment] .dv-window .dv-replay {
     gap: 4px;
   }
 }
+
+/* Tuiles de verre (demande d'Evan, 20/12/2026) : plus de grande feuille bleu
+   foncé, les onglets, la liste et le bas de la fenêtre sont des tuiles de
+   verre séparées posées sur le décor, comme le reste de l'appli. */
+html[data-moment][data-theme] .dv-window .dv-sheet {
+  gap: 10px;
+  padding: 0;
+  border: 0;
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+html[data-moment][data-theme] #modal .dv-sheet .dv-tabs,
+.dv-sheet .dv-list,
+html[data-moment][data-theme] .dv-window .dv-detail:not(:empty) {
+  border: 1.5px solid var(--ds-glass-border);
+  background: var(--ds-glass-sheen), var(--ds-glass-tint);
+  -webkit-backdrop-filter: var(--ds-glass-blur);
+  backdrop-filter: var(--ds-glass-blur);
+  box-shadow: var(--ds-glass-shadow);
+}
+.dv-sheet .dv-list {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  padding: 12px 10px;
+  border-radius: var(--ds-radius-glass);
+}
+html[data-moment][data-theme] .dv-window .dv-detail:not(:empty) {
+  padding: 14px;
+  border-radius: var(--ds-radius-glass);
+}
+html[data-moment] #modal .dv-sheet .dv-item {
+  border-color: var(--ds-glass-line);
+  background: var(--ds-glass-sheen), rgb(255 255 255 / 6%);
+}
+html[data-moment] #modal .dv-sheet .dv-item.picked {
+  border-color: #fff;
+  background: var(--ds-glass-sheen), rgb(255 255 255 / 18%);
+}
+@media (max-width: 420px) {
+  .dv-sheet .dv-list {
+    padding: 10px 8px;
+  }
+}

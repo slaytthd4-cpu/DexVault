@@ -766,7 +766,7 @@ const Dressing = {
             `<button type="button" role="tab" data-dv-tab="${key}" aria-selected="${this.tab === key}">${label}</button>`,
         )
         .join("")}</div>
-      <div class="dv-summary"><strong>${heading}</strong><span>${count} / ${total}</span></div>
+      <div class="dv-list"><div class="dv-summary"><strong>${heading}</strong><span>${count} / ${total}</span></div>
       <div class="dv-grid${this.tab === "title" ? " dv-grid-titles" : ""}">${packs}${items
         .map(
           (
@@ -781,9 +781,8 @@ const Dressing = {
             }
           </button>`,
         )
-        .join("")}</div>
-      <div class="dv-detail" aria-live="polite">${chosen ? `<strong>${esc(chosen.name)}</strong>` : ""}${this.actionHtml(chosen, worn)}
-      ${this.pick != null && this.pick !== worn ? '<button type="button" class="cv-verre-bouton" data-dv-reset>Réinitialiser</button>' : ""}</div></div>`;
+        .join("")}</div></div>
+      <div class="dv-detail" aria-live="polite">${chosen ? `<strong>${esc(chosen.name)}</strong>` : ""}${this.actionHtml(chosen, worn)}${this.pick != null && this.pick !== worn ? '<button type="button" class="cv-verre-bouton" data-dv-reset>Réinitialiser</button>' : ""}</div></div>`;
     const reset = body.querySelector("[data-dv-reset]");
     if (reset)
       reset.onclick = () => {
