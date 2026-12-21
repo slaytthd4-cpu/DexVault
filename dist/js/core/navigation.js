@@ -179,6 +179,11 @@ function render() {
   document.body.classList.toggle("binder-view", page === "Classeur");
   // Conversation : la zone de saisie remplace la barre du bas (téléphone).
   document.body.classList.toggle("chat-view", page === "Conversation");
+  // Ordinateur : Messages sur deux colonnes (core/messages.js).
+  document.body.classList.toggle(
+    "messages-duo",
+    typeof messagesDuo === "function" && messagesDuo(),
+  );
   // Espace Commu (core/commu.js) : page intérieure, son profil, décor.
   document.body.dataset.page = page;
   delete document.body.dataset.sub;

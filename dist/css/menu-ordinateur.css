@@ -514,3 +514,81 @@ html[data-moment] #colonne-droite .cd-tag {
   outline: 2px solid #fff;
   outline-offset: 2px;
 }
+
+/* ---------- Messages sur deux colonnes (core/messages.js) ----------
+   La liste des conversations reste à gauche (elle suit l'écran quand on
+   fait défiler), la conversation ouverte est à côté. */
+@media (min-width: 1100px) {
+  html[data-moment][data-theme] body.new-nav.messages-duo .app > .page-header {
+    display: none;
+  }
+  body.messages-duo .msg-duo {
+    display: grid;
+    grid-template-columns: var(--colonne-largeur) minmax(0, 1fr);
+    gap: var(--menu-marge);
+    align-items: start;
+    padding-block: var(--menu-marge);
+  }
+  html[data-moment] body.messages-duo .app {
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+  html[data-moment] .msg-duo-liste {
+    position: sticky;
+    top: var(--menu-marge);
+    max-height: calc(100vh - var(--menu-marge) * 2);
+    overflow-y: auto;
+    scrollbar-width: none;
+    border-radius: 22px;
+  }
+  .msg-duo-liste::-webkit-scrollbar {
+    display: none;
+  }
+  html[data-moment] .msg-duo-liste .cm-page {
+    max-width: none;
+    margin: 0;
+    padding-bottom: 0;
+  }
+  html[data-moment] .msg-duo-titre {
+    margin: 2px 4px 0;
+    color: #fff;
+    font-size: 30px;
+    font-weight: 900;
+    line-height: 1.15;
+    text-shadow: var(--ds-text-shadow);
+  }
+  /* La conversation ouverte : en blanc, comme la rubrique du menu. */
+  html[data-moment][data-theme] .msg-duo-liste .cm-convo.current {
+    border-color: #fff;
+    background: #fff;
+    color: #13204a;
+    text-shadow: none;
+  }
+  html[data-moment][data-theme] .msg-duo-liste .cm-convo.current small,
+  html[data-moment][data-theme] .msg-duo-liste .cm-convo.current time {
+    color: #3d4b72;
+  }
+  html[data-moment] .msg-duo-centre .chat-page {
+    max-width: none;
+    min-height: calc(100vh - var(--menu-marge) * 2);
+  }
+  html[data-moment] .msg-duo-centre .chat-page .chat-bar {
+    top: var(--menu-marge);
+    margin-top: 0;
+  }
+  /* Plus de flèche retour : la liste est déjà à côté. */
+  html[data-moment] .msg-duo-centre .chat-back {
+    display: none;
+  }
+  html[data-moment] .msg-duo-centre .chat-person {
+    margin-left: 4px;
+  }
+  html[data-moment] .msg-duo-vide.msg-duo-vide {
+    display: grid;
+    place-items: center;
+    min-height: calc(100vh - var(--menu-marge) * 2);
+    margin: 0;
+    font-size: 17px;
+    font-weight: 900;
+  }
+}
