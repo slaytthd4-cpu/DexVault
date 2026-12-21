@@ -322,13 +322,21 @@ const Boosters = {
     else root.dataset.decorTheme = id;
     if (id !== "dexvault" && !Object.hasOwn(BOOSTER_THEMES, id)) {
       root.dataset.customTheme = id;
+      const art = this.preview(id);
       root.style.setProperty(
         "--dv-account-art",
-        `url("${new URL(this.preview(id), document.baseURI).href}")`,
+        `url("${new URL(art, document.baseURI).href}")`,
+      );
+      // Version large du même décor pour un écran plus large que haut
+      // (css/fonds-ordinateur.css, images dans img/large/).
+      root.style.setProperty(
+        "--dv-account-art-large",
+        `url("${new URL(art.replace(/^img\//, "img/large/"), document.baseURI).href}")`,
       );
     } else {
       delete root.dataset.customTheme;
       root.style.removeProperty("--dv-account-art");
+      root.style.removeProperty("--dv-account-art-large");
     }
   },
   visit(id) {
