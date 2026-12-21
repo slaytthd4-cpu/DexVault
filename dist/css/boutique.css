@@ -538,3 +538,20 @@ html[data-moment][data-theme] .bq-window .bq-hero-action .dv-actions > * {
   font-weight: 900;
   text-align: center;
 }
+
+/* ---------- Caddie de la barre du haut ---------- */
+/* Même rond de verre que la cloche, les messages et le ☰ (css/verre.css).
+   Collection : sur toutes les pages qui ont la barre. Espace Commu : sur le
+   Fil et sur son profil, pas sur les pages intérieures (‹ Retour). */
+#boutique-button .nav-icon circle {
+  fill: currentColor;
+  stroke: none;
+}
+html[data-moment]
+  body.new-nav[data-espace="commu"]:is(
+    [data-sub],
+    :not([data-page="Communauté"], [data-own])
+  )
+  #boutique-button {
+  display: none;
+}
