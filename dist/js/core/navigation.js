@@ -19,7 +19,47 @@ function applyNavigationLayout() {
   for (const el of document.querySelectorAll("[data-new-nav]")) el.hidden = !on;
   for (const el of document.querySelectorAll("[data-espace]"))
     el.hidden = !el.dataset.espace.split(" ").includes(espace);
+  syncSidebar(espace);
 }
+
+// Menu de gauche sur ordinateur (maquette « DexVault sur ordinateur ») :
+// nom de l'espace sous le logo, et bouton pour passer à l'autre espace.
+function syncSidebar(espace) {
+  const name = $("#sidebar-espace");
+  if (name)
+    name.textContent = espace === "commu" ? "Espace Commu" : "Ma collection";
+  const swap = $("#sidebar-switch");
+  if (!swap) return;
+  const other = espace === "commu" ? "collection" : "commu";
+  if (swap.dataset.vers === other) return;
+  swap.dataset.vers = other;
+  swap
+    .querySelector("use")
+    .setAttribute(
+      "href",
+      other === "commu" ? "#nav-icon-community" : "#nav-icon-binder",
+    );
+  swap.querySelector("span").textContent =
+    other === "commu" ? "Espace Commu" : "Ma collection";
+}
+function bindSidebar() {
+  $("#sidebar-brand")?.addEventListener("click", () => {
+    if (newNavigation()) Portes.open();
+    else visitSection("Accueil");
+  });
+  $("#sidebar-switch")?.addEventListener("click", () => {
+    const other = Espace.current === "commu" ? "collection" : "commu";
+    Portes.enter(PORTES.find((p) => p.espace === other));
+  });
+  $("#sidebar-settings")?.addEventListener("click", () => {
+    if (newNavigation() && Espace.current === "commu") openCommuSettings();
+    else Account.openSettings();
+  });
+  document
+    .querySelector("[data-sidebar-boutique]")
+    ?.addEventListener("click", () => Boutique.open());
+}
+bindSidebar();
 // Rubrique allumée dans la navigation (barre du bas, menu ordinateur ou
 // avatar Mon compte), calculée à chaque affichage par render().
 let navSection = "Accueil";

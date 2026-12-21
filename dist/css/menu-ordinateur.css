@@ -1,0 +1,303 @@
+/* Menu de gauche sur ordinateur, comme la maquette « DexVault sur
+   ordinateur » : une colonne de verre posée sur le décor, avec le logo et le
+   nom de l'espace, les rubriques, le gros bouton rouge (Scanner une carte ou
+   Publier), le passage à l'autre espace, les Paramètres et son profil.
+   Chargé seulement à partir de 651 px de large (server/collection.html), après
+   verre.css : il remplace l'ancien menu sombre de navigation-desktop.css. */
+
+.app-shell {
+  --menu-marge: 24px;
+  --menu-largeur: 250px;
+  --sidebar-width: calc(var(--menu-largeur) + var(--menu-marge) * 2);
+}
+
+html[data-moment] #sidebar {
+  inset: var(--menu-marge) auto var(--menu-marge) var(--menu-marge);
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: var(--menu-largeur);
+  height: auto;
+  padding: 22px 14px;
+  box-sizing: border-box;
+  overflow-y: auto;
+  scrollbar-width: none;
+  border-radius: 30px;
+  background: var(--ds-glass-sheen), var(--ds-glass-tint);
+  -webkit-backdrop-filter: var(--ds-glass-blur);
+  backdrop-filter: var(--ds-glass-blur);
+  border: 1.5px solid var(--ds-glass-border);
+  box-shadow: var(--ds-glass-shadow);
+  color: #fff;
+  text-shadow: var(--ds-text-shadow);
+}
+html[data-moment] #sidebar [hidden][hidden] {
+  display: none;
+}
+
+/* Logo + nom de l'espace : ramène aux deux portes. */
+html[data-moment] #sidebar .brand {
+  all: unset;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 10px 16px;
+  cursor: pointer;
+  color: #fff;
+}
+html[data-moment] #sidebar .brand img {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  filter: drop-shadow(0 4px 8px rgb(5 20 60 / 45%));
+}
+.sidebar-brand-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.sidebar-brand-text b {
+  font-size: 22px;
+  font-weight: 900;
+  letter-spacing: 0.3px;
+  line-height: 1.15;
+}
+.sidebar-brand-text span {
+  font-size: 12px;
+  font-weight: 800;
+  opacity: 0.9;
+}
+html[data-moment] #sidebar .brand:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+  border-radius: 18px;
+}
+
+/* Rubriques. */
+html[data-moment] #desktopnav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+html[data-moment] #sidebar .navbtn {
+  position: relative;
+  gap: 12px;
+  margin: 0;
+  padding: 11px 14px;
+  border-radius: 18px;
+  background: none;
+  box-shadow: none;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 900;
+}
+html[data-moment] #sidebar .navbtn:hover {
+  background: rgb(255 255 255 / 12%);
+}
+html[data-moment] #sidebar .navbtn[aria-current="page"] {
+  background: #fff;
+  color: #13204a;
+  text-shadow: none;
+  box-shadow: none;
+}
+html[data-moment] #sidebar .navbtn .nav-icon {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  background: none;
+  color: currentColor;
+}
+html[data-moment] #sidebar .navbtn .nav-badge {
+  border: 0;
+  background: var(--red, #d51821);
+  text-shadow: none;
+}
+
+/* Gros bouton rouge : Scanner une carte (collection), Publier (Commu). */
+html[data-moment] #sidebar .sidebar-main {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 14px;
+  border: 0;
+  border-radius: 18px;
+  background: #d51821;
+  box-shadow: 0 10px 20px -10px rgb(0 0 0 / 60%);
+  color: #fff;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 900;
+  text-shadow: none;
+  cursor: pointer;
+}
+html[data-moment] #sidebar .sidebar-main:hover {
+  filter: brightness(1.08);
+}
+html[data-moment] #sidebar .sidebar-main[aria-current="page"] {
+  box-shadow:
+    0 0 0 2px #fff,
+    0 10px 20px -10px rgb(0 0 0 / 60%);
+}
+html[data-moment] #sidebar .sidebar-main .nav-icon {
+  width: 22px;
+  height: 22px;
+}
+
+/* Bas du menu : autre espace, Paramètres, son profil. */
+.sidebar-bas {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 18px;
+}
+html[data-moment] #sidebar :is(.sidebar-row, .sidebar-me) {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin: 0;
+  border: 0;
+  border-radius: 18px;
+  background: none;
+  color: #fff;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 900;
+  text-align: left;
+  text-shadow: inherit;
+  cursor: pointer;
+}
+html[data-moment] #sidebar .sidebar-row {
+  padding: 12px 14px;
+}
+html[data-moment] #sidebar .sidebar-row:hover {
+  background: rgb(255 255 255 / 12%);
+}
+html[data-moment] #sidebar .sidebar-switch {
+  background: rgb(255 255 255 / 16%);
+}
+html[data-moment] #sidebar .sidebar-switch span:first-of-type {
+  flex: 1;
+}
+.sidebar-row .nav-icon {
+  width: 22px;
+  height: 22px;
+  flex: none;
+}
+.sidebar-row svg:not(.nav-icon) {
+  width: 22px;
+  height: 22px;
+}
+#sidebar-settings .nav-icon {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.sidebar-chevron {
+  font-size: 20px;
+  line-height: 1;
+}
+html[data-moment] #sidebar .sidebar-me {
+  padding: 10px;
+  background: rgb(255 255 255 / 10%);
+}
+html[data-moment] #sidebar .sidebar-me:hover {
+  background: rgb(255 255 255 / 18%);
+}
+html[data-moment] #sidebar .sidebar-me[aria-current="page"] {
+  background: #fff;
+  color: #13204a;
+  text-shadow: none;
+}
+.sidebar-me-avatar {
+  display: grid;
+  flex: none;
+  width: 40px;
+  height: 40px;
+}
+.sidebar-me-avatar:empty {
+  border-radius: 50%;
+  background: rgb(255 255 255 / 22%);
+}
+html[data-moment] #sidebar .sidebar-me-avatar .account-avatar {
+  width: 40px;
+  height: 40px;
+  margin: 0;
+  border: 2px solid #fff;
+  font-size: 17px;
+}
+.sidebar-me-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.sidebar-me-text > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sidebar-me-handle {
+  font-size: 12px;
+  font-weight: 800;
+  opacity: 0.9;
+}
+html[data-moment] #sidebar :is(.sidebar-row, .sidebar-me):focus-visible,
+html[data-moment] #sidebar .sidebar-main:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+/* Le menu de gauche remplace sur ordinateur le bouton « Mon compte », le
+   logo et le ☰ des Paramètres de la barre du haut. */
+html[data-moment] .page-header :is(#desktop-account, .portes-button),
+html[data-moment] body.new-nav .page-header #commu-settings {
+  display: none;
+}
+.page-header {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.page-header h1 {
+  grid-column: 1;
+}
+
+/* Contenu : à droite du menu. */
+.app {
+  margin-left: var(--sidebar-width);
+}
+@media (min-width: 1500px) {
+  .app {
+    padding-left: var(--sidebar-width);
+  }
+}
+
+/* Petits écrans d'ordinateur et tablettes : menu plus étroit. */
+@media (max-width: 1000px) {
+  .app-shell {
+    --menu-marge: 14px;
+    --menu-largeur: 210px;
+  }
+  html[data-moment] #sidebar .navbtn {
+    font-size: 15px;
+  }
+}
+@media (max-height: 760px) {
+  html[data-moment] #sidebar {
+    padding-block: 14px;
+  }
+  html[data-moment] #sidebar .brand {
+    padding-bottom: 8px;
+  }
+  html[data-moment] #sidebar .navbtn {
+    padding-block: 9px;
+  }
+}
+
+/* Classeur ouvert : le décor passe aussi sous le menu de verre. */
+html[data-moment][data-theme] body.binder-view::before {
+  inset: 0;
+}

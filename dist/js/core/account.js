@@ -73,9 +73,32 @@ const Account = {
     const button = $("#account");
     if (!button || !this.user) return;
     const card = PlayerProfile.data?.avatarCardId || "";
-    const key = `${this.user.displayName}|${card}|${card && byCard.has(card)}`;
+    const handle = PlayerProfile.data?.handle || Players.mine?.handle || "";
+    // Le @pseudo du menu de gauche (ordinateur) vient du profil : chargé une
+    // fois s'il ne l'est pas encore.
+    if (
+      !PlayerProfile.data &&
+      !this.sidebarProfile &&
+      window.matchMedia("(min-width: 651px)").matches
+    )
+      this.sidebarProfile = PlayerProfile.load().then(() =>
+        this.drawHeaderAvatar(),
+      );
+    const key = `${this.user.displayName}|${card}|${card && byCard.has(card)}|${handle}`;
     if (button.dataset.avatar === key) return;
     button.dataset.avatar = key;
+    // Menu de gauche (ordinateur) : photo, nom et @pseudo en bas.
+    for (const me of document.querySelectorAll(".sidebar-me")) {
+      me.querySelector(".sidebar-me-avatar").innerHTML = profileAvatar(
+        this.user.displayName,
+        card,
+        "small",
+      );
+      me.querySelector(".sidebar-me-name").textContent = this.user.displayName;
+      me.querySelector(".sidebar-me-handle").textContent = handle
+        ? "@" + handle
+        : "";
+    }
     const badge = button.querySelector(".nav-badge");
     button.innerHTML = profileAvatar(this.user.displayName, card, "small");
     if (badge) button.append(badge);
