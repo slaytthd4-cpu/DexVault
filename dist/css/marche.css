@@ -353,6 +353,155 @@ html[data-moment][data-theme] .mk-fab {
   }
 }
 
+/* En-tête (recherche, Nouvelle annonce, pastilles) : sur téléphone, il
+   s'efface et ses éléments restent posés comme avant. */
+.mk-head,
+.mk-head-row {
+  display: contents;
+}
+html[data-moment] .mk-new-wide {
+  display: none;
+}
+
+/* ---------- Ordinateur (à partir de 1 100 px) ----------
+   La page prend toute la largeur entre le menu et la colonne de droite :
+   une tuile de verre en haut (recherche + bouton rouge + pastilles), puis
+   la grille des annonces sur 4 à 6 colonnes. */
+@media (min-width: 1100px) {
+  html[data-moment] .mk-page {
+    max-width: none;
+    gap: 18px;
+    padding-bottom: 40px;
+  }
+  html[data-moment] .mk-head {
+    display: grid;
+    gap: 14px;
+    padding: 16px;
+    border: 1.5px solid var(--ds-glass-border);
+    border-radius: var(--ds-radius-glass);
+    background: var(--ds-glass-sheen), var(--ds-glass-tint);
+    -webkit-backdrop-filter: var(--ds-glass-blur);
+    backdrop-filter: var(--ds-glass-blur);
+    box-shadow: var(--ds-glass-shadow);
+  }
+  .mk-head-row {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+  /* Dans la tuile : un champ plus clair, sans second verre. */
+  html[data-moment] .mk-head .mk-search {
+    min-height: 50px;
+    border-color: rgb(255 255 255 / 40%);
+    background: rgb(255 255 255 / 12%);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  html[data-moment] .mk-head .mk-search:focus-within {
+    border-color: #fff;
+  }
+  html[data-moment] .mk-new-wide {
+    display: inline-flex;
+    flex: none;
+    min-height: 50px;
+    padding-inline: 22px;
+    font-size: 15px;
+    font-weight: 900;
+    box-shadow: 0 10px 22px -12px rgb(0 0 0 / 70%);
+  }
+  .mk-new-wide svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 3;
+    stroke-linecap: round;
+  }
+  /* Les pastilles, sans verre : elles sont déjà dans la tuile. */
+  html[data-moment][data-theme] .mk-head .mk-chips > button {
+    border-color: rgb(255 255 255 / 40%);
+    background: rgb(255 255 255 / 12%);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+    cursor: pointer;
+  }
+  html[data-moment][data-theme]
+    .mk-head
+    .mk-chips
+    > button[aria-pressed="true"] {
+    border-color: #fff;
+    background: #fff;
+  }
+  html[data-moment][data-theme] #mk-new.mk-fab {
+    display: none;
+  }
+  .mk-art img.mk-card {
+    width: 66%;
+  }
+  .mk-grid {
+    grid-template-columns: repeat(auto-fill, minmax(158px, 1fr));
+    gap: 16px;
+  }
+  html[data-moment] .mk-tile {
+    padding: 10px;
+    transition:
+      transform 0.18s ease,
+      box-shadow 0.18s ease;
+  }
+  html[data-moment] .mk-tile:not(.mk-skeleton):hover {
+    transform: translateY(-4px);
+    box-shadow:
+      var(--ds-glass-shadow),
+      0 18px 34px -18px rgb(0 0 0 / 70%);
+  }
+  .mk-art,
+  .mk-info,
+  .mk-seller {
+    cursor: pointer;
+  }
+  .mk-price {
+    font-size: 21px;
+  }
+  .mk-name {
+    font-size: 15px;
+  }
+  .mk-info small {
+    font-size: 12px;
+  }
+  /* Rien à montrer : une tuile de verre avec l'étiquette du Marché. */
+  html[data-moment] .mk-page #mk-empty:not(:empty) {
+    display: grid;
+    justify-items: center;
+    gap: 14px;
+    margin: 0;
+    padding: 56px 24px;
+    border: 1.5px solid var(--ds-glass-border);
+    border-radius: var(--ds-radius-glass);
+    background: var(--ds-glass-sheen), var(--ds-glass-tint);
+    -webkit-backdrop-filter: var(--ds-glass-blur);
+    backdrop-filter: var(--ds-glass-blur);
+    box-shadow: var(--ds-glass-shadow);
+    font-size: 18px;
+  }
+  html[data-moment] .mk-page #mk-empty:not(:empty)::before {
+    content: "";
+    width: 56px;
+    height: 56px;
+    background: #fff;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linejoin='round'%3E%3Cpath d='M3 12V4h8l10 10-8 8z'/%3E%3Ccircle cx='7.5' cy='8.5' r='1.5'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linejoin='round'%3E%3Cpath d='M3 12V4h8l10 10-8 8z'/%3E%3Ccircle cx='7.5' cy='8.5' r='1.5'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+    opacity: 0.9;
+  }
+  html[data-moment] .mk-page #mk-more {
+    justify-self: center;
+    width: auto;
+    min-width: 260px;
+  }
+}
+
 /* ---------- Fiche d'une annonce ----------
    Même fenêtre que « Nouvelle annonce » et Publier (publier.css) : décor
    derrière, en-tête collé avec ✕ pour fermer et ⋯, la carte en grand, des

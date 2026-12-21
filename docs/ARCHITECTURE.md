@@ -452,6 +452,8 @@ Sur les pages de cartes qui ont le volet « Filtres » (catalogue d'une série, 
 
 ### Fenêtres sur grand écran
 
+À partir de 1 100 px de large, le Marché prend toute la largeur entre le menu et la colonne de droite (`css/marche.css`) : une tuile de verre en haut réunit la recherche, un bouton rouge « ＋ Nouvelle annonce » (qui remplace le bouton rond de l'étiquette, caché sur ordinateur) et les pastilles Tout / DexVault / eBay / Vinted / Cardmarket / Mes annonces ; les annonces suivent en grille de 3 à 6 colonnes selon la largeur, et « Aucune annonce » s'affiche dans une tuile de verre avec l'étiquette. Sur téléphone, rien ne change (`.mk-head` en `display: contents`).
+
 À partir de 1 100 px de large, les fenêtres restent au centre de l'écran sur le fond assombri, comme la maquette (`css/menu-ordinateur.css`) : les Paramètres de l'Espace Commu sont une fenêtre centrée de la même taille que ceux de Ma collection (plus un tiroir collé à droite), la Boutique et Personnaliser s'élargissent (880 px au plus) et montrent plus de cases par ligne (les 9 thèmes à gagner sur une ligne). « Cartes à ranger » de la page Classeurs garde son volet « Filtres » habituel, puisque la colonne de droite y est déjà.
 
 ### Décors en version large (ordinateur)
