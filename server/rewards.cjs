@@ -42,6 +42,7 @@ const FRAMES = {
   "holo-vert": 500,
   "arc-en-ciel": 800,
   "holo-or": 1200,
+  "anneau-de-feu": 1500,
   prisme: 2000,
   cosmos: 3000,
 };
@@ -62,6 +63,10 @@ const COVERS = {
   spectres: 600,
   flammes: 600,
   hoenn: 600,
+  kanto: 600,
+  mewtwo: 600,
+  dragons: 600,
+  sinnoh: 600,
 };
 // « Dresseur » : le titre de tout le monde, sans rien gagner.
 const BASE_TITLE = "dresseur";

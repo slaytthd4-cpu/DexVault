@@ -177,6 +177,10 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
   const save = (owner, revision) =>
     writeCollection(adapter, owner, { accountId: owner, revision, state });
   await assert.rejects(save(a, 0), (e) => e.status === 403);
+  // Même contrôle pour une illustration posée par-dessus un effet.
+  binder.cover = { pattern: "snow", color: "classic", art: "hoenn" };
+  await assert.rejects(save(a, 0), (e) => e.status === 403);
+  binder.cover = { pattern: "johto", color: "classic" };
   state.binders = [];
   const claim = () =>
     rewards.addBadges(adapter, a, {

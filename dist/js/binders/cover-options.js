@@ -66,6 +66,10 @@ const coverExclusives = {
   spectres: "Royaume des spectres",
   flammes: "Flammes légendaires",
   hoenn: "Trio de Hoenn",
+  kanto: "Départ de Kanto",
+  mewtwo: "Mewtwo et Mew",
+  dragons: "Puissance des dragons",
+  sinnoh: "Créateurs de Sinnoh",
 };
 // Tous les effets acceptés : les anciens restent valables pour les classeurs
 // qui les utilisent déjà, mais ne sont plus proposés.
@@ -78,10 +82,47 @@ const coverPatterns = {
   gold: "Poussière d’or",
   orbits: "Orbites",
 };
+// Une couverture = une couleur, un effet (pattern) et, en plus, une
+// illustration exclusive (art). Les anciens classeurs rangeaient
+// l'illustration dans pattern : elle est relue comme art, sans effet.
+function coverLayers(cover) {
+  const pattern = typeof cover?.pattern === "string" ? cover.pattern : "plain";
+  const legacy = Object.hasOwn(coverExclusives, pattern);
+  const art =
+    typeof cover?.art === "string" && Object.hasOwn(coverExclusives, cover.art)
+      ? cover.art
+      : legacy
+        ? pattern
+        : "";
+  return {
+    color: typeof cover?.color === "string" ? cover.color : "classic",
+    effect:
+      legacy || !Object.hasOwn(coverPatterns, pattern) ? "plain" : pattern,
+    art,
+    // Pages du classeur posées sur le décor de l'illustration, sans les
+    // Pokémon (option du menu du classeur).
+    fond: Boolean(art) && cover?.fond === true,
+  };
+}
+// Attributs HTML d'une couverture (data-color, data-pattern, data-cover-art).
+function coverAttrs(cover) {
+  const { color, effect, art } = coverLayers(cover);
+  const clean = (v) => String(v).replace(/[^a-z0-9-]/gi, "");
+  return `data-color="${clean(color)}" data-pattern="${clean(effect)}"${art ? ` data-cover-art="${clean(art)}"` : ""}`;
+}
+// Attributs d'une page ouverte du classeur : sa couleur et, si l'option est
+// activée, le décor de son illustration (data-page-art).
+function coverPageAttrs(cover) {
+  const { color, art, fond } = coverLayers(cover);
+  const clean = (v) => String(v).replace(/[^a-z0-9-]/gi, "");
+  return `data-color="${clean(color)}"${fond ? ` data-page-art="${clean(art)}"` : ""}`;
+}
 if (typeof module !== "undefined")
   module.exports = {
     coverColors,
     coverPatterns,
     coverPatternChoices,
     coverExclusives,
+    coverLayers,
+    coverPageAttrs,
   };

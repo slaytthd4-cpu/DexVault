@@ -631,7 +631,7 @@ function shelfBinderStats(b) {
   };
 }
 function shelfBinderCover(b) {
-  return `data-color="${esc(b.cover?.color || "classic")}" data-pattern="${esc(b.cover?.pattern || "plain")}"`;
+  return coverAttrs(b.cover);
 }
 function shelfBinderIcon(b) {
   const icon = binderIcons.has(b.icon) ? b.icon : "poke-ball";
@@ -684,7 +684,7 @@ function drawShelfBinder(panel, b, page, back) {
       <button type="button" class="cm-round" data-shelf-back aria-label="Retour aux classeurs">${COMMU_ICONS.back}</button>
       <div class="cm-shelf-binder banner" ${shelfBinderCover(b)}>${shelfBinderIcon(b)}<span class="cm-shelf-text"><b>${esc(b.name)}</b><small>${filled} / ${capacity} cartes</small></span></div>
     </div>
-    <div class="cm-shelf-page cols-${b.pageSize === 12 ? 4 : 3}" ${shelfBinderCover(b)}>${slots
+    <div class="cm-shelf-page cols-${b.pageSize === 12 ? 4 : 3}" ${coverPageAttrs(b.cover)}>${slots
       .map((s) => shelfCard(s?.cardId, s?.reserved))
       .join("")}</div>
     ${
