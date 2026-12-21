@@ -11,7 +11,7 @@
  */
 const BOUTIQUE_API = "/api/boutique";
 
-// Petit Éclat doré, l'étincelle du logo (img/eclat.svg, css/boutique.css).
+// Petit Éclat doré, l'étincelle du logo (img/eclat.webp, dessin d'Evan, css/boutique.css).
 function coinIcon(extra = "") {
   return `<span class="bq-coin${extra ? " " + extra : ""}" aria-hidden="true"></span>`;
 }

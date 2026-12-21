@@ -219,7 +219,7 @@ Demande d'Evan des 12-13 décembre 2026. Un niveau de 1 à 100 qui **ne baisse j
 
 ## Éclats et Boutique
 
-Demande d'Evan du 18 décembre 2026 : une monnaie gratuite pour **acheter** les récompenses. Depuis le 21/12/2026 elle s'appelle les **Éclats** (choix d'Evan), avec pour logo l'étincelle du logo DexVault en or (`dist/img/eclat.svg`) ; dans le code et la base elle garde le nom `coins`, au lieu de les recevoir d'office. L'XP fait monter le niveau ; les éclats s'achètent ce qu'on veut. Jamais de paiement avec de l'argent.
+Demande d'Evan du 18 décembre 2026 : une monnaie gratuite pour **acheter** les récompenses. Depuis le 21/12/2026 elle s'appelle les **Éclats** (choix d'Evan), avec pour logo une étincelle dorée dessinée par Evan avec Gemini et détourée (`dist/img/eclat.webp`, 256 px ; original dans les captures du projet) ; dans le code et la base elle garde le nom `coins`, au lieu de les recevoir d'office. L'XP fait monter le niveau ; les éclats s'achètent ce qu'on veut. Jamais de paiement avec de l'argent.
 
 - Gagner : chaque XP gagnée rapporte **autant d’éclats** (objectifs du jour, bonus des 3 objectifs, série de jours, badges de collection), dans `award()` de `server/levels.cjs`. Les joueurs partent de 0 éclat.
 - Acheter (prix dans `server/boutique.cjs` et `server/rewards.cjs`, l'appli ne fait que les afficher) : booster de thème 1 000 (un thème au hasard parmi ceux pas encore gagnés, arrive fermé avec la raison `achat-…` ; plus en vente quand tous les thèmes sont gagnés ou promis), cadres 300 / 500 / 800 / 1 200 / 2 000 / 3 000, couvertures exclusives 600. Jamais en vente : titres et décors légendaires (ils se gagnent).

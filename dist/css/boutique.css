@@ -9,13 +9,13 @@
   --bq-gold-text: #ffe39a;
 }
 
-/* L'Éclat, la monnaie (img/eclat.svg) : l'étincelle du logo, en or. */
+/* L'Éclat, la monnaie (img/eclat.webp) : l'étincelle dorée dessinée par Evan (Gemini), détourée. */
 .bq-coin {
   display: inline-block;
   flex: none;
   width: 1.25em;
   height: 1.25em;
-  background: url("../img/eclat.svg?v=1") center / contain no-repeat;
+  background: url("../img/eclat.webp?v=1") center / contain no-repeat;
   filter: drop-shadow(0 1px 2px rgb(0 0 0 / 35%));
   vertical-align: -0.25em;
 }
