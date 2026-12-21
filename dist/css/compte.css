@@ -682,7 +682,7 @@ html[data-moment][data-theme] .cv-profil .profile-preview .account-avatar {
   border: 3px solid #fff;
   font-size: 36px;
 }
-.cv-profil .profile-preview span:last-child {
+.cv-profil .profile-preview > span:last-child {
   display: flex;
   flex-direction: column;
   font-size: 16px;
@@ -1132,4 +1132,124 @@ html[data-moment][data-theme] .cv-profil .cm-search.pf-search input:focus {
 }
 html[data-moment][data-theme] .cv-profil .cm-search.pf-search:focus-within {
   border-color: #fff;
+}
+
+/* ---------- Modifier mon profil en tuiles de verre (21/12/2026) ----------
+   Demande d'Evan : « passer en verre aussi », comme Personnaliser et la
+   Boutique. Plus de grande feuille bleu foncé : le décor du thème porté en
+   fond (--dv-day / --dv-night posés par openProfileEditor), et les onglets,
+   chaque bloc et les champs sur des tuiles de verre séparées. */
+html[data-moment][data-theme] #modal:has(#profile-form.cv-profil) {
+  width: min(480px, calc(100vw - 16px));
+  border: 0;
+  background: #162743;
+}
+html[data-moment][data-theme] #profile-form.cv-profil {
+  gap: 10px;
+  padding: 10px 12px 14px;
+  background: #162743 var(--dv-day) 85% top / cover no-repeat;
+}
+html[data-moment="nuit"][data-theme] #profile-form.cv-profil {
+  background-image: var(--dv-night);
+}
+html[data-moment][data-theme] #profile-form.cv-profil > h2 {
+  font-size: 22px;
+}
+html[data-moment][data-theme] .cv-profil .profile-tablist,
+html[data-moment][data-theme] .cv-profil .pf-tuile {
+  border: 1.5px solid var(--ds-glass-border);
+  background: var(--ds-glass-sheen), var(--ds-glass-tint);
+  -webkit-backdrop-filter: var(--ds-glass-blur);
+  backdrop-filter: var(--ds-glass-blur);
+  box-shadow: var(--ds-glass-shadow);
+}
+html[data-moment][data-theme] .cv-profil .pf-tuile {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 12px 12px 14px;
+  border-radius: var(--ds-radius-glass);
+}
+html[data-moment][data-theme] .cv-profil .pf-tuile[hidden] {
+  display: none;
+}
+html[data-moment][data-theme] .cv-profil .profile-editor-group {
+  gap: 10px;
+  padding: 2px 0 4px;
+}
+/* Sans le fondu du bas : un masque empêche le flou des tuiles de verre
+   (le décor ne serait plus flouté derrière elles). */
+html[data-moment][data-theme] .cv-profil .profile-editor-content {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+html[data-moment][data-theme]
+  .cv-profil
+  .pf-tuile
+  :is(label, legend, .pf-titre) {
+  margin: 0;
+  padding: 0 4px;
+  font-size: 14px;
+}
+html[data-moment][data-theme] .cv-profil .pf-tuile > label ~ label {
+  margin-top: 4px;
+}
+/* Aperçu posé sur le décor : nom et pseudo lisibles grâce à l'ombre. */
+html[data-moment][data-theme] .cv-profil .profile-preview {
+  gap: 4px;
+  padding: 2px 0 0;
+}
+html[data-moment][data-theme] .cv-profil .profile-preview .account-avatar {
+  width: 84px;
+  height: 84px;
+  font-size: 34px;
+}
+html[data-moment][data-theme] .cv-profil .profile-preview b {
+  font-size: 19px;
+  text-shadow: var(--ds-text-shadow);
+}
+html[data-moment][data-theme] .cv-profil .profile-preview small {
+  text-shadow: var(--ds-text-shadow);
+}
+/* Bug du grand rond (capture d'Evan) : la règle du bloc nom/pseudo
+   (« span:last-child ») touchait aussi la lettre de secours cachée derrière
+   une carte, qui sortait petite et collée en haut. */
+html[data-moment][data-theme]
+  .cv-profil
+  .profile-preview
+  .account-avatar
+  > .letter-avatar-fill {
+  display: grid;
+  place-items: center;
+  font-size: inherit;
+  line-height: 1;
+}
+html[data-moment][data-theme]
+  .cv-profil
+  .profile-preview
+  .account-avatar
+  > .letter-avatar-fill[hidden] {
+  display: none;
+}
+/* Le bas reste sur le décor : Annuler en verre, Enregistrer en blanc. */
+html[data-moment][data-theme] .cv-profil .profile-actions .cv-verre-bouton {
+  border: 1.5px solid var(--ds-glass-border);
+  background: var(--ds-glass-sheen), var(--ds-glass-tint);
+  -webkit-backdrop-filter: var(--ds-glass-blur);
+  backdrop-filter: var(--ds-glass-blur);
+}
+@media (max-width: 650px) {
+  html[data-moment][data-theme] #modal:has(#profile-form.cv-profil) {
+    --profile-dialog-height: 100dvh;
+    width: 100vw;
+    max-height: 100dvh;
+    margin: 0;
+    border-radius: 0;
+  }
+  html[data-moment][data-theme] #profile-form.cv-profil {
+    padding-top: max(8px, env(safe-area-inset-top));
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+  }
 }

@@ -919,9 +919,11 @@ const PLAYER_VISIBILITY_ICONS = { friends: "👥", players: "🎮", public: "�
 
 function playerProfileFields(p) {
   return `<div class="profile-editor-group" id="profile-panel-about" role="tabpanel" aria-labelledby="profile-tab-about" tabindex="0" hidden>
+    <div class="pf-tuile">
     <label for="player-bio">Bio</label>
     <textarea id="player-bio" maxlength="160" rows="2" placeholder="Quelques mots sur toi">${esc(p.bio)}</textarea>
-    <fieldset><legend class="pf-titre">Qui peut voir mon profil ?</legend>
+    </div>
+    <fieldset class="pf-tuile"><legend class="pf-titre">Qui peut voir mon profil ?</legend>
       <div class="pf-visibilite">${PLAYER_VISIBILITIES.map(
         ([key, label]) =>
           `<label><input type="radio" name="player-visibility" value="${key}"${p.visibility === key ? " checked" : ""}><span><i aria-hidden="true">${PLAYER_VISIBILITY_ICONS[key]}</i>${label}</span></label>`,
@@ -929,7 +931,7 @@ function playerProfileFields(p) {
     </fieldset>
   </div>
   <div class="profile-editor-group" id="profile-panel-showcase" role="tabpanel" aria-labelledby="profile-tab-showcase" tabindex="0" hidden>
-    <div class="pf-vitrine" id="player-showcase"></div>
+    <div class="pf-vitrine pf-tuile" id="player-showcase"></div>
   </div>`;
 }
 
