@@ -58,6 +58,18 @@ check(
   "icône adaptative 512 × 512",
 );
 
+// Écran d'ouverture de l'appli installée : même bleu nuit que l'intro
+// (sinon un écran blanc passe entre le lancement et l'intro sombre).
+const introBg = fs
+  .readFileSync("dist/css/intro.css", "utf8")
+  .match(/data-theme="sombre"\] #intro \{\s*--intro-bg: (#[0-9a-f]{6})/)?.[1];
+check(
+  !!introBg &&
+    manifest.background_color === introBg &&
+    manifest.theme_color === introBg,
+  "écran d'ouverture du bleu de l'intro",
+);
+
 // Configuration de l'appli (android/twa-manifest.json) : même nom que le lien
 // de confiance, adresse du site, icônes publiées par le site.
 const twa = JSON.parse(fs.readFileSync("android/twa-manifest.json", "utf8"));
@@ -65,6 +77,10 @@ check(twa.packageId === ANDROID_PACKAGE, "même nom d'appli partout");
 check(
   twa.host === "dexvault.fr" && twa.fullScopeUrl === "https://dexvault.fr/",
   "adresse du site",
+);
+check(
+  twa.backgroundColor.toLowerCase() === introBg,
+  "écran d'ouverture de l'appli Android du bleu de l'intro",
 );
 check(
   /^\/\?/.test(twa.startUrl),
