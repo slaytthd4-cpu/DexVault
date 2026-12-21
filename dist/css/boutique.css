@@ -573,6 +573,28 @@ html[data-moment][data-theme] #modal .bq-window .dv-sheet .dv-tabs {
   fill: currentColor;
   stroke: none;
 }
+/* Doré comme l'ancienne ligne « éclats · Boutique » du profil (demande
+   d'Evan, 21/12/2026), qu'il remplace sur téléphone. */
+html[data-moment] body.new-nav .page-header #boutique-button {
+  border: 1.5px solid rgb(255 220 120 / 75%);
+  background: linear-gradient(
+    160deg,
+    rgb(255 210 80 / 48%),
+    rgb(255 170 40 / 20%)
+  );
+  color: var(--bq-gold-text);
+}
+html[data-moment] body.new-nav .page-header #boutique-button:active {
+  transform: scale(0.94);
+}
+/* Sur téléphone, le caddie remplace la ligne « éclats · Boutique » sous le
+   profil (le solde reste dans la Boutique et la fenêtre du niveau). Sur
+   ordinateur, sans caddie dans la barre, la ligne reste. */
+@media (max-width: 650px) {
+  html[data-moment] body.new-nav .bq-money {
+    display: none;
+  }
+}
 html[data-moment]
   body.new-nav[data-espace="commu"]:is(
     [data-sub],
