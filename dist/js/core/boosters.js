@@ -107,6 +107,153 @@ const BOOSTER_BASE = {
 };
 const BOOSTER_API = "/api/boosters";
 
+// Sons de l'ouverture dessinée (demande d'Evan du 21/12/2026) : la musique
+// d'attente de sa vidéo en fond, un crissement qui suit le ciseau, le bruit
+// du haut qui se déchire, un souffle quand la carte sort et un petit carillon
+// quand elle se retourne. Tout est fabriqué ici avec le son du navigateur
+// (Web Audio), sauf la musique. Bouton 🔊 / 🔇 sur l'écran, retenu sur
+// l'appareil (préférence « boosterSon »).
+const BoosterSound = {
+  ctx: null,
+  music: null,
+  noise: null,
+  last: 0,
+  on() {
+    return DisplayPreferences.read().boosterSon !== "off";
+  },
+  // À appeler pendant un toucher (iPhone : le son ne démarre qu'ainsi).
+  start() {
+    const Context = window.AudioContext || window.webkitAudioContext;
+    if (!this.ctx && Context) {
+      try {
+        this.ctx = new Context();
+      } catch {
+        this.ctx = null;
+      }
+    }
+    this.ctx?.resume?.().catch(() => {});
+    if (!this.noise && this.ctx) {
+      // 1 s de souffle blanc, rejoué par petits bouts.
+      const rate = this.ctx.sampleRate;
+      this.noise = this.ctx.createBuffer(1, rate, rate);
+      const data = this.noise.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+    }
+    if (!this.music) {
+      this.music = new Audio(BOOSTER_MUSIC.src);
+      this.music.loop = true;
+      this.music.preload = "auto";
+      this.music.volume = 0.55;
+    }
+    this.music.muted = !this.on();
+    this.music.currentTime = 0;
+    this.music.play().catch(() => {});
+  },
+  stop() {
+    this.music?.pause();
+  },
+  toggle() {
+    const on = !this.on();
+    DisplayPreferences.set("boosterSon", on ? "on" : "off");
+    if (this.music) this.music.muted = !on;
+    if (on) this.music?.play().catch(() => {});
+    return on;
+  },
+  // Bout de souffle filtré : la base des bruits de papier.
+  burst({
+    at = 0,
+    length = 0.05,
+    freq = 3500,
+    q = 0.8,
+    gain = 0.3,
+    type = "bandpass",
+  }) {
+    const ctx = this.ctx;
+    if (!ctx || !this.noise || !this.on()) return;
+    const t = ctx.currentTime + at;
+    const src = ctx.createBufferSource();
+    src.buffer = this.noise;
+    const filter = ctx.createBiquadFilter();
+    filter.type = type;
+    filter.frequency.value = freq;
+    filter.Q.value = q;
+    const amp = ctx.createGain();
+    amp.gain.setValueAtTime(0.0001, t);
+    amp.gain.exponentialRampToValueAtTime(gain, t + Math.min(0.01, length / 3));
+    amp.gain.exponentialRampToValueAtTime(0.0001, t + length);
+    src.connect(filter).connect(amp).connect(ctx.destination);
+    src.start(t, Math.random() * 0.8, length + 0.02);
+  },
+  // Pendant la coupe : de petits crissements qui suivent le doigt.
+  scratch() {
+    const now = performance.now();
+    if (now - this.last < 35) return;
+    this.last = now;
+    this.burst({
+      length: 0.03 + Math.random() * 0.03,
+      freq: 2500 + Math.random() * 3500,
+      q: 1.4,
+      gain: 0.12 + Math.random() * 0.1,
+    });
+  },
+  // Le haut du paquet se déchire d'un coup.
+  rip() {
+    this.burst({
+      length: 0.32,
+      freq: 1800,
+      q: 0.6,
+      gain: 0.5,
+      type: "highpass",
+    });
+    for (let i = 0; i < 9; i++)
+      this.burst({
+        at: i * 0.028 + Math.random() * 0.015,
+        length: 0.025,
+        freq: 3000 + Math.random() * 4000,
+        q: 2,
+        gain: 0.35,
+      });
+  },
+  // La carte sort : souffle qui monte.
+  whoosh() {
+    const ctx = this.ctx;
+    if (!ctx || !this.noise || !this.on()) return;
+    const t = ctx.currentTime;
+    const src = ctx.createBufferSource();
+    src.buffer = this.noise;
+    const filter = ctx.createBiquadFilter();
+    filter.type = "bandpass";
+    filter.Q.value = 1.2;
+    filter.frequency.setValueAtTime(400, t);
+    filter.frequency.exponentialRampToValueAtTime(2600, t + 0.6);
+    const amp = ctx.createGain();
+    amp.gain.setValueAtTime(0.0001, t);
+    amp.gain.exponentialRampToValueAtTime(0.22, t + 0.3);
+    amp.gain.exponentialRampToValueAtTime(0.0001, t + 0.75);
+    src.connect(filter).connect(amp).connect(ctx.destination);
+    src.start(t, 0, 0.8);
+  },
+  // La carte se retourne : petit carillon montant.
+  chime() {
+    const ctx = this.ctx;
+    if (!ctx || !this.on()) return;
+    const t = ctx.currentTime;
+    [1046.5, 1318.5, 1568, 2093].forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      osc.type = "sine";
+      osc.frequency.value = freq;
+      const amp = ctx.createGain();
+      const at = t + i * 0.08;
+      amp.gain.setValueAtTime(0.0001, at);
+      amp.gain.exponentialRampToValueAtTime(0.16, at + 0.015);
+      amp.gain.exponentialRampToValueAtTime(0.0001, at + 0.9);
+      osc.connect(amp).connect(ctx.destination);
+      osc.start(at);
+      osc.stop(at + 1);
+    });
+  },
+};
+
 function boosterLabel(reason) {
   const level = /^niveau-(\d+)$/.exec(reason);
   if (level) return "Niveau " + level[1];
@@ -306,6 +453,7 @@ const Boosters = {
     stage.setAttribute("aria-modal", "true");
     stage.setAttribute("aria-label", "Ouvrir le booster");
     stage.innerHTML = `<button type="button" class="booster-close" aria-label="Fermer">✕</button>
+      ${film ? "" : `<button type="button" class="booster-sound" aria-pressed="${BoosterSound.on()}" aria-label="Son">${BoosterSound.on() ? "🔊" : "🔇"}</button>`}
       <span class="booster-rays" aria-hidden="true"></span>
       ${
         film
@@ -365,7 +513,9 @@ const Boosters = {
       rolling = false,
       shown = false;
     const setProgress = (value) => {
-      progress = Math.max(0, Math.min(1, value));
+      const next = Math.max(0, Math.min(1, value));
+      if (!film && next > progress + 0.005 && next < 1) BoosterSound.scratch();
+      progress = next;
       cut.style.setProperty("--cut", progress);
     };
     // 3D : le paquet (puis la carte) penche sous le doigt, la souris ou
@@ -410,7 +560,18 @@ const Boosters = {
       if (event.pointerType === "touch") onLeave();
     });
     addEventListener("deviceorientation", onDevice);
+    // Musique et bruits de l'ouverture dessinée.
+    if (!film) {
+      BoosterSound.start();
+      const sound = stage.querySelector(".booster-sound");
+      sound.onclick = () => {
+        const on = BoosterSound.toggle();
+        sound.textContent = on ? "🔊" : "🔇";
+        sound.setAttribute("aria-pressed", on);
+      };
+    }
     const close = () => {
+      BoosterSound.stop();
       removeEventListener("deviceorientation", onDevice);
       document.removeEventListener("keydown", onKey);
       films.forEach((v) => v.pause());
@@ -431,7 +592,10 @@ const Boosters = {
       if (shown) return;
       shown = true;
       stage.classList.add("revealed");
-      if (!stage.classList.contains("film")) this.burst(stage, theme);
+      if (!stage.classList.contains("film")) {
+        this.burst(stage, theme);
+        BoosterSound.chime();
+      }
       const result = stage.querySelector(".booster-result");
       result.hidden = false;
       result.querySelector("[data-use]").focus({ preventScroll: true });
@@ -441,7 +605,10 @@ const Boosters = {
     // de la couleur du thème, puis elle se retourne.
     const drawnReveal = () => {
       stage.classList.add("torn");
-      setTimeout(() => stage.classList.add("rising", "tinted"), 450);
+      setTimeout(() => {
+        stage.classList.add("rising", "tinted");
+        BoosterSound.whoosh();
+      }, 450);
       setTimeout(() => stage.classList.add("charging"), 900);
       setTimeout(showResult, 1700);
     };
@@ -545,6 +712,7 @@ const Boosters = {
       if (busy || theme) return;
       busy = true;
       setProgress(1);
+      if (!film) BoosterSound.rip();
       const error = stage.querySelector(".booster-error");
       error.hidden = true;
       try {

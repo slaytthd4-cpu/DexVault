@@ -622,6 +622,24 @@ html[data-decor-theme] body[data-art] {
 .booster-stage.torn .booster-close {
   display: none;
 }
+/* 🔊 / 🔇 : couper ou remettre le son (BoosterSound). */
+.booster-close,
+.booster-sound {
+  z-index: 5;
+}
+.booster-sound {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + var(--ds-space-3));
+  left: var(--ds-space-3);
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--ds-glass-border);
+  border-radius: 50%;
+  background: var(--ds-glass-tint);
+  font-size: 18px;
+}
 .booster-rays {
   position: absolute;
   top: 42%;

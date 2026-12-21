@@ -4,8 +4,9 @@ const { BOOSTER_THEMES } = require("./boosters.cjs");
 const { FRAMES, COVERS } = require("./rewards.cjs");
 
 // Boutique (migration 048, demande d'Evan du 18 décembre 2026) : chaque XP
-// gagnée rapporte autant de pièces (server/levels.cjs), et les pièces
-// achètent les boosters de thème, les cadres et les couvertures exclusives.
+// gagnée rapporte autant d'éclats (la monnaie, « coins » dans le code ;
+// server/levels.cjs), et les éclats achètent les boosters de thème, les
+// cadres et les couvertures exclusives.
 // Les titres et les décors légendaires ne s'achètent pas : ils se gagnent
 // (badges, séries, niveau, server/rewards.cjs). Les prix ne viennent que
 // d'ici : l'appli ne fait que les afficher.
@@ -73,7 +74,7 @@ async function readShop(db, me) {
   return collectionTransaction(db, me, (tx) => shopState(tx, me));
 }
 
-// Achète un article : retire les pièces et le donne, en une seule fois.
+// Achète un article : retire les éclats et le donne, en une seule fois.
 // Un booster acheté arrive fermé, à ouvrir comme ceux d'avant.
 async function buy(db, me, body) {
   const item = body?.item;
@@ -100,7 +101,7 @@ async function buy(db, me, body) {
       if (owned.length) throw new HttpError(409, "Tu l’as déjà.");
     }
     if (row.coins < price)
-      throw new HttpError(409, "Pas assez de pièces pour l’instant.");
+      throw new HttpError(409, "Pas assez d’éclats pour l’instant.");
     await tx.query(
       "UPDATE myvault.player_xp SET coins=coins-$2, updated_at=now() WHERE user_id=$1",
       [me, price],

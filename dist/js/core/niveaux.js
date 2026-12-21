@@ -5,7 +5,7 @@
  * niveau ne baisse jamais. Calculs et tirage : server/levels.cjs.
  * Tous les 5 niveaux, un nouveau badge de niveau (images d'Evan,
  * img/niveaux/). Depuis le 18/12 (migration 048), chaque XP gagnée rapporte
- * aussi une pièce, à dépenser dans la Boutique (core/boutique.js) : les
+ * aussi un Éclat (la monnaie), à dépenser dans la Boutique (core/boutique.js) : les
  * boosters de thème s'y achètent au lieu d'arriver tous les 5 niveaux.
  * Côté collection, l'appli compare la collection avant et après chaque
  * enregistrement confirmé (Levels.track) et envoie ce qui a avancé ; côté
@@ -352,7 +352,7 @@ const Levels = {
       money.className = "bq-money";
       money.dataset.money = "";
       money.hidden = true;
-      money.setAttribute("aria-label", "Mes pièces : ouvrir la Boutique");
+      money.setAttribute("aria-label", "Mes éclats : ouvrir la Boutique");
       money.onclick = () => Boutique.open();
       bar.after(money);
       if (this.data) this.paint();
@@ -440,21 +440,21 @@ const Levels = {
       );
     else if (item.gain.kind === "serie")
       this.pop(
-        `🔥 Série de ${item.gain.days} jours ! +${item.gain.xp} XP · +${item.gain.xp} pièces`,
+        `🔥 Série de ${item.gain.days} jours ! +${item.gain.xp} XP · +${item.gain.xp} éclats`,
         "Reviens demain pour la continuer",
         level,
         done,
       );
     else if (item.gain.kind === "badge")
       this.pop(
-        `Badge gagné ! +${item.gain.xp} XP · +${item.gain.xp} pièces`,
+        `Badge gagné ! +${item.gain.xp} XP · +${item.gain.xp} éclats`,
         levelBadgeLabel(item.gain.key),
         level,
         done,
       );
     else
       this.pop(
-        `${item.gain.kind === "bonus" ? "Bravo ! " : "Objectif réussi ! "}+${item.gain.xp} XP · +${item.gain.xp} pièces`,
+        `${item.gain.kind === "bonus" ? "Bravo ! " : "Objectif réussi ! "}+${item.gain.xp} XP · +${item.gain.xp} éclats`,
         item.gain.label,
         level,
         done,
