@@ -13,7 +13,7 @@
  * - Notifications (messages, abonnés, réponses, @mentions, avis) : affichées
  *   même appli fermée ; un appui ouvre la page indiquée (core/push.js).
  */
-const VERSION = "myvault-6";
+const VERSION = "myvault-7";
 const APP = VERSION + "-app",
   ACCOUNT = "myvault-account",
   IMAGES = "myvault-images";
@@ -28,7 +28,7 @@ self.addEventListener("install", (event) => {
       .open(APP)
       .then((cache) =>
         cache
-          .addAll(["/manifest.webmanifest", "/assets/myvault.svg"])
+          .addAll(["/manifest.webmanifest", "/assets/dexvault-64.png"])
           .catch(() => {}),
       )
       .then(() => self.skipWaiting()),
@@ -75,8 +75,8 @@ self.addEventListener("push", (event) => {
   event.waitUntil(
     self.registration.showNotification(String(data.title || "DexVault"), {
       body: String(data.body || ""),
-      icon: "/assets/myvault-180.png",
-      badge: "/assets/myvault-180.png",
+      icon: "/assets/dexvault-180.png",
+      badge: "/assets/dexvault-monochrome-512.png",
       tag: String(data.tag || "myvault"),
       renotify: true,
       data: { url },

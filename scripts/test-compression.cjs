@@ -107,7 +107,7 @@ const check = (actual, expected, label) => {
     check(r.body.length, 0, "HEAD sans corps");
 
     // ---------- Fichiers non concernés ----------
-    r = await get("/assets/myvault-512.png", { "Accept-Encoding": "br" });
+    r = await get("/assets/dexvault-512.png", { "Accept-Encoding": "br" });
     check(
       r.headers["content-encoding"],
       undefined,

@@ -376,7 +376,7 @@ const Boosters = {
     return `<span class="booster-pack ${extra}" aria-hidden="true">
       <span class="booster-shine"></span>
       <span class="booster-label">
-        <img src="assets/dexvault-logo.svg" alt="" />
+        <img src="assets/dexvault-logo.webp" alt="" />
         <small>Booster</small><b>Thème</b>
       </span>
     </span>`;
@@ -467,7 +467,7 @@ const Boosters = {
       }
       <div class="booster-scene">
         <span class="booster-card" aria-hidden="true">
-          <span class="booster-card-back"><img src="assets/dexvault-logo.svg" alt="" /></span>
+          <span class="booster-card-back"><img src="assets/dexvault-logo.webp" alt="" /></span>
           <span class="booster-card-front"></span>
         </span>
         <button type="button" class="booster-tear" aria-label="Ouvrir le booster">

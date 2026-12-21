@@ -1100,7 +1100,7 @@ html[data-theme] .auth-ball {
   width: 28px;
   height: 28px;
   border-radius: 8px;
-  background: url("../assets/myvault.svg") center / cover no-repeat;
+  background: url("../assets/dexvault-192.png") center / cover no-repeat;
 }
 html[data-theme] #sidebar .brand {
   display: flex;

@@ -13,9 +13,9 @@
   "backgroundColor": "#050A17",
   "enableNotifications": true,
   "startUrl": "/?source=android",
-  "iconUrl": "https://dexvault.fr/assets/myvault-512.png",
-  "maskableIconUrl": "https://dexvault.fr/assets/myvault-maskable-512.png",
-  "monochromeIconUrl": "https://dexvault.fr/assets/myvault-monochrome-512.png",
+  "iconUrl": "https://dexvault.fr/assets/dexvault-512.png",
+  "maskableIconUrl": "https://dexvault.fr/assets/dexvault-maskable-512.png",
+  "monochromeIconUrl": "https://dexvault.fr/assets/dexvault-monochrome-512.png",
   "splashScreenFadeOutDuration": 300,
   "signingKey": {
     "path": "./cle/dexvault-envoi.jks",

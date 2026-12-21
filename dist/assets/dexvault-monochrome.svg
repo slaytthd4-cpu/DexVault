@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- Icône DexVault monochrome (icônes à thème d'Android) : silhouette blanche sur fond transparent. -->
+<g transform="translate(256 256) scale(0.68) translate(-256 -256)"><defs>
+<linearGradient id="go" gradientUnits="userSpaceOnUse" x1="90" y1="60" x2="430" y2="460"><stop offset="0" stop-color="#22e6ff"/><stop offset=".5" stop-color="#2f86f6"/><stop offset="1" stop-color="#5a3fd8"/></linearGradient>
+<linearGradient id="oro" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff2a8"/><stop offset=".45" stop-color="#ffcf4a"/><stop offset="1" stop-color="#f09a1a"/></linearGradient>
+<radialGradient id="luo" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffe27a" stop-opacity=".6"/><stop offset="1" stop-color="#ffe27a" stop-opacity="0"/></radialGradient>
+<mask id="mo" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">
+ <rect width="512" height="512" fill="#fff"/>
+ <g transform="translate(-14 0)"><path d="M118 168 H200 A88 88 0 0 1 200 344 H118 Z M156 206 H200 A50 50 0 0 1 200 306 H156 Z" fill="#000" fill-rule="evenodd" stroke="#000" stroke-width="28" stroke-linejoin="round"/><path d="M270 168 H310 L346 290 L382 168 H422 L366 344 H326 Z" fill="#000" stroke="#000" stroke-width="28" stroke-linejoin="round"/></g>
+ <circle cx="276" cy="256" r="72" fill="#000"/>
+</mask>
+<mask id="mlo" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">
+ <rect width="512" height="512" fill="#fff"/><circle cx="276" cy="256" r="70" fill="#000"/>
+</mask>
+</defs><g mask="url(#mo)"><polygon points="256.0,50.0 434.4,153.0 434.4,359.0 256.0,462.0 77.6,359.0 77.6,153.0" fill="none" stroke="#ffffff" stroke-width="26" stroke-linejoin="round"/><line x1="276" y1="256" x2="276" y2="66" stroke="#ffffff" stroke-width="10" stroke-linecap="round" opacity=".9"/><line x1="276" y1="256" x2="276" y2="446" stroke="#ffffff" stroke-width="10" stroke-linecap="round" opacity=".9"/></g><g transform="translate(-14 0)" mask="url(#mlo)"><path d="M118 168 H200 A88 88 0 0 1 200 344 H118 Z M156 206 H200 A50 50 0 0 1 200 306 H156 Z" fill="#ffffff" fill-rule="evenodd"/><path d="M270 168 H310 L346 290 L382 168 H422 L366 344 H326 Z" fill="#ffffff"/></g><circle cx="276" cy="256" r="54" fill="none" stroke="#ffffff" stroke-width="13"/><path d="M276,218 Q282.08,249.92 314,256 Q282.08,262.08 276,294 Q269.92,262.08 238,256 Q269.92,249.92 276,218z" fill="#ffffff" stroke="none" stroke-width="2.5" stroke-linejoin="round"/></g>
+</svg>
