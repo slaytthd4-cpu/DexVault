@@ -482,7 +482,7 @@ function indexTypes(cards) {
 // ouvert dans la colonne de droite, comme la maquette. Chaque choix est
 // appliqué et gardé tout de suite. Ailleurs : le volet habituel.
 let cardFiltersDockMedia = null;
-function dockCardFilters(panel) {
+function dockCardFilters(panel, scope) {
   if (!cardFiltersDockMedia) {
     cardFiltersDockMedia = window.matchMedia("(min-width: 1100px)");
     cardFiltersDockMedia.addEventListener("change", () => {
@@ -494,7 +494,10 @@ function dockCardFilters(panel) {
     cardFiltersDockMedia.matches &&
     sheet &&
     panel.closest("#main") &&
-    !panel.closest("dialog");
+    !panel.closest("dialog") &&
+    // « Cartes à ranger » de la page Classeurs : la colonne de droite y est
+    // déjà, le volet habituel suffit.
+    scope !== "a-ranger";
   document.body.classList.toggle("avec-filtres", Boolean(docked));
   if (!docked) return false;
   sheet.classList.add("filter-dock");
@@ -504,7 +507,7 @@ function dockCardFilters(panel) {
 function bindCardFilters(root, values, change, scope = null) {
   const panel = root.querySelector(".filter-ui");
   if (!panel) return;
-  const docked = dockCardFilters(panel);
+  const docked = dockCardFilters(panel, scope);
   let saved;
   function sync() {
     for (const b of panel.querySelectorAll("[data-choice]")) {

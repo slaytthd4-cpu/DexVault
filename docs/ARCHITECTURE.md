@@ -450,6 +450,10 @@ Les sauvegardes normales restent silencieuses. Un échec persistant propose de r
 
 Sur les pages de cartes qui ont le volet « Filtres » (catalogue d'une série, Mes cartes, illustrateur, liste de souhaits, doubles), ce volet reste ouvert dans la colonne de droite (`dockCardFilters()` dans `catalog/filters.js`, classe `filter-dock`, `body.avec-filtres`) : chaque choix s'applique et est gardé tout de suite, sans « Afficher les cartes » ni croix, et le bouton « Filtres » de la barre de recherche est caché. Le volet est alors une fenêtre non bloquante : les vérifications « une fenêtre est ouverte » (`dialog[open]`) l'ignorent avec `:not(.filter-dock)` (blocage du défilement, synchronisation, tutos, fêtes de badges).
 
+### Fenêtres sur grand écran
+
+À partir de 1 100 px de large, les fenêtres restent au centre de l'écran sur le fond assombri, comme la maquette (`css/menu-ordinateur.css`) : les Paramètres de l'Espace Commu sont une fenêtre centrée de la même taille que ceux de Ma collection (plus un tiroir collé à droite), la Boutique et Personnaliser s'élargissent (880 px au plus) et montrent plus de cases par ligne (les 9 thèmes à gagner sur une ligne). « Cartes à ranger » de la page Classeurs garde son volet « Filtres » habituel, puisque la colonne de droite y est déjà.
+
 ### Le nouveau DexVault (anciens comptes)
 
 Un compte créé avant la nouvelle version (sans date de naissance : `Account.user.commuAge` vaut `missing`) voit une seule fois, avant les deux portes, la petite fenêtre « Le nouveau DexVault ✨ » (`core/nouveau-dexvault.js`) : sa collection, ses classeurs et ses souhaits sont toujours là, l'Espace Commu arrive, les Combats et l'Aventure sont retirés. Un bouton « C'est parti ! » (ou la croix) mène aux portes. Elle est marquée vue dès son ouverture (`nouveauDexVault` dans les préférences de l'appareil, liste de comptes). Choix d'Evan du 10 décembre 2026 (audit I9).

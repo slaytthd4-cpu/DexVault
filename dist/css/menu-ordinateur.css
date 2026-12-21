@@ -710,3 +710,35 @@ html[data-moment] #colonne-droite .cd-tag {
     visibility: hidden;
   }
 }
+
+/* ---------- Fenêtres sur grand écran ----------
+   Toutes au centre de l'écran, sur le fond assombri (comme la maquette) :
+   les Paramètres de l'Espace Commu ne sont plus un tiroir collé à droite,
+   la Boutique et Personnaliser s'élargissent et montrent plus de cases. */
+@media (min-width: 1100px) {
+  html[data-moment][data-theme] #modal:has(> #modalbody > .cm-settings) {
+    width: min(560px, 92vw);
+    height: auto;
+    max-height: min(92svh, 860px);
+    margin: auto;
+    border-radius: 30px;
+  }
+  html[data-moment][data-theme] #modal:has(.dv-window) {
+    width: min(880px, calc(100vw - 64px));
+  }
+  .dv-sheet .dv-grid {
+    grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+  }
+  html[data-moment] #modal .dv-sheet .dv-grid {
+    max-height: max(300px, 50dvh);
+  }
+  .dv-sheet .dv-grid:not(.dv-grid-titles) .dv-pic {
+    height: 84px;
+  }
+  .dv-sheet .dv-grid.dv-grid-titles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .bq-themes {
+    grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  }
+}
