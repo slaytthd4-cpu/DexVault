@@ -74,7 +74,8 @@ function showCelebration(
   document.querySelector(".celebrate")?.remove();
   clearTimeout(celebrateTimer);
   const host =
-    [...document.querySelectorAll("dialog[open]")].pop() || document.body;
+    [...document.querySelectorAll("dialog[open]:not(.filter-dock)")].pop() ||
+    document.body;
   const box = document.createElement("div");
   box.className =
     "celebrate" +

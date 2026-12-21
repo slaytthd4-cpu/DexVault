@@ -82,7 +82,8 @@ function renderInventoryTray(binder) {
       button && records.find((r) => r.id === button.dataset.record);
     if (record) openUnfiledCard(record);
   };
-  const sheet = $(".binder-sheet");
+  // Les pochettes des deux pages (double page sur ordinateur).
+  const sheet = $(".binder-canvas") || $(".binder-sheet");
   bindPocketDrag(rail, "[data-record]", binder);
   bindPocketDrag(sheet, "[data-slot].filled", binder);
 }
@@ -120,7 +121,11 @@ function bindPocketDrag(surface, selector, binder) {
     drag.timer = setTimeout(() => {
       if (!surface.isConnected || currentBinder() !== binder || arrow.disabled)
         return;
-      showBinderPage(binder, binderPage + (arrow.id === "nextpage" ? 1 : -1));
+      const step = binderSpread();
+      showBinderPage(
+        binder,
+        binderPage + (arrow.id === "nextpage" ? step : -step),
+      );
       arrow.classList.remove("turn-target");
     }, 650);
   }

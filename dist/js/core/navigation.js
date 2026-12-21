@@ -179,6 +179,9 @@ function render() {
   document.body.classList.toggle("binder-view", page === "Classeur");
   // Conversation : la zone de saisie remplace la barre du bas (téléphone).
   document.body.classList.toggle("chat-view", page === "Conversation");
+  // Filtres posés dans la colonne de droite : remis par la page qui en a
+  // (bindCardFilters, catalog/filters.js).
+  document.body.classList.remove("avec-filtres");
   // Ordinateur : Messages sur deux colonnes (core/messages.js).
   document.body.classList.toggle(
     "messages-duo",

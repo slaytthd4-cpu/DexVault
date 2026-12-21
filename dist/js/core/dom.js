@@ -55,7 +55,7 @@ const PageLock = {
   y: 0,
   locked: false,
   update() {
-    const open = !!document.querySelector("dialog[open]");
+    const open = !!document.querySelector("dialog[open]:not(.filter-dock)");
     if (open === this.locked) return;
     this.locked = open;
     const body = document.body;

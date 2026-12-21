@@ -343,7 +343,8 @@ const Dressing = {
   pop(kind, id, done) {
     navigator.vibrate?.([30, 50, 30]);
     const host =
-      [...document.querySelectorAll("dialog[open]")].pop() || document.body;
+      [...document.querySelectorAll("dialog[open]:not(.filter-dock)")].pop() ||
+      document.body;
     const box = document.createElement("button");
     box.type = "button";
     box.className = "badge-unlock dv-pop";

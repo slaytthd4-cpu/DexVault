@@ -366,7 +366,11 @@ const Boosters = {
     const booster = this.data.closed[0];
     const today = new Date().toLocaleDateString("fr-CA");
     if (!booster || DisplayPreferences.read().boosterAnnonce === today) return;
-    if (document.querySelector("dialog[open], .badge-party, .booster-stage"))
+    if (
+      document.querySelector(
+        "dialog[open]:not(.filter-dock), .badge-party, .booster-stage",
+      )
+    )
       return;
     DisplayPreferences.set("boosterAnnonce", today);
     this.party(booster);

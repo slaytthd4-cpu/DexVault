@@ -205,7 +205,7 @@ const Tutorial = {
       !document.getElementById("intro") &&
       !document.getElementById("portes") &&
       !document.getElementById("premier-lancement") &&
-      !document.querySelector("dialog[open]") &&
+      !document.querySelector("dialog[open]:not(.filter-dock)") &&
       !["Conversation", "Classeur"].includes(page) &&
       // Espace Commu fermé selon l'âge (core/commu-age.js) : pas de tuto.
       !(typeof CommuAge !== "undefined" && CommuAge.blocks(page))

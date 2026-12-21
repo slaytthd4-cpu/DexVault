@@ -592,3 +592,121 @@ html[data-moment] #colonne-droite .cd-tag {
     font-weight: 900;
   }
 }
+
+/* ---------- Classeur ouvert en double page (binders/view.js) ----------
+   Deux pages côte à côte, comme un vrai classeur posé à plat, avec une
+   reliure au milieu. Les cartes gardent la taille qui tient dans l'écran. */
+@media (min-width: 1100px) {
+  html[data-moment] .binder-view #main {
+    max-width: none;
+  }
+  html[data-moment][data-theme] .binder-view .binder-canvas.double {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 44px;
+  }
+  html[data-moment][data-theme] .binder-view .binder-canvas.double::after {
+    content: "";
+    position: absolute;
+    top: 14px;
+    bottom: 10px;
+    left: calc(50% + 11px);
+    width: 6px;
+    border-radius: 3px;
+    background: linear-gradient(
+      90deg,
+      rgb(0 0 0 / 28%),
+      rgb(255 255 255 / 14%),
+      rgb(0 0 0 / 28%)
+    );
+    pointer-events: none;
+  }
+  html[data-moment][data-theme]
+    .binder-view
+    .binder-canvas.double
+    .binder-sheet.cols-3 {
+    flex: none;
+    width: min(
+      calc((100% - 44px) / 2),
+      calc((100cqh - 2 * var(--pocket-gap)) * 0.716 + 2 * var(--pocket-gap))
+    );
+    margin: 0;
+  }
+  html[data-moment][data-theme]
+    .binder-view
+    .binder-canvas.double
+    .binder-sheet.cols-4 {
+    flex: none;
+    width: min(
+      calc((100% - 44px) / 2),
+      calc(
+        (100cqh - 2 * var(--pocket-gap)) * 0.716 * 4 / 3 + 3 * var(--pocket-gap)
+      )
+    );
+    margin: 0;
+  }
+  html[data-moment][data-theme] .binder-view .binder-sheet.binder-blank {
+    background: none;
+    box-shadow: none;
+  }
+  .binder-view .binder-sheet.binder-blank .binder-slot {
+    visibility: hidden;
+  }
+}
+
+/* ---------- Filtres dans la colonne de droite (catalog/filters.js) ----------
+   Le volet « Filtres » reste ouvert à droite des cartes : chaque choix
+   s'applique tout de suite, sans bouton « Afficher » ni croix. */
+@media (min-width: 1100px) {
+  body.avec-filtres {
+    --droite: calc(var(--colonne-largeur) + var(--menu-marge));
+  }
+  html[data-moment][data-theme] dialog.filter-sheet.filter-dock[open] {
+    position: fixed;
+    inset: var(--menu-marge) var(--menu-marge) var(--menu-marge) auto;
+    z-index: 30;
+    width: var(--colonne-largeur);
+    height: auto;
+    max-height: none;
+    margin: 0;
+    border: 1.5px solid var(--ds-glass-border);
+    border-radius: 30px;
+    background: var(--ds-glass-sheen), var(--ds-glass-tint);
+    -webkit-backdrop-filter: var(--ds-glass-blur);
+    backdrop-filter: var(--ds-glass-blur);
+    box-shadow: var(--ds-glass-shadow);
+    text-shadow: var(--ds-text-shadow);
+  }
+  html[data-moment][data-theme] .filter-dock header {
+    padding: 20px 18px 6px 20px;
+  }
+  html[data-moment][data-theme] .filter-dock .sheet-body {
+    padding: 0 18px 14px 20px;
+    scrollbar-width: none;
+  }
+  html[data-moment][data-theme] .filter-dock .chip-grid button {
+    min-height: 36px;
+    padding: 0 12px;
+    font-size: 13px;
+  }
+  html[data-moment][data-theme]
+    dialog.filter-sheet.filter-dock
+    :is(header [data-dismiss], footer [data-accept]),
+  html[data-moment][data-theme]
+    .filter-ui:has(.filter-dock)
+    .filter-tools
+    > .filter-open.filter-open {
+    display: none;
+  }
+  html[data-moment][data-theme] .filter-dock footer {
+    padding: 10px 18px 16px;
+  }
+  html[data-moment][data-theme] .filter-dock footer [data-reset] {
+    flex: 1;
+  }
+  body.portes-ouvertes .filter-dock {
+    visibility: hidden;
+  }
+}
