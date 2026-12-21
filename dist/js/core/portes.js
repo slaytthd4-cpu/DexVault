@@ -50,7 +50,7 @@ const Portes = {
     root.setAttribute("aria-label", "Choisir un espace");
     root.tabIndex = -1;
     root.innerHTML = `
-      <div class="portes-logo"><img src="assets/dexvault-logo.webp" alt=""><span>DexVault</span></div>
+      <div class="portes-logo"><img src="assets/dexvault-titre.webp" alt="DexVault"></div>
       <div class="portes-scene">
         <div class="portes-rail" tabindex="-1">${PORTES.map(
           (p, i) => `
