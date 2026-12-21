@@ -438,9 +438,15 @@ html[data-moment][data-theme]
     box-shadow: none;
     color: #fff;
   }
+  /* Le logo est un autocollant détouré : pas de rond de verre derrière,
+     sinon ses cartes dépassent du cercle. */
+  html[data-moment] body.new-nav .page-header .portes-button {
+    background: none;
+  }
   html[data-moment] body.new-nav .page-header .portes-button img {
-    width: 32px;
-    height: 32px;
+    width: 44px;
+    height: 44px;
+    filter: drop-shadow(0 2px 5px rgb(5 20 60 / 55%));
   }
   html[data-moment] body.new-nav .page-header .header-messages[hidden],
   html[data-moment] body.new-nav .page-header .portes-button[hidden] {

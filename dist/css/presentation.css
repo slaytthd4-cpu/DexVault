@@ -113,9 +113,14 @@ html[data-moment="nuit"] body.lp {
   text-align: center;
 }
 .lp-logo {
-  width: 104px;
-  height: 104px;
-  filter: drop-shadow(0 10px 18px rgb(5 20 60 / 50%));
+  display: block;
+  width: min(340px, 86vw);
+  height: auto;
+  filter: drop-shadow(0 10px 18px rgb(5 20 60 / 45%));
+}
+.lp-hero h1.lp-titre {
+  margin: 0;
+  line-height: 0;
 }
 .lp-hero h1 {
   font-size: 40px;

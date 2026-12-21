@@ -62,7 +62,7 @@ check(
 // (sinon un écran blanc passe entre le lancement et l'intro sombre).
 const introBg = fs
   .readFileSync("dist/css/intro.css", "utf8")
-  .match(/data-theme="sombre"\] #intro \{\s*--intro-bg: (#[0-9a-f]{6})/)?.[1];
+  .match(/#intro \{\s*--intro-bg: (#[0-9a-f]{6})/)?.[1];
 check(
   !!introBg &&
     manifest.background_color === introBg &&

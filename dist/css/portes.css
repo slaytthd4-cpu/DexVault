@@ -50,9 +50,10 @@ body.portes-ouvertes :is(#bottomnav, #create) {
   gap: var(--ds-space-2);
 }
 .portes-logo img {
-  width: 76px;
-  height: 76px;
-  filter: drop-shadow(0 8px 14px rgb(5 20 60 / 45%));
+  display: block;
+  width: min(280px, 72vw);
+  height: auto;
+  filter: drop-shadow(0 8px 14px rgb(5 20 60 / 40%));
 }
 .portes-logo span {
   font-size: var(--ds-font-size-xl);
