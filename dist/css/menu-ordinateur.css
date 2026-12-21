@@ -647,13 +647,6 @@ html[data-moment] #colonne-droite .cd-tag {
     );
     margin: 0;
   }
-  html[data-moment][data-theme] .binder-view .binder-sheet.binder-blank {
-    background: none;
-    box-shadow: none;
-  }
-  .binder-view .binder-sheet.binder-blank .binder-slot {
-    visibility: hidden;
-  }
 }
 
 /* ---------- Filtres dans la colonne de droite (catalog/filters.js) ----------
@@ -740,5 +733,17 @@ html[data-moment] #colonne-droite .cd-tag {
   }
   .bq-themes {
     grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  }
+}
+/* Pas de page de droite (classeur d'une page, ou dernière page seule) :
+   la page restante se met au milieu, sans reliure. */
+@media (min-width: 1100px) {
+  html[data-moment][data-theme] .binder-view .binder-sheet.binder-blank {
+    display: none;
+  }
+  html[data-moment][data-theme]
+    .binder-view
+    .binder-canvas.double:has(.binder-blank)::after {
+    display: none;
   }
 }
