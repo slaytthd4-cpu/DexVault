@@ -24,7 +24,7 @@ function coinText(n) {
 
 const Boutique = {
   data: null, // { coins, booster: { price, left, total }, items: [{ item, price, owned }] }
-  tab: "all",
+  tab: "booster",
   pick: null,
   confirming: false,
   bought: null, // dernier achat : { item, reason }
@@ -75,7 +75,7 @@ const Boutique = {
     const d = this.data;
     if (!d) return [];
     const list = [];
-    if (this.tab === "all" || this.tab === "booster")
+    if (this.tab === "booster")
       list.push({
         item: "booster",
         kind: "booster",
@@ -85,7 +85,7 @@ const Boutique = {
       });
     for (const it of d.items) {
       const [kind, id] = it.item.split(":");
-      if (this.tab !== "all" && this.tab !== kind) continue;
+      if (this.tab !== kind) continue;
       list.push({
         ...it,
         kind,
@@ -114,9 +114,11 @@ const Boutique = {
   },
 
   // ---------- Fenêtre ----------
-  async open(tab = "all", pick = null) {
+  // Plus d'onglet « Tout » (demande d'Evan, 21/12/2026) : la Boutique
+  // s'ouvre sur les Boosters.
+  async open(tab = "booster", pick = null) {
     if (!Account.user) return;
-    this.tab = tab;
+    this.tab = ["booster", "frame", "cover"].includes(tab) ? tab : "booster";
     this.pick = pick;
     this.confirming = false;
     this.bought = null;
@@ -155,7 +157,7 @@ const Boutique = {
   },
   section(title, list, count) {
     if (!list.length) return "";
-    return `<div class="dv-summary"><strong>${title}</strong><span>${count}</span></div>
+    return `<div class="dv-list"><div class="dv-summary"><strong>${title}</strong><span>${count}</span></div>
       <div class="dv-grid">${list
         .map(
           (
@@ -166,7 +168,7 @@ const Boutique = {
           ${this.tag(it)}
         </button>`,
         )
-        .join("")}</div>`;
+        .join("")}</div></div>`;
   },
   draw() {
     const body = $("#modalbody .bq-window .dv-body");
@@ -180,7 +182,6 @@ const Boutique = {
     const total = (kind) =>
       d.items.filter((it) => it.item.startsWith(kind + ":")).length;
     const tabs = [
-      ["all", "Tout"],
       ["booster", "Boosters"],
       ["frame", "Cadres"],
       ["cover", "Couvertures"],
@@ -254,13 +255,14 @@ const Boutique = {
       (b) =>
         (b.onclick = () => {
           closeModal();
-          Dressing.open("theme");
+          Dressing.open("theme", b.dataset.bqTheme);
         }),
     );
+    // Personnaliser s'ouvre directement sur ce qu'on vient d'acheter.
     on("wear", () => {
-      const kind = chosen?.kind;
+      if (!chosen) return;
       closeModal();
-      Dressing.open(kind);
+      Dressing.open(chosen.kind, chosen.id);
     });
   },
   // Couverture choisie : posée sur un vrai classeur du joueur (le premier,
@@ -348,8 +350,8 @@ const Boutique = {
       })
       .join("");
     const left = total - won;
-    return `<div class="dv-summary"><strong>Thèmes à gagner</strong><span>${left > 0 ? `${left} restant${left > 1 ? "s" : ""}` : "Tous gagnés"}</span></div>
-      <div class="bq-themes">${tiles}</div>`;
+    return `<div class="dv-list"><div class="dv-summary"><strong>Thèmes à gagner</strong><span>${left > 0 ? `${left} restant${left > 1 ? "s" : ""}` : "Tous gagnés"}</span></div>
+      <div class="bq-themes">${tiles}</div></div>`;
   },
   detailHtml(chosen) {
     // Le booster s'achète dans sa vitrine, en haut.

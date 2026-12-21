@@ -538,3 +538,29 @@ html[data-moment][data-theme] .bq-window .bq-hero-action .dv-actions > * {
   font-weight: 900;
   text-align: center;
 }
+
+/* Tuiles de verre (demande d'Evan, 21/12/2026) : la vitrine du booster et
+   chaque rubrique sont posées sur du verre, comme dans Personnaliser, pour
+   que les noms et les prix se lisent sur tous les décors. */
+.bq-window .bq-scroll > .dv-list {
+  flex: none;
+  grid-template-rows: none;
+}
+.bq-hero,
+.bq-waiting {
+  border: 1.5px solid var(--ds-glass-border);
+  background: var(--ds-glass-sheen), var(--ds-glass-tint);
+  -webkit-backdrop-filter: var(--ds-glass-blur);
+  backdrop-filter: var(--ds-glass-blur);
+  box-shadow: var(--ds-glass-shadow);
+}
+.bq-hero {
+  border-radius: var(--ds-radius-glass);
+}
+.bq-scroll {
+  padding: 2px 2px 10px;
+}
+/* Trois onglets (plus de « Tout ») : trois colonnes égales. */
+html[data-moment][data-theme] #modal .bq-window .dv-sheet .dv-tabs {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}

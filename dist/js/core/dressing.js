@@ -502,7 +502,8 @@ const Dressing = {
       title: this.tab === "title" ? pick : d.title,
       frame: this.tab === "frame" ? pick : d.frame,
     };
-    const theme = this.tab === "theme" ? pick : Boosters.current();
+    const theme =
+      this.tab === "theme" ? this.shownTheme(pick) : Boosters.current();
     const host = $("#modalbody .dv-window");
     if (!host || host.querySelector(".dv-look")) return;
     const layer = document.createElement("div");
@@ -552,10 +553,11 @@ const Dressing = {
 
   // ---------- Fenêtre ----------
   // Un seul thème pour l’application et le profil.
-  async open(tab = "title") {
+  // pick : la case à montrer d'office (ce qu'on vient d'acheter).
+  async open(tab = "title", pick = null) {
     this.scope();
     this.tab = tab;
-    this.pick = null;
+    this.pick = pick;
     modal(`<div class="cv-fenetre dv-window">
       <div class="cv-tete"><h2>Personnaliser</h2><div class="dv-head-buttons"><button type="button" class="dv-eye" data-dv-look aria-label="Aperçu de mon profil"><span aria-hidden="true">👁</span>Voir</button><button type="button" class="cv-fermer" data-dv-close aria-label="Fermer">✕</button></div></div>
       <div class="dv-body"><span class="skeleton skeleton-row"></span><span class="skeleton skeleton-row"></span></div>
@@ -574,11 +576,21 @@ const Dressing = {
       const body = $("#modalbody .dv-body");
       if (body && body === panel) {
         body.innerHTML = `<p class="dv-error">${esc(e.message)}</p><button class="primary" type="button">Réessayer</button>`;
-        body.querySelector("button").onclick = () => this.open(tab);
+        body.querySelector("button").onclick = () => this.open(tab, pick);
       }
       return;
     }
     if (panel?.isConnected) this.draw();
+  },
+  // Décor montré derrière la fenêtre : un thème pas encore gagné reste une
+  // surprise (comme le « ? » de la Boutique), on garde alors le thème actuel.
+  shownTheme(id) {
+    const won =
+      ["dexvault", ...PLAYER_BANNERS].includes(id) ||
+      (BOOSTER_THEMES[id]
+        ? (Boosters.data?.themes || []).includes(id)
+        : this.has("decor:" + id));
+    return won ? id : Boosters.current();
   },
   // Ce qui est porté / utilisé en ce moment, pour l'onglet ouvert.
   worn() {
@@ -703,6 +715,20 @@ const Dressing = {
       unit === "jours consécutifs" ? " j" : unit === "€" ? " €" : "";
     return `${pill}<span class="dv-title-need"><b aria-hidden="true">🔒</b>${Math.min(value, max).toLocaleString("fr-FR")} / ${max.toLocaleString("fr-FR")}${short}</span><progress aria-label="${esc(it.name)} · ${esc(unit)}" value="${value}" max="${max}"></progress>`;
   },
+  // Sur l'image d'une case pas encore gagnée. Cadres et couvertures restent
+  // en couleur (comme dans la Boutique), leur prix est sous le nom ; un thème
+  // de booster est caché derrière un « ? » flouté, comme dans la Boutique.
+  lockHtml(it) {
+    if (it.owned || this.tab === "frame" || this.tab === "cover") return "";
+    if (this.tab === "theme" && !it.legend)
+      return `<span class="dv-lock dv-mystery" aria-hidden="true"><b>?</b></span>`;
+    return `<span class="dv-lock"><b aria-hidden="true">🔒</b>${this.progress(it) ? "" : esc(it.lock || "")}</span>`;
+  },
+  // Prix sous le nom, au même endroit que dans la Boutique.
+  priceTag(it) {
+    if (it.owned || (this.tab !== "frame" && this.tab !== "cover")) return "";
+    return `<small class="bq-price"><b aria-hidden="true">🔒</b>${coinIcon()}${esc(it.lock || "")}</small>`;
+  },
   progress(it) {
     if (!it || it.owned) return null;
     const goal =
@@ -738,7 +764,8 @@ const Dressing = {
     const items = this.items();
     const chosen = items.find((it) => it.id === pick);
 
-    const banner = this.tab === "theme" ? pick : Boosters.current();
+    const banner =
+      this.tab === "theme" ? this.shownTheme(pick) : Boosters.current();
     const shell = body.closest(".dv-window");
     shell.style.setProperty(
       "--dv-day",
@@ -774,7 +801,7 @@ const Dressing = {
         )
         .join("")}</div>
       <div class="dv-list"><div class="dv-summary"><strong>${heading}</strong><span>${count} / ${total}</span></div>
-      <div class="dv-grid${this.tab === "title" ? " dv-grid-titles" : ""}">${packs}${items
+      <div class="dv-grid dv-grid-${this.tab}${this.tab === "title" ? " dv-grid-titles" : ""}">${packs}${items
         .map(
           (
             it,
@@ -782,14 +809,14 @@ const Dressing = {
             ${
               this.tab === "title"
                 ? this.titleTile(it)
-                : `<span class="dv-pic">${this.thumb(it)}${it.owned ? "" : this.tab === "frame" || this.tab === "cover" ? `<span class="dv-lock dv-lock-price"><b aria-hidden="true">🔒</b><span>${coinIcon()}${esc(it.lock || "")}</span></span>` : `<span class="dv-lock"><b aria-hidden="true">🔒</b>${this.progress(it) ? "" : esc(it.lock || "")}</span>`}</span>
+                : `<span class="dv-pic">${this.thumb(it)}${this.lockHtml(it)}</span>
             <span class="dv-name">${esc(it.name)}</span>
-            ${this.meter(it)}`
+            ${this.priceTag(it)}${this.meter(it)}`
             }
           </button>`,
         )
         .join("")}</div></div>
-      <div class="dv-detail" aria-live="polite">${chosen ? `<strong>${esc(chosen.name)}</strong>` : ""}${this.actionHtml(chosen, worn)}${this.pick != null && this.pick !== this.defaultPick() ? '<button type="button" class="cv-verre-bouton" data-dv-reset>Réinitialiser</button>' : ""}</div></div>`;
+      <div class="dv-detail" aria-live="polite">${chosen ? `<strong>${esc(chosen.name)}</strong>` : ""}${this.actionHtml(chosen, worn)}${this.pick != null && this.pick !== this.defaultPick() ? '<button type="button" class="cv-verre-bouton" data-dv-reset>Annuler</button>' : ""}</div></div>`;
     const reset = body.querySelector("[data-dv-reset]");
     if (reset)
       reset.onclick = () => {

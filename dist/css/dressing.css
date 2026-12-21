@@ -1302,3 +1302,84 @@ html[data-moment][data-theme] .dv-window .bq-cover-tile > .binder-tile:active {
   overscroll-behavior-x: none;
   touch-action: pan-y;
 }
+
+/* Boutique et Personnaliser accordés (demande d'Evan, 21/12/2026). */
+/* Cadres et couvertures pas encore à soi : en couleur comme dans la
+   Boutique ; le cadenas et le prix passent sous le nom. */
+.dv-sheet .dv-grid-frame .dv-item.locked .dv-pic > *,
+.dv-sheet .dv-grid-cover .dv-item.locked .dv-pic > * {
+  filter: none;
+}
+.dv-window .dv-sheet small.bq-price {
+  color: var(--bq-gold-text);
+  font-size: 12.5px;
+}
+.dv-sheet .bq-price > b {
+  font-size: 11px;
+}
+/* Thème de booster pas encore gagné : flouté avec un « ? », comme les
+   « Thèmes à gagner » de la Boutique. */
+.dv-sheet .dv-grid-theme .dv-item.locked .dv-pic > .dv-thumb {
+  filter: blur(7px) brightness(0.45) saturate(0.6);
+  transform: scale(1.2);
+}
+.dv-sheet .dv-lock.dv-mystery {
+  background: none;
+}
+.dv-sheet .dv-lock.dv-mystery b {
+  font-size: 28px;
+  opacity: 0.9;
+}
+/* Noms sur deux lignes au plus, à la même hauteur dans chaque case : les
+   prix restent alignés. */
+.dv-sheet .dv-grid:not(.dv-grid-titles) .dv-name {
+  display: -webkit-box;
+  min-height: 2.4em;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-height: 1.2;
+}
+/* Même hauteur d'aperçu sur tous les onglets : les onglets ne bougent
+   plus en passant sur Couvertures. */
+.dv-window .dv-preview,
+.dv-window .dv-preview[data-profile] {
+  box-sizing: border-box;
+  height: 180px;
+  min-height: 0;
+}
+.dv-window .dv-preview-cover {
+  padding: 10px;
+}
+html[data-moment] .dv-window .dv-preview-cover .bq-cover-tile {
+  width: auto;
+  height: 100%;
+  aspect-ratio: 3 / 4;
+}
+html[data-moment][data-theme]
+  .dv-window
+  .dv-preview-cover
+  .bq-cover-tile
+  > .binder-tile {
+  box-sizing: border-box;
+  height: 100%;
+  min-height: 0;
+}
+/* Tuile plus petite dans l'aperçu : nom et cartes en plus petit. */
+.dv-window .dv-preview-cover .binder-tile-name {
+  font-size: 14px;
+}
+.dv-window .dv-preview-cover .binder-avatar {
+  width: 22px;
+  height: 22px;
+}
+html[data-moment][data-theme]
+  .dv-window
+  .dv-preview-cover
+  .bq-cover-tile
+  > .binder-tile {
+  padding: 8px 8px 10px;
+}
+.dv-window .dv-preview-cover .bq-cover-tile .binder-tile-count {
+  font-size: 10px;
+}
