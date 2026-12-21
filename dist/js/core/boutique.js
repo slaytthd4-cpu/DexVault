@@ -1,7 +1,8 @@
 /**
- * Pièces et Boutique (demande d'Evan, 18 décembre 2026).
- * Chaque XP gagnée rapporte autant de pièces (objectifs du jour, série,
- * badges : server/levels.cjs). Les pièces achètent les boosters de thème,
+ * Éclats et Boutique (demande d'Evan, 18 décembre 2026 ; la monnaie s'appelle
+ * « Éclats » depuis le 21/12, dans le code elle reste « coins »).
+ * Chaque XP gagnée rapporte autant d'éclats (objectifs du jour, série,
+ * badges : server/levels.cjs). Les éclats achètent les boosters de thème,
  * les cadres et les couvertures exclusives ; les prix viennent du serveur
  * (server/boutique.cjs). Les titres et les décors légendaires ne
  * s'achètent pas : ils se gagnent (core/dressing.js).
@@ -10,7 +11,7 @@
  */
 const BOUTIQUE_API = "/api/boutique";
 
-// Petite pièce dorée (css/boutique.css).
+// Petit Éclat doré, l'étincelle du logo (img/eclat.svg, css/boutique.css).
 function coinIcon(extra = "") {
   return `<span class="bq-coin${extra ? " " + extra : ""}" aria-hidden="true"></span>`;
 }
@@ -61,9 +62,9 @@ const Boutique = {
     });
   },
 
-  // Ligne dorée « 1 240 pièces · Boutique » sous la barre d'XP.
+  // Ligne dorée « 1 240 éclats · Boutique » sous la barre d'XP.
   moneyHtml(coins) {
-    return `${coinIcon("big")}<b data-coins>${coinText(coins)}</b><small>pièces</small><span class="bq-shop">Boutique</span>`;
+    return `${coinIcon("big")}<b data-coins>${coinText(coins)}</b><small>éclats</small><span class="bq-shop">Boutique</span>`;
   },
 
   // ---------- Articles ----------
@@ -258,7 +259,7 @@ const Boutique = {
         <div class="dv-actions"><button type="button" class="cv-verre-bouton" data-bq-cancel>Annuler</button><button type="button" class="cv-blanc" data-bq-confirm>${coinIcon()}Acheter</button></div>`;
     if (coins < chosen.price) {
       const missing = chosen.price - coins;
-      return `${head}<p class="dv-need">Encore ${coinText(missing)} pièce${missing > 1 ? "s" : ""}</p><progress aria-label="Pièces" value="${coins}" max="${chosen.price}"></progress>`;
+      return `${head}<p class="dv-need">Encore ${coinText(missing)} éclat${missing > 1 ? "s" : ""}</p><progress aria-label="Éclats" value="${coins}" max="${chosen.price}"></progress>`;
     }
     return `${head}<div class="dv-actions"><button type="button" class="cv-blanc" data-bq-buy>${coinIcon()}Acheter · ${coinText(chosen.price)}</button></div>`;
   },
