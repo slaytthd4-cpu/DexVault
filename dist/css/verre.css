@@ -439,8 +439,9 @@ html[data-moment][data-theme]
     color: #fff;
   }
   html[data-moment] body.new-nav .page-header .portes-button img {
-    width: 32px;
-    height: 32px;
+    width: 38px;
+    height: 38px;
+    filter: drop-shadow(0 2px 4px rgb(5 20 60 / 45%));
   }
   html[data-moment] body.new-nav .page-header .header-messages[hidden],
   html[data-moment] body.new-nav .page-header .portes-button[hidden] {
