@@ -251,6 +251,7 @@ function render() {
   // Définis plus loin (core/create-menu.js, core/account.js).
   if (typeof CreateMenu !== "undefined") CreateMenu.sync();
   if (typeof Account !== "undefined") Account.drawHeaderAvatar();
+  if (typeof ColonneDroite !== "undefined") ColonneDroite.sync();
   const titles = {
     Scan: "Scanner",
     Compte: "Mon compte",

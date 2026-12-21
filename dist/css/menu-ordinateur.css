@@ -255,7 +255,9 @@ html[data-moment] #sidebar .sidebar-main:focus-visible {
 /* Le menu de gauche remplace sur ordinateur le bouton « Mon compte », le
    logo et le ☰ des Paramètres de la barre du haut. */
 html[data-moment] .page-header :is(#desktop-account, .portes-button),
-html[data-moment] body.new-nav .page-header #commu-settings {
+html[data-moment] body.new-nav .page-header #commu-settings,
+html[data-moment] body.new-nav[data-espace="commu"][data-own] #commu-settings,
+html[data-moment] body.new-nav[data-page="Compte"] #commu-settings {
   display: none;
 }
 .page-header {
@@ -265,14 +267,27 @@ html[data-moment] body.new-nav .page-header #commu-settings {
   grid-column: 1;
 }
 
-/* Contenu : à droite du menu. */
-.app {
-  margin-left: var(--sidebar-width);
+/* Contenu : entre le menu et la colonne de droite (quand il y en a une),
+   centré dans l'écran quand il y a la place. */
+.app-shell {
+  --droite: 0px;
+  --contenu-max: 1220px;
 }
-@media (min-width: 1500px) {
-  .app {
-    padding-left: var(--sidebar-width);
-  }
+html[data-moment] .app {
+  max-width: var(--contenu-max);
+  margin-left: max(
+    var(--sidebar-width),
+    calc((100vw - var(--contenu-max) - var(--droite)) / 2)
+  );
+  margin-right: var(--droite);
+  padding-left: 40px;
+  padding-right: 40px;
+}
+
+/* Titres en haut de la page : plus de grand bandeau illustré sur ordinateur
+   (le décor est déjà en plein écran). */
+html[data-moment][data-theme] body[data-art]:not(.binder-view) .page-header {
+  padding-top: 24px;
 }
 
 /* Petits écrans d'ordinateur et tablettes : menu plus étroit. */
@@ -300,4 +315,202 @@ html[data-moment] body.new-nav .page-header #commu-settings {
 /* Classeur ouvert : le décor passe aussi sous le menu de verre. */
 html[data-moment][data-theme] body.binder-view::before {
   inset: 0;
+}
+
+/* ---------- Colonne de droite (core/colonne-droite.js) ---------- */
+#colonne-droite {
+  display: none;
+}
+@media (min-width: 1100px) {
+  body.avec-colonne {
+    --droite: calc(var(--colonne-largeur) + var(--menu-marge));
+  }
+  .app-shell {
+    --colonne-largeur: 340px;
+  }
+  html[data-moment] #colonne-droite:not([hidden]) {
+    position: fixed;
+    top: var(--menu-marge);
+    right: var(--menu-marge);
+    bottom: var(--menu-marge);
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    width: var(--colonne-largeur);
+    overflow-y: auto;
+    scrollbar-width: none;
+    color: #fff;
+    text-shadow: var(--ds-text-shadow);
+  }
+}
+@media (min-width: 1100px) and (max-width: 1279px) {
+  .app-shell {
+    --colonne-largeur: 290px;
+  }
+}
+/* La loupe d'Explorer est dans la colonne : plus dans la barre du haut. */
+@media (min-width: 1100px) {
+  html[data-moment] body.new-nav.avec-colonne .page-header #commu-search {
+    display: none;
+  }
+}
+/* Pendant une fenêtre ou les deux portes, la colonne passe derrière. */
+body:is(.portes-ouvertes, .chat-view) #colonne-droite {
+  display: none;
+}
+
+html[data-moment] #colonne-droite :is(.cd-tile, .cd-search) {
+  flex: none;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  border-radius: var(--ds-radius-glass);
+  background: var(--ds-glass-sheen), var(--ds-glass-tint);
+  -webkit-backdrop-filter: var(--ds-glass-blur);
+  backdrop-filter: var(--ds-glass-blur);
+  border: 1.5px solid var(--ds-glass-border);
+  box-shadow: var(--ds-glass-shadow);
+  color: #fff;
+  font: inherit;
+  text-align: left;
+}
+html[data-moment] #colonne-droite .cd-tile {
+  padding: 16px;
+}
+#colonne-droite h2 {
+  margin: 0 0 10px;
+  font-size: 16px;
+  font-weight: 900;
+}
+
+/* Recherche : une pilule qui ouvre Explorer. */
+html[data-moment] #colonne-droite .cd-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 18px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 800;
+  text-shadow: inherit;
+  cursor: pointer;
+}
+#colonne-droite .cd-search svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+#colonne-droite .cd-search span {
+  opacity: 0.9;
+}
+
+/* Valeur de la collection. */
+html[data-moment] #colonne-droite .cd-valeur {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-shadow: inherit;
+  cursor: pointer;
+}
+.cd-label {
+  font-size: 14px;
+  font-weight: 900;
+  opacity: 0.9;
+}
+.cd-valeur b {
+  font-size: 34px;
+  font-weight: 900;
+  line-height: 1.15;
+}
+.cd-valeur > span:not(.cd-label, .cd-pill) {
+  font-size: 14px;
+  font-weight: 800;
+}
+.cd-pill {
+  margin-top: 10px;
+  padding: 11px;
+  border-radius: 16px;
+  background: rgb(255 255 255 / 22%);
+  font-size: 14px;
+  font-weight: 900;
+  text-align: center;
+}
+
+/* Classeurs : les tuiles aux couleurs de la couverture, l'une sous l'autre. */
+html[data-moment] #colonne-droite .binder-shelf.cd-classeurs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  margin: 0;
+}
+html[data-moment][data-theme] #colonne-droite .cd-classeurs > .binder-tile {
+  min-height: 92px;
+  padding: 10px 12px 12px;
+}
+
+/* Lignes : publications, tendances. */
+.cd-list {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+html[data-moment] #colonne-droite .cd-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px;
+  border: 0;
+  border-radius: 16px;
+  background: none;
+  color: #fff;
+  font: inherit;
+  text-align: left;
+  text-shadow: inherit;
+  cursor: pointer;
+}
+html[data-moment] #colonne-droite :is(.cd-row, .cd-search, .cd-valeur):hover {
+  background-color: rgb(255 255 255 / 12%);
+}
+.cd-row .account-avatar {
+  flex: none;
+}
+.cd-row-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.cd-row-text b {
+  font-size: 15px;
+  font-weight: 900;
+}
+.cd-row-text small {
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 13px;
+  font-weight: 700;
+  opacity: 0.9;
+}
+html[data-moment] #colonne-droite .cd-tag {
+  padding-inline: 10px;
+}
+
+/* Joueurs à suivre : la ligne d'Explorer, en plus serré. */
+#colonne-droite .cm-list {
+  margin: 0;
+}
+#colonne-droite .cm-player-row {
+  padding: 6px 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+#colonne-droite :is(.cd-row, .cd-search, .cd-valeur):focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
 }

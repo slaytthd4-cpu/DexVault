@@ -58,7 +58,7 @@ const TUTOS = {
       },
       {
         page: "Accueil",
-        target: "#notifications-button",
+        target: '#notifications-button, #desktopnav [data-nav="Notifications"]',
         newNav: true,
         icon: "🔔",
         title: "Les notifications",
@@ -66,7 +66,7 @@ const TUTOS = {
       },
       {
         page: "Accueil",
-        target: "#portes-button",
+        target: "#portes-button, #sidebar-brand",
         newNav: true,
         icon: "✨",
         title: "Changer d’espace",
@@ -99,7 +99,7 @@ const TUTOS = {
       },
       {
         page: "Communauté",
-        target: "#commu-search",
+        target: "#commu-search, #colonne-droite [data-cd-search]",
         icon: "🔍",
         title: "Explorer",
         text: "Trouve des dresseurs à suivre.",
@@ -114,7 +114,7 @@ const TUTOS = {
       {
         page: "Marché",
         target:
-          "#bottomnav [data-commu-publish], #desktopnav [data-commu-publish]",
+          "#bottomnav [data-commu-publish], #sidebar [data-commu-publish]",
         icon: "✚",
         title: "Publier",
         text: "Montre tes cartes ou une photo à tout le monde.",
@@ -135,7 +135,7 @@ const TUTOS = {
       },
       {
         page: "Communauté",
-        target: "#portes-button",
+        target: "#portes-button, #sidebar-brand",
         icon: "✨",
         title: "Retour à ta collection",
         text: "Touche le logo pour changer d’espace.",
@@ -309,7 +309,7 @@ const Tutorial = {
   // colonne sur ordinateur, barre du haut ou dans la page).
   target(s) {
     const selector = s.nav
-      ? `#bottomnav [data-nav="${s.nav}"], #desktopnav [data-nav="${s.nav}"]`
+      ? `#bottomnav [data-nav="${s.nav}"], #sidebar [data-nav="${s.nav}"]`
       : s.target;
     if (!selector) return null;
     for (const el of document.querySelectorAll(selector)) {
