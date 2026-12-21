@@ -400,6 +400,10 @@ html[data-moment] #colonne-droite .cd-search {
   width: 18px;
   height: 18px;
   flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
 }
 #colonne-droite .cd-search span {
   opacity: 0.9;
