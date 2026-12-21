@@ -13,7 +13,7 @@
  * - Notifications (messages, abonnés, réponses, @mentions, avis) : affichées
  *   même appli fermée ; un appui ouvre la page indiquée (core/push.js).
  */
-const VERSION = "myvault-7";
+const VERSION = "myvault-8";
 const APP = VERSION + "-app",
   ACCOUNT = "myvault-account",
   IMAGES = "myvault-images";
