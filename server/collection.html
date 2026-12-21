@@ -24,7 +24,11 @@
       href="data/catalog.json"
       crossorigin="anonymous"
     />
-    <link rel="stylesheet" href="css/intro.css?v=8" />
+    <link rel="stylesheet" href="css/intro.css?v=9" />
+    <link rel="preload" as="image" href="img/intro/intro-lettres.webp" />
+    <link rel="preload" as="image" href="img/intro/intro-gauche.webp" />
+    <link rel="preload" as="image" href="img/intro/intro-droite.webp" />
+    <link rel="preload" as="image" href="img/intro/intro-eclat.webp" />
     <link rel="preconnect" href="https://assets.tcgdex.net" crossorigin />
     <link
       rel="preconnect"
@@ -96,12 +100,17 @@
   <body class="app-shell">
     <div id="intro" aria-hidden="true">
       <div class="intro-glow"></div>
-      <div class="intro-name" data-text="DexVault">
-        <span>D</span><span>e</span><span>x</span><span class="v">V</span
-        ><span class="v">a</span><span class="v">u</span><span class="v">l</span
-        ><span class="v">t</span>
+      <div class="intro-logo">
+        <img class="intro-cartes intro-gauche" src="img/intro/intro-gauche.webp" alt="" />
+        <img class="intro-cartes intro-droite" src="img/intro/intro-droite.webp" alt="" />
+        <span class="intro-flash"></span>
+        <img class="intro-eclat" src="img/intro/intro-eclat.webp" alt="" />
+        <img class="intro-lettres" src="img/intro/intro-lettres.webp" alt="" />
+        <span class="intro-brille"></span>
+        <span class="intro-etincelles"
+          ><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i
+        ></span>
       </div>
-      <div class="intro-line"></div>
       <p class="intro-tag">Chaque carte a sa place.</p>
       <div class="intro-wait"></div>
     </div>
