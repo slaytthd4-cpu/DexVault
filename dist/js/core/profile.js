@@ -243,12 +243,12 @@ async function openProfileEditor(focus = null, onBack = null) {
     <div class="profile-preview" id="profile-preview"></div>
     ${
       owned.length || player
-        ? `<fieldset class="avatar-picker pf-tuile">
+        ? `<div class="pf-tuile"><fieldset class="avatar-picker">
       <legend class="pf-titre">Avatar</legend>
       ${owned.length ? `<label class="cm-search pf-search"><span aria-hidden="true">${COMMU_ICONS.search}</span><input type="search" id="avatar-search" placeholder="Chercher une de mes cartes" aria-label="Chercher une carte pour l’avatar" autocomplete="off"></label>` : ""}
       <div class="avatar-rail" id="avatar-grid"></div>
       ${player ? '<input type="file" id="avatar-photo-input" accept="image/jpeg,image/png,image/webp" hidden>' : ""}
-    </fieldset>`
+    </fieldset></div>`
         : ""
     }
     <div class="pf-tuile">
