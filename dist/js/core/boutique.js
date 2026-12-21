@@ -419,3 +419,9 @@ const Boutique = {
     }
   },
 };
+
+// Caddie de la barre du haut (demande d'Evan, 21 décembre 2026) : ouvre la
+// Boutique depuis la collection et l'Espace Commu, à côté de la cloche, des
+// messages et du ☰ (css/boutique.css).
+const boutiqueButton = document.getElementById("boutique-button");
+if (boutiqueButton) boutiqueButton.onclick = () => Boutique.open();
