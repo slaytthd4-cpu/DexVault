@@ -7,7 +7,7 @@ const { badgeKey } = require("./community.cjs");
 // choix d'Evan) et reste acquise : le niveau ne baisse jamais. Passer du
 // niveau n au niveau n+1 demande 50 × n XP. Tous les 5 niveaux : un nouveau
 // badge de niveau (images dans dist/img/niveaux/). Depuis le 18 décembre
-// (migration 048), chaque XP gagnée rapporte aussi une pièce, à dépenser
+// (migration 048), chaque XP gagnée rapporte aussi un éclat (la monnaie), à dépenser
 // dans la Boutique (server/boutique.cjs) : les boosters de thème s'y
 // achètent au lieu d'arriver tous les 5 niveaux.
 // Migration 046 (16 décembre) : objectifs plus variés, série de jours et XP
@@ -298,7 +298,7 @@ async function extendStreak(tx, me, day) {
     : [];
 }
 
-// Ajoute l'XP gagnée, et autant de pièces.
+// Ajoute l'XP gagnée, et autant d’éclats.
 async function award(tx, me, gained) {
   const total = gained.reduce((sum, g) => sum + g.xp, 0);
   const {
