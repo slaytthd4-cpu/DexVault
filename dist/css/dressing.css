@@ -1291,3 +1291,14 @@ html[data-moment][data-theme] .dv-window .bq-cover-tile > .binder-tile:active {
 .dv-window .bq-cover-tile .binder-tile-count {
   font-size: 11px;
 }
+
+/* Plus de glissement gauche/droite (demande d'Evan, 21/12/2026) : le ✓ du
+   titre porté dépassait de 5 px à droite de la grille, ce qui suffisait pour
+   que l'iPhone laisse faire glisser toute la liste de côté. La grille ne
+   défile plus que de haut en bas, et un peu de marge garde le ✓ entier. */
+.dv-sheet .dv-grid {
+  padding: 6px;
+  overflow-x: hidden;
+  overscroll-behavior-x: none;
+  touch-action: pan-y;
+}
