@@ -474,36 +474,21 @@ html[data-decor-theme] body[data-art] {
 }
 
 /* ---------- 2. Le booster ---------- */
+/* Paquet réaliste DexVault (demande d'Evan du 20/12/2026) : l'image du
+   paquet de sa vidéo d'ouverture, détourée (img/booster-paquet.webp,
+   bords dentelés compris). Le reflet (.booster-shine) est découpé à sa
+   forme. */
 .booster-pack {
   --w: 150px;
+  --booster-art: url("../img/booster-paquet.webp?v=1");
   position: relative;
   display: grid;
   place-items: center;
   width: var(--w);
-  aspect-ratio: 23 / 35;
-  overflow: hidden;
-  border-radius: calc(var(--w) * 0.06);
-  background: var(--booster-holo);
-  box-shadow:
-    0 18px 40px rgb(0 0 0 / 55%),
-    inset 0 0 0 2px rgb(255 255 255 / 55%);
+  aspect-ratio: 365 / 676;
+  background: var(--booster-art) center / 100% 100% no-repeat;
+  filter: drop-shadow(0 16px 22px rgb(0 0 0 / 55%));
   color: #fff;
-}
-.booster-pack::before,
-.booster-pack::after {
-  position: absolute;
-  left: 0;
-  right: 0;
-  z-index: 2;
-  height: 7%;
-  background: var(--booster-crimp);
-  content: "";
-}
-.booster-pack::before {
-  top: 0;
-}
-.booster-pack::after {
-  bottom: 0;
 }
 .booster-pack.mini {
   --w: clamp(120px, 36vw, 160px);
@@ -511,7 +496,7 @@ html[data-decor-theme] body[data-art] {
   animation: party-float 3.2s 1.2s ease-in-out infinite;
 }
 .booster-pack.big {
-  --w: min(64vw, 260px);
+  --w: min(58vw, 240px);
 }
 .booster-pack.thumb {
   --w: 100%;
@@ -519,15 +504,27 @@ html[data-decor-theme] body[data-art] {
 /* Reflet qui passe en diagonale. */
 .booster-shine {
   position: absolute;
-  inset: -40%;
+  inset: 0;
   z-index: 1;
+  -webkit-mask: var(--booster-art) center / 100% 100% no-repeat;
+  mask: var(--booster-art) center / 100% 100% no-repeat;
+  /* Reflet holo qui va et vient sans jamais s'arrêter (Evan, 21/12 :
+     avant, il restait immobile la moitié du temps puis repartait d'un
+     coup). */
   background: linear-gradient(
     115deg,
-    transparent 42%,
+    transparent 30%,
+    rgb(255 120 200 / 22%) 41%,
     rgb(255 255 255 / 55%) 50%,
-    transparent 58%
+    rgb(120 220 255 / 22%) 59%,
+    transparent 70%
   );
-  animation: booster-shine 3.4s ease-in-out infinite;
+  background-size: 300% 100%;
+  mix-blend-mode: screen;
+  animation: booster-shine 4.5s ease-in-out infinite alternate;
+}
+.booster-pack .booster-label {
+  display: none; /* le nom est imprimé sur le paquet */
 }
 .booster-label {
   position: relative;
@@ -565,6 +562,7 @@ html[data-decor-theme] body[data-art] {
 
 /* ---------- 3. Ouverture ---------- */
 .booster-stage {
+  --reveal: 127 214 255; /* couleur du thème tiré (BOOSTER_THEMES.color) */
   position: fixed;
   inset: 0;
   z-index: 96;
@@ -589,6 +587,23 @@ html[data-decor-theme] body[data-art] {
 .booster-stage.leaving {
   animation: party-out 0.3s ease-in forwards;
 }
+/* Le fond prend la couleur du thème dès que la carte sort. */
+.booster-stage::before {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at 50% 42%,
+    rgb(var(--reveal) / 55%),
+    rgb(6 12 32 / 0%) 64%
+  );
+  opacity: 0;
+  content: "";
+  pointer-events: none;
+  transition: opacity 0.9s ease-out;
+}
+.booster-stage.tinted::before {
+  opacity: 1;
+}
 .booster-close {
   position: absolute;
   top: calc(env(safe-area-inset-top) + var(--ds-space-3));
@@ -607,6 +622,24 @@ html[data-decor-theme] body[data-art] {
 .booster-stage.torn .booster-close {
   display: none;
 }
+/* 🔊 / 🔇 : couper ou remettre le son (BoosterSound). */
+.booster-close,
+.booster-sound {
+  z-index: 5;
+}
+.booster-sound {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + var(--ds-space-3));
+  left: var(--ds-space-3);
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--ds-glass-border);
+  border-radius: 50%;
+  background: var(--ds-glass-tint);
+  font-size: 18px;
+}
 .booster-rays {
   position: absolute;
   top: 42%;
@@ -617,7 +650,7 @@ html[data-decor-theme] body[data-art] {
   background: repeating-conic-gradient(
     from 0deg,
     rgb(255 255 255 / 0%) 0deg 7deg,
-    rgb(160 220 255 / 30%) 9deg 13deg,
+    rgb(var(--reveal) / 32%) 9deg 13deg,
     rgb(255 255 255 / 0%) 15deg 22.5deg
   );
   -webkit-mask: radial-gradient(circle, #000 12%, transparent 62%);
@@ -639,8 +672,8 @@ html[data-decor-theme] body[data-art] {
   position: relative;
   display: grid;
   place-items: center;
-  width: min(64vw, 260px);
-  aspect-ratio: 23 / 35;
+  width: min(58vw, 240px);
+  aspect-ratio: 365 / 676;
 }
 .booster-tear {
   position: relative;
@@ -670,11 +703,8 @@ html[data-decor-theme] body[data-art] {
   top: 0;
   left: 0;
   right: 0;
-  height: 13%;
-  border-radius: calc(var(--w, 260px) * 0.06) calc(var(--w, 260px) * 0.06) 0 0;
-  background:
-    var(--booster-crimp) top / 100% 54% no-repeat,
-    var(--booster-holo);
+  height: 10.5%;
+  background: url("../img/booster-paquet.webp?v=1") top / 100% auto no-repeat;
   opacity: 0;
   pointer-events: none;
 }
@@ -683,14 +713,14 @@ html[data-decor-theme] body[data-art] {
   animation: booster-top-off 0.6s cubic-bezier(0.3, 0.6, 0.4, 1) forwards;
 }
 .booster-stage.torn .booster-pack.big {
-  -webkit-mask: linear-gradient(transparent 13%, #000 13%);
-  mask: linear-gradient(transparent 13%, #000 13%);
+  -webkit-mask: linear-gradient(transparent 10.5%, #000 10.5%);
+  mask: linear-gradient(transparent 10.5%, #000 10.5%);
 }
 /* Pointillés à couper, avec le ciseau qui avance sous le doigt. */
 .booster-cut {
   --cut: 0;
   position: absolute;
-  top: 13%;
+  top: 10.5%;
   left: 5%;
   right: 5%;
   z-index: 4;
@@ -803,8 +833,150 @@ html[data-decor-theme] body[data-art] {
 .booster-stage.revealed .booster-card > span {
   box-shadow:
     0 0 0 3px #fff,
-    0 0 50px var(--booster-glow),
+    0 0 0 5px rgb(var(--reveal)),
+    0 0 60px rgb(var(--reveal) / 85%),
     0 20px 40px rgb(0 0 0 / 50%);
+}
+/* Avant de se retourner, le dos de la carte s'allume de la couleur du
+   thème et vibre un peu. */
+.booster-stage.tinted .booster-card-back {
+  background:
+    radial-gradient(circle, rgb(var(--reveal) / 70%), transparent 68%),
+    var(--ds-glass-blue);
+  box-shadow:
+    0 0 0 3px #fff,
+    0 0 46px rgb(var(--reveal) / 90%),
+    0 20px 40px rgb(0 0 0 / 50%);
+  transition:
+    background 0.5s,
+    box-shadow 0.5s;
+}
+.booster-stage.charging:not(.revealed) .booster-card {
+  animation: booster-charge 0.16s ease-in-out infinite alternate;
+}
+@keyframes booster-charge {
+  from {
+    transform: translateY(-42%) rotate(-1.5deg) scale(1);
+  }
+  to {
+    transform: translateY(-42%) rotate(1.5deg) scale(1.03);
+  }
+}
+.booster-count {
+  margin-top: var(--ds-space-2);
+  padding: 4px 12px;
+  border: 1px solid rgb(var(--reveal));
+  border-radius: 999px;
+  background: rgb(var(--reveal) / 30%);
+  font-size: 12.5px;
+  font-weight: 900;
+}
+.booster-count[hidden] {
+  display: none;
+}
+
+/* Particules du thème (Boosters.burst) : elles jaillissent de la carte
+   puis flottent doucement. */
+.booster-burst {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+.booster-burst i {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--s);
+  height: var(--s);
+  margin: calc(var(--s) / -2);
+  opacity: 0;
+  animation:
+    booster-burst 1.3s var(--d) cubic-bezier(0.15, 0.8, 0.3, 1) forwards,
+    booster-drift var(--f) calc(var(--d) + 1.3s) ease-in-out infinite alternate;
+}
+@keyframes booster-burst {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(0) scale(0.3);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.9;
+    transform: translate(var(--x), var(--y)) rotate(var(--r)) scale(1);
+  }
+}
+@keyframes booster-drift {
+  to {
+    translate: 0 -12px;
+  }
+}
+.booster-burst[data-kind="neige"] i {
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 8px #fff;
+}
+.booster-burst[data-kind="feuilles"] i {
+  border-radius: 0 85% 0 85%;
+  background: linear-gradient(135deg, #b4f29a, #3ea94b);
+}
+.booster-burst[data-kind="bulles"] i {
+  border: 2px solid rgb(210 240 255 / 90%);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 32% 30%,
+    rgb(255 255 255 / 80%) 0 14%,
+    rgb(120 200 255 / 18%) 30%
+  );
+}
+.booster-burst[data-kind="feux"] i {
+  width: calc(var(--s) * 1.5);
+  height: calc(var(--s) * 1.5);
+  border-radius: 50%;
+  background: radial-gradient(circle, #f2e8ff, #a173ff 45%, transparent 70%);
+}
+.booster-burst[data-kind="eclairs"] i {
+  width: calc(var(--s) * 1.3);
+  height: calc(var(--s) * 1.8);
+  background: #ffe14a;
+  clip-path: polygon(
+    60% 0,
+    10% 58%,
+    45% 58%,
+    30% 100%,
+    90% 40%,
+    55% 40%,
+    80% 0
+  );
+  filter: drop-shadow(0 0 5px #fff3a0);
+}
+.booster-burst[data-kind="braises"] i {
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff2b0, #ff7a2e 50%, transparent 72%);
+}
+.booster-burst[data-kind="petales"] i {
+  border-radius: 0 100% 0 100%;
+  background: linear-gradient(135deg, #ffe0ee, #ff8cbd);
+}
+.booster-burst[data-kind="ecailles"] i {
+  background: linear-gradient(135deg, #c7d2ff, #5068e0);
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+.booster-burst[data-kind="etoiles"] i {
+  background: #fff;
+  clip-path: polygon(
+    50% 0,
+    61% 39%,
+    100% 50%,
+    61% 61%,
+    50% 100%,
+    39% 61%,
+    0 50%,
+    39% 39%
+  );
+  filter: drop-shadow(0 0 4px #c9b8ff);
 }
 .booster-result {
   position: relative;
@@ -937,12 +1109,11 @@ html[data-decor-theme] body[data-art] {
 }
 
 @keyframes booster-shine {
-  0%,
-  55% {
-    transform: translateX(-35%);
+  from {
+    background-position: 100% 0;
   }
-  100% {
-    transform: translateX(35%);
+  to {
+    background-position: 0 0;
   }
 }
 @keyframes booster-spin {
@@ -1075,12 +1246,75 @@ html[data-decor-theme] body[data-art] {
   translate: -50% 0;
 }
 
+/* Paquet et carte en 3D (ouverture dessinée) : ils penchent sous le doigt
+   ou avec le téléphone (Boosters.open, --tx/--ty), et le reflet holo suit
+   (--gx/--gy). */
+.booster-stage:not(.film) .booster-scene {
+  transform: perspective(900px) rotateX(var(--tx, 0deg))
+    rotateY(var(--ty, 0deg));
+  transform-style: preserve-3d;
+  transition: transform 0.22s ease-out;
+}
+.booster-stage:not(.film) .booster-tear .booster-shine {
+  inset: 0;
+  background-size: 100% 100%;
+  background:
+    radial-gradient(
+      circle at var(--gx, 50%) var(--gy, 30%),
+      rgb(255 255 255 / 75%),
+      transparent 40%
+    ),
+    linear-gradient(
+      115deg,
+      transparent calc(var(--gx, 50%) - 26%),
+      rgb(255 120 200 / 40%) calc(var(--gx, 50%) - 10%),
+      rgb(255 255 255 / 60%) var(--gx, 50%),
+      rgb(120 220 255 / 40%) calc(var(--gx, 50%) + 10%),
+      transparent calc(var(--gx, 50%) + 26%)
+    );
+  mix-blend-mode: overlay;
+  animation: none;
+}
+/* Épaisseur du paquet : bords plus sombres et liseré clair sur le côté
+   qui fait face à la lumière. */
+.booster-stage:not(.film) .booster-pack.big {
+  filter: drop-shadow(0 22px 30px rgb(0 0 0 / 60%))
+    drop-shadow(0 0 26px rgb(var(--reveal) / 45%));
+}
+.booster-card-front::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(
+      circle at var(--gx, 50%) var(--gy, 40%),
+      rgb(255 255 255 / 50%),
+      transparent 45%
+    ),
+    linear-gradient(
+      115deg,
+      transparent calc(var(--gx, 50%) - 30%),
+      rgb(var(--reveal) / 45%) calc(var(--gx, 50%) - 6%),
+      rgb(255 255 255 / 35%) var(--gx, 50%),
+      transparent calc(var(--gx, 50%) + 26%)
+    );
+  mix-blend-mode: overlay;
+  content: "";
+  pointer-events: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .booster-stage *,
   .booster-pack,
   .booster-shine {
     animation: none !important;
     transition: none !important;
+  }
+  .booster-burst {
+    display: none;
+  }
+  .booster-stage:not(.film) .booster-scene {
+    transform: none;
   }
 }
 

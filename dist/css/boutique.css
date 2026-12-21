@@ -1,5 +1,5 @@
-/* Pièces et Boutique (core/boutique.js). La fenêtre reprend le verre de
-   Personnaliser (dressing.css) ; ici, seulement la pièce dorée, le solde et
+/* Éclats et Boutique (core/boutique.js). La fenêtre reprend le verre de
+   Personnaliser (dressing.css) ; ici, seulement l'Éclat doré, le solde et
    les prix. */
 :root {
   --bq-gold-light: #fff7c9;
@@ -9,38 +9,19 @@
   --bq-gold-text: #ffe39a;
 }
 
-/* La pièce. */
+/* L'Éclat, la monnaie (img/eclat.webp) : l'étincelle dorée dessinée par Evan (Gemini), détourée. */
 .bq-coin {
-  display: inline-grid;
+  display: inline-block;
   flex: none;
-  place-items: center;
-  width: 1.15em;
-  height: 1.15em;
-  border-radius: 50%;
-  background: radial-gradient(
-    circle at 35% 30%,
-    var(--bq-gold-light),
-    var(--bq-gold) 38%,
-    var(--bq-gold-deep) 72%,
-    var(--bq-gold-edge)
-  );
-  box-shadow:
-    inset 0 -2px 3px rgb(0 0 0 / 22%),
-    0 0 0 1.5px var(--bq-gold-edge),
-    0 1px 4px rgb(0 0 0 / 30%);
-  vertical-align: -0.2em;
-}
-.bq-coin::before {
-  content: "✦";
-  color: #9a6400;
-  font-size: 0.6em;
-  font-weight: 900;
-  line-height: 1;
+  width: 1.25em;
+  height: 1.25em;
+  background: url("../img/eclat.webp?v=1") center / contain no-repeat;
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 35%));
+  vertical-align: -0.25em;
 }
 .bq-coin.big {
-  width: 28px;
-  height: 28px;
-  font-size: 22px;
+  width: 30px;
+  height: 30px;
 }
 
 /* Solde en haut de la Boutique. */
@@ -124,8 +105,8 @@ html[data-moment][data-theme] .bq-window .dv-sheet {
   margin-top: max(70px, 11dvh);
 }
 .bq-scroll {
-  display: grid;
-  align-content: start;
+  display: flex;
+  flex-direction: column;
   gap: 8px;
   min-height: 0;
   padding: 2px;
@@ -135,6 +116,11 @@ html[data-moment][data-theme] .bq-window .dv-sheet {
 .bq-window .dv-sheet .bq-scroll .dv-grid {
   max-height: none;
   overflow: visible;
+}
+/* Chaque rubrique garde toute sa hauteur : sinon, dans « Tout », les
+   cadres débordaient sur les couvertures. */
+.bq-scroll > * {
+  flex: none;
 }
 .bq-window .dv-summary {
   margin-top: 4px;
@@ -299,4 +285,256 @@ html[data-moment][data-theme] .bq-window .bq-cover-side .dv-actions > * {
 /* Nom, cartes et barre toujours en bas de l'image (pas de prix ici). */
 .bq-window .bq-cover-tile .binder-tile-top {
   display: none;
+}
+
+/* Vitrine du booster (demande d'Evan du 20/12) : le sachet en grand,
+   incliné, les thèmes gagnés et l'achat direct ; puis les boosters fermés
+   et la grille des thèmes à gagner. */
+.bq-hero {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    "pack title"
+    "pack count"
+    "pack action";
+  align-content: center;
+  align-items: center;
+  gap: 10px 16px;
+  padding: 16px 16px 18px;
+  border: 1px solid var(--ds-glass-border);
+  border-radius: 24px;
+  background: var(--ds-glass-sheen), rgb(255 255 255 / 8%);
+}
+.bq-hero-pack {
+  position: relative;
+  grid-area: pack;
+  padding: 6px 4px;
+}
+.bq-hero-pack .booster-pack {
+  --w: clamp(104px, 30vw, 132px);
+  transform: perspective(520px) rotateY(-14deg) rotateZ(-3deg);
+  box-shadow:
+    0 18px 36px rgb(0 0 0 / 50%),
+    0 0 36px var(--booster-glow),
+    inset 0 0 0 2px rgb(255 255 255 / 55%);
+}
+.bq-hero-pack .booster-label small {
+  display: block;
+}
+.bq-hero-mystery {
+  position: absolute;
+  top: -6px;
+  right: -8px;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 40%);
+  color: #5b3bd6;
+  font-size: 19px;
+  font-weight: 900;
+}
+.bq-hero-side {
+  display: contents;
+}
+.bq-hero-side > strong {
+  grid-area: title;
+  align-self: end;
+  font-size: 21px;
+  font-weight: 900;
+  line-height: 1.1;
+}
+.bq-hero-count {
+  grid-area: count;
+  display: grid;
+  gap: 5px;
+}
+.bq-hero-count small {
+  font-size: 14px;
+  font-weight: 800;
+  opacity: 0.9;
+}
+.bq-hero progress {
+  width: 100%;
+  height: 9px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 9px;
+  background: rgb(255 255 255 / 18%);
+  -webkit-appearance: none;
+  appearance: none;
+}
+.bq-hero progress::-webkit-progress-bar {
+  background: rgb(255 255 255 / 18%);
+}
+.bq-hero progress::-webkit-progress-value {
+  border-radius: 9px;
+  background: linear-gradient(90deg, #7fd6ff, #c39bff, #ff7ac0);
+}
+.bq-hero progress::-moz-progress-bar {
+  border-radius: 9px;
+  background: linear-gradient(90deg, #7fd6ff, #c39bff, #ff7ac0);
+}
+.bq-hero-action {
+  grid-area: action;
+  align-self: start;
+  display: grid;
+  gap: 8px;
+}
+/* Confirmation : la ligne et les deux boutons sur toute la largeur. */
+.bq-hero:has(.bq-line) {
+  grid-template-areas:
+    "pack title"
+    "pack count"
+    "action action";
+}
+.bq-hero:has(.bq-line) .bq-hero-pack .booster-pack {
+  --w: clamp(84px, 24vw, 104px);
+}
+.bq-hero-action > p {
+  margin: 0;
+}
+.bq-hero-action .dv-actions {
+  display: flex;
+  gap: 8px;
+}
+html[data-moment][data-theme] .bq-window .bq-hero-action .cv-blanc {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: 100%;
+  margin: 0;
+}
+html[data-moment][data-theme] .bq-window .bq-hero-action .dv-actions > * {
+  flex: 1;
+  min-height: 46px;
+  padding: 10px 12px;
+}
+.bq-hero-action .dv-need {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--bq-gold-text);
+  font-size: 15px;
+  font-weight: 900;
+  text-align: left;
+}
+.bq-hero-done {
+  color: #8eeab4;
+  font-weight: 900;
+}
+
+/* Boosters achetés ou reçus, encore fermés. */
+.bq-waiting {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--ds-glass-border);
+  border-radius: 20px;
+  background: var(--ds-glass-sheen), rgb(255 255 255 / 8%);
+  color: #fff;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  text-align: left;
+  cursor: pointer;
+}
+.bq-waiting .booster-pack {
+  --w: 30px;
+  flex: none;
+}
+.bq-waiting .booster-label {
+  display: none;
+}
+.bq-waiting > span:not(.booster-pack) {
+  flex: 1;
+}
+.bq-waiting em {
+  padding: 8px 15px;
+  border-radius: 999px;
+  background: var(--ds-color-error);
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 900;
+}
+.bq-waiting:focus-visible,
+.bq-theme.won:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+
+/* Thèmes à gagner : gagnés en clair avec ✓, les autres floutés. */
+.bq-themes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+@media (min-width: 651px) {
+  .bq-themes {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+.bq-theme {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  padding: 0;
+  border: 2px solid rgb(255 255 255 / 55%);
+  border-radius: 14px;
+  background: var(--bq-art) center / cover;
+  color: #fff;
+  font: inherit;
+}
+.bq-theme.won {
+  cursor: pointer;
+}
+.bq-theme.won::after {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #2fbf71;
+  content: "✓";
+  font-size: 13px;
+  font-weight: 900;
+}
+.bq-theme.locked {
+  border-color: rgb(255 255 255 / 22%);
+}
+.bq-theme.locked::before {
+  position: absolute;
+  inset: -12px;
+  background: inherit;
+  filter: blur(7px) brightness(0.45) saturate(0.6);
+  content: "";
+}
+.bq-theme b {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 30px;
+  font-weight: 900;
+  opacity: 0.9;
+}
+.bq-theme > span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 16px 4px 6px;
+  background: linear-gradient(transparent, rgb(0 0 0 / 75%));
+  font-size: 12.5px;
+  font-weight: 900;
+  text-align: center;
 }

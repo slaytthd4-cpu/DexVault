@@ -10,7 +10,7 @@ const { levelOf } = require("./levels.cjs");
 // - à gagner : titres (badges de collection au niveau Or ou Diamant, badges
 //   secrets, séries de 14 et 30 jours) et décors légendaires (grands
 //   niveaux) ;
-// - à acheter avec les pièces (server/boutique.cjs) : cadres holographiques
+// - à acheter avec les éclats (server/boutique.cjs) : cadres holographiques
 //   et couvertures exclusives (prix ci-dessous). Ceux gagnés avant avec les
 //   séries ou les extensions complétées restent gagnés.
 // Les noms affichés sont dans dist/js/core/dressing.js (mêmes identifiants).
@@ -36,7 +36,7 @@ const SECRET_TITLES = {
 };
 // Titres des séries de jours (meilleure série).
 const STREAK_TITLES = { 14: "fidele-au-poste", 30: "inarretable" };
-// Cadres : prix en pièces dans la Boutique.
+// Cadres : prix en éclats dans la Boutique.
 const FRAMES = {
   "holo-bleu": 300,
   "holo-vert": 500,
@@ -54,7 +54,7 @@ const LEGEND_DECORS = {
   "legende-mew": 80,
   "legende-hooh": 100,
 };
-// Couvertures exclusives (bannières illustrées d'Evan) : prix en pièces
+// Couvertures exclusives (bannières illustrées d'Evan) : prix en éclats
 // dans la Boutique. Une nouvelle bannière s'ajoute ici et dans l'appli.
 const COVERS = {
   johto: 600,
