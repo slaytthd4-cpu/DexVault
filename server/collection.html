@@ -24,7 +24,7 @@
       href="data/catalog.json"
       crossorigin="anonymous"
     />
-    <link rel="stylesheet" href="css/intro.css?v=9" />
+    <link rel="stylesheet" href="css/intro.css?v=10" />
     <link rel="preload" as="image" href="img/intro/intro-lettres.webp" />
     <link rel="preload" as="image" href="img/intro/intro-gauche.webp" />
     <link rel="preload" as="image" href="img/intro/intro-droite.webp" />
@@ -128,6 +128,8 @@
       <p class="intro-tag">Chaque carte a sa place.</p>
       <div class="intro-wait"></div>
     </div>
+    <!-- Tout de suite : l'intro démarre pendant que le reste charge. -->
+    <script src="js/core/intro.js?v=5"></script>
     <svg class="nav-icon-definitions" width="0" height="0" aria-hidden="true">
       <symbol id="nav-icon-home" viewBox="0 0 24 24">
         <path
@@ -677,7 +679,6 @@
     <script src="js/catalog/filters.js?v=110"></script>
     <script src="js/core/state.js?v=54"></script>
     <script src="js/core/offline.js?v=3"></script>
-    <script src="js/core/intro.js?v=4"></script>
     <script src="js/binders/model.js?v=87"></script>
     <script src="js/catalog/set-logos.js?v=80"></script>
     <script src="js/catalog/images.js?v=56"></script>
