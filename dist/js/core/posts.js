@@ -108,17 +108,22 @@ function mountPosts(host, filter) {
   read();
 }
 
-function postAuthor({ author, mine, createdAt }) {
-  const title = mine
-    ? "Voir mon profil"
-    : "Voir le profil de " + author.displayName;
-  return `<div class="posts-author">
-    <button class="posts-author-link" type="button" data-post-player="${esc(mine ? "me" : author.handle)}" aria-label="${esc(title)}">
-      ${profileAvatar(author.displayName, author.avatarCardId, "small")}
-      <span><b>${esc(author.displayName)}</b><small>@${esc(author.handle)}</small></span>
-    </button>
-    <time datetime="${esc(createdAt)}">${communityAgo(createdAt)}</time>
-  </div>`;
+// Un commentaire : rond, puis « @pseudo · il y a 5 min » et le texte dessous.
+function drawReply(reply) {
+  const { author, mine } = reply;
+  const node = document.createElement("article");
+  node.className = "cm-comment";
+  const player = esc(mine ? "me" : author.handle);
+  const title = esc(
+    mine ? "Voir mon profil" : "Voir le profil de " + author.displayName,
+  );
+  node.innerHTML = `
+    <button class="cm-comment-face" type="button" data-post-player="${player}" aria-label="${title}">${profileAvatar(author.displayName, author.avatarCardId, "small")}</button>
+    <p class="cm-comment-head"><button type="button" data-post-player="${player}">@${esc(author.handle)}</button><time datetime="${esc(reply.createdAt)}">${communityAgo(reply.createdAt)}</time></p>
+    <p class="cm-comment-text">${esc(reply.body.replace(/ (?=[?!:;»])/g, "\u00a0"))}</p>
+    <button type="button" class="cm-icon-button cm-comment-menu" aria-label="Options du commentaire">${COMMU_ICONS.more}</button>`;
+  bindPostAuthor(node);
+  return node;
 }
 
 function postBody(body, hashtags) {
@@ -291,14 +296,60 @@ function drawPost(post, reload, changed = null) {
   for (const button of article.querySelectorAll("[data-post-tag]"))
     button.onclick = () =>
       openCommunity("fil", "all", { tag: button.dataset.postTag });
-  for (const button of article.querySelectorAll("[data-post-photo]"))
-    button.onclick = () => {
-      const position = Number(button.dataset.postPhoto);
-      modal(
-        `<div class="posts-photo-modal"><h2>Photo ${position}</h2><img src="${POSTS_API}/${encodeURIComponent(post.id)}/photo/${position}" alt="Photo de carte ${position}"></div>`,
+  // Plusieurs photos : la première donne le format, les autres s'y logent.
+  const first = post.photoCount > 1 && select(".posts-photo img");
+  if (first)
+    first.onload = () => {
+      const row = first.closest(".posts-photos");
+      row.classList.add("cadre");
+      row.style.aspectRatio = Math.max(
+        0.8,
+        first.naturalWidth / first.naturalHeight,
       );
     };
+  for (const button of article.querySelectorAll("[data-post-photo]"))
+    button.onclick = () => openPostPhotos(post, button.dataset.postPhoto);
   return article;
+}
+
+// Photos en grand, plein écran, par-dessus la page ou les commentaires : on
+// passe de l'une à l'autre en glissant, avec les ‹ › de core/rangees.js ou les
+// flèches du clavier.
+// Un appui à côté, ✕ ou Échap ramène là où on était.
+function openPostPhotos(post, position) {
+  const zoom = document.createElement("dialog");
+  zoom.className = "photo-zoom";
+  zoom.setAttribute("aria-label", "Photo en grand");
+  const url = (n) => `${POSTS_API}/${encodeURIComponent(post.id)}/photo/${n}`;
+  const photos = Array.from({ length: post.photoCount }, (_, i) => i + 1);
+  zoom.innerHTML = `<img class="photo-zoom-decor" src="${url(position)}" alt="" aria-hidden="true">
+    <div class="photo-zoom-track">${photos.map((n) => `<div><img src="${url(n)}" alt="Photo de carte ${n}"></div>`).join("")}</div>
+    ${photos.length > 1 ? `<p class="photo-zoom-count" role="status"></p>` : ""}
+    <button type="button" class="photo-zoom-close" aria-label="Fermer">×</button>`;
+  document.body.append(zoom);
+  const track = zoom.querySelector(".photo-zoom-track");
+  const count = zoom.querySelector(".photo-zoom-count");
+  const current = () => Math.round(track.scrollLeft / track.clientWidth) || 0;
+  const step = (by) =>
+    track.scrollTo({
+      left: (current() + by) * track.clientWidth,
+      behavior: "smooth",
+    });
+  const refresh = () => {
+    if (count) count.textContent = `${current() + 1} / ${photos.length}`;
+  };
+  track.onscroll = refresh;
+  zoom.onkeydown = (event) => {
+    if (event.key === "ArrowLeft") step(-1);
+    if (event.key === "ArrowRight") step(1);
+  };
+  zoom.onclick = (event) => {
+    if (!event.target.closest(".photo-zoom-track img")) zoom.close();
+  };
+  zoom.onclose = () => zoom.remove();
+  zoom.showModal();
+  track.scrollLeft = (position - 1) * track.clientWidth;
+  refresh();
 }
 
 // Lien de la publication (⋯ → Partager le lien) : feuille de partage du
@@ -376,13 +427,8 @@ function openPostReplies(post, refreshPost, reload) {
       if (!root.isConnected) return;
       const fragment = document.createDocumentFragment();
       for (const reply of result.items) {
-        const node = document.createElement("article");
-        node.className = "posts-reply cm-comment";
-        node.innerHTML = `${postAuthor(reply)}
-          <p class="posts-body">${esc(reply.body)}</p>
-          <button type="button" class="cm-icon-button posts-menu" aria-label="Options du commentaire">${COMMU_ICONS.more}</button>`;
-        bindPostAuthor(node);
-        node.querySelector(".posts-menu").onclick = () =>
+        const node = drawReply(reply);
+        node.querySelector(".cm-comment-menu").onclick = () =>
           openPostMenu(reply, "reply", reloadReplies);
         fragment.append(node);
       }

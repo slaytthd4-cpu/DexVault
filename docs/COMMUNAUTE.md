@@ -40,7 +40,8 @@ verre (`dist/css/commu.css`, outils communs dans `dist/js/core/commu.js`).
   ➤ y marchent) et ses commentaires, l'un sous l'autre sur téléphone et
   tablette, côte à côte dès 900 px de large. La saisie reste toujours en bas.
 - Photos d'une publication : entières, jamais recadrées, dans le Fil comme avec
-  les commentaires.
+  les commentaires. Un appui les ouvre en plein écran par-dessus
+  (`openPostPhotos`) ; fermer ramène là où on était.
 - Messages (comme l'écran de la maquette, 9 décembre 2026) : recherche,
   rangée « En ligne » (ronds avec point vert), pastilles Tous / Non lus /
   Échanges (conversations où une carte a été envoyée), tuile « Demandes de
