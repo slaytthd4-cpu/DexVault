@@ -794,16 +794,85 @@ function markConversationRead(cur) {
   if (listed) listed.unread = 0;
 }
 
+// Bas de la conversation (téléphone) : c'est la page qui défile, sous la zone
+// de saisie. Tant que le joueur est en bas, il y reste : « Vu », réaction,
+// nouveau message, image chargée, clavier ouvert ou fermé. S'il est remonté
+// lire plus haut, rien ne bouge.
+const ChatEnd = {
+  follow: true,
+  settling: 0, // pendant que le clavier bouge, un défilement n'est pas un choix
+  frame: 0,
+  observer: null,
+  active: () => page === "Conversation" && !messagesDuo(),
+  isAtEnd() {
+    const root = document.documentElement;
+    return root.scrollHeight - window.innerHeight - window.scrollY < 60;
+  },
+  settle() {
+    this.settling = performance.now() + 700;
+  },
+  stay() {
+    cancelAnimationFrame(this.frame);
+    this.frame = requestAnimationFrame(() => {
+      if (this.follow && this.active())
+        window.scrollTo({ top: document.documentElement.scrollHeight });
+    });
+  },
+  // La page garde en bas la hauteur exacte de la zone de saisie (plusieurs
+  // lignes, émojis, carte jointe) : --chat-saisie, lue par commu.css.
+  watch(section) {
+    const composer = section.querySelector(".chat-composer");
+    const measure = () => {
+      if (composer)
+        section.style.setProperty(
+          "--chat-saisie",
+          Math.ceil(composer.offsetHeight) + "px",
+        );
+    };
+    measure();
+    this.observer?.disconnect();
+    if (!window.ResizeObserver) return;
+    this.observer = new ResizeObserver(() => {
+      measure();
+      this.stay();
+    });
+    if (composer) this.observer.observe(composer);
+    this.observer.observe(section.querySelector(".chat-messages"));
+  },
+};
+window.addEventListener(
+  "scroll",
+  () => {
+    if (ChatEnd.active() && performance.now() > ChatEnd.settling)
+      ChatEnd.follow = ChatEnd.isAtEnd();
+  },
+  { passive: true },
+);
+// Le doigt ou la molette : c'est bien le joueur qui défile.
+for (const type of ["touchmove", "wheel"])
+  window.addEventListener(type, () => (ChatEnd.settling = 0), {
+    passive: true,
+  });
+for (const type of ["focusin", "focusout"])
+  document.addEventListener(type, (event) => {
+    if (event.target.id === "chat-text") ChatEnd.settle();
+  });
+
 // Clavier du téléphone : la zone de saisie reste juste au-dessus
 // (--chat-kb, la hauteur cachée par le clavier).
 if (window.visualViewport) {
+  let covered = 0;
   const keyboard = () => {
     const v = window.visualViewport;
-    const hidden = Math.max(0, window.innerHeight - v.height - v.offsetTop);
-    document.documentElement.style.setProperty(
-      "--chat-kb",
-      Math.round(hidden) + "px",
+    const hidden = Math.round(
+      Math.max(0, window.innerHeight - v.height - v.offsetTop),
     );
+    if (hidden === covered) return;
+    covered = hidden;
+    document.documentElement.style.setProperty("--chat-kb", hidden + "px");
+    if (!ChatEnd.active()) return;
+    ChatEnd.settle();
+    ChatEnd.stay();
   };
   window.visualViewport.addEventListener("resize", keyboard);
   window.visualViewport.addEventListener("scroll", keyboard);
@@ -943,10 +1012,9 @@ function drawConversation(scroll = false) {
   bindConversation(cur);
   const list = main.querySelector(".chat-messages");
   list.scrollTop = scroll ? list.scrollHeight : list.scrollHeight - fromBottom;
-  if (scroll)
-    requestAnimationFrame(() =>
-      window.scrollTo({ top: document.body.scrollHeight }),
-    );
+  if (scroll) ChatEnd.follow = true;
+  ChatEnd.watch(main.querySelector(".chat-page"));
+  ChatEnd.stay();
   if (typing) $("#chat-text")?.focus({ preventScroll: true });
 }
 

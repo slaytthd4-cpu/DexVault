@@ -3086,14 +3086,19 @@ html[data-moment] .chat-emojis button {
     left: max(12px, env(safe-area-inset-left));
     z-index: 5;
   }
+  /* Place gardée sous le dernier message : la zone de saisie (mesurée par
+     core/messages.js), la zone du geste d'accueil et le clavier. Sinon la
+     zone de saisie cache « Vu ». */
   html[data-moment] .chat-page:has(.chat-composer) {
-    padding-bottom: 92px;
+    padding-bottom: calc(
+      var(--chat-saisie, 58px) + 24px + env(safe-area-inset-bottom) +
+        var(--chat-kb, 0px)
+    );
   }
-  html[data-moment] .chat-page:has(.chat-attach) {
-    padding-bottom: 170px;
-  }
-  html[data-moment] .chat-page:has(.chat-emojis:not([hidden])) {
-    padding-bottom: 150px;
+  /* Le voile sous l'heure s'arrête au-dessus de la barre du nom : il
+     l'effaçait à moitié. */
+  html[data-moment][data-theme] body.new-nav.chat-view[data-art] .app::before {
+    height: calc(env(safe-area-inset-top, 0px) + 10px);
   }
 }
 
