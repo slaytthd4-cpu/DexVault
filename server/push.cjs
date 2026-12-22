@@ -128,14 +128,21 @@ function encryptPayload(payload, p256dh, auth) {
 }
 
 // Envoie un message à un abonnement. Rend "sent", "gone" (abonnement expiré :
-// à supprimer) ou "failed".
-async function sendPush(subscription, message, keys, fetchImpl = fetch) {
+// à supprimer) ou "failed". `urgency` : "high" réveille un Android en veille
+// (sinon la notification attend qu'il se rallume).
+async function sendPush(
+  subscription,
+  message,
+  keys,
+  fetchImpl = fetch,
+  urgency = "normal",
+) {
   try {
     const response = await fetchImpl(subscription.endpoint, {
       method: "POST",
       headers: {
         TTL: "86400",
-        Urgency: "normal",
+        Urgency: urgency,
         "Content-Encoding": "aes128gcm",
         "Content-Type": "application/octet-stream",
         Authorization: `vapid t=${vapidToken(subscription.endpoint, keys)}, k=${keys.publicKey}`,

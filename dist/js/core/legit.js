@@ -214,17 +214,24 @@ function legitView(main) {
 }
 
 async function loadLegit(more = false) {
+  if (more && (!Legit.next || Legit.loading)) return;
   const ticket = ++Legit.ticket;
   const params = new URLSearchParams();
   if (Legit.scope !== "all") params.set("scope", Legit.scope);
-  if (more && Legit.next) params.set("before", Legit.next);
+  if (more) params.set("before", Legit.next);
   Legit.loading = true;
   if (!more) drawLegit();
   try {
     const query = params.toString();
     const result = await legitRequest(query ? "?" + query : "");
     if (ticket !== Legit.ticket) return;
-    Legit.items = more ? [...Legit.items, ...result.items] : result.items;
+    if (more) {
+      const seen = new Set(Legit.items.map((item) => item.id));
+      Legit.items = [
+        ...Legit.items,
+        ...result.items.filter((item) => !seen.has(item.id)),
+      ];
+    } else Legit.items = result.items;
     Legit.next = result.next;
     Legit.failed = false;
   } catch {

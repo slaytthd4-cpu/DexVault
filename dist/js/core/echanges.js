@@ -270,9 +270,12 @@ function drawTrades(root) {
   const more = box.querySelector("[data-trade-more]");
   if (more)
     more.onclick = async () => {
-      more.disabled = true;
       const scope = Trades.scope;
       const page = Trades.pages[scope];
+      // La liste peut être redessinée pendant le chargement.
+      if (!page?.next || page.loading) return;
+      page.loading = true;
+      more.disabled = true;
       try {
         const path =
           (scope === "mes"
@@ -283,12 +286,17 @@ function drawTrades(root) {
           "before=" +
           encodeURIComponent(page.next);
         const next = await Trades.get(path);
-        if (scope === "mes") page.trades.push(...next.trades);
-        else page.items.push(...next.items);
+        const [list, added] =
+          scope === "mes"
+            ? [page.trades, next.trades]
+            : [page.items, next.items];
+        const seen = new Set(list.map((item) => item.id));
+        list.push(...added.filter((item) => !seen.has(item.id)));
         page.next = next.next;
       } catch (e) {
         toast(e.message, "warning");
       }
+      page.loading = false;
       drawTrades(root);
     };
   const scope = Trades.scope;
@@ -562,6 +570,7 @@ function openTradeProposal(player, preset = {}, done = null) {
       Messages.loadedAt = 0;
       closeModal();
       toast(`Proposition envoyée à ${player.displayName}.`);
+      Push.inviteSoon();
       if (done) done(result);
       else openConversation(result.conversationId, player);
     } catch (e) {

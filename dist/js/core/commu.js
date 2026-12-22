@@ -4,7 +4,7 @@
  *   conversation, le profil d'un joueur…), loupe Explorer sur le Fil, ☰
  *   Paramètres sur son propre profil. Leur affichage suit body[data-page],
  *   body[data-sub] et body[data-own] (css/commu.css).
- * - Volets en bas (⋯, Paramètres, confirmations) : commuSheet.
+ * - Volets en bas (⋯, réglages, confirmations) : commuSheet.
  * - Décor d'un profil : body[data-decor] (le décor choisi par le joueur).
  * - Bouton rouge ＋ de la barre du bas : la fenêtre Publier.
  */
@@ -55,8 +55,13 @@ function commuSoon(icon, title) {
 
 // Volet en bas de l'écran (au centre sur ordinateur) : un titre, des
 // boutons en verre (rouges pour les choix délicats) et « Annuler ».
-function commuSheet(title, actions, { cancel = "Annuler", html = "" } = {}) {
-  modal(`<div class="cm-sheet">
+// `setting` : réglage ouvert depuis les Paramètres (css/compte.css).
+function commuSheet(
+  title,
+  actions,
+  { cancel = "Annuler", html = "", setting = false } = {},
+) {
+  modal(`<div class="cm-sheet${setting ? " cm-reglage" : ""}">
     <span class="cm-sheet-grip" aria-hidden="true"></span>
     ${title ? `<h2>${esc(title)}</h2>` : ""}
     ${html}
@@ -199,13 +204,19 @@ async function openCommuSettings() {
       ],
     ],
     [
-      "Messages",
+      "Messages et notifications",
       [
         {
           icon: "📥",
           label: "Demandes de message",
           value: requests ? String(requests) : "",
           run: () => openMessages("demandes"),
+        },
+        {
+          icon: "🔔",
+          label: "Notifications",
+          keep: true,
+          run: () => openPushSettings(),
         },
       ],
     ],
@@ -221,7 +232,7 @@ async function openCommuSettings() {
             const order = Theme.choices;
             const next = order[(order.indexOf(Theme.get()) + 1) % order.length];
             Theme.set(next);
-            button.querySelector("small").textContent = COMMU_THEMES[next];
+            button.querySelector(".cv-val").textContent = COMMU_THEMES[next];
           },
         },
         {
@@ -275,30 +286,38 @@ async function openCommuSettings() {
       ],
     ],
   ];
-  modal(`<aside class="cm-sheet cm-settings" aria-label="Paramètres">
-    <div class="cm-settings-head"><h2>Paramètres</h2><button type="button" class="cm-round" data-sheet-cancel aria-label="Fermer">${POST_ICONS.close}</button></div>
-    ${rows
-      .map(
-        ([title, actions], g) =>
-          `<h3>${esc(title)}</h3><div class="cm-sheet-actions">${actions
-            .map(
-              (a, i) =>
-                `<button type="button" class="cm-sheet-action" data-setting="${g}-${i}"><span aria-hidden="true">${a.icon}</span><b>${esc(a.label)}</b><small>${esc(a.value || "")}</small><i class="cm-chevron" aria-hidden="true">${COMMU_ICONS.chevron}</i></button>`,
-            )
-            .join("")}</div>`,
-      )
-      .join("")}
-    <button type="button" class="cm-sheet-action danger cm-logout" id="commu-logout"><span aria-hidden="true">↩</span><b>Se déconnecter</b></button>
-    <p class="auth-error" id="commu-settings-error" role="alert"></p>
-  </aside>`);
-  const root = $("#modalbody .cm-settings");
-  root.querySelector("[data-sheet-cancel]").onclick = closeModal;
+  const root = Account.settingsWindow([
+    ...rows.map(([title, actions], g) => [
+      title,
+      actions
+        .map((a, i) =>
+          Account.row(
+            `commu-setting-${g}-${i}`,
+            a.icon,
+            esc(a.label),
+            esc(a.value || ""),
+            ` data-setting="${g}-${i}"`,
+          ),
+        )
+        .join(""),
+    ]),
+    [
+      "",
+      Account.row(
+        "commu-logout",
+        "↩",
+        "Se déconnecter",
+        "",
+        ' data-danger="1"',
+      ),
+    ],
+  ]);
   // « Qui peut m’écrire ? » : le choix s'affiche même si les messages n'ont
   // pas encore été lus.
   if (!Messages.data)
     Messages.load()
       .then(() => {
-        const value = root.querySelector('[data-setting="0-1"] small');
+        const value = root.querySelector('[data-setting="0-1"] .cv-val');
         if (value && Messages.data)
           value.textContent =
             MESSAGE_SETTINGS[Messages.data.messagesFrom]?.[0] || "";
@@ -323,13 +342,13 @@ async function openCommuSettings() {
       Account.channel?.postMessage("changed");
       window.location.replace("/connexion");
     } catch (e) {
-      $("#commu-settings-error").textContent = e.message;
+      $("#auth-error").textContent = e.message;
       button.disabled = false;
     }
   };
   if (!me)
     Players.loadMine().then(() => {
-      if ($("#modalbody .cm-settings") === root) openCommuSettings();
+      if ($("#modalbody .cv-reglages") === root) openCommuSettings();
     });
   if (!Messages.data && !Messages.loading) Messages.load();
   if (!Friends.data) Friends.load();
@@ -351,6 +370,7 @@ function openCommuVisibility() {
         toast("Profil mis à jour.");
       },
     })),
+    { setting: true },
   );
 }
 
@@ -380,18 +400,19 @@ async function openDoublesSharing() {
   } catch (e) {
     return toast(e.message, "warning");
   }
-  commuSheet("Partage de mes doubles", [
-    {
-      label: "Partager mes doubles",
-      value: shared ? "✓" : "",
-      run: () => saveDoublesSharing(true),
-    },
-    {
-      label: "Ne pas les partager",
-      value: shared ? "" : "✓",
-      run: () => saveDoublesSharing(false),
-    },
-  ]);
+  commuSheet(
+    "Partage de mes doubles",
+    [
+      [true, "Partager mes doubles"],
+      [false, "Ne pas les partager"],
+    ].map(([value, label]) => ({
+      label,
+      on: shared === value,
+      value: shared === value ? "✓" : "",
+      run: () => saveDoublesSharing(value),
+    })),
+    { setting: true },
+  );
 }
 async function saveDoublesSharing(value) {
   const result = await Community.act("explore/preferences", {
@@ -420,6 +441,7 @@ function openBlockedPlayers() {
         ? ""
         : '<p class="cm-sheet-empty">Aucun compte bloqué.</p>',
       cancel: "Fermer",
+      setting: true,
     },
   );
 }

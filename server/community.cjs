@@ -324,7 +324,10 @@ async function poke(db, me, body) {
 
 function pokeMessage(sender) {
   return {
+    type: "abonnes",
+    from: sender.displayName || "Un abonné",
     title: "Coucou ! 👋",
+    many: "te font coucou sur DexVault.",
     body: `${sender.displayName || "Un abonné"} te fait coucou sur DexVault.`,
     url: "/?vue=communaute",
     tag: "coucou",

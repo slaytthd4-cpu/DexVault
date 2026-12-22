@@ -31,6 +31,96 @@ function galleryStage(card, sequence) {
     <div class="gallery-current holo-card holo-intro${holoClass(card)}" title="Appuie pour voir la carte en grand">${art(card, true).replace(/<\/div>$/, '<span class="holo-shine" aria-hidden="true"></span></div>')}</div>${neighbor(1, "Carte suivante")}</div>
     <p class="gallery-index">${index + 1} <span>/ ${sequence.length}</span></p></div>`;
 }
+// Changer de carte : la voisine vient au centre en grandissant, la carte
+// quittée part derrière, à la place d'en face. La fiche est redessinée tout de
+// suite (navigate) ; on part ensuite des anciennes positions, donc rien
+// n'attend et on peut enchaîner vite. Le trajet est court : on le garde, plus
+// bref, quand les animations sont réduites sur l'appareil.
+function slideGallery(step, navigate) {
+  const side = (way) =>
+    $(`.card-stage ${way < 0 ? ".previous" : ".next"} .neighbor-art`);
+  // Place et aspect (assombrie, transparente) d'une voisine.
+  const look = (el) => {
+    const { opacity, filter } = getComputedStyle(el);
+    return {
+      box: el.getBoundingClientRect(),
+      opacity,
+      filter: filter === "none" ? "brightness(1)" : filter,
+    };
+  };
+  // Déplacement et taille pour aller de la place a à la place b.
+  const move = (a, b) =>
+    `translate(${b.left + b.width / 2 - a.left - a.width / 2}px, ${b.top + b.height / 2 - a.top - a.height / 2}px) scale(${b.width / a.width})`;
+  const old = $(".card-stage .gallery-current");
+  const from = old.getBoundingClientRect();
+  const incoming = side(step);
+  const start = incoming && look(incoming);
+  const small = incoming?.querySelector("img");
+  navigate();
+  const track = $(".card-stage .gallery-track");
+  const current = track?.querySelector(".gallery-current");
+  if (!current?.animate || !start) return;
+
+  // La petite image de la voisine, déjà affichée, couvre la grande le temps
+  // que celle-ci soit prête.
+  const large = current.querySelector(".cardart > img");
+  if (large && small?.naturalWidth) {
+    small.className = "gallery-wait";
+    small.alt = "";
+    large.before(small);
+    const clear = () => small.remove();
+    large.decode().then(clear, clear);
+  }
+
+  const timing = {
+    duration: matchMedia("(prefers-reduced-motion: reduce)").matches
+      ? 320
+      : 460,
+    easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+  };
+  const plain = { transform: "none", opacity: 1, filter: "brightness(1)" };
+  const { box: startBox, ...startLook } = start;
+  current.animate(
+    [
+      {
+        ...startLook,
+        transform: move(current.getBoundingClientRect(), startBox),
+      },
+      plain,
+    ],
+    timing,
+  );
+
+  const ghost = old.cloneNode(true);
+  const area = track.getBoundingClientRect();
+  ghost.classList.remove("holo-intro", "tilting");
+  ghost.classList.add("gallery-ghost");
+  ghost.setAttribute("aria-hidden", "true");
+  ghost.style.left = from.left - area.left + "px";
+  ghost.style.top = from.top - area.top + "px";
+  ghost.style.width = from.width + "px";
+  track.prepend(ghost);
+  const away = side(-step);
+  const { box: endBox, ...endLook } = away ? look(away) : { opacity: 0 };
+  ghost.animate(
+    [
+      plain,
+      { ...endLook, transform: endBox ? move(from, endBox) : "scale(0.84)" },
+    ],
+    { ...timing, fill: "forwards" },
+  ).onfinish = () => ghost.remove();
+  away?.animate([{ opacity: 0 }, { opacity: 0 }], timing.duration);
+  side(step)?.animate([{ opacity: 0 }, {}], {
+    duration: 300,
+    delay: 160,
+    fill: "backwards",
+  });
+  $("#modalbody > .card-detail-heading").animate([{ opacity: 0.2 }, {}], 260);
+  $("#modalbody > .card-detail-controls").animate(
+    [{ transform: `translateX(${step * 16}px)` }, {}],
+    timing,
+  );
+}
 function bindGallery(card, sequence, navigate) {
   const stage = $(".card-stage");
   const image = stage.querySelector(".gallery-current img");
@@ -49,7 +139,7 @@ function bindGallery(card, sequence, navigate) {
   const advance = (step) => {
     const next = sequence[index + step];
     if (!next || activeCard !== card.id || CollectionSync.busy) return;
-    navigate(next);
+    slideGallery(step, () => navigate(next));
   };
   stage
     .querySelectorAll("[data-step]")

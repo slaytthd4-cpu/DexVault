@@ -36,6 +36,12 @@ verre (`dist/css/commu.css`, outils communs dans `dist/js/core/commu.js`).
 - Marché : voir la section « Marché » plus bas.
 - Publications façon Instagram : ♡ 💬 ➤, « N j'aime », « Voir les N
   commentaires » ; ⋯ ouvre un volet (Retirer / Suivre, Signaler, Bloquer).
+- Commentaires : une tuile en verre avec la publication entière (♡, sondage et
+  ➤ y marchent) et ses commentaires, l'un sous l'autre sur téléphone et
+  tablette, côte à côte dès 900 px de large. La saisie reste toujours en bas.
+- Photos d'une publication : entières, jamais recadrées, dans le Fil comme avec
+  les commentaires. Un appui les ouvre en plein écran par-dessus
+  (`openPostPhotos`) ; fermer ramène là où on était.
 - Messages (comme l'écran de la maquette, 9 décembre 2026) : recherche,
   rangée « En ligne » (ronds avec point vert), pastilles Tous / Non lus /
   Échanges (conversations où une carte a été envoyée), tuile « Demandes de
@@ -644,5 +650,18 @@ Depuis le 9 décembre 2026 (« On va pouvoir faire les notifications », migrati
 
 - **Échanges** : une proposition reçue (sauf si elle a été annulée), ma proposition acceptée ou refusée, un échange clôturé par l'autre joueur, un avis reçu (étoiles et texte). Toucher ouvre la conversation de l'échange, ou l'onglet Avis de mon profil pour un avis. `trades.answered_at` et `trades.closed_by` (remplis par `trade_answer`) retiennent qui a répondu et clôturé.
 - **Authentification** : un avis sur ma demande, et la fin du vote avec le verdict (« Authentique ✅ » dès la moitié des votes, « Contrefaçon ❌ », ou aucun vote), avec la photo recto de la demande. Toucher ouvre la demande.
+
+Fiabilité sur le téléphone (22 décembre 2026) : les messages et propositions d'échange partent en priorité haute (`Urgency: high`), pour réveiller un Android en veille. À l'ouverture de l'appli, `Push.renew` redéclare l'appareil au serveur (au plus toutes les 12 heures) et refait un abonnement disparu. Si un autre compte avait activé les notifications sur cet appareil (session expirée), elles sont coupées : le nouveau compte les active lui-même. Le compte qui les a activées est retenu sur l'appareil (`DisplayPreferences`, préférence `push`).
+
+Notifications du téléphone refaites (22 décembre 2026, maquette choisie par Evan, migration **049**) :
+
+- **Aspect** (`dist/sw.js`, `received`) : l'avatar du joueur dans un rond, ou la carte offerte pour une proposition d'échange, dessinés sur le téléphone (`drawIcon`). L'iPhone montre toujours le logo de DexVault et n'affiche pas les boutons : c'est imposé par Apple.
+- **Regroupement** : « Léa · 3 messages » avec les dernières lignes, « Jade et 2 autres joueurs ». Ce qui n'a pas été vu est gardé dans le cache du compte (`/__notifications`, effacé à la déconnexion) ; ouvrir la conversation ou la page Notifications (`Push.seen`) le retire du téléphone.
+- **Boutons** : « Ouvrir » et « Marquer comme lu » (sans ouvrir l'appli) pour un message, « Voir l'échange » pour un échange.
+- **Pastille sur l'icône** : messages et notifications non vus (`setAppBadge`, là où le téléphone le permet).
+- **Appli déjà à l'écran** : rien ne sonne, les pastilles se mettent à jour (sauf sur iPhone, où Apple oblige à montrer chaque notification).
+- **Choix par type** (Paramètres → Notifications) : Messages, Échanges et avis, Abonnés, Réponses et mentions, Authentification. Les types coupés sont dans `profiles.push_off`, pour tous les appareils du compte ; `push_wanted` les retire avant l'envoi. La cloche garde tout.
+- **Invitation** (`Push.invite`) : « Être prévenu même appli fermée ? » sur la page Messages, après une proposition d'échange ou une publication ; deux fois au plus, à deux semaines d'écart.
+- Tests : `scripts/test-push.cjs`, `scripts/test-push-telephone.cjs`, `scripts/test-notifications.cjs`.
 
 Les messages privés restent sur la pastille 💬 et le Marché passe par les messages : ils ne sont pas répétés dans la cloche.

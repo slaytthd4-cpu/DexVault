@@ -81,7 +81,12 @@ const CollectionImport = {
     const n = (value, one, many) =>
       `${value.toLocaleString("fr-FR")} ${value > 1 ? many : one}`;
     modal(
-      `<div class="pop"><h2>Remplacer ta collection ?</h2><p class="pop-text">${n(counts.cards, "carte", "cartes")}, ${n(counts.binders, "classeur", "classeurs")} et ${n(counts.wishes, "liste de souhaits", "listes de souhaits")} prendront la place de ta collection actuelle.</p><div class="pop-actions"><button class="pop-btn" id="import-cancel">Annuler</button><button class="pop-btn primary" id="import-confirm">Importer</button></div></div>`,
+      Account.sheet({
+        title: "Remplacer ta collection ?",
+        text: `${n(counts.cards, "carte", "cartes")}, ${n(counts.binders, "classeur", "classeurs")} et ${n(counts.wishes, "liste de souhaits", "listes de souhaits")} prendront la place de ta collection actuelle.`,
+        buttons: `<button type="button" class="cv-rouge" id="import-confirm">Importer</button>
+      <button type="button" class="cv-verre-bouton" id="import-cancel">Annuler</button>`,
+      }),
       () => Account.openExport(),
     );
     $("#import-cancel").onclick = () => Account.openExport();

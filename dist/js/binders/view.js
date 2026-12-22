@@ -72,9 +72,9 @@ function renderBinder() {
   showBinderPage(b, binderPage);
   renderInventoryTray(b);
   $("#bindersback").onclick = () => go("Classeurs");
-  $("#prevpage").onclick = () => showBinderPage(b, binderPage - spread);
-  $("#nextpage").onclick = () => showBinderPage(b, binderPage + spread);
-  $("#binderpage").onchange = (e) => showBinderPage(b, Number(e.target.value));
+  $("#prevpage").onclick = () => BinderTurn.go(b, binderPage - spread);
+  $("#nextpage").onclick = () => BinderTurn.go(b, binderPage + spread);
+  $("#binderpage").onchange = (e) => BinderTurn.go(b, Number(e.target.value));
   $("#bindermenu").onclick = binderMenu;
   $("#bindercover").onclick = editBinder;
   watchBinderFit();
@@ -165,6 +165,7 @@ function showBinderPage(b, requestedPage) {
   $("#binderpage").value = String(binderPage);
   $("#prevpage").disabled = binderPage === 0;
   $("#nextpage").disabled = binderPage + spread >= b.pageCount;
+  BinderTurn.preload(b);
 }
 
 // Sur téléphone, le classeur, sa pagination et « Cartes à ranger » tiennent

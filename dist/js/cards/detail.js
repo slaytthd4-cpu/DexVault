@@ -282,7 +282,7 @@ function priceCurve(price) {
           i === 0 || i === points.length - 1
             ? `<text class="price-curve-value${i ? " end" : " start"}" x="${x(i).toFixed(1)}" y="${(y(value) - 10).toFixed(1)}">${euros.format(value)}</text>`
             : ""
-        }<text class="price-curve-label" x="${x(i).toFixed(1)}" y="${h - 8}">${label}</text>`,
+        }<text class="price-curve-label${i === 0 ? " start" : i === points.length - 1 ? " end" : ""}" x="${x(i).toFixed(1)}" y="${h - 8}">${label}</text>`,
     )
     .join("")}</svg></div>`;
 }

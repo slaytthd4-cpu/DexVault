@@ -421,18 +421,145 @@ html[data-moment][data-theme] body.binder-view::before {
     display: none;
   }
 }
-/* Explorer n'a pas de colonne de droite (il montre déjà la recherche, les
-   tendances et les dresseurs) : la page prend la place, et les tendances
-   passent à la ligne au lieu d'être coupées. */
-@media (min-width: 1100px) {
-  html[data-moment] .cm-page:has(.explorer-results) {
-    max-width: 1040px;
+/* ---------- Explorer ----------
+   Pas de colonne de droite : la page en fait office. Chaque rubrique est une
+   seule tuile (titre et contenu), les cartes en grille au centre, les joueurs
+   et les hashtags à côté dès 1 100 px. */
+@media (min-width: 900px) {
+  html[data-moment] .cm-page .explorer-results {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  html[data-moment] .cm-page .explorer-results > div {
+    display: grid;
+    align-content: start;
+    gap: 16px;
+    min-width: 0;
+  }
+  html[data-moment][data-theme] .cm-page .explorer-section {
+    gap: 14px;
+    padding: 18px;
+    border: 1.5px solid var(--ds-glass-border);
+    border-radius: 28px;
+    background: var(--ds-glass-sheen), var(--ds-glass-tint);
+    -webkit-backdrop-filter: var(--ds-glass-blur);
+    backdrop-filter: var(--ds-glass-blur);
+    box-shadow: var(--ds-glass-shadow);
+  }
+  html[data-moment][data-theme]
+    body
+    .cm-page
+    .explorer-results
+    .explorer-section
+    > .cm-section {
+    padding: 0 2px;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+  }
+  /* Plus de tuile dans la tuile : les cartes sont posées sur le verre. */
+  .cm-page .explorer-section .cm-rail {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(116px, 1fr));
+    gap: 16px 12px;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+  }
+  html[data-moment][data-theme] .cm-page .explorer-section .cm-moment {
+    align-content: start;
+    gap: 3px;
+    width: auto;
+    padding: 0;
+    border: 0;
+    border-radius: 10px;
+    background: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+  }
+  .explorer-section .cm-moment-art {
+    width: 100%;
+    margin-bottom: 5px;
+    transition: transform 0.18s;
+  }
+  .explorer-section .cm-moment-art img {
+    width: 100%;
+    aspect-ratio: 0.716;
+    object-fit: contain;
+  }
+  .explorer-section .cm-moment:hover .cm-moment-art {
+    transform: translateY(-4px);
+  }
+  .explorer-section .cm-moment :is(b, small) {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .explorer-section .cm-mosaic {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 10px;
+  }
+  .cm-page .explorer-section .cm-rail:has(.cm-tag) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  html[data-moment][data-theme] .cm-page .explorer-section .cm-tag {
+    min-width: 0;
+    padding: 9px 14px;
+    border-radius: 16px;
+    background: rgb(255 255 255 / 12%);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+  }
+  .explorer-section .cm-tag b {
+    font-size: 14.5px;
+  }
+  html[data-moment][data-theme] .cm-page .explorer-section .cm-list {
+    gap: 4px;
+  }
+  html[data-moment][data-theme] .cm-page .explorer-section .cm-player-row {
+    padding: 6px 2px;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
   }
 }
-@media (min-width: 900px) {
-  .cm-page .explorer-section .cm-rail:has(.cm-tag) {
-    flex-wrap: wrap;
-    overflow: visible;
+@media (min-width: 1100px) {
+  html[data-moment] .cm-page:has(.explorer-results) {
+    max-width: 1240px;
+  }
+  html[data-moment]
+    .cm-page
+    .explorer-results:has(> .explorer-centre):has(> .explorer-cote) {
+    grid-template-columns: minmax(0, 1fr) clamp(280px, 24vw, 340px);
+  }
+  /* 12 cartes trouvées au plus : des lignes pleines. */
+  html[data-moment] .cm-page .explorer-section .cm-rail:has(.cm-moment) {
+    grid-template-columns: repeat(var(--par-ligne, 3), minmax(0, 1fr));
+  }
+  /* À la recherche d'un joueur ou d'un hashtag, sans carte trouvée. */
+  html[data-moment] .cm-page .explorer-cote:only-child {
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  }
+}
+@media (min-width: 1250px) {
+  .explorer-results {
+    --par-ligne: 4;
+  }
+}
+@media (min-width: 1400px) {
+  .explorer-results {
+    --par-ligne: 6;
   }
 }
 /* Ajout multiple : la barre du bas s'arrête avant le volet des filtres,
@@ -868,62 +995,6 @@ html[data-moment] #colonne-droite .cd-card:hover {
   }
 }
 
-/* ---------- Classeur ouvert en double page (binders/view.js) ----------
-   Deux pages côte à côte, comme un vrai classeur posé à plat, avec une
-   reliure au milieu. Les cartes gardent la taille qui tient dans l'écran. */
-@media (min-width: 1100px) {
-  html[data-moment] .binder-view #main {
-    max-width: none;
-  }
-  html[data-moment][data-theme] .binder-view .binder-canvas.double {
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 44px;
-  }
-  html[data-moment][data-theme] .binder-view .binder-canvas.double::after {
-    content: "";
-    position: absolute;
-    top: 14px;
-    bottom: 10px;
-    left: calc(50% + 11px);
-    width: 6px;
-    border-radius: 3px;
-    background: linear-gradient(
-      90deg,
-      rgb(0 0 0 / 28%),
-      rgb(255 255 255 / 14%),
-      rgb(0 0 0 / 28%)
-    );
-    pointer-events: none;
-  }
-  html[data-moment][data-theme]
-    .binder-view
-    .binder-canvas.double
-    .binder-sheet.cols-3 {
-    flex: none;
-    width: min(
-      calc((100% - 44px) / 2),
-      calc((100cqh - 2 * var(--pocket-gap)) * 0.716 + 2 * var(--pocket-gap))
-    );
-    margin: 0;
-  }
-  html[data-moment][data-theme]
-    .binder-view
-    .binder-canvas.double
-    .binder-sheet.cols-4 {
-    flex: none;
-    width: min(
-      calc((100% - 44px) / 2),
-      calc(
-        (100cqh - 2 * var(--pocket-gap)) * 0.716 * 4 / 3 + 3 * var(--pocket-gap)
-      )
-    );
-    margin: 0;
-  }
-}
-
 /* ---------- Filtres dans la colonne de droite (catalog/filters.js) ----------
    Le volet « Filtres » reste ouvert à droite des cartes : chaque choix
    s'applique tout de suite, sans bouton « Afficher » ni croix. */
@@ -980,17 +1051,9 @@ html[data-moment] #colonne-droite .cd-card:hover {
 }
 
 /* ---------- Fenêtres sur grand écran ----------
-   Toutes au centre de l'écran, sur le fond assombri (comme la maquette) :
-   les Paramètres de l'Espace Commu ne sont plus un tiroir collé à droite,
-   la Boutique et Personnaliser s'élargissent et montrent plus de cases. */
+   Toutes au centre de l'écran (comme la maquette) : la Boutique et
+   Personnaliser s'élargissent et montrent plus de cases. */
 @media (min-width: 1100px) {
-  html[data-moment][data-theme] #modal:has(> #modalbody > .cm-settings) {
-    width: min(560px, 92vw);
-    height: auto;
-    max-height: min(92svh, 860px);
-    margin: auto;
-    border-radius: 30px;
-  }
   html[data-moment][data-theme] #modal:has(.dv-window) {
     width: min(880px, calc(100vw - 64px));
   }
@@ -1015,19 +1078,6 @@ html[data-moment] #colonne-droite .cd-card:hover {
     max-width: 400px;
   }
 }
-/* Pas de page de droite (classeur d'une page, ou dernière page seule) :
-   la page restante se met au milieu, sans reliure. */
-@media (min-width: 1100px) {
-  html[data-moment][data-theme] .binder-view .binder-sheet.binder-blank {
-    display: none;
-  }
-  html[data-moment][data-theme]
-    .binder-view
-    .binder-canvas.double:has(.binder-blank)::after {
-    display: none;
-  }
-}
-
 /* Le léger voile qui aide à lire le texte (verre.css) couvre tout le décor,
    pas seulement la colonne du milieu : sinon on en voyait les bords, comme un
    rectangle plus sombre derrière les Notifications. */
@@ -1067,7 +1117,7 @@ html[data-moment] body[data-art]:not([data-art="accueil"])::after {
 }
 @media (min-width: 1100px) {
   .app-shell[data-page="Communauté"]:has(.explorer-results) {
-    --page-max: 1040px;
+    --page-max: 1240px;
   }
 }
 html[data-moment]
@@ -1278,20 +1328,4 @@ html[data-moment][data-theme] .rangee-fleche:hover {
   stroke-linecap: round;
   stroke-linejoin: round;
   pointer-events: none;
-}
-
-/* Modifier mon profil : le titre, le nom et le pseudo étaient écrits à même
-   les fleurs du décor ; chacun prend sa pastille de verre, comme la règle
-   « Textes posés sur le décor » (verre.css). */
-html[data-moment][data-theme]
-  .cv-profil
-  :is(h2, .profile-preview > span:last-child) {
-  align-self: center;
-  width: fit-content;
-  padding: 5px 16px;
-  border: 1px solid var(--ds-glass-line);
-  border-radius: 18px;
-  background: var(--ds-glass-sheen), var(--ds-glass-tint);
-  -webkit-backdrop-filter: var(--ds-glass-blur);
-  backdrop-filter: var(--ds-glass-blur);
 }
