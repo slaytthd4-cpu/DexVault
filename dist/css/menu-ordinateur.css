@@ -414,8 +414,32 @@ html[data-moment][data-theme] body.binder-view::before {
 }
 /* La loupe d'Explorer est dans la colonne : plus dans la barre du haut. */
 @media (min-width: 1100px) {
-  html[data-moment] body.new-nav.avec-colonne .page-header #commu-search {
+  html[data-moment][data-theme]
+    body.new-nav.avec-colonne[data-espace="commu"]
+    .page-header
+    #commu-search {
     display: none;
+  }
+}
+/* Explorer n'a pas de colonne de droite (il montre déjà la recherche, les
+   tendances et les dresseurs) : la page prend la place, et les tendances
+   passent à la ligne au lieu d'être coupées. */
+@media (min-width: 1100px) {
+  html[data-moment] .cm-page:has(.explorer-results) {
+    max-width: 1040px;
+  }
+}
+@media (min-width: 900px) {
+  .cm-page .explorer-section .cm-rail:has(.cm-tag) {
+    flex-wrap: wrap;
+    overflow: visible;
+  }
+}
+/* Ajout multiple : la barre du bas s'arrête avant le volet des filtres,
+   pour ne pas passer sur son bouton « Réinitialiser ». */
+@media (min-width: 1100px) {
+  html[data-moment][data-theme] body.avec-filtres .bulk-bar {
+    right: calc(var(--colonne-largeur) + var(--menu-marge) * 2);
   }
 }
 /* Pendant une fenêtre ou les deux portes, la colonne passe derrière. */
@@ -680,6 +704,8 @@ html[data-moment] #colonne-droite .cd-tag {
   html[data-moment] .msg-duo-vide.msg-duo-vide {
     display: grid;
     place-items: center;
+    /* La bulle et la phrase restent ensemble au milieu. */
+    align-content: center;
     min-height: calc(100vh - var(--menu-marge) * 2);
     margin: 0;
     font-size: 17px;

@@ -305,7 +305,9 @@ function showWishPrices(root, list) {
     if (!root.isConnected) return;
     for (const el of root.querySelectorAll("[data-wl-price]")) {
       const value = cardMarketValue(el.dataset.wlPrice);
-      el.textContent = value ? euros.format(value) : "";
+      // Carte sans cote Cardmarket : on le dit, plutôt qu'une case vide.
+      el.textContent = value ? euros.format(value) : "Pas de cote";
+      el.classList.toggle("sans-cote", !value);
     }
     const total = ids.reduce(
       (sum, cardId) => sum + (cardMarketValue(cardId) || 0),

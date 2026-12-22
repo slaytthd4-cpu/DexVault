@@ -248,21 +248,25 @@ button:disabled {
   flex-wrap: wrap;
   pointer-events: none;
 }
+/* Étiquettes d'une case : version, série, quantité. Blanches et lisibles
+   (« FR » retiré : tout le catalogue est en français). */
 .pocket-badges > span {
-  color: #04232d;
-  background: #d9fff0eb;
-  border: 1px solid #50888c;
-  border-radius: 7px;
-  padding: 4px;
-  font-size: 9px;
-  font-weight: 700;
-  max-width: 55%;
+  color: var(--cm-ink);
+  background: rgb(255 255 255 / 94%);
+  border-radius: 999px;
+  padding: 3px 7px;
+  font-size: 10px;
+  font-weight: 900;
+  line-height: 1.2;
+  max-width: 70%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  box-shadow: 0 2px 6px -2px rgb(0 0 0 / 55%);
 }
-.pocket-badges > span:nth-child(2) {
-  background: var(--rgb);
+.pocket-badges > .a-trouver {
+  color: #fff;
+  background: var(--cm-red);
 }
 .binder-view .binder-pagination {
   position: fixed;
@@ -357,9 +361,8 @@ button:disabled {
     font-size: 25px;
   }
   .pocket-badges > span {
-    font-size: 7px;
-    padding: 3px;
-    border-radius: 5px;
+    font-size: 9px;
+    padding: 2px 5px;
   }
   .pocket-badges {
     gap: 2px;

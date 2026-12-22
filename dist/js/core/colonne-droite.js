@@ -27,6 +27,15 @@ const ColonneDroite = {
   wanted() {
     if (!newNavigation()) return false;
     const espace = Espace.current === "commu" ? "commu" : "collection";
+    // Explorer montre déjà la recherche, les tendances et les dresseurs à
+    // suivre : pas de colonne, sinon tout y serait en double.
+    if (
+      espace === "commu" &&
+      page === "Communauté" &&
+      typeof Community !== "undefined" &&
+      Community.tab === "explorer"
+    )
+      return false;
     return COLONNE_PAGES[espace].includes(page);
   },
   // Appelé à chaque affichage (render, core/navigation.js).

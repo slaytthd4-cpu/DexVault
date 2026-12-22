@@ -169,7 +169,7 @@ html[data-moment][data-theme] .tr-card {
   display: flex;
   flex-direction: column;
   align-items: center;
-  flex: 0 1 58px;
+  flex: 0 1 76px;
   gap: 3px;
   min-width: 0;
   min-height: 0;
@@ -204,10 +204,16 @@ html[data-moment][data-theme] .tr-card {
   font-weight: 900;
   line-height: 1.1;
   text-align: center;
+  /* Le nom se coupe à son trait d'union (« Dracaufeu-/ex »), pas au milieu
+     d'une syllabe. */
   overflow-wrap: anywhere;
-  hyphens: auto;
+  hyphens: manual;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
+}
+/* Une seule carte de ce côté : elle a toute la place pour son nom. */
+html[data-moment][data-theme] .tr-cards > .tr-card:only-child {
+  flex-basis: 128px;
 }
 .tr-arrow {
   display: grid;
@@ -430,6 +436,20 @@ html[data-moment] .tr-score {
   color: var(--tr-yellow);
   font-size: 15px;
   letter-spacing: 1px;
+}
+/* Moyenne : les étoiles se remplissent au dixième près (4,5 = quatre
+   étoiles et demie), au lieu d'arrondir à l'étoile entière. */
+.tr-average .tr-partial {
+  letter-spacing: 0;
+  background: linear-gradient(
+    90deg,
+    var(--tr-yellow) calc(var(--note, 0) * 20%),
+    rgb(255 255 255 / 28%) calc(var(--note, 0) * 20%)
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
 }
 .tr-bars {
   display: flex;

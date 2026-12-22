@@ -698,8 +698,15 @@ const Dressing = {
       const me = Players.mine || {};
       return `<span class="cm-profile-avatar dv-frame dv-frame-${it.id} dv-ring">${profileAvatar(me.displayName || Account.user?.displayName || "", me.avatarCardId, "small")}</span>`;
     }
-    if (this.tab === "theme")
-      return `<span class="dv-thumb" style="background-image:url('${Boosters.preview(it.id)}')"></span>`;
+    if (this.tab === "theme") {
+      // DexVault change de salle à chaque rubrique : sa vignette en montre
+      // quatre, pour ne pas ressembler au Grand hall.
+      if (it.id === "dexvault")
+        return `<span class="dv-thumb dv-thumb-salles">${["hall", "classeurs", "souhaits", "jardin"].map((id) => `<i style="background-image:url('${Boosters.preview(id)}')"></i>`).join("")}</span>`;
+      // Une salle se reconnaît à son comptoir, en haut de l'image.
+      const room = PLAYER_BANNERS.includes(it.id) && it.id !== "jardin";
+      return `<span class="dv-thumb${room ? " dv-thumb-salle" : ""}" style="background-image:url('${Boosters.preview(it.id)}')"></span>`;
+    }
     return `<span class="dv-cover" data-pattern="${it.id}"></span>`;
   },
   preview() {

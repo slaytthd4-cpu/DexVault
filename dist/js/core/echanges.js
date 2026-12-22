@@ -698,7 +698,7 @@ function drawPlayerReviews(panel, p) {
         )
         .join("");
       panel.innerHTML = `<div class="cm-tile tr-score">
-        <span class="tr-average"><b>${tradeAverage(rating.average)}</b><span aria-hidden="true">${tradeStars(Math.round(rating.average || 0))}</span></span>
+        <span class="tr-average"><b>${tradeAverage(rating.average)}</b><span class="tr-partial" aria-hidden="true" style="--note:${Math.max(0, Math.min(5, Number(rating.average) || 0))}">★★★★★</span></span>
         <span class="tr-bars">${bars}<small>${total} avis après échange</small></span>
       </div>
       ${

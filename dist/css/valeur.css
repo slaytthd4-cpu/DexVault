@@ -347,6 +347,23 @@
   color: var(--muted);
   font-weight: 500;
 }
+/* Le texte reste sur une ligne (« sur 30 j » compris) : c'est la courbe
+   qui se resserre quand la place manque. */
+.hero-trend {
+  min-width: 0;
+  max-width: 100%;
+}
+.hero-trend > span {
+  flex: none;
+  white-space: nowrap;
+}
+.hero-spark {
+  flex: 0 1 120px;
+  min-width: 40px;
+}
+.hero-spark path {
+  vector-effect: non-scaling-stroke;
+}
 .hero-spark path {
   fill: none;
   stroke: #ffffff;
