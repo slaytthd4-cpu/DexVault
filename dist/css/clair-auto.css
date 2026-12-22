@@ -1619,12 +1619,6 @@ html[data-theme="clair"][data-moment] .auth-page #auth-form .auth-check {
 html[data-theme="clair"][data-moment] .auth-page .auth-check input:focus-visible + .auth-box {
   outline: 3px solid #97720c;
 }
-html[data-theme="clair"][data-moment] .auth-page .auth-error {
-  color: #202f53;
-}
-html[data-theme="clair"][data-moment] .auth-page .auth-error::before {
-  color: #141d34;
-}
 html[data-theme="clair"][data-moment] .auth-page .auth-btn {
   box-shadow: 0 10px 20px -10px #13204a2e;
 }

@@ -343,13 +343,6 @@ html[data-moment][data-theme]
 .cv-fenetre input::placeholder {
   color: rgb(255 255 255 / 70%);
 }
-html[data-moment][data-theme] .cv-fenetre .auth-error {
-  margin: 0;
-  color: #ffb3b3;
-  font-size: 14px;
-  font-weight: 900;
-  text-align: center;
-}
 html[data-moment][data-theme] .cv-fenetre .auth-error:empty {
   display: none;
 }

@@ -603,3 +603,18 @@ html[data-moment]
   #boutique-button {
   display: none;
 }
+
+/* « Acheter · 1 000 » tient sur une ligne, même sur un petit téléphone. */
+.bq-hero [data-bq-hero-buy] {
+  white-space: nowrap;
+}
+@media (max-width: 400px) {
+  .bq-hero {
+    gap: 10px 12px;
+    padding-inline: 12px;
+  }
+  .bq-hero [data-bq-hero-buy] {
+    padding-inline: 10px;
+    font-size: 14px;
+  }
+}

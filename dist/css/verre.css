@@ -411,6 +411,8 @@ html[data-moment][data-theme]
   }
   html[data-moment] body.new-nav .app > .page-header h1.page-title,
   html[data-moment] body.new-nav .app > .page-header.page-header h1 {
+    /* En bloc : un titre trop long finit par « … » avant les boutons. */
+    display: block;
     flex: 1;
     min-width: 0;
     margin: 0;
@@ -1018,10 +1020,26 @@ html[data-moment][data-theme] .binder-shelf .binder-value:empty {
   font-size: 16px;
   font-weight: 900;
   line-height: 1.2;
-  overflow-wrap: anywhere;
+  /* Un mot trop long se coupe avec un tiret, pas au milieu sans prévenir. */
+  overflow-wrap: break-word;
+  -webkit-hyphens: auto;
+  hyphens: auto;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   text-shadow: 0 1px 3px rgb(0 0 0 / 35%);
+}
+/* Petit téléphone : le nom garde ses mots entiers (« Pokémon 151 »). */
+@media (max-width: 400px) {
+  .binder-shelf .binder-tile-title {
+    gap: 5px;
+  }
+  .binder-shelf .binder-tile .binder-avatar {
+    width: 24px;
+    height: 24px;
+  }
+  .binder-shelf .binder-tile-name {
+    font-size: 14px;
+  }
 }
 .binder-shelf .binder-tile-count {
   color: rgb(255 255 255 / 82%);
@@ -2698,4 +2716,143 @@ html[data-moment] :is(.selectionnotice, .reorder-notice) {
 /* Bouton « Souhait » du scanner : le petit cœur en rouge. */
 #scan-wish .coeur-plein {
   color: var(--ds-heart-red);
+}
+
+/* ---------- Textes posés sur le décor ----------
+   Un texte blanc ou jaune posé directement sur les nuages, les fleurs ou les
+   vitres se lit mal : il prend une pastille de verre sombre, comme le reste. */
+html[data-moment][data-theme]
+  :is(
+    .cm-section,
+    .cm-online-title,
+    .wl-sum,
+    .dv-window .cv-tete h2,
+    .dv-preview[data-profile] .dv-preview-card > div,
+    .auth-page .auth-switch,
+    .auth-page .auth-legal
+  ) {
+  border: 1px solid var(--ds-glass-line);
+  border-radius: 999px;
+  background: var(--ds-glass-sheen), var(--ds-glass-tint);
+  -webkit-backdrop-filter: var(--ds-glass-blur);
+  backdrop-filter: var(--ds-glass-blur);
+  text-shadow: none;
+}
+html[data-moment][data-theme] :is(.cm-section, .wl-sum) {
+  align-items: center;
+  padding: 8px 14px;
+}
+html[data-moment][data-theme] .cm-section small {
+  color: rgb(255 255 255 / 85%);
+}
+html[data-moment][data-theme] .cm-online-title {
+  width: fit-content;
+  padding: 5px 12px;
+}
+html[data-moment][data-theme] .dv-window .cv-tete h2 {
+  flex: none;
+  margin-right: auto;
+  padding: 6px 14px;
+}
+html[data-moment][data-theme] .dv-preview[data-profile] .dv-preview-card > div {
+  padding: 8px 14px;
+  border-radius: 18px;
+}
+html[data-moment][data-theme] .auth-page .auth-switch {
+  min-height: 0;
+  padding: 10px 16px;
+}
+html[data-moment][data-theme] .auth-page .auth-legal {
+  width: fit-content;
+  margin-inline: auto;
+  padding: 6px 14px;
+}
+
+/* ---------- Erreurs ----------
+   Une seule forme partout : une tuile rouge, texte blanc, dans la page
+   (connexion, Publier, Marché, Authentifier, messages, Boutique…). */
+html[data-moment][data-theme]
+  :is(
+    .auth-error,
+    .pc-error,
+    .mk-error,
+    .lg-error,
+    .lg-compose-error,
+    .ca-error,
+    .dv-error,
+    .pl-erreur,
+    .booster-error
+  ) {
+  display: block;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: 16px;
+  background: rgb(213 24 33 / 88%);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 900;
+  line-height: 1.35;
+  text-align: center;
+  text-shadow: none;
+}
+html[data-moment][data-theme]
+  :is(
+    .auth-error,
+    .pc-error,
+    .mk-error,
+    .lg-error,
+    .lg-compose-error,
+    .ca-error,
+    .dv-error,
+    .pl-erreur,
+    .booster-error
+  ):is(:empty, [hidden]) {
+  display: none;
+}
+
+/* ---------- Écrans vides ----------
+   Partout pareil : une tuile de verre, l'Éclat dans une bille et une phrase
+   courte. Plus de texte posé directement sur le décor. */
+html[data-moment][data-theme]
+  :is(
+    .cm-empty:not(.small),
+    .cm-sheet-empty,
+    .posts-status,
+    body .empty:not(.friend-slot, .cm-showcase)
+  ) {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 22px 18px;
+  border: 1.5px solid var(--ds-glass-border);
+  border-radius: var(--ds-radius-glass);
+  background: var(--ds-glass-sheen), var(--ds-glass-tint);
+  -webkit-backdrop-filter: var(--ds-glass-blur);
+  backdrop-filter: var(--ds-glass-blur);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.4;
+  text-align: center;
+  text-shadow: none;
+}
+html[data-moment][data-theme]
+  :is(
+    .cm-empty:not(.small),
+    .cm-sheet-empty,
+    body .empty:not(.friend-slot, .cm-showcase)
+  )::before {
+  content: "";
+  width: 56px;
+  height: 56px;
+  border: 1.5px solid rgb(255 255 255 / 60%);
+  border-radius: 50%;
+  background:
+    url("../img/eclat.webp") center / 56% no-repeat,
+    var(--ds-glass-sheen),
+    rgb(255 255 255 / 14%);
+}
+html[data-moment][data-theme]
+  :is(.cm-empty, .cm-sheet-empty, .posts-status, .empty):empty {
+  display: none;
 }

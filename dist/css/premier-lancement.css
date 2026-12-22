@@ -223,11 +223,7 @@ body.premier-lancement-ouvert :is(#bottomnav, #create) {
 }
 .pl-erreur {
   min-height: 0;
-  margin: -6px 0 -6px;
-  color: #ffb3b3;
-  font-size: 14px;
-  font-weight: 900;
-  text-align: center;
+  margin: 0;
 }
 .pl-erreur:empty {
   display: none;

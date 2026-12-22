@@ -474,14 +474,6 @@ html[data-moment][data-theme] .lg-write button {
 }
 .lg-error {
   margin: 0;
-  color: #fff;
-  font-weight: 900;
-  text-align: center;
-}
-.lg-error:not(:empty) {
-  padding: 10px 14px;
-  border-radius: 16px;
-  background: rgb(213 24 33 / 88%);
 }
 .lg-error:empty {
   display: none;
@@ -608,12 +600,6 @@ html[data-moment][data-theme] .lg-durations button[aria-pressed="true"] {
 /* Erreur : message rouge sur fond blanc, comme la maquette. */
 .lg-compose-error {
   margin: 0;
-  padding: 12px 16px;
-  border-radius: 16px;
-  background: #fff;
-  color: var(--cm-red);
-  font-weight: 900;
-  text-align: center;
 }
 .lg-compose-error:empty {
   display: none;
