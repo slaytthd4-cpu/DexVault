@@ -523,7 +523,7 @@ const Boosters = {
         this.preview(id).replace(/^img\//, "img/large/"),
         document.baseURI,
       ).href;
-    // Écran large sans la mise en scène (animations réduites) : le décor,
+    // Écran large trop bas pour la mise en scène : le décor,
     // flou, remplit le fond (css/boosters.css, « Ouverture sur grand écran »).
     const paintBackdrop = (id) => {
       if (!grand && matchMedia("(min-width: 900px)").matches)
