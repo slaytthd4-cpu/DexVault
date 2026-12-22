@@ -34,6 +34,26 @@ html[data-decor-theme]
   pointer-events: none;
 }
 
+/* Sur téléphone, la barre « Accueil » descend un peu pour que son Pokémon
+   (jusqu'à 53 px de haut) tienne en entier sous l'heure. Dès qu'on fait
+   défiler, la barre se colle en haut : il s'efface au lieu d'être coupé. */
+@media (max-width: 650px) {
+  html[data-moment][data-decor-theme]
+    body.new-nav[data-art="accueil"]
+    .app
+    > .page-header.page-header.page-header {
+    margin-top: 36px;
+  }
+  html[data-decor-theme] body[data-art="accueil"] header.page-header::before {
+    transition: opacity 0.18s ease;
+  }
+  html.defile[data-decor-theme]
+    body.new-nav[data-art="accueil"]
+    header.page-header::before {
+    opacity: 0;
+  }
+}
+
 /* Les cartes récentes restent devant le Pokémon de leur tuile. */
 /* Sur ordinateur, la barre du haut n'est pas une tuile : pas de Pokémon. */
 @media (min-width: 651px) {
@@ -695,4 +715,379 @@ html[data-decor-theme="espace"]
   height: 42.4px;
   background: url("../img/espace/accueil-melofee.webp?v=1") center / 100% 100%
     no-repeat;
+}
+
+/* ==========================================================================
+   Décors légendaires (niveaux 20 à 100) : cinq légendaires aux mêmes places,
+   coupés net au bord de la tuile qui les cache.
+   ========================================================================== */
+
+/* ---------- Origine du cosmos ---------- */
+html[data-decor-theme="legende-cosmos"]
+  body[data-art="accueil"]
+  header.page-header::before {
+  /* arceus */
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -48.8px;
+  left: 24px;
+  width: 45.3px;
+  height: 47.3px;
+  background: url("../img/legende-cosmos/accueil-arceus.webp?v=1") center / 100%
+    100% no-repeat;
+}
+html[data-decor-theme="legende-cosmos"]
+  body[data-art="accueil"]
+  #home-hero::before {
+  /* dialga */
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -46.3px;
+  left: 20px;
+  width: 60.7px;
+  height: 46.3px;
+  background: url("../img/legende-cosmos/accueil-dialga.webp?v=1") center / 100%
+    100% no-repeat;
+}
+html[data-decor-theme="legende-cosmos"]
+  body[data-art="accueil"]
+  .hero-recent::after {
+  /* palkia */
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -46.3px;
+  right: 16px;
+  width: 73.7px;
+  height: 45.3px;
+  background: url("../img/legende-cosmos/accueil-palkia.webp?v=1") center / 100%
+    100% no-repeat;
+}
+html[data-decor-theme="legende-cosmos"]
+  body[data-art="accueil"]
+  .home-duo
+  > .duo-tile:first-child::after {
+  /* giratina */
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -38px;
+  left: 6px;
+  width: 88.7px;
+  height: 37px;
+  background: url("../img/legende-cosmos/accueil-giratina.webp?v=1") center /
+    100% 100% no-repeat;
+}
+html[data-decor-theme="legende-cosmos"]
+  body[data-art="accueil"]
+  .home-duo
+  > .duo-tile:last-child::after {
+  /* deoxys */
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -38.3px;
+  right: 14px;
+  width: 48.7px;
+  height: 37.3px;
+  background: url("../img/legende-cosmos/accueil-deoxys.webp?v=1") center / 100%
+    100% no-repeat;
+}
+
+/* ---------- Sanctuaire des abysses ---------- */
+html[data-decor-theme="legende-abysses"]
+  body[data-art="accueil"]
+  header.page-header::before {
+  /* lugia */
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -48.5px;
+  left: 22px;
+  width: 96px;
+  height: 47px;
+  background: url("../img/legende-abysses/accueil-lugia.webp?v=1") center / 100%
+    100% no-repeat;
+}
+html[data-decor-theme="legende-abysses"]
+  body[data-art="accueil"]
+  #home-hero::before {
+  /* manaphy */
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -39.3px;
+  left: 12px;
+  width: 50.3px;
+  height: 39.3px;
+  background: url("../img/legende-abysses/accueil-manaphy.webp?v=1") center /
+    100% 100% no-repeat;
+}
+html[data-decor-theme="legende-abysses"]
+  body[data-art="accueil"]
+  .hero-recent::after {
+  /* phione */
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -45px;
+  right: 22px;
+  width: 52.7px;
+  height: 44px;
+  background: url("../img/legende-abysses/accueil-phione.webp?v=1") center /
+    100% 100% no-repeat;
+}
+html[data-decor-theme="legende-abysses"]
+  body[data-art="accueil"]
+  .home-duo
+  > .duo-tile:first-child::after {
+  /* kyogre */
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -38px;
+  left: 18px;
+  width: 100.3px;
+  height: 37px;
+  background: url("../img/legende-abysses/accueil-kyogre.webp?v=1") center /
+    100% 100% no-repeat;
+}
+html[data-decor-theme="legende-abysses"]
+  body[data-art="accueil"]
+  .home-duo
+  > .duo-tile:last-child::after {
+  /* keldeo */
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -38px;
+  right: 18px;
+  width: 37px;
+  height: 37px;
+  background: url("../img/legende-abysses/accueil-keldeo.webp?v=1") center /
+    100% 100% no-repeat;
+}
+
+/* ---------- Pilier céleste ---------- */
+html[data-decor-theme="legende-pilier"]
+  body[data-art="accueil"]
+  header.page-header::before {
+  /* rayquaza */
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -48.2px;
+  left: 26px;
+  width: 55.3px;
+  height: 46.7px;
+  background: url("../img/legende-pilier/accueil-rayquaza.webp?v=1") center /
+    100% 100% no-repeat;
+}
+html[data-decor-theme="legende-pilier"]
+  body[data-art="accueil"]
+  #home-hero::before {
+  /* latias */
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -39px;
+  left: 6px;
+  width: 68.3px;
+  height: 39px;
+  background: url("../img/legende-pilier/accueil-latias.webp?v=1") center / 100%
+    100% no-repeat;
+}
+html[data-decor-theme="legende-pilier"]
+  body[data-art="accueil"]
+  .hero-recent::after {
+  /* latios */
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -41.7px;
+  right: 16px;
+  width: 76px;
+  height: 40.7px;
+  background: url("../img/legende-pilier/accueil-latios.webp?v=1") center / 100%
+    100% no-repeat;
+}
+html[data-decor-theme="legende-pilier"]
+  body[data-art="accueil"]
+  .home-duo
+  > .duo-tile:first-child::after {
+  /* jirachi */
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -38.3px;
+  left: 22px;
+  width: 60px;
+  height: 37.3px;
+  background: url("../img/legende-pilier/accueil-jirachi.webp?v=1") center /
+    100% 100% no-repeat;
+}
+html[data-decor-theme="legende-pilier"]
+  body[data-art="accueil"]
+  .home-duo
+  > .duo-tile:last-child::after {
+  /* shaymin */
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -38px;
+  right: 14px;
+  width: 67.7px;
+  height: 37px;
+  background: url("../img/legende-pilier/accueil-shaymin.webp?v=1") center /
+    100% 100% no-repeat;
+}
+
+/* ---------- Tour de Ho-Oh ---------- */
+html[data-decor-theme="legende-hooh"]
+  body[data-art="accueil"]
+  header.page-header::before {
+  /* ho-oh */
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -48.2px;
+  left: 22px;
+  width: 81px;
+  height: 46.7px;
+  background: url("../img/legende-hooh/accueil-ho-oh.webp?v=1") center / 100%
+    100% no-repeat;
+}
+html[data-decor-theme="legende-hooh"]
+  body[data-art="accueil"]
+  #home-hero::before {
+  /* suicune */
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -39.7px;
+  left: 12px;
+  width: 55.3px;
+  height: 39.7px;
+  background: url("../img/legende-hooh/accueil-suicune.webp?v=1") center / 100%
+    100% no-repeat;
+}
+html[data-decor-theme="legende-hooh"]
+  body[data-art="accueil"]
+  .hero-recent::after {
+  /* raikou */
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -44.7px;
+  right: 16px;
+  width: 77px;
+  height: 43.7px;
+  background: url("../img/legende-hooh/accueil-raikou.webp?v=1") center / 100%
+    100% no-repeat;
+}
+html[data-decor-theme="legende-hooh"]
+  body[data-art="accueil"]
+  .home-duo
+  > .duo-tile:first-child::after {
+  /* entei */
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -37.7px;
+  left: 18px;
+  width: 65px;
+  height: 36.7px;
+  background: url("../img/legende-hooh/accueil-entei.webp?v=1") center / 100%
+    100% no-repeat;
+}
+html[data-decor-theme="legende-hooh"]
+  body[data-art="accueil"]
+  .home-duo
+  > .duo-tile:last-child::after {
+  /* sulfura */
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -37.7px;
+  right: 14px;
+  width: 69.3px;
+  height: 36.7px;
+  background: url("../img/legende-hooh/accueil-sulfura.webp?v=1") center / 100%
+    100% no-repeat;
+}
+
+/* ---------- Temple de Mew ---------- */
+html[data-decor-theme="legende-mew"]
+  body[data-art="accueil"]
+  header.page-header::before {
+  /* mew */
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -47.8px;
+  left: 28px;
+  width: 43.3px;
+  height: 46.3px;
+  background: url("../img/legende-mew/accueil-mew.webp?v=1") center / 100% 100%
+    no-repeat;
+}
+html[data-decor-theme="legende-mew"]
+  body[data-art="accueil"]
+  #home-hero::before {
+  /* mewtwo */
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -40.3px;
+  left: 22px;
+  width: 36.7px;
+  height: 40.3px;
+  background: url("../img/legende-mew/accueil-mewtwo.webp?v=1") center / 100%
+    100% no-repeat;
+}
+html[data-decor-theme="legende-mew"]
+  body[data-art="accueil"]
+  .hero-recent::after {
+  /* celebi */
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -47.3px;
+  right: 20px;
+  width: 60.7px;
+  height: 46.3px;
+  background: url("../img/legende-mew/accueil-celebi.webp?v=1") center / 100%
+    100% no-repeat;
+}
+html[data-decor-theme="legende-mew"]
+  body[data-art="accueil"]
+  .home-duo
+  > .duo-tile:first-child::after {
+  /* victini */
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -38.3px;
+  left: 26px;
+  width: 43.3px;
+  height: 37.3px;
+  background: url("../img/legende-mew/accueil-victini.webp?v=1") center / 100%
+    100% no-repeat;
+}
+html[data-decor-theme="legende-mew"]
+  body[data-art="accueil"]
+  .home-duo
+  > .duo-tile:last-child::after {
+  /* diancie */
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -38px;
+  right: 16px;
+  width: 54.3px;
+  height: 37px;
+  background: url("../img/legende-mew/accueil-diancie.webp?v=1") center / 100%
+    100% no-repeat;
 }

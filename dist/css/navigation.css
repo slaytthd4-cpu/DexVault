@@ -213,7 +213,9 @@
      flouté, pour que les cartes qui défilent disparaissent proprement au lieu
      de dépasser au-dessus du titre. [data-theme] : plus fort que le décor
      « salle » de Classeurs, Souhaits et Salon (theme.css), sinon ce décor
-     passait en plein écran devant le contenu. */
+     passait en plein écran devant le contenu.
+     En haut de la page il n'y a rien à cacher : pas de voile, le décor et le
+     Pokémon posé sur la barre restent nets (html.defile, core/navigation.js). */
   html[data-moment][data-theme] body.new-nav[data-art] .app::before {
     position: fixed;
     inset: 0 0 auto;
@@ -229,7 +231,12 @@
     -webkit-mask-image: linear-gradient(#000 55%, transparent);
     mask-image: linear-gradient(#000 55%, transparent);
     content: "";
+    opacity: 0;
     pointer-events: none;
+    transition: opacity 0.18s ease;
+  }
+  html.defile[data-moment][data-theme] body.new-nav[data-art] .app::before {
+    opacity: 1;
   }
 }
 

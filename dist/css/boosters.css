@@ -43,9 +43,18 @@
     --ds-glass-blur: blur(14px) saturate(1.1);
   }
   /* Décor très clair : un peu plus de teinte, sinon le texte se lit mal. */
-  html[data-decor-theme="cerisiers"][data-moment] {
+  html:is(
+      [data-decor-theme="cerisiers"],
+      [data-decor-theme="legende-mew"],
+      [data-decor-theme="legende-hooh"]
+    )[data-moment] {
     --ds-glass-tint: rgb(10 16 34 / 66%);
     --ds-glass-blue: rgb(30 70 200 / 52%);
+  }
+  /* Soleil couchant juste derrière « Ma collection ». */
+  html[data-decor-theme="legende-hooh"][data-moment="jour"] {
+    --ds-glass-tint: rgb(10 16 34 / 70%);
+    --ds-glass-blue: rgb(24 56 170 / 68%);
   }
   html[data-decor-theme]:not([data-decor-theme="hiver"])[data-moment="nuit"] {
     --ds-glass-tint: rgb(6 10 24 / 68%);

@@ -83,38 +83,38 @@ const DRESSING_FRAMES = {
   prisme: { name: "Prisme", days: 100 },
   cosmos: { name: "Cosmos", days: 365 },
 };
-// Décors légendaires : images provisoires (fonds des thèmes) en attendant
-// celles d'Evan.
+// Décors légendaires : fond et cinq légendaires de l'Accueil dans
+// img/legende-<nom>/ (posés par css/themes-accueil.css).
 const DRESSING_LEGENDS = {
   "legende-cosmos": {
     name: "Origine du cosmos",
     level: 20,
-    jour: "img/espace/fond-jour.webp?v=1",
-    nuit: "img/espace/fond-nuit.webp?v=1",
+    jour: "img/legende-cosmos/fond-jour.webp?v=1",
+    nuit: "img/legende-cosmos/fond-nuit.webp?v=1",
   },
   "legende-abysses": {
     name: "Sanctuaire des abysses",
     level: 40,
-    jour: "img/ocean/fond-jour.webp?v=1",
-    nuit: "img/ocean/fond-nuit.webp?v=1",
+    jour: "img/legende-abysses/fond-jour.webp?v=1",
+    nuit: "img/legende-abysses/fond-nuit.webp?v=1",
   },
   "legende-pilier": {
     name: "Pilier céleste",
     level: 60,
-    jour: "img/dragon/fond-jour.webp?v=1",
-    nuit: "img/dragon/fond-nuit.webp?v=1",
+    jour: "img/legende-pilier/fond-jour.webp?v=1",
+    nuit: "img/legende-pilier/fond-nuit.webp?v=1",
   },
   "legende-mew": {
     name: "Temple de Mew",
     level: 80,
-    jour: "img/cerisiers/fond-jour.webp?v=1",
-    nuit: "img/cerisiers/fond-nuit.webp?v=1",
+    jour: "img/legende-mew/fond-jour.webp?v=1",
+    nuit: "img/legende-mew/fond-nuit.webp?v=1",
   },
   "legende-hooh": {
     name: "Tour de Ho-Oh",
     level: 100,
-    jour: "img/volcan/fond-jour.webp?v=1",
-    nuit: "img/volcan/fond-nuit.webp?v=1",
+    jour: "img/legende-hooh/fond-jour.webp?v=1",
+    nuit: "img/legende-hooh/fond-nuit.webp?v=1",
   },
 };
 // Couvertures exclusives : bannières illustrées par Evan (noms dans
