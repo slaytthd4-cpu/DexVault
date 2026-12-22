@@ -670,9 +670,6 @@ html[data-moment][data-theme] .mk-seller-row {
 }
 .mk-error {
   margin: 0;
-  color: #ffb4b4;
-  font-weight: 900;
-  text-align: center;
 }
 .mk-error:empty {
   display: none;

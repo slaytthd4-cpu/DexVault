@@ -311,9 +311,9 @@ function myCollectionStats() {
   }
   let doubles = 0;
   for (const q of versions.values()) doubles += Math.max(q - 1, 0);
-  const sets = new Set(
-    state.cards.map((r) => byCard.get(r.cardId)?.setId).filter(Boolean),
-  ).size;
+  // Même compte que l'Accueil et les Statistiques : une sous-collection
+  // (galerie des dresseurs…) fait partie de son extension.
+  const sets = countsBySet().size;
   return { copies, sets, doubles };
 }
 

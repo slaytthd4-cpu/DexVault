@@ -501,7 +501,16 @@ function dockCardFilters(panel, scope) {
   document.body.classList.toggle("avec-filtres", Boolean(docked));
   if (!docked) return false;
   sheet.classList.add("filter-dock");
-  if (!sheet.open) sheet.show();
+  if (!sheet.open) {
+    // Le volet s'ouvre tout seul : il ne prend pas le clavier, sinon un cadre
+    // blanc se dessinait autour de sa liste.
+    const before = document.activeElement;
+    sheet.show();
+    if (sheet.contains(document.activeElement)) {
+      document.activeElement.blur();
+      if (before?.isConnected) before.focus?.({ preventScroll: true });
+    }
+  }
   return true;
 }
 function bindCardFilters(root, values, change, scope = null) {

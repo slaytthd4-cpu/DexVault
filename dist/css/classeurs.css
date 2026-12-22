@@ -248,21 +248,30 @@ button:disabled {
   flex-wrap: wrap;
   pointer-events: none;
 }
+/* Étiquettes d'une case : symbole de rareté + code de la série, quantité
+   s'il y a un doublon. Petites et discrètes (verre sombre), pour laisser
+   voir la carte. */
 .pocket-badges > span {
-  color: #04232d;
-  background: #d9fff0eb;
-  border: 1px solid #50888c;
-  border-radius: 7px;
-  padding: 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: rgb(255 255 255 / 92%);
+  background: rgb(12 24 50 / 62%);
+  border-radius: 999px;
+  padding: 1px 6px;
   font-size: 9px;
-  font-weight: 700;
-  max-width: 55%;
+  font-weight: 800;
+  line-height: 1.3;
+  max-width: 80%;
   overflow: hidden;
-  text-overflow: ellipsis;
   white-space: nowrap;
 }
-.pocket-badges > span:nth-child(2) {
-  background: var(--rgb);
+.pocket-badges > span > b {
+  font-size: 0.9em;
+  font-weight: 800;
+}
+.pocket-badges > .a-trouver {
+  background: rgb(213 24 33 / 82%);
 }
 .binder-view .binder-pagination {
   position: fixed;
@@ -357,9 +366,8 @@ button:disabled {
     font-size: 25px;
   }
   .pocket-badges > span {
-    font-size: 7px;
-    padding: 3px;
-    border-radius: 5px;
+    font-size: 8px;
+    padding: 1px 5px;
   }
   .pocket-badges {
     gap: 2px;

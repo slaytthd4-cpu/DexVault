@@ -68,7 +68,7 @@ const CollectionSync = {
     });
     if (response.status === 401) {
       window.location.replace("/connexion");
-      throw Error("Reconnectez-vous pour continuer.");
+      throw Error("Reconnecte-toi pour continuer.");
     }
     if (!response.headers.get("content-type")?.includes("application/json"))
       throw Error("La collection en ligne est momentanément indisponible.");

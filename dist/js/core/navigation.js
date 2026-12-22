@@ -339,10 +339,8 @@ function renderScanner() {
     `<section class="scanner-page" aria-labelledby="scanner-heading">
     <div class="scanner-viewfinder" aria-hidden="true"><svg class="nav-icon" viewBox="0 0 24 24"><use href="#nav-icon-scanner" /></svg></div>
     <h2 id="scanner-heading">Scanner une carte</h2>
-    <p>Présente une carte devant l’appareil photo : DexVault la reconnaît tout seul, sans prendre de photo. Rien n’est envoyé sur internet.</p>
     <button type="button" class="primary" id="scanopen">Ouvrir la caméra</button>
     <button type="button" class="secondary" id="scansearch">Rechercher à la main</button>
-    <ul class="scanner-tips"><li>Carte bien à plat, dans le cadre</li><li>Bonne lumière, sans reflet</li><li>Une carte à la fois</li></ul>
   </section>`;
   $("#scansearch").onclick = () => openCatalog("", null, "Cartes");
   $("#scanopen").onclick = () => Scanner.open();

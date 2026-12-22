@@ -285,7 +285,8 @@ const PremierLancement = {
       <input type="file" class="pl-cache" accept="image/jpeg,image/png,image/webp" tabindex="-1" aria-hidden="true">
       <label class="pl-recherche"><span class="pl-cache">Chercher une carte</span><input type="search" maxlength="40" placeholder="Chercher une carte (ex. Pikachu)" value="${esc(this.data.search)}" autocomplete="off"></label>
       <div class="pl-photos"></div>`;
-    const input = box.querySelector("input");
+    // Le champ de recherche, pas le champ « fichier » caché juste avant lui.
+    const input = box.querySelector(".pl-recherche input");
     input.oninput = () => {
       this.data.search = input.value;
       this.drawPhotoChoices();
@@ -495,11 +496,7 @@ const PremierLancement = {
         this.step = 0;
         this.draw();
       }
-      this.error(
-        e instanceof TypeError || e?.name === "TimeoutError"
-          ? "Connexion à DexVault impossible. Vérifie ton réseau, puis réessaie."
-          : e.message || "Ton profil n’a pas pu être enregistré.",
-      );
+      this.error(e.message || "Ton profil n’a pas pu être enregistré.");
     } finally {
       this.saving = false;
       button.removeAttribute("aria-busy");

@@ -254,5 +254,5 @@ function historySparkline(points) {
         `${i ? "L" : "M"}${((i / (points.length - 1)) * (w - 4) + 2).toFixed(1)},${(h - 3 - ((p.value - min) / range) * (h - 6)).toFixed(1)}`,
     )
     .join("");
-  return `<svg class="hero-spark" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true"><path d="${d}"/></svg>`;
+  return `<svg class="hero-spark" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" preserveAspectRatio="none" aria-hidden="true"><path d="${d}"/></svg>`;
 }

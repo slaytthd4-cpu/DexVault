@@ -109,7 +109,9 @@ async function shareText(text, copied) {
 }
 
 const friendBack = () =>
-  '<div class="catalog-selection-tools"><button class="back" id="back" type="button">← Mon compte</button></div>';
+  '<div class="catalog-selection-tools">' +
+  backButton("Retour à mon compte") +
+  "</div>";
 
 function drawFriendCollection() {
   const friend = currentFriend;
@@ -337,7 +339,7 @@ function drawFriendBinderPage(host, b) {
     .map((slot) => byCard.get(slot.cardId));
   host.innerHTML = `<div class="friend-binder-view">
     <div class="friend-binder-head">
-      <button type="button" class="back" id="friend-binder-close">← Ses classeurs</button>
+      ${backButton("Retour à ses classeurs", { id: "friend-binder-close" })}
       <b>${esc(b.name)}</b>
     </div>
     <div class="friend-binder-page size-${b.pageSize}" aria-label="Page ${pageIndex + 1} sur ${b.pageCount}">${slots

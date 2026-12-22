@@ -51,7 +51,7 @@ function renderInventoryTray(binder) {
             record.variant && record.variant !== "non précisée"
               ? record.variant
               : "",
-            record.details?.condition || "",
+            cardCondition(record.details?.condition),
           ].filter(Boolean);
           return `<button type="button" class="tray-card" data-record="${esc(record.id)}" aria-label="${esc([name, ...tags].join(" · "))}, ${qty} disponible(s)">
       ${card ? art(card) : '<span class="tray-placeholder" aria-hidden="true">▱</span>'}<b>×${qty}</b>${tags.length ? `<span class="tray-tag">${esc(tags.join(" · "))}</span>` : ""}<span class="tray-name">${esc(name)}</span></button>`;
@@ -73,7 +73,12 @@ function renderInventoryTray(binder) {
   tray.querySelector(".tray-add").onclick = () =>
     openCatalog(
       "",
-      { key: "inventory", id: binder.id, name: "Inventaire", multiple: true },
+      {
+        key: "inventory",
+        id: binder.id,
+        name: "Cartes à ranger",
+        multiple: true,
+      },
       "Cartes",
     );
   rail.onclick = (event) => {

@@ -142,7 +142,7 @@ html[data-theme="sombre"] .binder-view .binder-slot.filled > .cardart:has(> img:
   background: #080c13;
 }
 html[data-theme="sombre"] .pocket-badges > span {
-  border: 1px solid #476dae;
+  background: #0e1f3c9e;
 }
 html[data-theme="sombre"] .binder-view .binder-pagination {
   background: #091324f5;

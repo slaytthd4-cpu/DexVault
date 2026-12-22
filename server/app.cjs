@@ -299,6 +299,19 @@ function createApp(db, config) {
       index: "index.html",
     }),
   );
+  // Adresse inconnue : une page DexVault avec un bouton vers l'accueil,
+  // plutôt que le « Cannot GET » du serveur. Un fichier manquant (image,
+  // script) garde une réponse courte.
+  app.use((req, res) => {
+    res.status(404).set({
+      "Cache-Control": "no-store",
+      "X-DexVault-Public": "1",
+      "X-Robots-Tag": "noindex",
+    });
+    if (!["GET", "HEAD"].includes(req.method) || path.extname(req.path))
+      return res.type("txt").send("Introuvable.");
+    res.sendFile("introuvable.html", { root: path.join(__dirname, "../dist") });
+  });
   app.use(async (err, req, res, next) => {
     // Refus de la base pour un compte suspendu (migration 016) : un message
     // clair plutôt qu'une panne.

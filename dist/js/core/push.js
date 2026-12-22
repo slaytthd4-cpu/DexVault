@@ -155,8 +155,8 @@ const Push = {
 };
 
 const pushLabels = {
-  on: "Activées sur ce téléphone",
-  off: "Coupées sur ce téléphone",
+  on: "Activées sur cet appareil",
+  off: "Coupées sur cet appareil",
   denied: "Bloquées dans les réglages du téléphone",
   "install-ios": "DexVault doit d’abord être sur l’écran d’accueil",
   unsupported: "Pas disponibles sur ce navigateur",
@@ -188,7 +188,7 @@ async function openPushSettings() {
       ? [
           {
             icon: "🔔",
-            label: "Activer sur ce téléphone",
+            label: "Activer sur cet appareil",
             run: async () => {
               if (!(await Push.enable())) return true;
               toast("Notifications activées.");
@@ -213,11 +213,11 @@ async function openPushSettings() {
             },
             {
               icon: "🔕",
-              label: "Couper sur ce téléphone",
+              label: "Couper sur cet appareil",
               danger: true,
               run: async () => {
                 await Push.disable();
-                toast("Notifications coupées sur ce téléphone.");
+                toast("Notifications coupées sur cet appareil.");
               },
             },
           ]

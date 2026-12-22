@@ -411,6 +411,8 @@ html[data-moment][data-theme]
   }
   html[data-moment] body.new-nav .app > .page-header h1.page-title,
   html[data-moment] body.new-nav .app > .page-header.page-header h1 {
+    /* En bloc : un titre trop long finit par « … » avant les boutons. */
+    display: block;
     flex: 1;
     min-width: 0;
     margin: 0;
@@ -1018,10 +1020,26 @@ html[data-moment][data-theme] .binder-shelf .binder-value:empty {
   font-size: 16px;
   font-weight: 900;
   line-height: 1.2;
-  overflow-wrap: anywhere;
+  /* Un mot trop long se coupe avec un tiret, pas au milieu sans prévenir. */
+  overflow-wrap: break-word;
+  -webkit-hyphens: auto;
+  hyphens: auto;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   text-shadow: 0 1px 3px rgb(0 0 0 / 35%);
+}
+/* Petit téléphone : le nom garde ses mots entiers (« Pokémon 151 »). */
+@media (max-width: 400px) {
+  .binder-shelf .binder-tile-title {
+    gap: 5px;
+  }
+  .binder-shelf .binder-tile .binder-avatar {
+    width: 24px;
+    height: 24px;
+  }
+  .binder-shelf .binder-tile-name {
+    font-size: 14px;
+  }
 }
 .binder-shelf .binder-tile-count {
   color: rgb(255 255 255 / 82%);
@@ -1279,6 +1297,8 @@ html[data-moment] .illu-overview .illu-bar {
    Barre : recherche en pilule + bouton rond « Filtres » (avec le nombre de
    filtres actifs). Dessous, les filtres actifs en pastilles blanches (×),
    le tri en cours en premier, « Tout effacer » dès qu'il y en a deux.
+   La recherche est la même sur toutes les pages (Accueil et Séries
+   comprises) : une pilule de verre avec la loupe à gauche.
    Volet en verre bleu nuit (en bas sur téléphone, au centre sur ordinateur) :
    Trier par (+ ↑ ↓), Ma collection, Rareté, Type, Partie de la série, Série.
    Pastille choisie = blanche ; bouton rouge « Afficher les N cartes ». */
@@ -1288,13 +1308,13 @@ html[data-moment][data-theme] .filter-tools {
   gap: 8px;
   margin: 0 0 var(--ds-space-2);
 }
-html[data-moment][data-theme] .filter-tools .search {
+html[data-moment][data-theme] :is(.filter-tools, #main) .search {
   position: relative;
   flex: 1;
   min-width: 0;
   margin: 0;
 }
-html[data-moment][data-theme] .filter-tools .search input {
+html[data-moment][data-theme] :is(.filter-tools, #main) .search input {
   width: 100%;
   height: 48px;
   margin: 0;
@@ -1309,14 +1329,17 @@ html[data-moment][data-theme] .filter-tools .search input {
   -webkit-backdrop-filter: var(--ds-glass-blur);
   backdrop-filter: var(--ds-glass-blur);
 }
-html[data-moment][data-theme] .filter-tools .search input::placeholder {
+html[data-moment][data-theme]
+  :is(.filter-tools, #main)
+  .search
+  input::placeholder {
   color: rgb(255 255 255 / 65%);
 }
-html[data-moment][data-theme] .filter-tools .search input:focus {
+html[data-moment][data-theme] :is(.filter-tools, #main) .search input:focus {
   border-color: #fff;
   outline: none;
 }
-html[data-moment][data-theme] .filter-tools .search::before {
+html[data-moment][data-theme] :is(.filter-tools, #main) .search::before {
   content: "";
   position: absolute;
   z-index: 1;
@@ -2029,9 +2052,11 @@ html[data-theme] .home-hero:has(.home-duo) + .home-image-tiles {
   backdrop-filter: var(--ds-glass-blur);
   color: #fff;
 }
+/* La case « Valeur » prend la place de son montant (45 583,97 € ne tient
+   pas dans un tiers de téléphone) ; les deux autres se partagent le reste. */
 .dbl-stats {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(max-content, 1fr);
   gap: 8px;
 }
 .dbl-stats > div {
@@ -2045,7 +2070,7 @@ html[data-theme] .home-hero:has(.home-duo) + .home-image-tiles {
 }
 .dbl-stats b {
   color: #fff;
-  font-size: 24px;
+  font-size: clamp(17px, 5.6vw, 24px);
   font-weight: 900;
   line-height: 1.1;
   font-variant-numeric: tabular-nums;
@@ -2696,4 +2721,271 @@ html[data-moment] :is(.selectionnotice, .reorder-notice) {
 /* Bouton « Souhait » du scanner : le petit cœur en rouge. */
 #scan-wish .coeur-plein {
   color: var(--ds-heart-red);
+}
+
+/* ---------- Textes posés sur le décor ----------
+   Un texte blanc ou jaune posé directement sur les nuages, les fleurs ou les
+   vitres se lit mal : il prend une pastille de verre sombre, comme le reste. */
+html[data-moment][data-theme]
+  :is(
+    .cm-section,
+    .cm-online-title,
+    .notif-group h2,
+    .wl-sum,
+    .dv-window .cv-tete h2,
+    .dv-preview[data-profile] .dv-preview-card > div,
+    .auth-page .auth-switch,
+    .auth-page .auth-legal
+  ) {
+  border: 1px solid var(--ds-glass-line);
+  border-radius: 999px;
+  background: var(--ds-glass-sheen), var(--ds-glass-tint);
+  -webkit-backdrop-filter: var(--ds-glass-blur);
+  backdrop-filter: var(--ds-glass-blur);
+  text-shadow: none;
+}
+html[data-moment][data-theme] .notif-group h2 {
+  width: fit-content;
+  margin-inline: 0;
+  padding: 6px 14px;
+  font-size: 15px;
+}
+html[data-moment][data-theme] :is(.cm-section, .wl-sum) {
+  align-items: center;
+  padding: 8px 14px;
+}
+html[data-moment][data-theme] .cm-section small {
+  color: rgb(255 255 255 / 85%);
+}
+html[data-moment][data-theme] .cm-online-title {
+  width: fit-content;
+  padding: 5px 12px;
+}
+html[data-moment][data-theme] .dv-window .cv-tete h2 {
+  flex: none;
+  margin-right: auto;
+  padding: 6px 14px;
+}
+html[data-moment][data-theme] .dv-preview[data-profile] .dv-preview-card > div {
+  padding: 8px 14px;
+  border-radius: 18px;
+}
+html[data-moment][data-theme] .auth-page .auth-switch {
+  min-height: 0;
+  padding: 10px 16px;
+}
+html[data-moment][data-theme] .auth-page .auth-legal {
+  width: fit-content;
+  margin-inline: auto;
+  padding: 6px 14px;
+}
+
+/* ---------- Erreurs ----------
+   Une seule forme partout : une tuile rouge, texte blanc, dans la page
+   (connexion, Publier, Marché, Authentifier, messages, Boutique…). */
+html[data-moment][data-theme]
+  :is(
+    .auth-error,
+    .pc-error,
+    .mk-error,
+    .lg-error,
+    .lg-compose-error,
+    .ca-error,
+    .dv-error,
+    .pl-erreur,
+    .booster-error
+  ) {
+  display: block;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: 16px;
+  background: rgb(213 24 33 / 88%);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 900;
+  line-height: 1.35;
+  text-align: center;
+  text-shadow: none;
+}
+html[data-moment][data-theme]
+  :is(
+    .auth-error,
+    .pc-error,
+    .mk-error,
+    .lg-error,
+    .lg-compose-error,
+    .ca-error,
+    .dv-error,
+    .pl-erreur,
+    .booster-error
+  ):is(:empty, [hidden]) {
+  display: none;
+}
+
+/* ---------- Écrans vides ----------
+   Partout pareil : une tuile de verre, l'Éclat dans une bille et une phrase
+   courte. Plus de texte posé directement sur le décor. */
+html[data-moment][data-theme]
+  :is(
+    .cm-empty:not(.small),
+    .cm-sheet-empty,
+    .posts-status,
+    body .empty:not(.friend-slot, .cm-showcase)
+  ) {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 22px 18px;
+  border: 1.5px solid var(--ds-glass-border);
+  border-radius: var(--ds-radius-glass);
+  background: var(--ds-glass-sheen), var(--ds-glass-tint);
+  -webkit-backdrop-filter: var(--ds-glass-blur);
+  backdrop-filter: var(--ds-glass-blur);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.4;
+  text-align: center;
+  text-shadow: none;
+}
+html[data-moment][data-theme]
+  :is(
+    .cm-empty:not(.small),
+    .cm-sheet-empty,
+    body .empty:not(.friend-slot, .cm-showcase)
+  )::before {
+  content: "";
+  width: 56px;
+  height: 56px;
+  border: 1.5px solid rgb(255 255 255 / 60%);
+  border-radius: 50%;
+  background:
+    url("../img/eclat.webp") center / 56% no-repeat,
+    var(--ds-glass-sheen),
+    rgb(255 255 255 / 14%);
+}
+/* (:empty deux fois : plus fort que le bloc ci-dessus, sinon une tuile vide
+   restait sous la dernière publication ou la dernière annonce.) */
+html[data-moment][data-theme]
+  body
+  :is(.cm-empty, .cm-sheet-empty, .posts-status, .empty):empty:empty {
+  display: none;
+}
+
+/* ---------- Bouton Retour ----------
+   Le même partout : un rond « ‹ » en verre, en haut à gauche de la page. */
+html[data-moment][data-theme] body .retour.retour {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 1.5px solid var(--ds-glass-border);
+  border-radius: 50%;
+  background: var(--ds-glass-sheen), var(--ds-glass-tint);
+  -webkit-backdrop-filter: var(--ds-glass-blur);
+  backdrop-filter: var(--ds-glass-blur);
+  box-shadow: var(--ds-glass-shadow);
+  color: #fff;
+}
+html[data-moment][data-theme] body .retour.retour svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.page-retour {
+  display: flex;
+  margin: 0 0 var(--ds-space-3);
+}
+
+/* Recherche hors de la barre des filtres (Accueil, Séries) : de l'air sous
+   la pilule ; sur l'Accueil, le bouton rouge « → » est un rond dans la
+   pilule. */
+html[data-moment][data-theme] #main :not(.filter-tools) > .search {
+  margin-bottom: var(--ds-space-3);
+}
+html[data-moment][data-theme] #main #globalsearch input {
+  padding-right: 56px;
+}
+html[data-moment][data-theme] #main #globalsearch .searchgo {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  min-width: 40px;
+  height: 40px;
+  min-height: 40px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+}
+
+/* ---------- Page d'une série et Scanner ----------
+   Les deux derniers blocs bleus opaques à touches turquoise passent au
+   verre, comme le reste. */
+html[data-moment][data-theme] :is(.series-overview, .scanner-page) {
+  border: 1.5px solid var(--ds-glass-border);
+  border-radius: var(--ds-radius-glass);
+  background: var(--ds-glass-sheen), var(--ds-glass-tint);
+  box-shadow: var(--ds-glass-shadow);
+  -webkit-backdrop-filter: var(--ds-glass-blur);
+  backdrop-filter: var(--ds-glass-blur);
+  color: #fff;
+}
+html[data-moment][data-theme] .series-overview {
+  padding: 16px;
+}
+html[data-moment][data-theme] .series-overview small {
+  color: rgb(255 255 255 / 78%);
+}
+html[data-moment][data-theme] .series-code {
+  border-color: var(--ds-glass-border);
+  border-radius: 999px;
+  padding: 3px 9px;
+  color: #fff;
+}
+html[data-moment][data-theme] .series-progress,
+html[data-moment][data-theme] .series-progress > strong {
+  color: #fff;
+}
+html[data-moment][data-theme] .series-progress progress {
+  height: 8px;
+  background: rgb(255 255 255 / 24%);
+}
+html[data-moment][data-theme] .series-progress progress::-webkit-progress-bar {
+  background: rgb(255 255 255 / 24%);
+}
+html[data-moment][data-theme]
+  .series-progress
+  progress::-webkit-progress-value {
+  background: #fff;
+}
+html[data-moment][data-theme] .series-progress progress::-moz-progress-bar {
+  background: #fff;
+}
+html[data-moment][data-theme] .scanner-viewfinder {
+  border: 1px solid var(--ds-glass-line);
+  border-radius: 20px;
+  background: rgb(255 255 255 / 10%);
+  color: #fff;
+}
+html[data-moment][data-theme] .scanner-page h2 {
+  margin: 18px 0 16px;
+}
+html[data-moment][data-theme] .scanner-page :is(.primary, .secondary) {
+  width: 100%;
+  min-height: 50px;
+  margin: 0 0 10px;
 }

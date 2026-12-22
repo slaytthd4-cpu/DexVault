@@ -326,7 +326,8 @@ html[data-theme="clair"] .binder-view .slot-empty {
   color: #141d34;
 }
 html[data-theme="clair"] .pocket-badges > span {
-  border: 1px solid #c8cede;
+  color: #141d34eb;
+  background: #eef1f79e;
 }
 html[data-theme="clair"] .binder-view .binder-pagination {
   background: #f6f7faf5;
@@ -1155,9 +1156,6 @@ html[data-theme="clair"] .scanner-qty button {
 html[data-theme="clair"] .scanner-choice {
   background: #f0f2f7;
 }
-html[data-theme="clair"] .scanner-tips li::before {
-  color: #141d34;
-}
 /* card-gallery.css */
 html[data-theme="clair"] .browse-sets {
   color: #0d58c9;
@@ -1618,12 +1616,6 @@ html[data-theme="clair"][data-moment] .auth-page #auth-form .auth-check {
 }
 html[data-theme="clair"][data-moment] .auth-page .auth-check input:focus-visible + .auth-box {
   outline: 3px solid #97720c;
-}
-html[data-theme="clair"][data-moment] .auth-page .auth-error {
-  color: #202f53;
-}
-html[data-theme="clair"][data-moment] .auth-page .auth-error::before {
-  color: #141d34;
 }
 html[data-theme="clair"][data-moment] .auth-page .auth-btn {
   box-shadow: 0 10px 20px -10px #13204a2e;

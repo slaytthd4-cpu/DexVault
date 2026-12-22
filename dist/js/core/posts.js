@@ -75,6 +75,7 @@ function mountPosts(host, filter) {
   const read = async (before) => {
     more.disabled = true;
     more.hidden = true;
+    status.classList.remove("cm-empty");
     status.textContent = "Chargement…";
     if (before) query.set("before", before);
     try {
@@ -86,7 +87,8 @@ function mountPosts(host, filter) {
       for (const post of items) list.append(drawPost(post, reload));
       status.textContent = list.childElementCount
         ? ""
-        : "Aucune publication à afficher.";
+        : "Aucune publication pour l’instant.";
+      status.classList.toggle("cm-empty", !list.childElementCount);
       if (result.next) {
         more.textContent = "Voir plus";
         more.onclick = () => read(result.next);
@@ -359,7 +361,7 @@ function openPostReplies(post, refreshPost, reload) {
       list.append(fragment);
       status.textContent = list.childElementCount
         ? ""
-        : "Aucune réponse pour le moment.";
+        : "Aucune réponse pour l’instant.";
       if (result.next) {
         more.textContent = "Voir plus";
         more.onclick = () => read(result.next);

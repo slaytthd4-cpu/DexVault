@@ -481,7 +481,10 @@ html[data-moment][data-theme]
   html[data-moment] .binder-shelf:not(.cover-live, .single) {
     margin-inline: calc((100% - 100vw) / 2);
     padding-inline: calc((100vw - 100%) / 2);
-    scroll-padding-inline: calc((100vw - 100%) / 2);
+    /* Ici un pourcentage se compte sur la rangée elle-même (toute la largeur
+       de l'écran) et donnerait 0 : la marge de la page est écrite en dur,
+       sinon le premier classeur se colle au bord. */
+    scroll-padding-inline: 17px;
   }
   html[data-moment][data-theme]
     .binder-shelf:not(.cover-live, .single)

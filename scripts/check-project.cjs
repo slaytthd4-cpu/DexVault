@@ -93,11 +93,50 @@ function checkAsset(url, parent = "dist/") {
     checkAsset(link, path.dirname(file));
 }
 const presentation = fs.readFileSync("dist/presentation.html", "utf8");
+// Le nombre d'extensions annoncé sans compte est celui que l'appli affiche
+// (les sous-collections sont rangées dans leur extension).
+{
+  const filters = fs.readFileSync("dist/js/catalog/filters.js", "utf8");
+  const parents = Function(
+    "return " +
+      filters.match(/const subsetParents = Object\.freeze\((\{[^}]+\})\)/)[1],
+  )();
+  const ids = new Set(
+    JSON.parse(fs.readFileSync("dist/data/catalog.json", "utf8")).sets.map(
+      (s) => s.id,
+    ),
+  );
+  const merged = Object.entries(parents).filter(
+    ([child, parent]) => ids.has(child) && ids.has(parent),
+  ).length;
+  assert.equal(
+    Number(presentation.match(/<b>(\d+)<\/b> extensions/)?.[1]),
+    ids.size - merged,
+    "presentation.html : nombre d'extensions",
+  );
+}
+// Les états d'une carte sont les mêmes dans la collection et au Marché.
+{
+  const form = fs.readFileSync("dist/js/cards/copy-form.js", "utf8");
+  const market = fs.readFileSync("dist/js/core/market.js", "utf8");
+  const collection = Function(
+    "return " + form.match(/const CARD_CONDITIONS = (\[[^\]]+\])/)[1],
+  )();
+  const listings = Function(
+    "return " + market.match(/const MARKET_CONDITIONS = (\[[\s\S]*?\n\]);/)[1],
+  )().map(([, label]) => label);
+  assert.deepEqual(
+    collection,
+    listings,
+    "états de carte : collection et Marché",
+  );
+}
 // Pages publiques : présentation, confidentialité, suppression du compte.
 for (const file of [
   "presentation.html",
   "confidentialite.html",
   "supprimer-compte.html",
+  "introuvable.html",
 ]) {
   const page = fs.readFileSync("dist/" + file, "utf8");
   for (const [, script] of page.matchAll(/<script src="\/([^"?]+)/g))

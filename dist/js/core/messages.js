@@ -562,7 +562,11 @@ function newMessage() {
     event.preventDefault();
     const input = $("#messages-to-handle"),
       button = $("#messages-to-go");
-    if (!input.value.trim()) return input.focus();
+    if (!input.value.trim()) {
+      fail(Error("Écris le pseudo du joueur."));
+      return input.focus();
+    }
+    $("#messages-to-error").textContent = "";
     button.disabled = true;
     try {
       await writeTo({ handle: input.value });
@@ -893,6 +897,11 @@ function drawConversation(scroll = false) {
       ? "draft-request"
       : "draft";
   const canSend = c ? c.canSend : true;
+  // Sur ordinateur, les messages défilent dans leur tuile : la place est
+  // gardée quand la conversation est redessinée (comptée depuis le bas, pour
+  // que « Messages plus anciens » ne fasse pas sauter la lecture).
+  const before = main.querySelector(".chat-messages");
+  const fromBottom = before ? before.scrollHeight - before.scrollTop : 0;
   let banner = "";
   if (status === "received")
     banner = `<div class="chat-request" role="region" aria-label="Demande de message">
@@ -929,6 +938,8 @@ function drawConversation(scroll = false) {
     ${footer}
   </section>`;
   bindConversation(cur);
+  const list = main.querySelector(".chat-messages");
+  list.scrollTop = scroll ? list.scrollHeight : list.scrollHeight - fromBottom;
   if (scroll)
     requestAnimationFrame(() =>
       window.scrollTo({ top: document.body.scrollHeight }),
@@ -1399,7 +1410,7 @@ async function sendPostTo(post) {
     <div class="sendto-grid" id="sendto-grid" role="group" aria-label="Joueurs"></div>
     <textarea class="sendto-text" id="sendto-text" rows="1" maxlength="${MESSAGE_MAX}" placeholder="Écris un message…" aria-label="Écris un message" hidden></textarea>
     <p class="auth-error" id="sendto-error" role="alert"></p>
-    <button type="button" class="cm-button white sendto-go" id="sendto-go" disabled>Envoyer</button>`,
+    <button type="button" class="cm-button red sendto-go" id="sendto-go" disabled>Envoyer</button>`,
   });
   root.classList.add("sendto");
   $("#sendto-search").oninput = (event) => {

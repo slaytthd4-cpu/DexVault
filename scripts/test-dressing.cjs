@@ -18,6 +18,7 @@ const context = {
   Players: { mine: {} },
   PLAYER_BANNERS: ["jardin"],
   PREMIER_LANCEMENT_DECORS: { jardin: "Jardin" },
+  coverPatterns: { johto: "Johto", kanto: "Kanto" },
   Account: { user: { id: "a" } },
   Offline: { canWrite: () => true },
   // Prix lus sur le serveur par la Boutique (core/boutique.js).
@@ -64,7 +65,7 @@ const reply = (data) => ({ ok: true, json: async () => data });
   }
   let finish,
     count = 0;
-  d.pop = (_, __, done) => {
+  d.pop = (_, done) => {
     count++;
     finish = done;
   };
@@ -87,6 +88,41 @@ const reply = (data) => ({ ok: true, json: async () => data });
   await d.load();
   assert.equal(d.pendingSeen.size, 0);
   assert.equal(count, 1);
+  // Plusieurs titres et couvertures gagnés d'un coup : une seule annonce,
+  // le cadre garde sa fête à lui.
+  const [first, second] = Object.keys(
+    vm.runInNewContext("DRESSING_TITLES", context),
+  );
+  let shown = [],
+    parties = 0;
+  d.pop = (rewards, done) => shown.push(rewards) && done();
+  d.party = (_, __, done) => ++parties && done();
+  d.queue = [
+    "title:" + first,
+    "frame:arc-en-ciel",
+    "cover:kanto",
+    "title:" + second,
+  ];
+  d.next();
+  assert.equal(shown.length, 1);
+  assert.equal(shown[0].length, 3);
+  assert.deepEqual(d.queue, ["frame:arc-en-ciel"]);
+  d.next();
+  assert.equal(parties, 1);
+  assert.equal(d.queue.length, 0);
+  assert.equal(d.popText(shown[0]).title, "3 nouvelles récompenses !");
+  assert.equal(d.popText(shown[0]).kind, "title");
+  assert.match(d.popText(shown[0]).detail, / et 1 autre$/);
+  assert.equal(d.popText(["title:" + first]).title, "Nouveau titre !");
+  assert.equal(
+    d.popText(["cover:johto", "cover:kanto"]).title,
+    "2 nouvelles couvertures !",
+  );
+  assert.equal(
+    d.popText(["cover:johto", "cover:kanto"]).detail,
+    "Johto et Kanto",
+  );
+  d.pendingSeen.clear();
   d.tab = "frame";
   d.data = { ...result, bestStreak: 29, currentStreak: 4, level: 12, sets: 1 };
   const rainbow = d.items().find((it) => it.id === "arc-en-ciel");

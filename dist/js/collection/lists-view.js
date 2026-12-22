@@ -96,7 +96,7 @@ function binderTileContent(binder) {
   const filled = binder.slots.filter((slot) => slot?.recordId).length;
   const capacity = binder.pageSize * binder.pageCount;
   const percent = capacity ? Math.round((filled / capacity) * 100) : 0;
-  return `<span class="binder-tile-top">${binder.id ? `<span class="binder-value" data-binder-value="${esc(binder.id)}"></span>` : ""}</span><span class="binder-tile-title"><img class="binder-avatar${animatedBinderIcons.has(icon) ? " animated" : ""}" src="${binderIconSrc(icon)}" width="30" height="30" alt="${binderIcons.get(icon)}"><strong class="binder-tile-name">${esc(binder.name)}</strong></span><span class="binder-tile-count">${filled} / ${capacity} cartes · ${binder.pageCount} ${binder.pageCount === 1 ? "page" : "pages"}</span><span class="binder-fill" role="img" aria-label="Rempli à ${percent} %"><i style="width:${percent}%"></i></span>`;
+  return `<span class="binder-tile-top">${binder.id ? `<span class="binder-value" data-binder-value="${esc(binder.id)}"></span>` : ""}</span><span class="binder-tile-title"><img class="binder-avatar${animatedBinderIcons.has(icon) ? " animated" : ""}" src="${binderIconSrc(icon)}" width="30" height="30" alt="${binderIcons.get(icon)}"><strong class="binder-tile-name">${esc(binder.name)}</strong></span><span class="binder-tile-count">${filled}\u00a0/\u00a0${capacity}\u00a0cartes · ${binder.pageCount}\u00a0${binder.pageCount === 1 ? "page" : "pages"}</span><span class="binder-fill" role="img" aria-label="Rempli à ${percent} %"><i style="width:${percent}%"></i></span>`;
 }
 function binderTile(binder) {
   return `<button type="button" class="binder-tile" ${coverAttrs(binder.cover)} data-list="${esc(binder.id)}">${binderTileContent(binder)}</button>`;
@@ -116,7 +116,7 @@ function collections() {
     return;
   }
   $("#main").innerHTML =
-    `<div class="sectionhead"><p class="note">${count} ${count > 1 ? plural : label}</p><button class="primary" id="new">＋ ${key === "binders" ? "Créer un classeur" : "Créer une liste"}</button></div>${state[key].length ? `<div class="binder-shelf${count === 1 ? " single" : ""}">${state[key].map(binderTile).join("")}</div>` : `<div class="empty"><strong>${key === "binders" ? "Aucun classeur pour le moment." : "Aucune liste de souhaits pour le moment."}</strong></div>`}`;
+    `<div class="sectionhead"><p class="note">${count} ${count > 1 ? plural : label}</p><button class="primary" id="new">＋ ${key === "binders" ? "Créer un classeur" : "Créer une liste"}</button></div>${state[key].length ? `<div class="binder-shelf${count === 1 ? " single" : ""}">${state[key].map(binderTile).join("")}</div>` : `<div class="empty"><strong>${key === "binders" ? "Aucun classeur pour l’instant." : "Aucune liste de souhaits pour l’instant."}</strong></div>`}`;
   $("#new").onclick = () => createList();
   if (key === "binders") showBinderValues();
   function createList(onBinderCreated = openBinder) {
@@ -183,7 +183,7 @@ function renderWishLists() {
   const { own } = playerHoldings();
   const lists = state.wishes;
   $("#main").innerHTML =
-    `<div class="wish-head"><p class="note">${lists.length} liste${lists.length > 1 ? "s" : ""}</p><button class="wish-new" id="new" type="button"><span aria-hidden="true">＋</span> Nouvelle liste</button></div>
+    `<div class="wish-head"><button class="wish-new" id="new" type="button"><span aria-hidden="true">＋</span> Nouvelle liste</button></div>
   ${
     lists.length
       ? `<div class="wish-lists">${lists

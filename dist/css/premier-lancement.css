@@ -109,6 +109,11 @@ body.premier-lancement-ouvert :is(#bottomnav, #create) {
   outline: 3px solid #fff;
   outline-offset: 2px;
 }
+/* Le titre reçoit le focus à chaque étape (pour les lecteurs d'écran) :
+   ce n'est pas un bouton, il ne s'entoure pas d'un cadre blanc. */
+#premier-lancement #pl-title:focus-visible {
+  outline: none;
+}
 .pl-cache {
   position: absolute;
   width: 1px;
@@ -223,11 +228,7 @@ body.premier-lancement-ouvert :is(#bottomnav, #create) {
 }
 .pl-erreur {
   min-height: 0;
-  margin: -6px 0 -6px;
-  color: #ffb3b3;
-  font-size: 14px;
-  font-weight: 900;
-  text-align: center;
+  margin: 0;
 }
 .pl-erreur:empty {
   display: none;

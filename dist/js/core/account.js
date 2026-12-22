@@ -216,8 +216,8 @@ const Account = {
     const p = PlayerProfile.data;
     const theme = {
       auto: "Automatique",
-      jour: "Toujours jour",
-      nuit: "Toujours nuit",
+      jour: "Jour",
+      nuit: "Nuit",
     };
     const themeIcon = { auto: "🌗", jour: "☀️", nuit: "🌙" };
     const visibility = p
@@ -229,7 +229,7 @@ const Account = {
     modal(`<div class="cv-fenetre cv-reglages">
       <div class="cv-tete"><h2>Paramètres</h2><button type="button" class="cv-fermer" id="cv-close" aria-label="Fermer">✕</button></div>
       ${section("Mon profil", this.row("profile-edit", "✎", "Modifier mon profil", "", off) + this.row("badges-open", "🏅", "Mes badges", '<span id="account-badge-count"></span>'))}
-      ${section("Notifications", this.row("push-row", "🔔", "Notifications sur ce téléphone", "…"))}
+      ${section("Notifications", this.row("push-row", "🔔", "Notifications sur cet appareil", "…"))}
       ${section("Apparence", this.row("theme-row", themeIcon[Theme.get()], "Mode nuit", theme[Theme.get()]) + this.row("themes-row", "🎨", "Personnaliser", esc(Boosters.summary())))}
       ${section(
         "Confidentialité",
@@ -324,6 +324,17 @@ const Account = {
               server: "Bientôt",
             }[s] || "";
       });
+    // « Qui peut m’écrire ? » : le choix s'affiche même si les messages
+    // n'ont pas encore été lus depuis l'ouverture de l'appli.
+    if (newNavigation() && !Messages.data)
+      Messages.load()
+        .then(() => {
+          const value = $("#messages-setting .cv-val");
+          if (value && Messages.data)
+            value.textContent =
+              MESSAGE_SETTINGS[Messages.data.messagesFrom]?.[0] || "";
+        })
+        .catch(() => {});
     $("#theme-row").onclick = () => {
       const next = { auto: "nuit", nuit: "jour", jour: "auto" }[Theme.get()];
       Theme.set(next);
@@ -544,7 +555,7 @@ const Account = {
       closeModal();
       go("Accueil");
       this.channel?.postMessage("collection-reset");
-      toast("Ta collection a été réinitialisée.");
+      toast("Ta collection a été réinitialisée.", "success");
     };
   },
 };

@@ -405,10 +405,41 @@ html[data-moment][data-theme] body.binder-view::before {
     --colonne-largeur: 290px;
   }
 }
+/* Les boutons ronds (Proposer un échange, Faire authentifier une carte)
+   restent à gauche de la colonne : dessous, on ne pouvait plus les cliquer. */
+@media (min-width: 1100px) {
+  html[data-moment][data-theme] body.avec-colonne .mk-fab {
+    right: calc(var(--droite) + var(--menu-marge));
+  }
+}
 /* La loupe d'Explorer est dans la colonne : plus dans la barre du haut. */
 @media (min-width: 1100px) {
-  html[data-moment] body.new-nav.avec-colonne .page-header #commu-search {
+  html[data-moment][data-theme]
+    body.new-nav.avec-colonne[data-espace="commu"]
+    .page-header
+    #commu-search {
     display: none;
+  }
+}
+/* Explorer n'a pas de colonne de droite (il montre déjà la recherche, les
+   tendances et les dresseurs) : la page prend la place, et les tendances
+   passent à la ligne au lieu d'être coupées. */
+@media (min-width: 1100px) {
+  html[data-moment] .cm-page:has(.explorer-results) {
+    max-width: 1040px;
+  }
+}
+@media (min-width: 900px) {
+  .cm-page .explorer-section .cm-rail:has(.cm-tag) {
+    flex-wrap: wrap;
+    overflow: visible;
+  }
+}
+/* Ajout multiple : la barre du bas s'arrête avant le volet des filtres,
+   pour ne pas passer sur son bouton « Réinitialiser ». */
+@media (min-width: 1100px) {
+  html[data-moment][data-theme] body.avec-filtres .bulk-bar {
+    right: calc(var(--colonne-largeur) + var(--menu-marge) * 2);
   }
 }
 /* Pendant une fenêtre ou les deux portes, la colonne passe derrière. */
@@ -560,6 +591,101 @@ html[data-moment] #colonne-droite .cd-tag {
   padding-inline: 10px;
 }
 
+/* Titre d'une tuile et « Tout voir ». */
+.cd-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+#colonne-droite .cd-head h2 {
+  margin: 0;
+}
+html[data-moment] #colonne-droite .cd-plus {
+  flex: none;
+  margin: -6px -8px -6px 0;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  text-shadow: inherit;
+  opacity: 0.9;
+  cursor: pointer;
+}
+html[data-moment] #colonne-droite .cd-plus:hover {
+  background: rgb(255 255 255 / 14%);
+}
+/* Cartes en petit : publication, annonces, échanges, derniers ajouts. */
+.cd-thumb {
+  flex: none;
+  width: 38px;
+  aspect-ratio: 63 / 88;
+}
+.cd-row > .cd-row-text {
+  flex: 1;
+}
+.cd-side {
+  display: flex;
+}
+.cd-side .cd-thumb + .cd-thumb {
+  margin-left: -22px;
+}
+#colonne-droite :is(.cd-thumb, .cd-card) img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 63 / 88;
+  border-radius: 5% / 3.6%;
+  object-fit: cover;
+  box-shadow: 0 4px 10px rgb(0 0 0 / 35%);
+}
+.cd-swap svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.cd-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.cd-cards-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+html[data-moment] #colonne-droite .cd-card {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 900;
+  text-align: center;
+  text-shadow: inherit;
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+html[data-moment] #colonne-droite .cd-card:hover {
+  transform: translateY(-3px);
+}
+#colonne-droite :is(.cd-card, .cd-plus):focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
 /* Joueurs à suivre : la ligne d'Explorer, en plus serré. */
 #colonne-droite .cm-list {
   margin: 0;
@@ -635,13 +761,73 @@ html[data-moment] #colonne-droite .cd-tag {
   html[data-moment][data-theme] .msg-duo-liste .cm-convo.current time {
     color: #3d4b72;
   }
+  /* La conversation tient dans une tuile de verre à la hauteur de l'écran
+     (demande d'Evan du 22/12) : le nom en haut, les messages qui défilent
+     au milieu, la zone de saisie en bas. */
+  html[data-moment] .msg-duo-centre {
+    position: sticky;
+    top: var(--menu-marge);
+    min-width: 0;
+  }
   html[data-moment] .msg-duo-centre .chat-page {
+    gap: 0;
     max-width: none;
-    min-height: calc(100vh - var(--menu-marge) * 2);
+    height: calc(100vh - var(--menu-marge) * 2);
+    min-height: 0;
+    overflow: hidden;
+    border: 1.5px solid var(--ds-glass-border);
+    border-radius: 26px;
+    background: var(--ds-glass-sheen), var(--ds-glass-tint);
+    -webkit-backdrop-filter: var(--ds-glass-blur);
+    backdrop-filter: var(--ds-glass-blur);
+    box-shadow: var(--ds-glass-shadow);
   }
   html[data-moment] .msg-duo-centre .chat-page .chat-bar {
-    top: var(--menu-marge);
-    margin-top: 0;
+    position: static;
+    flex: none;
+    margin: 0;
+    padding: 12px 14px;
+    border: 0;
+    border-bottom: 1px solid var(--ds-glass-line);
+    border-radius: 0;
+    background: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+  }
+  html[data-moment] .msg-duo-centre .chat-page .chat-messages {
+    min-height: 0;
+    margin: 0;
+    padding: 16px 18px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: rgb(255 255 255 / 40%) transparent;
+  }
+  /* Bulles reçues : plus claires que la tuile, pour s'en détacher. */
+  .msg-duo-centre .chat-bubble.theirs .chat-body {
+    border-color: var(--ds-glass-line);
+    background: rgb(255 255 255 / 15%);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  html[data-moment] .msg-duo-centre .chat-page .chat-older {
+    flex: none;
+    align-self: center;
+    margin-top: 12px;
+  }
+  html[data-moment]
+    .msg-duo-centre
+    .chat-page
+    :is(.chat-info, .chat-request, .chat-empty) {
+    flex: none;
+    margin: 0 16px 14px;
+  }
+  html[data-moment] .msg-duo-centre .chat-page .chat-composer {
+    position: static;
+    flex: none;
+    margin: 0;
+    padding: 4px 14px 14px;
   }
   /* Plus de flèche retour : la liste est déjà à côté. */
   html[data-moment] .msg-duo-centre .chat-back {
@@ -673,6 +859,8 @@ html[data-moment] #colonne-droite .cd-tag {
   html[data-moment] .msg-duo-vide.msg-duo-vide {
     display: grid;
     place-items: center;
+    /* La bulle et la phrase restent ensemble au milieu. */
+    align-content: center;
     min-height: calc(100vh - var(--menu-marge) * 2);
     margin: 0;
     font-size: 17px;
@@ -838,4 +1026,272 @@ html[data-moment] #colonne-droite .cd-tag {
     .binder-canvas.double:has(.binder-blank)::after {
     display: none;
   }
+}
+
+/* Le léger voile qui aide à lire le texte (verre.css) couvre tout le décor,
+   pas seulement la colonne du milieu : sinon on en voyait les bords, comme un
+   rectangle plus sombre derrière les Notifications. */
+html[data-moment] body[data-art]:not([data-art="accueil"]) .app {
+  background: none;
+}
+html[data-moment] body[data-art]:not([data-art="accueil"])::after {
+  background-color: rgb(8 20 40 / 18%);
+}
+
+/* ---------- Titre et retour alignés sur le contenu ----------
+   Le titre commence au même endroit que la colonne de la page (680 px au
+   centre pour le Fil et les profils), et le « ‹ » est juste à sa gauche au
+   lieu d'être seul à l'autre bout de la barre. */
+@media (min-width: 900px) {
+  .app-shell {
+    --page-max: none;
+  }
+  .app-shell[data-page="Communauté"],
+  .app-shell[data-page="Profil"],
+  .app-shell[data-page="Modération"],
+  .app-shell[data-page="Compte"] {
+    --page-max: 680px;
+  }
+  .app-shell[data-page="Badges"] {
+    --page-max: 720px;
+  }
+  html[data-moment] .app > .page-header {
+    width: 100%;
+    max-width: var(--page-max);
+    margin-inline: auto;
+  }
+  html[data-moment][data-theme] .account-page.cv-compte {
+    max-width: var(--page-max);
+    margin-inline: auto;
+  }
+}
+@media (min-width: 1100px) {
+  .app-shell[data-page="Communauté"]:has(.explorer-results) {
+    --page-max: 1040px;
+  }
+}
+html[data-moment]
+  body.new-nav:is([data-sub][data-espace="commu"], [data-page="Modération"])
+  .page-header {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+html[data-moment]
+  body.new-nav:is([data-sub][data-espace="commu"], [data-page="Modération"])
+  .page-header
+  #commu-back {
+  position: static;
+  margin: 0;
+  grid-row: 1;
+  grid-column: 1;
+  align-self: center;
+}
+html[data-moment]
+  body.new-nav:is([data-sub][data-espace="commu"], [data-page="Modération"])
+  .page-header
+  h1 {
+  grid-row: 1;
+  grid-column: 2;
+}
+
+/* La colonne de droite s'arrête en bas sur des coins ronds, comme ses tuiles,
+   quand elle est plus haute que l'écran. */
+html[data-moment] #colonne-droite {
+  border-radius: var(--ds-radius-glass);
+}
+
+/* Séries du catalogue : une tuile par ère sur toute la largeur, ses
+   extensions en colonnes. Des tuiles de hauteurs différentes côte à côte
+   laissaient de grands trous. */
+@media (min-width: 900px) {
+  html[data-moment] .series-directory {
+    --colonnes: 2;
+    grid-template-columns: repeat(var(--colonnes), minmax(0, 1fr));
+    grid-auto-flow: dense;
+  }
+  html[data-moment][data-theme] .series-era {
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(var(--colonnes), minmax(0, 1fr));
+    column-gap: 14px;
+    padding: 14px 14px 12px;
+  }
+  html[data-moment][data-theme]
+    .series-era:not(:has(.series-row:nth-of-type(2))) {
+    grid-column: span 1;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .series-era h2 {
+    grid-column: 1 / -1;
+  }
+  /* Une ère d'une ou deux extensions (Collection McDonald's…) ne prend que sa
+     place : les petites se rangent sur la même ligne. */
+  html[data-moment][data-theme] .series-era .series-row {
+    width: auto;
+    min-width: 0;
+  }
+  .series-era .series-identity {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  html[data-moment][data-theme] .series-era .series-row:hover {
+    background: rgb(255 255 255 / 12%);
+  }
+}
+
+@media (min-width: 1180px) {
+  html[data-moment] .series-directory {
+    --colonnes: 3;
+  }
+  html[data-moment][data-theme]
+    .series-era:not(:has(.series-row:nth-of-type(3))):has(
+      .series-row:nth-of-type(2)
+    ) {
+    grid-column: span 2;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Listes de souhaits : une tuile garde la place d'écrire son nom. */
+@media (min-width: 900px) {
+  html[data-moment][data-theme] .wish-lists {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  }
+}
+
+/* « Proposer un échange » et « Faire authentifier une carte » : un vrai
+   bouton rouge écrit en toutes lettres, sur la ligne des pastilles, comme
+   « Nouvelle annonce » au Marché. Le bouton rond flottait sur les cartes et
+   cachait « Contrefaçon » ou « Proposer un échange ». Sous 1 340 px, la ligne
+   est trop courte : il reste rond. */
+@media (min-width: 1340px) {
+  html[data-moment] .cm-pills-fill > button {
+    white-space: nowrap;
+  }
+  .app-shell[data-page="Communauté"] #main {
+    position: relative;
+  }
+  html[data-moment][data-theme]
+    body.avec-colonne
+    #main
+    > :is(#tr-new, #lg-new) {
+    position: absolute;
+    top: 62px;
+    right: max(0px, calc((100% - 680px) / 2));
+    bottom: auto;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: auto;
+    height: 40px;
+    min-height: 0;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 999px;
+    background: #d51821;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: 0 10px 20px -10px rgb(0 0 0 / 60%);
+    font-size: 14px;
+    font-weight: 900;
+  }
+  html[data-moment][data-theme] #main > :is(#tr-new, #lg-new)::after {
+    content: attr(aria-label);
+  }
+  html[data-moment][data-theme] #main > :is(#tr-new, #lg-new):hover {
+    filter: brightness(1.08);
+  }
+  #main > :is(#tr-new, #lg-new) > svg {
+    display: none;
+  }
+  html[data-moment][data-theme] #main > :is(#tr-new, #lg-new) > span {
+    position: static;
+    display: grid;
+    place-items: center;
+    width: auto;
+    height: auto;
+    border: 0;
+    background: none;
+    box-shadow: none;
+  }
+  #main > :is(#tr-new, #lg-new) > span svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+@media (min-width: 1340px) and (max-width: 1399px) {
+  html[data-moment][data-theme]
+    body.avec-colonne
+    #main
+    > :is(#tr-new, #lg-new) {
+    gap: 4px;
+    padding: 0 12px;
+    font-size: 13px;
+  }
+  .app-shell[data-page="Communauté"] .cm-chips {
+    gap: 5px;
+  }
+  html[data-moment][data-theme]
+    .app-shell[data-page="Communauté"]
+    .cm-chips
+    > button {
+    padding-inline: 10px;
+  }
+}
+
+/* La poignée (« tire vers le bas ») n'a pas de sens à la souris. */
+@media (min-width: 900px) and (hover: hover) {
+  .cv-poignee {
+    display: none;
+  }
+}
+
+/* Flèches ‹ › des rangées qui défilent sur le côté, au survol de la souris
+   (core/rangees.js). */
+html[data-moment][data-theme] .rangee-fleche {
+  position: fixed;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 1.5px solid var(--ds-glass-border);
+  border-radius: 50%;
+  background: var(--ds-glass-sheen), rgb(12 24 52 / 82%);
+  box-shadow: 0 6px 16px rgb(0 0 0 / 40%);
+  color: #fff;
+  cursor: pointer;
+}
+html[data-moment][data-theme] .rangee-fleche[hidden] {
+  display: none;
+}
+html[data-moment][data-theme] .rangee-fleche:hover {
+  background: #fff;
+  color: #13204a;
+}
+.rangee-fleche svg {
+  width: 55%;
+  height: 55%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+/* Modifier mon profil : le titre, le nom et le pseudo étaient écrits à même
+   les fleurs du décor ; chacun prend sa pastille de verre, comme la règle
+   « Textes posés sur le décor » (verre.css). */
+html[data-moment][data-theme]
+  .cv-profil
+  :is(h2, .profile-preview > span:last-child) {
+  align-self: center;
+  width: fit-content;
+  padding: 5px 16px;
+  border: 1px solid var(--ds-glass-line);
+  border-radius: 18px;
+  background: var(--ds-glass-sheen), var(--ds-glass-tint);
+  -webkit-backdrop-filter: var(--ds-glass-blur);
+  backdrop-filter: var(--ds-glass-blur);
 }

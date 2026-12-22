@@ -435,6 +435,21 @@ html[data-moment][data-theme] .post-composer .pc-publish:active {
   }
 }
 
+/* Rien ne passe au-dessus du titre ni sous le bouton rouge : la marge du
+   haut et celle du bas deviennent une bordure transparente de la fenêtre.
+   Le décor continue dessous, mais ce qui défile s'arrête à son bord. */
+html[data-moment][data-theme] #modal:has(.post-composer) {
+  border-top: max(12px, env(safe-area-inset-top)) solid transparent;
+  border-bottom: calc(16px + env(safe-area-inset-bottom)) solid transparent;
+  background-origin: border-box;
+}
+.post-composer .pc-head {
+  padding-top: 0;
+}
+.post-composer .pc-foot {
+  padding-bottom: 0;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .post-composer .pc-tools button,
   .post-composer .pc-pick:active .pc-art {

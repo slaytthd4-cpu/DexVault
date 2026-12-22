@@ -123,7 +123,7 @@ function copyFacts(details) {
         : "",
     ],
     ["Provenance", details.source],
-    ["État", details.condition],
+    ["État", cardCondition(details.condition)],
     ["Gradation", details.grade],
     ["Notes", details.notes],
   ].filter(([, value]) => value);
@@ -153,14 +153,21 @@ function stats() {
     state.cards.filter((c) => c.cardId).map((c) => c.cardId),
   );
   const total = state.cards.reduce((n, c) => n + Number(c.qty || 1), 0);
-  $("#main").innerHTML = `<div class="statgrid stats-key">${[
-    [total, total > 1 ? "Exemplaires" : "Exemplaire"],
-    [known.size, "Cartes différentes"],
-    [counts.size, counts.size > 1 ? "Extensions" : "Extension"],
-    [state.binders.length, state.binders.length > 1 ? "Classeurs" : "Classeur"],
-  ]
-    .map(([n, t]) => `<div class="stat"><b>${n}</b><small>${t}</small></div>`)
-    .join("")}</div>
+  $("#main").innerHTML =
+    `<div class="page-retour">${backButton("Retour à l’accueil", { to: "Accueil" })}</div><div class="statgrid stats-key">${[
+      [total, total > 1 ? "Exemplaires" : "Exemplaire"],
+      [known.size, "Cartes différentes"],
+      [counts.size, counts.size > 1 ? "Extensions" : "Extension"],
+      [
+        state.binders.length,
+        state.binders.length > 1 ? "Classeurs" : "Classeur",
+      ],
+    ]
+      .map(
+        ([n, t]) =>
+          `<div class="stat"><b>${n.toLocaleString("fr-FR")}</b><small>${t}</small></div>`,
+      )
+      .join("")}</div>
     <section class="collection-value" id="collection-value" aria-live="polite"></section>
     <section class="value-history" id="value-history"></section>
     <button type="button" class="doubles-link" id="doubles-link" hidden></button>

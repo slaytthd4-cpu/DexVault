@@ -2,7 +2,7 @@
 
 ## Ce qui existe
 
-- **Collection** : catalogue français (187 extensions, plus de 20 000 cartes, illustrateurs), exemplaires, classeurs de 9 ou 12 cases avec réservations et couvertures, souhaits, statistiques et valeur (cote Cardmarket), scanner photo, badges.
+- **Collection** : catalogue français (178 extensions affichées, les sous-collections rangées dans la leur, plus de 20 000 cartes, illustrateurs), exemplaires, classeurs de 9 ou 12 cases avec réservations et couvertures, souhaits, statistiques et valeur (cote Cardmarket), scanner photo, badges.
 - **Comptes** : inscription, connexion, récupération du mot de passe, sauvegarde en ligne de la collection, notifications sur le téléphone.
 - **Espace Commu** (ouvert à tous sur la beta ; sur dexvault.fr, ouvert par `ACCES_DEVELOPPEMENT=*` le jour du passage, `server/dev-access.cjs`) : profils publics et abonnés, Fil et publications, Échanges et avis, Authentification de cartes, Marché, messagerie, Explorer, modération. Voir [COMMUNAUTE.md](COMMUNAUTE.md).
 - **Niveaux et récompenses** : 3 objectifs du jour et série de jours, XP des badges de collection (vérifiés par le serveur), un badge de niveau et un booster de thème tous les 5 niveaux (9 thèmes), écran « Personnaliser », ex-Dressing (titres, cadres, décors, thèmes, couvertures exclusives). Le thème choisi habille toute l'appli et le profil.

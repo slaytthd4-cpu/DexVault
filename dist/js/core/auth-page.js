@@ -295,7 +295,7 @@
         ${passwordInput("confirmPassword", "Confirme le mot de passe", true)}
       </div>
       ${errorBlock}
-      <button class="auth-btn white" type="submit">Enregistrer</button>
+      <button class="auth-btn red" type="submit">Enregistrer</button>
     </form>`;
     const form = content.querySelector("form");
     bindForm(form, async () => {
@@ -512,7 +512,7 @@
       message(
         "🎂",
         "Encore un peu de patience !",
-        "DexVault est ouvert à partir de 13 ans. On t’attend avec plaisir le jour de ton anniversaire !",
+        "DexVault est ouvert à partir de 13 ans. On t’attend avec plaisir le jour de tes 13 ans !",
         `<a class="auth-btn white" href="${withDestination("/")}">Retour</a>`,
       );
     }

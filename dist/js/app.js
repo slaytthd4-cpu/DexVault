@@ -58,6 +58,6 @@ Account.init()
   })
   .catch(() => {
     $("#main").innerHTML =
-      '<p role="alert">Impossible de charger votre collection en ligne.</p><button class="primary" id="account-retry">Réessayer</button>';
+      '<p role="alert">Impossible de charger ta collection en ligne.</p><button class="primary" id="account-retry">Réessayer</button>';
     $("#account-retry").onclick = () => window.location.reload();
   });

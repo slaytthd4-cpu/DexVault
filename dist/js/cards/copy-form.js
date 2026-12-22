@@ -1,3 +1,14 @@
+// États d'une carte : les cinq mêmes dans la collection et au Marché
+// (core/market.js). Une carte notée avant avec l'un des deux états retirés
+// s'affiche dans l'état juste en dessous, pour ne jamais la surévaluer ;
+// sa fiche enregistrée n'est pas modifiée.
+const CARD_CONDITIONS = ["Mint", "Near Mint", "Good", "Played", "Poor"];
+const CARD_CONDITIONS_RETIRED = { Excellent: "Good", "Light Played": "Played" };
+function cardCondition(value) {
+  const text = typeof value === "string" ? value : "";
+  return CARD_CONDITIONS_RETIRED[text] || text;
+}
+
 // Fenêtre « Ajouter à ma collection » (css/ajout.css) : un pop-up en verre
 // au centre. En haut le titre et ✕ ; la carte et la quantité (− 1 +) ; la
 // version en pastilles (« Normale » cochée d'office) ; le classeur ; « Plus
@@ -30,13 +41,13 @@ function openCopyForm(card, onSaved) {
       </div>
       <label class="ca-tile">
         <span class="ca-title">Classeur</span>
-        <select name="binder"><option value="">Sans classeur</option>${state.binders.map((b) => `<option value="${esc(b.id)}" ${context?.key === "binders" && context.id === b.id ? "selected" : ""}>${esc(b.name)}</option>`).join("")}</select>
+        <select name="binder"><option value="">Cartes à ranger</option>${state.binders.map((b) => `<option value="${esc(b.id)}" ${context?.key === "binders" && context.id === b.id ? "selected" : ""}>${esc(b.name)}</option>`).join("")}</select>
       </label>
       <details class="ca-tile ca-more">
         <summary class="ca-title">Plus de détails<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
         <div class="ca-grid">
           <label>État<select name="condition">
-            <option value="">—</option><option>Mint</option><option>Near Mint</option><option>Excellent</option><option>Good</option><option>Light Played</option><option>Played</option><option>Poor</option>
+            <option value="">—</option>${CARD_CONDITIONS.map((name) => `<option>${name}</option>`).join("")}
           </select></label>
           <label>Gradation<input name="grade" type="text" maxlength="80" placeholder="PSA 10…"></label>
           <label>Prix payé / carte<input name="purchasePrice" type="text" inputmode="decimal" maxlength="13" pattern="[0-9]+([,.][0-9]{1,2})?" placeholder="12,50 €"></label>
