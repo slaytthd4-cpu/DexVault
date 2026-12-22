@@ -445,6 +445,7 @@ Ces règles évitent que deux écrans fassent la même chose de deux façons.
 - **Mots** : « Cartes à ranger », « Dans mes souhaits » (filtre des Échanges), « sur cet appareil », tutoiement partout (sauf les e-mails aux parents).
 - **Étiquettes d'une case de classeur** (`pocketBadges`, `binders/view.js`) : une petite pastille de verre sombre avec le symbole de rareté et le code de la série (« ★★ MEW »), « ×2 » pour un doublon, « À trouver » sur une place réservée. Plus de « FR » ni de type de carte (NV, holo…).
 - **Page Souhaits** : pas de compteur de listes en haut, seulement le bouton « Nouvelle liste ».
+- **États d'une carte** : cinq, les mêmes dans la collection (`CARD_CONDITIONS`, `cards/copy-form.js`) et au Marché (`MARKET_CONDITIONS`, `core/market.js`) : Mint, Near Mint, Good, Played, Poor ; `scripts/check-project.cjs` vérifie que les deux listes concordent. Une carte déjà notée « Excellent » s'affiche « Good » et « Light Played » s'affiche « Played » (`cardCondition`) : l'état juste en dessous, sans modifier la fiche enregistrée.
 - **Vignettes des thèmes** (Personnaliser) : une salle est cadrée sur son comptoir (`.dv-thumb-salle`) ; le thème DexVault, qui change de salle à chaque rubrique, en montre quatre (`.dv-thumb-salles`).
 
 ## Deux portes et deux espaces

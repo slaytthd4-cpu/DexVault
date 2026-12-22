@@ -115,6 +115,22 @@ const presentation = fs.readFileSync("dist/presentation.html", "utf8");
     "presentation.html : nombre d'extensions",
   );
 }
+// Les états d'une carte sont les mêmes dans la collection et au Marché.
+{
+  const form = fs.readFileSync("dist/js/cards/copy-form.js", "utf8");
+  const market = fs.readFileSync("dist/js/core/market.js", "utf8");
+  const collection = Function(
+    "return " + form.match(/const CARD_CONDITIONS = (\[[^\]]+\])/)[1],
+  )();
+  const listings = Function(
+    "return " + market.match(/const MARKET_CONDITIONS = (\[[\s\S]*?\n\]);/)[1],
+  )().map(([, label]) => label);
+  assert.deepEqual(
+    collection,
+    listings,
+    "états de carte : collection et Marché",
+  );
+}
 // Pages publiques : présentation, confidentialité, suppression du compte.
 for (const file of [
   "presentation.html",

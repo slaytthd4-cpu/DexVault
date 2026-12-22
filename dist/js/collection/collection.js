@@ -123,7 +123,7 @@ function copyFacts(details) {
         : "",
     ],
     ["Provenance", details.source],
-    ["État", details.condition],
+    ["État", cardCondition(details.condition)],
     ["Gradation", details.grade],
     ["Notes", details.notes],
   ].filter(([, value]) => value);
