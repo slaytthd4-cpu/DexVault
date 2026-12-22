@@ -2864,8 +2864,11 @@ html[data-moment][data-theme]
     var(--ds-glass-sheen),
     rgb(255 255 255 / 14%);
 }
+/* (:empty deux fois : plus fort que le bloc ci-dessus, sinon une tuile vide
+   restait sous la dernière publication ou la dernière annonce.) */
 html[data-moment][data-theme]
-  :is(.cm-empty, .cm-sheet-empty, .posts-status, .empty):empty {
+  body
+  :is(.cm-empty, .cm-sheet-empty, .posts-status, .empty):empty:empty {
   display: none;
 }
 
