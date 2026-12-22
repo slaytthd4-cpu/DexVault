@@ -139,8 +139,11 @@ const Messages = {
       if (Date.now() - last < 20000) return;
       last = Date.now();
       this.refreshCounts().then(() => {
-        if (page === "Messages" && !this.loading)
-          this.load().then(() => page === "Messages" && messagesView());
+        if (
+          (page === "Messages" || (page === "Conversation" && messagesDuo())) &&
+          !this.loading
+        )
+          this.load().then(messagesRefresh);
       });
     };
     check();
@@ -284,9 +287,50 @@ function messagePreview(last) {
   return (last.mine ? "Toi : " : "") + text;
 }
 
+// Ordinateur (≥ 960 px) : Messages sur deux colonnes, comme la maquette.
+// La liste des conversations (ou des demandes reçues) reste à gauche, la
+// conversation ouverte s'affiche à côté.
+const messagesDuoMedia = window.matchMedia("(min-width: 960px)");
+function messagesDuo() {
+  return (
+    messagesDuoMedia.matches && (page === "Messages" || page === "Conversation")
+  );
+}
+// Des demandes reçues à la liste des conversations.
+function messagesBackToList() {
+  Messages.tab = "messages";
+  if (page === "Conversation") go("Messages");
+  else render();
+}
+// Où dessiner : la liste (centre = false) ou la conversation (centre = true).
+// Sur téléphone, les deux prennent toute la page (#main).
+function messagesZone(centre = false) {
+  const main = $("#main");
+  const duo = messagesDuo();
+  document.body.classList.toggle("messages-duo", duo);
+  if (!duo) return main;
+  let box = main.querySelector(":scope > .msg-duo");
+  if (!box) {
+    main.innerHTML = `<div class="msg-duo"><aside class="msg-duo-liste" aria-label="Conversations"></aside><div class="msg-duo-centre"></div></div>`;
+    box = main.firstElementChild;
+  }
+  return box.querySelector(centre ? ".msg-duo-centre" : ".msg-duo-liste");
+}
+// Après un chargement : redessine la liste si elle est à l'écran.
+// (Pas pendant une recherche dans la liste, pour ne pas perdre la saisie.)
+function messagesRefresh() {
+  if (document.activeElement?.id === "messages-search") return;
+  if (page === "Messages" || (page === "Conversation" && messagesDuo()))
+    messagesView();
+}
+messagesDuoMedia.addEventListener("change", () => {
+  if (page === "Messages" || page === "Conversation") render();
+});
+
 function messageRow(c) {
   const unread = c.unread && c.status !== "received";
-  return `<li><button type="button" class="cm-row cm-convo${unread ? " unread" : ""}" data-open="${esc(c.id)}">
+  const open = page === "Conversation" && Messages.current?.id === c.id;
+  return `<li><button type="button" class="cm-row cm-convo${unread ? " unread" : ""}${open ? " current" : ""}" data-open="${esc(c.id)}"${open ? ' aria-current="true"' : ""}>
     ${messageAvatar(c.player, c.online)}
     <span class="cm-convo-text"><span class="cm-convo-top"><b>${esc(c.player.displayName)}</b><time datetime="${esc(c.last.at)}">${esc(messageAgo(c.last.at))}</time></span><small>${esc(messagePreview(c.last))}</small></span>
     ${c.status === "sent" ? '<small class="cm-chip">En attente</small>' : unread ? `<i class="cm-dot" aria-label="${c.unread} non lu${c.unread > 1 ? "s" : ""}"></i>` : ""}
@@ -308,7 +352,8 @@ function messageOnline(list) {
 
 // Demande reçue : le premier message, Accepter ou Supprimer (maquette).
 function messageRequest(c) {
-  return `<li class="cm-tile cm-request">
+  const open = page === "Conversation" && Messages.current?.id === c.id;
+  return `<li class="cm-tile cm-request${open ? " current" : ""}">
     <button type="button" class="cm-request-who" data-open="${esc(c.id)}">
       ${messageAvatar(c.player)}
       <span><b>${esc(c.player.displayName)}</b>${c.player.handle ? ` <small>@${esc(c.player.handle)}</small>` : ""}<span class="cm-request-text">${esc(messagePreview(c.last))}</span></span>
@@ -318,14 +363,18 @@ function messageRequest(c) {
 }
 
 function messagesView() {
-  const main = $("#main");
+  if (page === "Conversation" && !messagesDuo()) return;
+  const main = messagesZone();
   const d = Messages.data;
   const requests = Messages.tab === "demandes";
-  if (requests)
-    commuSubPage("Demandes", () => {
-      Messages.tab = "messages";
-      render();
-    });
+  const duo = messagesDuo();
+  // Ordinateur, sans conversation ouverte : une phrase au milieu.
+  if (duo && page === "Messages") {
+    const centre = messagesZone(true);
+    if (!centre.firstElementChild || centre.querySelector(".msg-duo-vide"))
+      centre.innerHTML = `<p class="cm-tile cm-empty msg-duo-vide">${requests ? "Choisis une demande." : "Choisis une conversation."}</p>`;
+  }
+  if (requests) commuSubPage("Demandes", messagesBackToList);
   if (!d) {
     main.innerHTML = `<section class="cm-page">
       ${Messages.failed ? '<p class="empty">La messagerie est momentanément indisponible.</p><button class="cm-button red" id="messages-retry" type="button">Réessayer</button>' : '<span class="skeleton skeleton-row"></span><span class="skeleton skeleton-row"></span>'}
@@ -337,15 +386,18 @@ function messagesView() {
         messagesView();
       };
     if (!Messages.loading && !Messages.failed)
-      Messages.load().then(() => page === "Messages" && messagesView());
+      Messages.load().then(messagesRefresh);
     return;
   }
   const received = d.conversations.filter((c) => c.status === "received");
   if (requests) {
     main.innerHTML = `<section class="cm-page" aria-label="Demandes de message">
+      ${duo ? `<div class="msg-duo-tete"><button type="button" class="cm-round" id="messages-list-back" aria-label="Retour aux messages">${COMMU_ICONS.back}</button><h1 class="msg-duo-titre">Demandes</h1></div>` : ""}
       ${received.length ? `<ul class="cm-list">${received.map(messageRequest).join("")}</ul>` : '<p class="cm-empty">Aucune demande.</p>'}
     </section>`;
     commuBackButton(main);
+    if ($("#messages-list-back"))
+      $("#messages-list-back").onclick = messagesBackToList;
   } else {
     const q = norm(Messages.search);
     const list = d.conversations
@@ -359,6 +411,7 @@ function messagesView() {
           norm(c.player.handle || "").includes(q),
       );
     main.innerHTML = `<section class="cm-page" aria-label="Messages">
+      ${duo ? '<h1 class="msg-duo-titre">Messages</h1>' : ""}
       ${
         d.handle
           ? `<div class="cm-search-row"><label class="cm-search"><span aria-hidden="true">${COMMU_ICONS.search}</span><input type="search" id="messages-search" value="${esc(Messages.search)}" placeholder="Chercher une conversation" aria-label="Chercher une conversation" autocomplete="off"></label><button type="button" class="cm-round cm-write-inline" id="messages-new" aria-label="Nouveau message">${COMMU_ICONS.pen}</button></div>
@@ -426,6 +479,7 @@ function messagesView() {
     };
   if ($("#messages-requests"))
     $("#messages-requests").onclick = () => {
+      if (page === "Conversation") return openMessages("demandes");
       Messages.tab = "demandes";
       messagesView();
       window.scrollTo(0, 0);
@@ -442,7 +496,15 @@ function messagesView() {
         await Messages.load();
         Messages.refreshCounts();
         toast("Demande acceptée.");
-        if (page === "Messages") messagesView();
+        // Ordinateur : la demande ouverte à côté devient une conversation.
+        if (
+          page === "Conversation" &&
+          Messages.current?.id === b.dataset.accept
+        ) {
+          Messages.tab = "messages";
+          return openConversation(b.dataset.accept);
+        }
+        if (page === "Messages" || messagesDuo()) messagesView();
       },
     ),
   );
@@ -455,12 +517,17 @@ function messagesView() {
           await Messages.load();
           Messages.refreshCounts();
           toast("Demande supprimée.");
-          if (page === "Messages") messagesView();
+          if (
+            page === "Conversation" &&
+            Messages.current?.id === b.dataset.decline
+          )
+            return go("Messages");
+          if (page === "Messages" || messagesDuo()) messagesView();
         })),
   );
   CreateMenu.sync();
   if (Date.now() - Messages.loadedAt > 15000 && !Messages.loading)
-    Messages.load().then(() => page === "Messages" && messagesView());
+    Messages.load().then(messagesRefresh);
 }
 
 // « Nouveau message » : un @pseudo exact, ou une personne qui te suit.
@@ -784,13 +851,17 @@ function watchConversation() {
 function conversationView() {
   const cur = Messages.current;
   if (!cur) return go("Messages");
+  // Ordinateur : la liste à gauche, avec la conversation ouverte en blanc.
+  if (messagesDuo()) messagesView();
   if (cur.id && !cur.conversation && !cur.failed) {
-    $("#main").innerHTML =
+    messagesZone(true).innerHTML =
       '<section class="chat-page"><span class="skeleton skeleton-row"></span><span class="skeleton skeleton-row"></span></section>';
     loadConversation().then(() => {
       if (page === "Conversation" && Messages.current === cur) {
         drawConversation(true);
         watchConversation();
+        // Le point « non lu » de la liste disparaît.
+        if (messagesDuo()) messagesView();
       }
     });
     return;
@@ -800,7 +871,7 @@ function conversationView() {
 }
 
 function drawConversation(scroll = false) {
-  const main = $("#main");
+  const main = messagesZone(true);
   const cur = Messages.current;
   if (!cur) return;
   const textarea = $("#chat-text");
@@ -866,7 +937,7 @@ function drawConversation(scroll = false) {
 }
 
 function bindConversation(cur) {
-  const main = $("#main");
+  const main = messagesZone(true);
   $("#back").onclick = () => openMessages();
   if ($("#chat-person") && cur.player?.handle)
     $("#chat-person").onclick = () => openPlayer(cur.player.handle);
@@ -945,6 +1016,10 @@ function bindConversation(cur) {
         await loadConversation();
         drawConversation(true);
         Messages.refreshCounts();
+        if (messagesDuo()) {
+          Messages.tab = "messages";
+          Messages.load().then(messagesRefresh);
+        }
         toast("Demande acceptée : vous pouvez discuter !");
       } catch (e) {
         toast(e.message, "warning");

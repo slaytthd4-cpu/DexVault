@@ -477,9 +477,37 @@ function indexTypes(cards) {
     }
   }
 }
+// Ordinateur (≥ 1 100 px) : sur une page (catalogue, extension, mes cartes,
+// illustrateur, liste de souhaits, doubles), le volet « Filtres » reste
+// ouvert dans la colonne de droite, comme la maquette. Chaque choix est
+// appliqué et gardé tout de suite. Ailleurs : le volet habituel.
+let cardFiltersDockMedia = null;
+function dockCardFilters(panel, scope) {
+  if (!cardFiltersDockMedia) {
+    cardFiltersDockMedia = window.matchMedia("(min-width: 1100px)");
+    cardFiltersDockMedia.addEventListener("change", () => {
+      if (document.querySelector("#main .filter-ui")) render();
+    });
+  }
+  const sheet = panel.querySelector('[data-sheet="filters"]');
+  const docked =
+    cardFiltersDockMedia.matches &&
+    sheet &&
+    panel.closest("#main") &&
+    !panel.closest("dialog") &&
+    // « Cartes à ranger » de la page Classeurs : la colonne de droite y est
+    // déjà, le volet habituel suffit.
+    scope !== "a-ranger";
+  document.body.classList.toggle("avec-filtres", Boolean(docked));
+  if (!docked) return false;
+  sheet.classList.add("filter-dock");
+  if (!sheet.open) sheet.show();
+  return true;
+}
 function bindCardFilters(root, values, change, scope = null) {
   const panel = root.querySelector(".filter-ui");
   if (!panel) return;
+  const docked = dockCardFilters(panel, scope);
   let saved;
   function sync() {
     for (const b of panel.querySelectorAll("[data-choice]")) {
@@ -491,6 +519,7 @@ function bindCardFilters(root, values, change, scope = null) {
     for (const field of panel.querySelectorAll("select"))
       field.value = values[field.dataset.filter] || "";
     change();
+    if (docked) saveCardFilters(scope, values);
   }
   function cancel(dialog) {
     Object.keys(values).forEach((k) => delete values[k]);

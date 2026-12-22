@@ -8,11 +8,11 @@
     />
     <meta name="theme-color" content="#0e1c34" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <link rel="icon" type="image/svg+xml" href="/assets/myvault.svg" />
+    <link rel="icon" type="image/png" href="/assets/dexvault-64.png" />
     <link
       rel="apple-touch-icon"
       sizes="180x180"
-      href="/assets/myvault-180.png"
+      href="/assets/dexvault-180.png"
     />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="DexVault" />
@@ -24,7 +24,11 @@
       href="data/catalog.json"
       crossorigin="anonymous"
     />
-    <link rel="stylesheet" href="css/intro.css?v=8" />
+    <link rel="stylesheet" href="css/intro.css?v=9" />
+    <link rel="preload" as="image" href="img/intro/intro-lettres.webp" />
+    <link rel="preload" as="image" href="img/intro/intro-gauche.webp" />
+    <link rel="preload" as="image" href="img/intro/intro-droite.webp" />
+    <link rel="preload" as="image" href="img/intro/intro-eclat.webp" />
     <link rel="preconnect" href="https://assets.tcgdex.net" crossorigin />
     <link
       rel="preconnect"
@@ -47,13 +51,13 @@
     <link rel="stylesheet" href="css/navigation.css?v=79" />
     <link
       rel="stylesheet"
-      href="css/navigation-desktop.css?v=71"
+      href="css/navigation-desktop.css?v=72"
       media="(min-width: 651px)"
     />
     <link rel="stylesheet" href="/fonts/polices.css?v=2" />
-    <link rel="stylesheet" href="css/clair-auto.css?v=24" />
-    <link rel="stylesheet" href="css/sombre-auto.css?v=16" />
-    <link rel="stylesheet" href="css/theme.css?v=52" />
+    <link rel="stylesheet" href="css/clair-auto.css?v=25" />
+    <link rel="stylesheet" href="css/sombre-auto.css?v=17" />
+    <link rel="stylesheet" href="css/theme.css?v=53" />
     <link rel="stylesheet" href="css/zones-tactiles.css?v=5" />
     <link rel="stylesheet" href="css/tutoriel.css?v=4" />
     <link rel="stylesheet" href="css/communaute.css?v=6" />
@@ -62,39 +66,59 @@
     <link rel="stylesheet" href="css/messages.css?v=4" />
     <link rel="stylesheet" href="css/moderation.css?v=2" />
     <link rel="stylesheet" href="css/profil.css?v=8" />
-    <link rel="stylesheet" href="css/verre.css?v=30" />
-    <link rel="stylesheet" href="css/portes.css?v=2" />
+    <link rel="stylesheet" href="css/verre.css?v=33" />
+    <link rel="stylesheet" href="css/portes.css?v=3" />
     <link rel="stylesheet" href="css/premier-lancement.css?v=4" />
-    <link rel="stylesheet" href="css/classeur-creation.css?v=3" />
+    <link rel="stylesheet" href="css/classeur-creation.css?v=6" />
     <link rel="stylesheet" href="css/fiche-carte.css?v=9" />
     <link rel="stylesheet" href="css/publier.css?v=2" />
-    <link rel="stylesheet" href="css/compte.css?v=7" />
+    <link rel="stylesheet" href="css/compte.css?v=8" />
     <link rel="stylesheet" href="css/ajout.css?v=4" />
     <link rel="stylesheet" href="css/souhaits.css?v=4" />
     <link rel="stylesheet" href="css/fenetres.css?v=2" />
     <link rel="stylesheet" href="css/collection-ecrans.css?v=7" />
     <link rel="stylesheet" href="css/cartes.css?v=2" />
     <link rel="stylesheet" href="css/commu.css?v=13" />
-    <link rel="stylesheet" href="css/marche.css?v=5" />
+    <link rel="stylesheet" href="css/marche.css?v=6" />
     <link rel="stylesheet" href="css/echanges.css?v=5" />
     <link rel="stylesheet" href="css/legit.css?v=2" />
     <link rel="stylesheet" href="css/commu-age.css?v=1" />
     <link rel="stylesheet" href="css/recherche-cartes.css?v=1" />
     <script src="js/core/preferences.js?v=6"></script>
-    <link rel="stylesheet" href="css/themes-accueil.css?v=25" />
-    <link rel="stylesheet" href="css/boosters.css?v=10" />
+    <link rel="stylesheet" href="css/themes-accueil.css?v=26" />
+    <link rel="stylesheet" href="css/boosters.css?v=14" />
     <link rel="stylesheet" href="css/niveaux.css?v=2" />
-    <link rel="stylesheet" href="css/dressing.css?v=4" />
+    <link rel="stylesheet" href="css/dressing.css?v=24" />
+    <link rel="stylesheet" href="css/boutique.css?v=14" />
+    <link
+      rel="stylesheet"
+      href="css/menu-ordinateur.css?v=10"
+      media="(min-width: 651px)"
+    />
+    <link rel="stylesheet" href="css/fonds-ordinateur.css?v=1" />
   </head>
   <body class="app-shell">
     <div id="intro" aria-hidden="true">
       <div class="intro-glow"></div>
-      <div class="intro-name" data-text="DexVault">
-        <span>D</span><span>e</span><span>x</span><span class="v">V</span
-        ><span class="v">a</span><span class="v">u</span><span class="v">l</span
-        ><span class="v">t</span>
+      <div class="intro-logo">
+        <img
+          class="intro-cartes intro-gauche"
+          src="img/intro/intro-gauche.webp"
+          alt=""
+        />
+        <img
+          class="intro-cartes intro-droite"
+          src="img/intro/intro-droite.webp"
+          alt=""
+        />
+        <span class="intro-flash"></span>
+        <img class="intro-eclat" src="img/intro/intro-eclat.webp" alt="" />
+        <img class="intro-lettres" src="img/intro/intro-lettres.webp" alt="" />
+        <span class="intro-brille"></span>
+        <span class="intro-etincelles"
+          ><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i
+        ></span>
       </div>
-      <div class="intro-line"></div>
       <p class="intro-tag">Chaque carte a sa place.</p>
       <div class="intro-wait"></div>
     </div>
@@ -143,6 +167,13 @@
         />
         <path d="M8 8.5h8M8 12h5" />
       </symbol>
+      <symbol id="nav-icon-cart" viewBox="0 0 24 24">
+        <path
+          d="M2.5 4h2.3l2.4 10.3a1.6 1.6 0 0 0 1.6 1.2h8.4a1.6 1.6 0 0 0 1.5-1.1L21 8H6"
+        />
+        <circle cx="9.5" cy="19.5" r="1.4" />
+        <circle cx="17" cy="19.5" r="1.4" />
+      </symbol>
       <symbol id="nav-icon-market" viewBox="0 0 24 24">
         <path
           d="M3 9.5 4.6 4h14.8L21 9.5a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0Z"
@@ -158,10 +189,18 @@
       </symbol>
     </svg>
     <aside id="sidebar" class="desktop-only">
-      <div class="brand">
-        <span class="auth-ball" aria-hidden="true"></span> <span>DexVault</span>
-      </div>
-      <p>Chaque carte a sa place.</p>
+      <button
+        class="brand"
+        id="sidebar-brand"
+        type="button"
+        aria-label="DexVault : choisir un espace"
+      >
+        <img src="assets/dexvault-logo.webp" alt="" />
+        <span class="sidebar-brand-text">
+          <b>DexVault</b>
+          <span id="sidebar-espace" data-new-nav hidden>Ma collection</span>
+        </span>
+      </button>
       <nav id="desktopnav" aria-label="Navigation principale" hidden>
         <button
           class="navbtn"
@@ -184,17 +223,6 @@
             <use href="#nav-icon-binder" />
           </svg>
           Classeurs
-        </button>
-        <button
-          class="navbtn scan"
-          type="button"
-          data-nav="Scan"
-          data-espace="collection"
-        >
-          <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
-            <use href="#nav-icon-scanner" />
-          </svg>
-          Scanner
         </button>
         <button
           class="navbtn"
@@ -236,13 +264,25 @@
           class="navbtn"
           type="button"
           data-nav="Messages"
-          data-espace="commu"
+          data-new-nav
           hidden
         >
           <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
             <use href="#nav-icon-messages" />
           </svg>
           Messages
+        </button>
+        <button
+          class="navbtn"
+          type="button"
+          data-sidebar-boutique
+          data-new-nav
+          hidden
+        >
+          <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <use href="#nav-icon-cart" />
+          </svg>
+          Boutique
         </button>
         <button
           class="navbtn"
@@ -255,47 +295,80 @@
           </svg>
           Souhaits
         </button>
+      </nav>
+      <button
+        class="sidebar-main"
+        type="button"
+        data-nav="Scan"
+        data-espace="collection"
+      >
+        <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <use href="#nav-icon-scanner" />
+        </svg>
+        Scanner une carte
+      </button>
+      <button
+        class="sidebar-main"
+        type="button"
+        data-commu-publish
+        data-espace="commu"
+        hidden
+      >
+        <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <use href="#nav-icon-plus" />
+        </svg>
+        Publier
+      </button>
+      <div class="sidebar-bas">
         <button
-          class="navbtn"
+          class="sidebar-row sidebar-switch"
+          id="sidebar-switch"
+          type="button"
+          data-new-nav
+          hidden
+        >
+          <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <use href="#nav-icon-community" />
+          </svg>
+          <span>Espace Commu</span>
+          <span class="sidebar-chevron" aria-hidden="true">›</span>
+        </button>
+        <button class="sidebar-row" id="sidebar-settings" type="button">
+          <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="3.2" />
+            <path
+              d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8"
+            />
+          </svg>
+          Paramètres
+        </button>
+        <button
+          class="sidebar-me"
           type="button"
           data-nav="Compte"
           data-espace="collection"
+          aria-label="Mon compte"
         >
-          <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
-            <use href="#nav-icon-profile" />
-          </svg>
-          Mon compte
+          <span class="sidebar-me-avatar"></span>
+          <span class="sidebar-me-text"
+            ><b class="sidebar-me-name">Mon compte</b
+            ><span class="sidebar-me-handle"></span
+          ></span>
         </button>
         <button
-          class="navbtn"
+          class="sidebar-me"
           type="button"
           data-nav="Profil"
           data-espace="commu"
+          aria-label="Mon profil"
           hidden
         >
-          <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
-            <use href="#nav-icon-profile" />
-          </svg>
-          Profil
+          <span class="sidebar-me-avatar"></span>
+          <span class="sidebar-me-text"
+            ><b class="sidebar-me-name">Profil</b
+            ><span class="sidebar-me-handle"></span
+          ></span>
         </button>
-        <button
-          class="navbtn commu-publish"
-          type="button"
-          data-commu-publish
-          data-espace="commu"
-          hidden
-        >
-          <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
-            <use href="#nav-icon-plus" />
-          </svg>
-          Publier
-        </button>
-      </nav>
-      <div class="aside-note">
-        VOTRE COLLECTION<br /><strong
-          >Une passion.<br />Tout un univers.</strong
-        >
-        <small>Collection en ligne</small>
       </div>
     </aside>
     <div class="app">
@@ -308,7 +381,7 @@
           aria-label="DexVault : choisir un espace"
           hidden
         >
-          <img src="assets/dexvault-logo.svg" alt="" />
+          <img src="assets/dexvault-logo.webp" alt="" />
         </button>
         <button
           class="header-messages commu-head"
@@ -333,6 +406,19 @@
             <use href="#nav-icon-profile" />
           </svg>
           <span id="desktop-account-name">Mon compte</span>
+        </button>
+        <button
+          class="header-messages"
+          id="boutique-button"
+          type="button"
+          data-new-nav
+          aria-label="Boutique"
+          title="Boutique"
+          hidden
+        >
+          <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <use href="#nav-icon-cart" />
+          </svg>
         </button>
         <button
           class="header-messages header-notifications"
@@ -415,6 +501,12 @@
       <main id="main"></main>
       <footer>MYVAULT <span>Fait pour les collectionneurs.</span></footer>
     </div>
+    <aside
+      id="colonne-droite"
+      class="desktop-only"
+      aria-label="À côté"
+      hidden
+    ></aside>
     <nav id="bottomnav" aria-label="Navigation principale" hidden>
       <button
         class="dock-button"
@@ -573,10 +665,10 @@
       aria-describedby="copy-card"
     ></dialog>
     <div id="toast" role="status"></div>
-    <script src="js/core/dom.js?v=92"></script>
+    <script src="js/core/dom.js?v=93"></script>
     <script src="js/catalog/rarities.js?v=55"></script>
     <script src="js/catalog/types.js?v=56"></script>
-    <script src="js/catalog/filters.js?v=107"></script>
+    <script src="js/catalog/filters.js?v=109"></script>
     <script src="js/core/state.js?v=54"></script>
     <script src="js/core/offline.js?v=3"></script>
     <script src="js/core/intro.js?v=4"></script>
@@ -585,9 +677,9 @@
     <script src="js/catalog/images.js?v=56"></script>
     <script src="js/catalog/catalog.js?v=82"></script>
     <script src="js/catalog/home.js?v=113"></script>
-    <script src="js/core/navigation.js?v=120"></script>
-    <script src="js/core/portes.js?v=1"></script>
-    <script src="js/core/premier-lancement.js?v=6"></script>
+    <script src="js/core/navigation.js?v=125"></script>
+    <script src="js/core/portes.js?v=3"></script>
+    <script src="js/core/premier-lancement.js?v=8"></script>
     <script src="js/core/nouveau-dexvault.js?v=1"></script>
     <script src="js/catalog/illustrators.js?v=10"></script>
     <script src="js/catalog/fuzzy-search.js?v=3"></script>
@@ -600,50 +692,52 @@
     <script src="js/scanner/matcher.js?v=7"></script>
     <script src="js/scanner/scanner.js?v=18"></script>
     <script src="js/collection/collection.js?v=105"></script>
-    <script src="js/collection/celebrate.js?v=12"></script>
+    <script src="js/collection/celebrate.js?v=13"></script>
     <script src="js/wishes/wishes.js?v=105"></script>
     <script src="js/wishes/suggestions.js?v=4"></script>
-    <script src="js/collection/lists-view.js?v=112"></script>
+    <script src="js/collection/lists-view.js?v=114"></script>
     <script src="js/cards/details-data.js?v=34"></script>
     <script src="js/cards/copy-form.js?v=91"></script>
     <script src="js/cards/grid.js?v=105"></script>
     <script src="js/cards/gallery.js?v=109"></script>
     <script src="js/cards/detail.js?v=117"></script>
-    <script src="js/binders/cover-options.js?v=102"></script>
-    <script src="js/binders/cover.js?v=104"></script>
-    <script src="js/binders/view.js?v=105"></script>
-    <script src="js/binders/inventory.js?v=100"></script>
+    <script src="js/binders/cover-options.js?v=107"></script>
+    <script src="js/binders/cover.js?v=107"></script>
+    <script src="js/binders/view.js?v=108"></script>
+    <script src="js/binders/inventory.js?v=101"></script>
     <script src="js/binders/unfiled.js?v=95"></script>
     <script src="js/binders/selection.js?v=76"></script>
     <script src="js/core/auth-api.js?v=32"></script>
-    <script src="js/core/collection-sync.js?v=96"></script>
+    <script src="js/core/collection-sync.js?v=97"></script>
     <script src="js/core/install.js?v=54"></script>
-    <script src="js/core/account.js?v=146"></script>
-    <script src="js/core/profile.js?v=16"></script>
+    <script src="js/core/account.js?v=147"></script>
+    <script src="js/core/profile.js?v=18"></script>
     <script src="js/core/friends.js?v=20"></script>
-    <script src="js/core/friend-collection.js?v=10"></script>
+    <script src="js/core/friend-collection.js?v=11"></script>
     <script src="js/core/push.js?v=13"></script>
-    <script src="js/collection/badges.js?v=7"></script>
+    <script src="js/collection/badges.js?v=8"></script>
     <script src="js/core/community.js?v=14"></script>
     <script src="js/core/card-finder.js?v=1"></script>
     <script src="js/core/posts.js?v=14"></script>
     <script src="js/core/explorer.js?v=2"></script>
-    <script src="js/core/market.js?v=9"></script>
+    <script src="js/core/market.js?v=10"></script>
     <script src="js/core/legit.js?v=3"></script>
-    <script src="js/core/messages.js?v=14"></script>
+    <script src="js/core/messages.js?v=16"></script>
     <script src="js/core/echanges.js?v=7"></script>
     <script src="js/core/notifications.js?v=2"></script>
     <script src="js/core/moderation.js?v=6"></script>
-    <script src="js/core/player-profile.js?v=25"></script>
+    <script src="js/core/player-profile.js?v=30"></script>
     <script src="js/core/commu-age.js?v=1"></script>
-    <script src="js/core/commu.js?v=9"></script>
+    <script src="js/core/commu.js?v=10"></script>
     <script src="js/core/create-menu.js?v=7"></script>
-    <script src="js/core/gestes.js?v=1"></script>
-    <script src="js/core/boosters.js?v=10"></script>
-    <script src="js/core/niveaux.js?v=3"></script>
-    <script src="js/core/dressing.js?v=6"></script>
+    <script src="js/core/gestes.js?v=2"></script>
+    <script src="js/core/boosters.js?v=15"></script>
+    <script src="js/core/niveaux.js?v=6"></script>
+    <script src="js/core/dressing.js?v=22"></script>
+    <script src="js/core/boutique.js?v=7"></script>
     <script src="js/core/settings.js?v=84"></script>
-    <script src="js/core/tutorial.js?v=11"></script>
+    <script src="js/core/tutorial.js?v=13"></script>
+    <script src="js/core/colonne-droite.js?v=1"></script>
     <script src="js/app.js?v=72"></script>
   </body>
 </html>

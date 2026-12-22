@@ -311,7 +311,7 @@ function drawFriendBinders(host, d) {
           slot && !slot.reserved ? { recordId: "x" } : null,
         ),
       };
-      return `<button type="button" class="collectionitem" ${b.cover ? `data-color="${esc(b.cover.color)}" data-pattern="${esc(b.cover.pattern)}"` : ""} data-friend-binder="${i}">${binderListContent(view)}<span class="arrow">›</span></button>`;
+      return `<button type="button" class="collectionitem" ${b.cover ? coverAttrs(b.cover) : ""} data-friend-binder="${i}">${binderListContent(view)}<span class="arrow">›</span></button>`;
     })
     .join("")}</div>`;
   host.querySelectorAll("[data-friend-binder]").forEach(

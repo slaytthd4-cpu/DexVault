@@ -5,7 +5,7 @@
 - **Collection** : catalogue français (187 extensions, plus de 20 000 cartes, illustrateurs), exemplaires, classeurs de 9 ou 12 cases avec réservations et couvertures, souhaits, statistiques et valeur (cote Cardmarket), scanner photo, badges.
 - **Comptes** : inscription, connexion, récupération du mot de passe, sauvegarde en ligne de la collection, notifications sur le téléphone.
 - **Espace Commu** (ouvert à tous sur la beta ; sur dexvault.fr, ouvert par `ACCES_DEVELOPPEMENT=*` le jour du passage, `server/dev-access.cjs`) : profils publics et abonnés, Fil et publications, Échanges et avis, Authentification de cartes, Marché, messagerie, Explorer, modération. Voir [COMMUNAUTE.md](COMMUNAUTE.md).
-- **Niveaux et récompenses** : 3 objectifs du jour et série de jours, XP des badges de collection (vérifiés par le serveur), un badge de niveau et un booster de thème tous les 5 niveaux (9 thèmes), Dressing (titres, cadres, décors, thèmes, couvertures exclusives). Le thème choisi habille toute l'appli et le profil.
+- **Niveaux et récompenses** : 3 objectifs du jour et série de jours, XP des badges de collection (vérifiés par le serveur), un badge de niveau et un booster de thème tous les 5 niveaux (9 thèmes), écran « Personnaliser », ex-Dressing (titres, cadres, décors, thèmes, couvertures exclusives). Le thème choisi habille toute l'appli et le profil.
 
 ## Nouvelle version (décembre 2026)
 
@@ -30,7 +30,7 @@ Le chantier se fait sur le site d'essai https://beta.dexvault.fr ([BETA.md](BETA
 8. Échanges et avis, authentification de cartes, Marché.
 9. Modération, version ordinateur, puis passage sur dexvault.fr.
 
-Au 17 décembre 2026 : étapes 1 à 8 faites, avec en plus les niveaux, les boosters de thèmes et le Dressing. Restent la version ordinateur et le passage (outils prêts, voir [PASSAGE.md](PASSAGE.md)).
+Au 17 décembre 2026 : étapes 1 à 8 faites, avec en plus les niveaux, les boosters de thèmes et l'écran « Personnaliser » (ex-Dressing). Restent la version ordinateur et le passage (outils prêts, voir [PASSAGE.md](PASSAGE.md)).
 
 ## À garder en tête
 

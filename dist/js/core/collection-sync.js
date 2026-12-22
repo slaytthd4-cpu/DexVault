@@ -97,7 +97,7 @@ const CollectionSync = {
       document.hidden ||
       this.busy ||
       !!this.pending ||
-      !!$("dialog[open], .is-dragging") ||
+      !!$("dialog[open]:not(.filter-dock), .is-dragging") ||
       isBulkSelection() ||
       binderMove !== null ||
       document.activeElement?.matches("input, textarea, select")
@@ -131,7 +131,8 @@ const CollectionSync = {
       }
       if (record) {
         // Ne pas fermer une fenêtre que l'utilisateur vient d'ouvrir.
-        if (!$("dialog[open], .is-dragging") && !this.busy) await this.retry();
+        if (!$("dialog[open]:not(.filter-dock), .is-dragging") && !this.busy)
+          await this.retry();
         return;
       }
       if (this.interactionInProgress()) return;

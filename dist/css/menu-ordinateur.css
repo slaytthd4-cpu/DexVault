@@ -1,0 +1,841 @@
+/* Menu de gauche sur ordinateur, comme la maquette « DexVault sur
+   ordinateur » : une colonne de verre posée sur le décor, avec le logo et le
+   nom de l'espace, les rubriques, le gros bouton rouge (Scanner une carte ou
+   Publier), le passage à l'autre espace, les Paramètres et son profil.
+   Chargé seulement à partir de 651 px de large (server/collection.html), après
+   verre.css (navigation-desktop.css ne garde que la mise en place). Sous
+   900 px de large, il se réduit à une colonne d'icônes. */
+
+.app-shell {
+  --menu-marge: 24px;
+  --menu-largeur: 250px;
+  --sidebar-width: calc(var(--menu-largeur) + var(--menu-marge) * 2);
+}
+
+html[data-moment] #sidebar {
+  inset: var(--menu-marge) auto var(--menu-marge) var(--menu-marge);
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: var(--menu-largeur);
+  height: auto;
+  padding: 22px 14px;
+  box-sizing: border-box;
+  overflow-y: auto;
+  scrollbar-width: none;
+  border-radius: 30px;
+  background: var(--ds-glass-sheen), var(--ds-glass-tint);
+  -webkit-backdrop-filter: var(--ds-glass-blur);
+  backdrop-filter: var(--ds-glass-blur);
+  border: 1.5px solid var(--ds-glass-border);
+  box-shadow: var(--ds-glass-shadow);
+  color: #fff;
+  text-shadow: var(--ds-text-shadow);
+}
+html[data-moment] #sidebar [hidden][hidden] {
+  display: none;
+}
+
+/* Logo + nom de l'espace : ramène aux deux portes. */
+html[data-moment] #sidebar .brand {
+  all: unset;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 10px 16px;
+  cursor: pointer;
+  color: #fff;
+}
+html[data-moment] #sidebar .brand img {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  filter: drop-shadow(0 4px 8px rgb(5 20 60 / 45%));
+}
+.sidebar-brand-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.sidebar-brand-text b {
+  font-size: 22px;
+  font-weight: 900;
+  letter-spacing: 0.3px;
+  line-height: 1.15;
+}
+.sidebar-brand-text span {
+  font-size: 12px;
+  font-weight: 800;
+  opacity: 0.9;
+}
+html[data-moment] #sidebar .brand:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+  border-radius: 18px;
+}
+
+/* Rubriques. */
+html[data-moment] #desktopnav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+html[data-moment] #sidebar .navbtn {
+  position: relative;
+  gap: 12px;
+  margin: 0;
+  padding: 11px 14px;
+  border-radius: 18px;
+  background: none;
+  box-shadow: none;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 900;
+}
+html[data-moment] #sidebar .navbtn:hover {
+  background: rgb(255 255 255 / 12%);
+}
+html[data-moment] #sidebar .navbtn[aria-current="page"] {
+  background: #fff;
+  color: #13204a;
+  text-shadow: none;
+  box-shadow: none;
+}
+html[data-moment] #sidebar .navbtn .nav-icon {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  background: none;
+  color: currentColor;
+}
+html[data-moment] #sidebar .navbtn .nav-badge {
+  border: 0;
+  background: var(--red, #d51821);
+  text-shadow: none;
+}
+
+/* Gros bouton rouge : Scanner une carte (collection), Publier (Commu). */
+html[data-moment] #sidebar .sidebar-main {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 14px;
+  border: 0;
+  border-radius: 18px;
+  background: #d51821;
+  box-shadow: 0 10px 20px -10px rgb(0 0 0 / 60%);
+  color: #fff;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 900;
+  text-shadow: none;
+  cursor: pointer;
+}
+html[data-moment] #sidebar .sidebar-main:hover {
+  filter: brightness(1.08);
+}
+html[data-moment] #sidebar .sidebar-main[aria-current="page"] {
+  box-shadow:
+    0 0 0 2px #fff,
+    0 10px 20px -10px rgb(0 0 0 / 60%);
+}
+html[data-moment] #sidebar .sidebar-main .nav-icon {
+  width: 22px;
+  height: 22px;
+}
+
+/* Bas du menu : autre espace, Paramètres, son profil. */
+.sidebar-bas {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 18px;
+}
+html[data-moment] #sidebar :is(.sidebar-row, .sidebar-me) {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin: 0;
+  border: 0;
+  border-radius: 18px;
+  background: none;
+  color: #fff;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 900;
+  text-align: left;
+  text-shadow: inherit;
+  cursor: pointer;
+}
+html[data-moment] #sidebar .sidebar-row {
+  padding: 12px 14px;
+}
+html[data-moment] #sidebar .sidebar-row:hover {
+  background: rgb(255 255 255 / 12%);
+}
+html[data-moment] #sidebar .sidebar-switch {
+  background: rgb(255 255 255 / 16%);
+}
+html[data-moment] #sidebar .sidebar-switch span:first-of-type {
+  flex: 1;
+}
+.sidebar-row .nav-icon {
+  width: 22px;
+  height: 22px;
+  flex: none;
+}
+.sidebar-row svg:not(.nav-icon) {
+  width: 22px;
+  height: 22px;
+}
+#sidebar-settings .nav-icon {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.sidebar-chevron {
+  font-size: 20px;
+  line-height: 1;
+}
+html[data-moment] #sidebar .sidebar-me {
+  padding: 10px;
+  background: rgb(255 255 255 / 10%);
+}
+html[data-moment] #sidebar .sidebar-me:hover {
+  background: rgb(255 255 255 / 18%);
+}
+html[data-moment] #sidebar .sidebar-me[aria-current="page"] {
+  background: #fff;
+  color: #13204a;
+  text-shadow: none;
+}
+.sidebar-me-avatar {
+  display: grid;
+  flex: none;
+  width: 40px;
+  height: 40px;
+}
+.sidebar-me-avatar:empty {
+  border-radius: 50%;
+  background: rgb(255 255 255 / 22%);
+}
+html[data-moment] #sidebar .sidebar-me-avatar .account-avatar {
+  width: 40px;
+  height: 40px;
+  margin: 0;
+  border: 2px solid #fff;
+  font-size: 17px;
+}
+.sidebar-me-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.sidebar-me-text > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sidebar-me-handle {
+  font-size: 12px;
+  font-weight: 800;
+  opacity: 0.9;
+}
+html[data-moment] #sidebar :is(.sidebar-row, .sidebar-me):focus-visible,
+html[data-moment] #sidebar .sidebar-main:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+/* Le menu de gauche remplace sur ordinateur le bouton « Mon compte », le
+   logo et le ☰ des Paramètres de la barre du haut. */
+html[data-moment] .page-header :is(#desktop-account, .portes-button),
+html[data-moment] body.new-nav .page-header #commu-settings,
+html[data-moment] body.new-nav[data-espace="commu"][data-own] #commu-settings,
+html[data-moment] body.new-nav[data-page="Compte"] #commu-settings {
+  display: none;
+}
+.page-header {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.page-header h1 {
+  grid-column: 1;
+}
+
+/* Contenu : entre le menu et la colonne de droite (quand il y en a une),
+   centré dans l'écran quand il y a la place. */
+.app-shell {
+  --droite: 0px;
+  --contenu-max: 1220px;
+}
+html[data-moment] .app {
+  max-width: var(--contenu-max);
+  margin-left: max(
+    var(--sidebar-width),
+    calc((100vw - var(--contenu-max) - var(--droite)) / 2)
+  );
+  margin-right: var(--droite);
+  padding-left: 40px;
+  padding-right: 40px;
+}
+
+/* Titres en haut de la page : plus de grand bandeau illustré sur ordinateur
+   (le décor est déjà en plein écran). */
+html[data-moment][data-theme] body[data-art]:not(.binder-view) .page-header {
+  padding-top: 24px;
+}
+
+/* Petits écrans d'ordinateur et tablettes : menu plus étroit. */
+@media (max-width: 1000px) {
+  .app-shell {
+    --menu-marge: 14px;
+    --menu-largeur: 210px;
+  }
+  html[data-moment] #sidebar .navbtn {
+    font-size: 15px;
+  }
+}
+@media (max-height: 760px) {
+  html[data-moment] #sidebar {
+    padding-block: 14px;
+  }
+  html[data-moment] #sidebar .brand {
+    padding-bottom: 8px;
+  }
+  html[data-moment] #sidebar .navbtn {
+    padding-block: 9px;
+  }
+}
+
+/* Écrans moyens (tablette, petit portable) : le menu ne garde que les
+   icônes, pour laisser la place au contenu. Le nom de la rubrique s'affiche
+   en bulle au survol (core/navigation.js, bindSidebar). */
+@media (max-width: 899px) {
+  .app-shell {
+    --menu-marge: 12px;
+    --menu-largeur: 76px;
+  }
+  html[data-moment] #sidebar {
+    align-items: stretch;
+    padding: 16px 10px;
+  }
+  html[data-moment] #sidebar .brand {
+    justify-content: center;
+    padding: 2px 0 12px;
+  }
+  html[data-moment] #sidebar .brand img {
+    width: 46px;
+    height: 46px;
+  }
+  html[data-moment] #sidebar :is(.navbtn, .sidebar-main, .sidebar-row),
+  html[data-moment] #sidebar .sidebar-me {
+    justify-content: center;
+    font-size: 0;
+  }
+  html[data-moment] #sidebar :is(.navbtn, .sidebar-row) {
+    padding: 12px 0;
+  }
+  html[data-moment] #sidebar .sidebar-main {
+    padding: 14px 0;
+  }
+  html[data-moment] #sidebar .sidebar-me {
+    padding: 6px 0;
+  }
+  .sidebar-brand-text,
+  .sidebar-me-text,
+  .sidebar-chevron,
+  html[data-moment] #sidebar .sidebar-switch span {
+    display: none;
+  }
+  html[data-moment] #sidebar .navbtn .nav-badge {
+    position: absolute;
+    top: 4px;
+    right: 6px;
+    min-width: 18px;
+    height: 18px;
+    margin: 0;
+    font-size: 11px;
+  }
+  html[data-moment] .app {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+}
+
+/* Classeur ouvert : le décor passe aussi sous le menu de verre. */
+html[data-moment][data-theme] body.binder-view::before {
+  inset: 0;
+}
+
+/* ---------- Colonne de droite (core/colonne-droite.js) ---------- */
+#colonne-droite {
+  display: none;
+}
+@media (min-width: 1100px) {
+  body.avec-colonne {
+    --droite: calc(var(--colonne-largeur) + var(--menu-marge));
+  }
+  .app-shell {
+    --colonne-largeur: 340px;
+  }
+  html[data-moment] #colonne-droite:not([hidden]) {
+    position: fixed;
+    top: var(--menu-marge);
+    right: var(--menu-marge);
+    bottom: var(--menu-marge);
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    width: var(--colonne-largeur);
+    overflow-y: auto;
+    scrollbar-width: none;
+    color: #fff;
+    text-shadow: var(--ds-text-shadow);
+  }
+}
+@media (min-width: 1100px) and (max-width: 1279px) {
+  .app-shell {
+    --colonne-largeur: 290px;
+  }
+}
+/* La loupe d'Explorer est dans la colonne : plus dans la barre du haut. */
+@media (min-width: 1100px) {
+  html[data-moment] body.new-nav.avec-colonne .page-header #commu-search {
+    display: none;
+  }
+}
+/* Pendant une fenêtre ou les deux portes, la colonne passe derrière. */
+body:is(.portes-ouvertes, .chat-view) #colonne-droite {
+  display: none;
+}
+
+html[data-moment] #colonne-droite :is(.cd-tile, .cd-search) {
+  flex: none;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  border-radius: var(--ds-radius-glass);
+  background: var(--ds-glass-sheen), var(--ds-glass-tint);
+  -webkit-backdrop-filter: var(--ds-glass-blur);
+  backdrop-filter: var(--ds-glass-blur);
+  border: 1.5px solid var(--ds-glass-border);
+  box-shadow: var(--ds-glass-shadow);
+  color: #fff;
+  font: inherit;
+  text-align: left;
+}
+html[data-moment] #colonne-droite .cd-tile {
+  padding: 16px;
+}
+#colonne-droite h2 {
+  margin: 0 0 10px;
+  font-size: 16px;
+  font-weight: 900;
+}
+
+/* Recherche : une pilule qui ouvre Explorer. */
+html[data-moment] #colonne-droite .cd-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 18px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 800;
+  text-shadow: inherit;
+  cursor: pointer;
+}
+#colonne-droite .cd-search svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+#colonne-droite .cd-search span {
+  opacity: 0.9;
+}
+
+/* Valeur de la collection. */
+html[data-moment] #colonne-droite .cd-valeur {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-shadow: inherit;
+  cursor: pointer;
+}
+.cd-label {
+  font-size: 14px;
+  font-weight: 900;
+  opacity: 0.9;
+}
+.cd-valeur b {
+  font-size: 34px;
+  font-weight: 900;
+  line-height: 1.15;
+}
+.cd-valeur > span:not(.cd-label, .cd-pill) {
+  font-size: 14px;
+  font-weight: 800;
+}
+.cd-pill {
+  margin-top: 10px;
+  padding: 11px;
+  border-radius: 16px;
+  background: rgb(255 255 255 / 22%);
+  font-size: 14px;
+  font-weight: 900;
+  text-align: center;
+}
+
+/* Classeurs : les tuiles aux couleurs de la couverture, l'une sous l'autre. */
+html[data-moment] #colonne-droite .binder-shelf.cd-classeurs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  margin: 0;
+}
+html[data-moment][data-theme] #colonne-droite .cd-classeurs > .binder-tile {
+  min-height: 92px;
+  padding: 10px 12px 12px;
+}
+
+/* Lignes : publications, tendances. */
+.cd-list {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+html[data-moment] #colonne-droite .cd-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px;
+  border: 0;
+  border-radius: 16px;
+  background: none;
+  color: #fff;
+  font: inherit;
+  text-align: left;
+  text-shadow: inherit;
+  cursor: pointer;
+}
+html[data-moment] #colonne-droite :is(.cd-row, .cd-search, .cd-valeur):hover {
+  background-color: rgb(255 255 255 / 12%);
+}
+.cd-row .account-avatar {
+  flex: none;
+}
+.cd-row-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.cd-row-text b {
+  font-size: 15px;
+  font-weight: 900;
+}
+.cd-row-text small {
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 13px;
+  font-weight: 700;
+  opacity: 0.9;
+}
+html[data-moment] #colonne-droite .cd-tag {
+  padding-inline: 10px;
+}
+
+/* Joueurs à suivre : la ligne d'Explorer, en plus serré. */
+#colonne-droite .cm-list {
+  margin: 0;
+}
+#colonne-droite .cm-player-row {
+  padding: 6px 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+#colonne-droite :is(.cd-row, .cd-search, .cd-valeur):focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+/* ---------- Messages sur deux colonnes (core/messages.js) ----------
+   La liste des conversations (ou des demandes reçues) reste à gauche (elle
+   suit l'écran quand on fait défiler), la conversation ouverte est à côté.
+   Dès 960 px, avec une liste plus étroite tant qu'il n'y a pas de colonne
+   de droite. */
+@media (min-width: 960px) and (max-width: 1099px) {
+  .app-shell {
+    --colonne-largeur: 280px;
+  }
+}
+@media (min-width: 960px) {
+  html[data-moment][data-theme] body.new-nav.messages-duo .app > .page-header {
+    display: none;
+  }
+  body.messages-duo .msg-duo {
+    display: grid;
+    grid-template-columns: var(--colonne-largeur) minmax(0, 1fr);
+    gap: var(--menu-marge);
+    align-items: start;
+    padding-block: var(--menu-marge);
+  }
+  html[data-moment] body.messages-duo .app {
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+  html[data-moment] .msg-duo-liste {
+    position: sticky;
+    top: var(--menu-marge);
+    max-height: calc(100vh - var(--menu-marge) * 2);
+    overflow-y: auto;
+    scrollbar-width: none;
+    border-radius: 22px;
+  }
+  .msg-duo-liste::-webkit-scrollbar {
+    display: none;
+  }
+  html[data-moment] .msg-duo-liste .cm-page {
+    max-width: none;
+    margin: 0;
+    padding-bottom: 0;
+  }
+  html[data-moment] .msg-duo-titre {
+    margin: 2px 4px 0;
+    color: #fff;
+    font-size: 30px;
+    font-weight: 900;
+    line-height: 1.15;
+    text-shadow: var(--ds-text-shadow);
+  }
+  /* La conversation ouverte : en blanc, comme la rubrique du menu. */
+  html[data-moment][data-theme] .msg-duo-liste .cm-convo.current {
+    border-color: #fff;
+    background: #fff;
+    color: #13204a;
+    text-shadow: none;
+  }
+  html[data-moment][data-theme] .msg-duo-liste .cm-convo.current small,
+  html[data-moment][data-theme] .msg-duo-liste .cm-convo.current time {
+    color: #3d4b72;
+  }
+  html[data-moment] .msg-duo-centre .chat-page {
+    max-width: none;
+    min-height: calc(100vh - var(--menu-marge) * 2);
+  }
+  html[data-moment] .msg-duo-centre .chat-page .chat-bar {
+    top: var(--menu-marge);
+    margin-top: 0;
+  }
+  /* Plus de flèche retour : la liste est déjà à côté. */
+  html[data-moment] .msg-duo-centre .chat-back {
+    display: none;
+  }
+  html[data-moment] .msg-duo-centre .chat-person {
+    margin-left: 4px;
+  }
+  /* Demandes reçues : un retour vers les messages à côté du titre, et la
+     demande ouverte bordée de blanc. */
+  .msg-duo-tete {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .msg-duo-tete .msg-duo-titre {
+    margin: 0;
+  }
+  html[data-moment] .msg-duo-tete .cm-round {
+    flex: none;
+  }
+  html[data-moment][data-theme] .msg-duo-liste .cm-request.current {
+    border-color: #fff;
+    box-shadow:
+      0 0 0 2px #fff,
+      var(--ds-glass-shadow);
+  }
+  html[data-moment] .msg-duo-vide.msg-duo-vide {
+    display: grid;
+    place-items: center;
+    min-height: calc(100vh - var(--menu-marge) * 2);
+    margin: 0;
+    font-size: 17px;
+    font-weight: 900;
+  }
+}
+
+/* ---------- Classeur ouvert en double page (binders/view.js) ----------
+   Deux pages côte à côte, comme un vrai classeur posé à plat, avec une
+   reliure au milieu. Les cartes gardent la taille qui tient dans l'écran. */
+@media (min-width: 1100px) {
+  html[data-moment] .binder-view #main {
+    max-width: none;
+  }
+  html[data-moment][data-theme] .binder-view .binder-canvas.double {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 44px;
+  }
+  html[data-moment][data-theme] .binder-view .binder-canvas.double::after {
+    content: "";
+    position: absolute;
+    top: 14px;
+    bottom: 10px;
+    left: calc(50% + 11px);
+    width: 6px;
+    border-radius: 3px;
+    background: linear-gradient(
+      90deg,
+      rgb(0 0 0 / 28%),
+      rgb(255 255 255 / 14%),
+      rgb(0 0 0 / 28%)
+    );
+    pointer-events: none;
+  }
+  html[data-moment][data-theme]
+    .binder-view
+    .binder-canvas.double
+    .binder-sheet.cols-3 {
+    flex: none;
+    width: min(
+      calc((100% - 44px) / 2),
+      calc((100cqh - 2 * var(--pocket-gap)) * 0.716 + 2 * var(--pocket-gap))
+    );
+    margin: 0;
+  }
+  html[data-moment][data-theme]
+    .binder-view
+    .binder-canvas.double
+    .binder-sheet.cols-4 {
+    flex: none;
+    width: min(
+      calc((100% - 44px) / 2),
+      calc(
+        (100cqh - 2 * var(--pocket-gap)) * 0.716 * 4 / 3 + 3 * var(--pocket-gap)
+      )
+    );
+    margin: 0;
+  }
+}
+
+/* ---------- Filtres dans la colonne de droite (catalog/filters.js) ----------
+   Le volet « Filtres » reste ouvert à droite des cartes : chaque choix
+   s'applique tout de suite, sans bouton « Afficher » ni croix. */
+@media (min-width: 1100px) {
+  body.avec-filtres {
+    --droite: calc(var(--colonne-largeur) + var(--menu-marge));
+  }
+  html[data-moment][data-theme] dialog.filter-sheet.filter-dock[open] {
+    position: fixed;
+    inset: var(--menu-marge) var(--menu-marge) var(--menu-marge) auto;
+    z-index: 30;
+    width: var(--colonne-largeur);
+    height: auto;
+    max-height: none;
+    margin: 0;
+    border: 1.5px solid var(--ds-glass-border);
+    border-radius: 30px;
+    background: var(--ds-glass-sheen), var(--ds-glass-tint);
+    -webkit-backdrop-filter: var(--ds-glass-blur);
+    backdrop-filter: var(--ds-glass-blur);
+    box-shadow: var(--ds-glass-shadow);
+    text-shadow: var(--ds-text-shadow);
+  }
+  html[data-moment][data-theme] .filter-dock header {
+    padding: 20px 18px 6px 20px;
+  }
+  html[data-moment][data-theme] .filter-dock .sheet-body {
+    padding: 0 18px 14px 20px;
+    scrollbar-width: none;
+  }
+  html[data-moment][data-theme] .filter-dock .chip-grid button {
+    min-height: 36px;
+    padding: 0 12px;
+    font-size: 13px;
+  }
+  html[data-moment][data-theme]
+    dialog.filter-sheet.filter-dock
+    :is(header [data-dismiss], footer [data-accept]),
+  html[data-moment][data-theme]
+    .filter-ui:has(.filter-dock)
+    .filter-tools
+    > .filter-open.filter-open {
+    display: none;
+  }
+  html[data-moment][data-theme] .filter-dock footer {
+    padding: 10px 18px 16px;
+  }
+  html[data-moment][data-theme] .filter-dock footer [data-reset] {
+    flex: 1;
+  }
+  body.portes-ouvertes .filter-dock {
+    visibility: hidden;
+  }
+}
+
+/* ---------- Fenêtres sur grand écran ----------
+   Toutes au centre de l'écran, sur le fond assombri (comme la maquette) :
+   les Paramètres de l'Espace Commu ne sont plus un tiroir collé à droite,
+   la Boutique et Personnaliser s'élargissent et montrent plus de cases. */
+@media (min-width: 1100px) {
+  html[data-moment][data-theme] #modal:has(> #modalbody > .cm-settings) {
+    width: min(560px, 92vw);
+    height: auto;
+    max-height: min(92svh, 860px);
+    margin: auto;
+    border-radius: 30px;
+  }
+  html[data-moment][data-theme] #modal:has(.dv-window) {
+    width: min(880px, calc(100vw - 64px));
+  }
+  .dv-sheet .dv-grid {
+    grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+  }
+  html[data-moment] #modal .dv-sheet .dv-grid {
+    max-height: max(300px, 50dvh);
+  }
+  .dv-sheet .dv-grid:not(.dv-grid-titles) .dv-pic {
+    height: 84px;
+  }
+  .dv-sheet .dv-grid.dv-grid-titles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .bq-themes {
+    grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  }
+  /* Booster : la jauge et « Acheter » gardent une largeur de bouton. */
+  .bq-window :is(.bq-hero-count, .bq-hero-action) {
+    width: 100%;
+    max-width: 400px;
+  }
+}
+/* Pas de page de droite (classeur d'une page, ou dernière page seule) :
+   la page restante se met au milieu, sans reliure. */
+@media (min-width: 1100px) {
+  html[data-moment][data-theme] .binder-view .binder-sheet.binder-blank {
+    display: none;
+  }
+  html[data-moment][data-theme]
+    .binder-view
+    .binder-canvas.double:has(.binder-blank)::after {
+    display: none;
+  }
+}

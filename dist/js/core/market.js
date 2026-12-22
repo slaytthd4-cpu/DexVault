@@ -185,12 +185,20 @@ function marketTile(item, wishes) {
 function marketView() {
   $("#title").textContent = "Marché";
   const main = $("#main");
+  // Sur ordinateur, la recherche, le bouton « Nouvelle annonce » et les
+  // pastilles forment une tuile de verre en haut (css/marche.css) ; sur
+  // téléphone, la tuile s'efface et le bouton rond reste en bas.
   main.innerHTML = `<section class="cm-page mk-page" aria-label="Marché">
-    <label class="cm-search mk-search"><span aria-hidden="true">${COMMU_ICONS.search}</span><input type="search" id="mk-search" maxlength="80" placeholder="Chercher une carte à acheter…" aria-label="Chercher une carte" autocomplete="off" enterkeyhint="search" value="${esc(Market.q)}"></label>
-    <div class="mk-chips" role="group" aria-label="Annonces">${MARKET_SCOPES.map(
-      ([id, label]) =>
-        `<button type="button" data-mk-scope="${id}" data-site="${id}" aria-pressed="${Market.scope === id}"><i aria-hidden="true"></i>${label}</button>`,
-    ).join("")}</div>
+    <div class="mk-head">
+      <div class="mk-head-row">
+        <label class="cm-search mk-search"><span aria-hidden="true">${COMMU_ICONS.search}</span><input type="search" id="mk-search" maxlength="80" placeholder="Chercher une carte à acheter…" aria-label="Chercher une carte" autocomplete="off" enterkeyhint="search" value="${esc(Market.q)}"></label>
+        <button type="button" class="cm-button red mk-new-wide" id="mk-new-wide">${MARKET_ICONS.plus}Nouvelle annonce</button>
+      </div>
+      <div class="mk-chips" role="group" aria-label="Annonces">${MARKET_SCOPES.map(
+        ([id, label]) =>
+          `<button type="button" data-mk-scope="${id}" data-site="${id}" aria-pressed="${Market.scope === id}"><i aria-hidden="true"></i>${label}</button>`,
+      ).join("")}</div>
+    </div>
     <div class="cm-tile mk-summary" id="mk-summary" hidden></div>
     <div class="mk-grid" id="mk-grid"></div>
     <p class="cm-empty" id="mk-empty"></p>
@@ -214,7 +222,8 @@ function marketView() {
       loadMarket();
     };
   $("#mk-more").onclick = () => loadMarket(true);
-  $("#mk-new").onclick = () => openListingComposer();
+  $("#mk-new").onclick = $("#mk-new-wide").onclick = () =>
+    openListingComposer();
   $("#mk-grid").onclick = (event) => {
     const tile = event.target.closest("[data-mk-id]");
     const item = Market.items.find((i) => i.id === tile?.dataset.mkId);

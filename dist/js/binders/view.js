@@ -18,19 +18,45 @@ function openBinder(id) {
   render();
   window.scrollTo(0, 0);
 }
+// Ordinateur (≥ 1 100 px) : le classeur s'ouvre en double page, comme un
+// vrai classeur posé à plat (pages 1-2, 3-4…). Téléphone : une page.
+let binderDoubleMedia = null;
+function binderSpread() {
+  if (!binderDoubleMedia) {
+    binderDoubleMedia = window.matchMedia("(min-width: 1100px)");
+    binderDoubleMedia.addEventListener("change", () => {
+      if (page === "Classeur") renderBinder();
+    });
+  }
+  return binderDoubleMedia.matches ? 2 : 1;
+}
+// Choix de la page : « Page 2 sur 5 », ou « Pages 3-4 sur 5 » en double page.
+function binderPageOptions(b) {
+  const spread = binderSpread();
+  const options = [];
+  for (let i = 0; i < b.pageCount; i += spread) {
+    const label =
+      spread > 1 && i + 1 < b.pageCount
+        ? `Pages ${i + 1}-${i + 2} sur ${b.pageCount}`
+        : `Page ${i + 1} sur ${b.pageCount}`;
+    options.push(`<option value="${i}">${label}</option>`);
+  }
+  return options.join("");
+}
 function renderBinder() {
   document.body.classList.add("binder-view");
   const b = currentBinder();
   if (!b) return go("Classeurs");
   binderPage = Math.min(binderPage, b.pageCount - 1);
+  const spread = binderSpread();
   $("#title").textContent = b.name;
   $("#main").innerHTML =
-    `<div class="binder-topbar"><button id="bindersback" class="binder-pill" aria-label="Retour aux classeurs"><span aria-hidden="true">‹</span><span class="pill-text"> Classeurs</span></button><div class="binder-banner collectionitem" data-color="${esc(b.cover?.color || "classic")}" data-pattern="${esc(b.cover?.pattern || "plain")}">${binderBannerContent(b)}<button type="button" id="bindercover" class="binder-cover-button" aria-label="Modifier le classeur"><span aria-hidden="true">🎨</span><span class="pill-text">Couverture</span></button></div><button id="bindermenu" class="binder-pill" aria-label="Options du classeur" aria-haspopup="dialog"><span aria-hidden="true">···</span><span class="pill-text"> Options</span></button></div>${binderMove !== null ? `<p class="selectionnotice reorder-notice" role="status">Carte ${binderMove + 1} sélectionnée : touche une autre carte pour les intervertir, ou une case vide pour la déplacer. Tu peux changer de page.<button id="cancelmove">Annuler la sélection</button></p>` : ""}<div class="binder-canvas" data-color="${esc(b.cover?.color || "classic")}"><div class="binder-sheet cols-${b.pageSize === 12 ? 4 : 3}">${'<button type="button" class="binder-slot"></button>'.repeat(b.pageSize)}</div></div><div class="binder-pagination" data-color="${esc(b.cover?.color || "classic")}"><button id="prevpage" ${binderPage === 0 ? "disabled" : ""} aria-label="Page précédente">‹</button><select id="binderpage" aria-label="Page du classeur">${Array.from({ length: b.pageCount }, (_, i) => `<option value="${i}" ${i === binderPage ? "selected" : ""}>Page ${i + 1} sur ${b.pageCount}</option>`).join("")}</select><button id="nextpage" ${binderPage === b.pageCount - 1 ? "disabled" : ""} aria-label="Page suivante">›</button></div><section id="bindertray" aria-label="Cartes à ranger"></section>`;
+    `<div class="binder-topbar"><button id="bindersback" class="binder-pill" aria-label="Retour aux classeurs"><span aria-hidden="true">‹</span><span class="pill-text"> Classeurs</span></button><div class="binder-banner collectionitem" ${coverAttrs(b.cover)}>${binderBannerContent(b)}<button type="button" id="bindercover" class="binder-cover-button" aria-label="Modifier le classeur"><span aria-hidden="true">🎨</span><span class="pill-text">Couverture</span></button></div><button id="bindermenu" class="binder-pill" aria-label="Options du classeur" aria-haspopup="dialog"><span aria-hidden="true">···</span><span class="pill-text"> Options</span></button></div>${binderMove !== null ? `<p class="selectionnotice reorder-notice" role="status">Carte ${binderMove + 1} sélectionnée : touche une autre carte pour les intervertir, ou une case vide pour la déplacer. Tu peux changer de page.<button id="cancelmove">Annuler la sélection</button></p>` : ""}<div class="binder-canvas${spread > 1 ? " double" : ""}" ${coverPageAttrs(b.cover)}>${`<div class="binder-sheet cols-${b.pageSize === 12 ? 4 : 3}">${'<button type="button" class="binder-slot"></button>'.repeat(b.pageSize)}</div>`.repeat(spread)}</div><div class="binder-pagination" data-color="${esc(b.cover?.color || "classic")}"><button id="prevpage" ${binderPage === 0 ? "disabled" : ""} aria-label="Page précédente">‹</button><select id="binderpage" aria-label="Page du classeur">${binderPageOptions(b)}</select><button id="nextpage" ${binderPage + spread >= b.pageCount ? "disabled" : ""} aria-label="Page suivante">›</button></div><section id="bindertray" aria-label="Cartes à ranger"></section>`;
   showBinderPage(b, binderPage);
   renderInventoryTray(b);
   $("#bindersback").onclick = () => go("Classeurs");
-  $("#prevpage").onclick = () => showBinderPage(b, binderPage - 1);
-  $("#nextpage").onclick = () => showBinderPage(b, binderPage + 1);
+  $("#prevpage").onclick = () => showBinderPage(b, binderPage - spread);
+  $("#nextpage").onclick = () => showBinderPage(b, binderPage + spread);
   $("#binderpage").onchange = (e) => showBinderPage(b, Number(e.target.value));
   $("#bindermenu").onclick = binderMenu;
   $("#bindercover").onclick = editBinder;
@@ -40,9 +66,11 @@ function renderBinder() {
       binderMove = null;
       renderBinder();
     };
-  document.querySelectorAll("[data-slot]").forEach(
+  // Toutes les pochettes (une page vide en fin de classeur n'en a pas).
+  document.querySelectorAll(".binder-canvas .binder-slot").forEach(
     (el) =>
       (el.onclick = async () => {
+        if (el.dataset.slot === undefined) return;
         const index = Number(el.dataset.slot);
         if (binderMove !== null) {
           if (index === binderMove) {
@@ -57,11 +85,13 @@ function renderBinder() {
   );
 }
 function showBinderPage(b, requestedPage) {
+  const spread = binderSpread();
   binderPage = Math.max(0, Math.min(b.pageCount - 1, requestedPage));
+  binderPage -= binderPage % spread;
   const offset = binderPage * b.pageSize;
   const wanted = new Set(
     b.slots
-      .slice(offset, offset + b.pageSize)
+      .slice(offset, offset + b.pageSize * spread)
       .map((slot) => slot?.recordId)
       .filter(Boolean),
   );
@@ -72,10 +102,22 @@ function showBinderPage(b, requestedPage) {
       if (records.size === wanted.size) break;
     }
   }
-  $(".binder-sheet")
-    .querySelectorAll(".binder-slot")
-    .forEach((el, j) => {
-      const i = binderPage * b.pageSize + j,
+  document.querySelectorAll(".binder-sheet").forEach((sheet, k) => {
+    // Double page en fin de classeur impair : la page de droite reste vide.
+    const blank = binderPage + k >= b.pageCount;
+    sheet.classList.toggle("binder-blank", blank);
+    sheet.querySelectorAll(".binder-slot").forEach((el, j) => {
+      el.disabled = blank;
+      if (blank) {
+        el.className = "binder-slot";
+        delete el.dataset.slot;
+        el.removeAttribute("aria-label");
+        el.tabIndex = -1;
+        el.innerHTML = "";
+        return;
+      }
+      el.removeAttribute("tabindex");
+      const i = (binderPage + k) * b.pageSize + j,
         s = b.slots[i],
         c = s && byCard.get(s.cardId),
         r = records.get(s?.recordId);
@@ -102,9 +144,10 @@ function showBinderPage(b, requestedPage) {
         ? `${c ? art(c) : '<div class="cardart"><span>◈</span></div>'}${binderBadges ? `<span class="pocket-badges"><span>FR</span><span>${s.reserved ? "À trouver" : esc(s.variant === "non précisée" ? "NV" : s.variant || "NV")}</span>${c ? `<span>${esc(imageMap[c.setId] || c.setId.toUpperCase())}</span>` : ""}${r?.qty > 1 ? `<span>×${r.qty}</span>` : ""}</span>` : ""}`
         : '<div class="slot-empty" aria-hidden="true"></div>';
     });
+  });
   $("#binderpage").value = String(binderPage);
   $("#prevpage").disabled = binderPage === 0;
-  $("#nextpage").disabled = binderPage === b.pageCount - 1;
+  $("#nextpage").disabled = binderPage + spread >= b.pageCount;
 }
 
 // Sur téléphone, le classeur, sa pagination et « Cartes à ranger » tiennent
@@ -208,6 +251,8 @@ function editBinder() {
     const icon = form.elements.binderIcon.value;
     const size = Number(form.elements.pageSize.value);
     const cover = selectedBinderCover(form);
+    // L'option « Illustration en fond » suit l'illustration gardée.
+    if (cover?.art && b.cover?.fond === true) cover.fond = true;
     if (
       await CollectionSync.change(() => {
         const current = state.binders.find((item) => item.id === b.id);
@@ -367,7 +412,7 @@ function binderMenu() {
     `<button type="button" class="pop-row${extra}" id="${id}"><span class="pop-ico" aria-hidden="true">${icon}</span><span class="pop-label">${label}</span><i aria-hidden="true">›</i></button>`;
   modal(
     `<div class="pop"><h2>${esc(b.name)}</h2>
-    <div class="pop-list"><label class="pop-row pop-switch" for="menubadges"><span class="pop-ico" aria-hidden="true">🏷️</span><span class="pop-label">Étiquettes sur les cartes</span><input type="checkbox" role="switch" id="menubadges" ${binderBadges ? "checked" : ""}><i aria-hidden="true"></i></label>${row("menusettings", "✎", "Modifier le classeur")}${row("menucatalog", "＋", "Ajouter plusieurs cartes")}${row("addpage", "📄", "Ajouter une page")}</div>
+    <div class="pop-list"><label class="pop-row pop-switch" for="menubadges"><span class="pop-ico" aria-hidden="true">🏷️</span><span class="pop-label">Étiquettes sur les cartes</span><input type="checkbox" role="switch" id="menubadges" ${binderBadges ? "checked" : ""}><i aria-hidden="true"></i></label>${coverLayers(b.cover).art ? `<label class="pop-row pop-switch" for="menufond"><span class="pop-ico" aria-hidden="true">🏞️</span><span class="pop-label">Illustration en fond</span><input type="checkbox" role="switch" id="menufond" ${coverLayers(b.cover).fond ? "checked" : ""}><i aria-hidden="true"></i></label>` : ""}${row("menusettings", "✎", "Modifier le classeur")}${row("menucatalog", "＋", "Ajouter plusieurs cartes")}${row("addpage", "📄", "Ajouter une page")}</div>
     <div class="pop-list">${b.pageCount > 1 ? row("removepage", "🗑", `Supprimer la page ${binderPage + 1}`, " danger") : ""}${row("removebinder", "🗑", "Supprimer le classeur", " danger")}</div></div>`,
   );
 
@@ -376,6 +421,21 @@ function binderMenu() {
     binderBadges = event.target.checked;
     showBinderPage(b, binderPage);
   };
+  if ($("#menufond"))
+    $("#menufond").onchange = async (event) => {
+      const on = event.target.checked;
+      const saved = await CollectionSync.change(() => {
+        const current = state.binders.find((item) => item.id === b.id);
+        if (!current?.cover) throw Error("Classeur introuvable.");
+        if (on) current.cover.fond = true;
+        else delete current.cover.fond;
+      });
+      if (!saved) event.target.checked = !on;
+      const { art, fond } = coverLayers(currentBinder()?.cover);
+      const canvas = $(".binder-canvas");
+      if (canvas && fond) canvas.dataset.pageArt = art;
+      else if (canvas) delete canvas.dataset.pageArt;
+    };
   $("#removebinder").onclick = confirmRemoveBinder;
   $("#menucatalog").onclick = chooseBinderCards;
   $("#menusettings").onclick = editBinder;

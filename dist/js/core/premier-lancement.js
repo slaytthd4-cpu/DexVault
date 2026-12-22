@@ -20,17 +20,19 @@ const PREMIER_LANCEMENT_POKEMON = [
   "Ronflex",
   "Mentali",
 ];
+// Noms des décors (20/12/2026, demande d'Evan) : des lieux, plus les noms
+// des pages de l'appli.
 const PREMIER_LANCEMENT_DECORS = {
-  jardin: "Jardin",
-  hall: "Hall",
-  catalogue: "Catalogue",
-  badges: "Badges",
-  classeurs: "Classeurs",
-  souhaits: "Souhaits",
-  statistiques: "Statistiques",
-  "compte-salon": "Salon",
-  illustrateurs: "Illustrateurs",
-  doubles: "Doubles",
+  jardin: "Jardin fleuri",
+  hall: "Grand hall",
+  catalogue: "Rayon des boosters",
+  badges: "Salle des trophées",
+  classeurs: "Coin des classeurs",
+  souhaits: "Mur des souhaits",
+  statistiques: "Vitrine des starters",
+  "compte-salon": "Salon cosy",
+  illustrateurs: "Atelier de dessin",
+  doubles: "Comptoir d’échange",
 };
 const PREMIER_LANCEMENT_REGLES = [
   [
@@ -109,7 +111,7 @@ const PremierLancement = {
         key: "decor",
         kicker: "TON ESPACE",
         title: "Ton thème",
-        sub: "Ce thème habille ton appli et ton profil. Tu pourras le modifier dans le Dressing.",
+        sub: "Ce thème habille ton appli et ton profil. Tu pourras le modifier dans Personnaliser.",
         ok: !!d.banner,
         hint: "Choisis un thème pour continuer.",
         draw: () => this.drawDecors(),

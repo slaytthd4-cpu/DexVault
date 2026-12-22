@@ -243,18 +243,20 @@ async function openProfileEditor(focus = null, onBack = null) {
     <div class="profile-preview" id="profile-preview"></div>
     ${
       owned.length || player
-        ? `<fieldset class="avatar-picker">
+        ? `<div class="pf-tuile"><fieldset class="avatar-picker">
       <legend class="pf-titre">Avatar</legend>
       ${owned.length ? `<label class="cm-search pf-search"><span aria-hidden="true">${COMMU_ICONS.search}</span><input type="search" id="avatar-search" placeholder="Chercher une de mes cartes" aria-label="Chercher une carte pour l’avatar" autocomplete="off"></label>` : ""}
       <div class="avatar-rail" id="avatar-grid"></div>
       ${player ? '<input type="file" id="avatar-photo-input" accept="image/jpeg,image/png,image/webp" hidden>' : ""}
-    </fieldset>`
+    </fieldset></div>`
         : ""
     }
+    <div class="pf-tuile">
     <label for="profile-display-name">Nom affiché</label>
     <input id="profile-display-name" maxlength="70" autocomplete="nickname" value="${esc(Account.user.displayName)}" required>
     <label for="profile-handle">Pseudo</label>
     <div class="handle-field"><span aria-hidden="true">@</span><input id="profile-handle" maxlength="21" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="ton_pseudo" value="${esc(current.handle || "")}"></div>
+    </div>
     </div>
     ${player ? playerProfileFields(player) : ""}
     </div>
@@ -269,6 +271,18 @@ async function openProfileEditor(focus = null, onBack = null) {
     onBack,
   );
   const form = $("#profile-form");
+  // Décor du thème porté en fond, comme Personnaliser et la Boutique.
+  if (typeof Boosters !== "undefined") {
+    const decor = Boosters.current();
+    for (const [name, night] of [
+      ["--dv-day", false],
+      ["--dv-night", true],
+    ])
+      form.style.setProperty(
+        name,
+        `url("${new URL(Boosters.preview(decor, night), document.baseURI).href}")`,
+      );
+  }
   if (player) bindProfileEditorTabs(form);
   const publicFields = player ? bindPlayerProfileFields(player, owned) : null;
   const name = $("#profile-display-name"),

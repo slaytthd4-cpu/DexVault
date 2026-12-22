@@ -535,7 +535,8 @@ function showBadgeUnlock(entry, count) {
   if (isBigBadge(entry)) return showBadgeParty(entry, count);
   navigator.vibrate?.([30, 50, 30]);
   const host =
-    [...document.querySelectorAll("dialog[open]")].pop() || document.body;
+    [...document.querySelectorAll("dialog[open]:not(.filter-dock)")].pop() ||
+    document.body;
   const box = document.createElement("button");
   box.type = "button";
   box.className = "badge-unlock";
@@ -561,7 +562,8 @@ function showBadgeParty(entry, count) {
   const kind = medalKind(entry);
   navigator.vibrate?.([40, 60, 40, 60, 90]);
   const host =
-    [...document.querySelectorAll("dialog[open]")].pop() || document.body;
+    [...document.querySelectorAll("dialog[open]:not(.filter-dock)")].pop() ||
+    document.body;
   const label =
     entry.kind === "secret"
       ? "Badge secret"

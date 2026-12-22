@@ -30,31 +30,72 @@ function binderPageFormat(selected = 9) {
     .join("")}</fieldset>`;
 }
 
-// Effets proposés : ceux de tout le monde, les couvertures exclusives gagnées
-// (Dressing) et l'effet déjà choisi, même ancien, pour pouvoir le garder.
+// Effets proposés : ceux de tout le monde et l'effet déjà choisi, même
+// ancien, pour pouvoir le garder. Les illustrations ont leur propre liste.
 function binderPatternChoices(current) {
-  const won =
-    typeof Dressing === "object" && Dressing.data ? Dressing.covers() : [];
   const choices = { ...coverPatternChoices };
-  for (const id of won) choices[id] = coverExclusives[id];
   if (current && coverPatterns[current] && !choices[current])
     choices[current] = coverPatterns[current];
   return choices;
 }
 
+// Illustrations débloquées (Personnaliser, Boutique), plus celle déjà posée
+// sur le classeur. Elles se posent par-dessus l'effet.
+function binderIllustrationChoices(current) {
+  const won =
+    typeof Dressing === "object" && Dressing.data ? Dressing.covers() : [];
+  const choices = {};
+  for (const id of won)
+    if (coverExclusives[id]) choices[id] = coverExclusives[id];
+  if (coverExclusives[current]) choices[current] = coverExclusives[current];
+  return choices;
+}
+// Encore des illustrations à acheter : raccourci vers la Boutique.
+function moreIllustrations(owned) {
+  return typeof Boutique === "object" &&
+    Object.keys(coverExclusives).some((id) => !owned[id])
+    ? `<button type="button" class="cover-more" data-cover-more><b aria-hidden="true">＋</b>Plus d’illustrations</button>`
+    : "";
+}
+
+function illustrationChoices(options, selected) {
+  const more = moreIllustrations(options);
+  if (!Object.keys(options).length)
+    return more
+      ? `<div class="cover-options cover-illustrations"><div>${more}</div></div>`
+      : "";
+  const choice = (key, label, sample) =>
+    `<label><input type="radio" name="art" value="${key}" ${selected === key ? "checked" : ""}><span>${sample}${label}</span></label>`;
+  return `<fieldset class="cover-options cover-illustrations"><legend>Illustrations</legend><div>${choice(
+    "",
+    "Aucune",
+    '<i class="cover-illustration-sample cover-no-art" aria-hidden="true"></i>',
+  )}${Object.entries(options)
+    .map(([key, label]) =>
+      choice(
+        key,
+        label,
+        `<i class="cover-illustration-sample" data-pattern="${key}" aria-hidden="true"></i>`,
+      ),
+    )
+    .join("")}${more}</div></fieldset>`;
+}
+
 function binderAppearanceEditor(binder, withPreview = true) {
   const first = binder ? "banner" : "logo";
+  const layers = coverLayers(binder?.cover);
   const sections = [
     ["logo", "Logo", binderIconPicker(binder?.icon)],
     [
       "banner",
       "Bannière",
-      coverChoices(
-        "color",
-        "Couleur de la bannière",
-        coverColors,
-        binder?.cover?.color || "classic",
-      ),
+      illustrationChoices(binderIllustrationChoices(layers.art), layers.art) +
+        coverChoices(
+          "color",
+          "Couleur de la bannière",
+          coverColors,
+          layers.color,
+        ),
     ],
     [
       "effect",
@@ -62,8 +103,8 @@ function binderAppearanceEditor(binder, withPreview = true) {
       coverChoices(
         "pattern",
         "Effet de la bannière",
-        binderPatternChoices(binder?.cover?.pattern),
-        binder?.cover?.pattern || "plain",
+        binderPatternChoices(layers.effect),
+        layers.effect,
       ),
     ],
   ];
@@ -82,9 +123,9 @@ function binderAppearanceEditor(binder, withPreview = true) {
 function selectedBinderCover(form) {
   const color = form.elements.color.value;
   const pattern = form.elements.pattern.value;
-  return color === "classic" && pattern === "plain"
-    ? undefined
-    : { color, pattern };
+  const art = form.elements.art?.value || "";
+  if (color === "classic" && pattern === "plain" && !art) return undefined;
+  return art ? { color, pattern, art } : { color, pattern };
 }
 
 function bindAppearanceEditor(form, binder) {
@@ -105,6 +146,9 @@ function bindAppearanceEditor(form, binder) {
     });
     editor.dataset.color = preview.dataset.color = form.elements.color.value;
     preview.dataset.pattern = form.elements.pattern.value;
+    const art = form.elements.art?.value || "";
+    if (art) preview.dataset.coverArt = art;
+    else delete preview.dataset.coverArt;
     reset.disabled = !selectedBinderCover(form);
   }
   const buttons = editor.querySelectorAll("[data-section]");
@@ -118,9 +162,12 @@ function bindAppearanceEditor(form, binder) {
     };
   }
   form.addEventListener("input", updatePreview);
+  const more = form.querySelector("[data-cover-more]");
+  if (more) more.onclick = () => Boutique.open("cover");
   reset.onclick = () => {
     form.elements.color.value = "classic";
     form.elements.pattern.value = "plain";
+    if (form.elements.art) form.elements.art.value = "";
     updatePreview();
   };
   updatePreview();

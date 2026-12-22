@@ -1,7 +1,7 @@
 // Récompenses et Dressing (migration 047, server/rewards.cjs) : titres
-// gagnés avec les badges et les séries, cadres avec la meilleure série,
-// décors légendaires avec le niveau, couvertures avec les extensions
-// complétées ; récompenses gardées,
+// gagnés avec les badges et les séries, décors légendaires avec le niveau ;
+// cadres et couvertures achetés dans la Boutique (migration 048,
+// scripts/test-boutique.cjs) ; récompenses gardées,
 // annoncées une fois ; porter seulement ce qui est gagné ; titre et cadre
 // visibles des autres seulement si le profil l'est ; comptes séparés.
 // Comptes fictifs.
@@ -28,9 +28,6 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
   );
   assert.deepEqual(rewards.eligible({ ...none, bestStreak: 6 }), []);
   assert.deepEqual(rewards.eligible({ ...none, bestStreak: 30 }).sort(), [
-    "frame:arc-en-ciel",
-    "frame:holo-bleu",
-    "frame:holo-vert",
     "title:fidele-au-poste",
     "title:inarretable",
   ]);
@@ -44,7 +41,7 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
   );
   assert.deepEqual(
     rewards.eligible({ ...none, badges: ["s:sv1", "s:sv2", "s:sv3"] }),
-    ["cover:johto", "cover:evoli", "cover:cosmos"],
+    [],
   );
   // Chaque titre gagnable a un nom, et il y a bien 16 titres.
   assert.equal(rewards.TITLES.size, 16);
@@ -112,6 +109,7 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
   await db.exec(read("044_niveaux.sql"));
   await db.exec(read("046_objectifs_varies.sql"));
   await db.exec(read("047_recompenses.sql"));
+  await db.exec(read("048_pieces_boutique.sql"));
   await db.exec("RESET ROLE");
 
   const ids = [];
@@ -179,6 +177,10 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
   const save = (owner, revision) =>
     writeCollection(adapter, owner, { accountId: owner, revision, state });
   await assert.rejects(save(a, 0), (e) => e.status === 403);
+  // Même contrôle pour une illustration posée par-dessus un effet.
+  binder.cover = { pattern: "snow", color: "classic", art: "hoenn" };
+  await assert.rejects(save(a, 0), (e) => e.status === 403);
+  binder.cover = { pattern: "johto", color: "classic" };
   state.binders = [];
   const claim = () =>
     rewards.addBadges(adapter, a, {
@@ -202,13 +204,16 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
   state.cards.push(last);
   await save(a, 1);
   s = await claim();
-  assert.equal((await claim()).unlocked.length, 4);
+  assert.equal((await claim()).unlocked.length, 2);
+  // Couverture achetée dans la Boutique (scripts/test-boutique.cjs).
+  await asAdmin(
+    "INSERT INTO myvault.rewards(user_id,reward,seen) VALUES ($1,'cover:johto',true)",
+    [a],
+  );
   state.binders = [binder];
   await save(a, 2);
   await assert.rejects(save(b, 0), (e) => e.status === 403);
   assert.deepEqual(s.unlocked.slice().sort(), [
-    "cover:evoli",
-    "cover:johto",
     "title:double-vue",
     "title:grand-collectionneur",
   ]);
@@ -216,7 +221,7 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
   assert.deepEqual(s.fresh.slice().sort(), s.unlocked.slice().sort());
   // Badge perdu ensuite (liste vide) : rien n'est retiré.
   s = await rewards.addBadges(adapter, a, { badges: [] });
-  assert.equal(s.unlocked.length, 4);
+  assert.equal(s.unlocked.length, 3);
 
   // Annoncées une fois.
   await assert.rejects(
@@ -227,7 +232,8 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
   s = await rewards.readRewards(adapter, a);
   assert.deepEqual(s.fresh, []);
 
-  // Niveau 20 et série de 14 jours : décor légendaire, cadres, titre.
+  // Niveau 20 et série de 14 jours : décor légendaire et titre (plus de
+  // cadre : ils s'achètent).
   await asAdmin(
     "UPDATE myvault.player_xp SET xp=$2, best_streak=14 WHERE user_id=$1",
     [a, levels.xpForLevel(20)],
@@ -235,8 +241,6 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
   s = await rewards.readRewards(adapter, a);
   assert.deepEqual(s.fresh.slice().sort(), [
     "decor:legende-cosmos",
-    "frame:holo-bleu",
-    "frame:holo-vert",
     "title:fidele-au-poste",
   ]);
   assert.equal(s.level, 20);
@@ -253,10 +257,14 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
     );
     const snapshot = await rewards.readRewards(adapter, a);
     assert.equal(snapshot.currentStreak, days);
-    assert.ok(snapshot.unlocked.includes("frame:holo-vert"));
+    assert.ok(snapshot.unlocked.includes("title:fidele-au-poste"));
   }
 
-  // Porter : seulement ce qui est gagné.
+  // Porter : seulement ce qui est gagné ou acheté.
+  await asAdmin(
+    "INSERT INTO myvault.rewards(user_id,reward,seen) VALUES ($1,'frame:holo-vert',true)",
+    [a],
+  );
   for (const [body, status] of [
     [null, 400],
     [{ kind: "nimporte", id: "x" }, 400],

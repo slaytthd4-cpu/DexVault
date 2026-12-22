@@ -514,15 +514,6 @@ html[data-theme="sombre"] .dock-button[aria-current="page"] .dock-icon {
 html[data-theme="sombre"] .nav-badge {
   border: 2px solid #08101e;
 }
-/* navigation-desktop.css */
-html[data-theme="sombre"] #sidebar {
-  border-right: 1px solid #233656;
-  background: #0b1629;
-}
-html[data-theme="sombre"] .account-button {
-  border: 1px solid #334e7c;
-  background: #1b2942;
-}
 /* connexion.css */
 html[data-theme="sombre"] .auth-page {
   background: radial-gradient(ellipse at 16% 8%, #16305e 0, transparent 48%),

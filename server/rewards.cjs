@@ -5,12 +5,14 @@ const { BOOSTER_THEMES } = require("./boosters.cjs");
 const { levelOf } = require("./levels.cjs");
 
 // Récompenses à gagner, rangées dans le Dressing (migration 047, demande
-// d'Evan du 16 décembre 2026). Chaque famille se gagne d'une seule façon :
-// - titres : badges de collection au niveau Or (ou Diamant), badges secrets,
-//   séries de 14 et 30 jours ;
-// - cadres holographiques : meilleure série de jours ;
-// - décors légendaires : grands niveaux ;
-// - couvertures exclusives : extensions complétées.
+// d'Evan du 16 décembre 2026). Depuis la Boutique (migration 048, 18
+// décembre), il y a deux familles :
+// - à gagner : titres (badges de collection au niveau Or ou Diamant, badges
+//   secrets, séries de 14 et 30 jours) et décors légendaires (grands
+//   niveaux) ;
+// - à acheter avec les éclats (server/boutique.cjs) : cadres holographiques
+//   et couvertures exclusives (prix ci-dessous). Ceux gagnés avant avec les
+//   séries ou les extensions complétées restent gagnés.
 // Les noms affichés sont dans dist/js/core/dressing.js (mêmes identifiants).
 
 // Titre d'un badge de collection au niveau Or (tier 2) ou Diamant (tier 3).
@@ -34,14 +36,15 @@ const SECRET_TITLES = {
 };
 // Titres des séries de jours (meilleure série).
 const STREAK_TITLES = { 14: "fidele-au-poste", 30: "inarretable" };
-// Cadres : meilleure série de jours.
+// Cadres : prix en éclats dans la Boutique.
 const FRAMES = {
-  "holo-bleu": 7,
-  "holo-vert": 14,
-  "arc-en-ciel": 30,
-  "holo-or": 60,
-  prisme: 100,
-  cosmos: 365,
+  "holo-bleu": 300,
+  "holo-vert": 500,
+  "arc-en-ciel": 800,
+  "holo-or": 1200,
+  "anneau-de-feu": 1500,
+  prisme: 2000,
+  cosmos: 3000,
 };
 // Décors légendaires : niveau.
 const LEGEND_DECORS = {
@@ -51,15 +54,19 @@ const LEGEND_DECORS = {
   "legende-mew": 80,
   "legende-hooh": 100,
 };
-// Couvertures exclusives (bannières illustrées d'Evan) : extensions
-// complétées. Une nouvelle bannière s'ajoute ici et dans l'appli.
+// Couvertures exclusives (bannières illustrées d'Evan) : prix en éclats
+// dans la Boutique. Une nouvelle bannière s'ajoute ici et dans l'appli.
 const COVERS = {
-  johto: 1,
-  evoli: 2,
-  cosmos: 3,
-  spectres: 5,
-  flammes: 10,
-  hoenn: 20,
+  johto: 600,
+  evoli: 600,
+  cosmos: 600,
+  spectres: 600,
+  flammes: 600,
+  hoenn: 600,
+  kanto: 600,
+  mewtwo: 600,
+  dragons: 600,
+  sinnoh: 600,
 };
 // « Dresseur » : le titre de tout le monde, sans rien gagner.
 const BASE_TITLE = "dresseur";
@@ -75,23 +82,17 @@ const TITLES = new Set([
 function eligible({ xp, bestStreak, badges }) {
   const out = [];
   const level = levelOf(xp);
-  let sets = 0;
   for (const key of badges) {
     const [kind, id, tier] = key.split(":");
     if (kind === "f" && Number(tier) >= 2 && Object.hasOwn(FAMILY_TITLES, id))
       out.push("title:" + FAMILY_TITLES[id]);
     if (kind === "x" && Object.hasOwn(SECRET_TITLES, id))
       out.push("title:" + SECRET_TITLES[id]);
-    if (kind === "s") sets += 1;
   }
   for (const [days, id] of Object.entries(STREAK_TITLES))
     if (bestStreak >= Number(days)) out.push("title:" + id);
-  for (const [id, days] of Object.entries(FRAMES))
-    if (bestStreak >= days) out.push("frame:" + id);
   for (const [id, need] of Object.entries(LEGEND_DECORS))
     if (level >= need) out.push("decor:" + id);
-  for (const [id, need] of Object.entries(COVERS))
-    if (sets >= need) out.push("cover:" + id);
   return [...new Set(out)];
 }
 
@@ -104,7 +105,7 @@ async function sync(tx, me) {
   const {
     rows: [row],
   } = await tx.query(
-    `SELECT xp, best_streak, title, frame,
+    `SELECT xp, coins, best_streak, title, frame,
          CASE WHEN (now() AT TIME ZONE 'Europe/Paris')::date - streak_day IN (0,1)
               THEN streak ELSE 0 END AS current_streak
        FROM myvault.player_xp WHERE user_id=$1`,
@@ -140,6 +141,7 @@ async function sync(tx, me) {
     frame: row.frame,
     decor: profile?.banner || null,
     level: levelOf(row.xp),
+    coins: row.coins,
     bestStreak: row.best_streak,
     currentStreak: row.current_streak,
     sets: badgeRows.filter((r) => r.key.startsWith("s:")).length,

@@ -132,11 +132,11 @@ function bindSideSwipes() {
       bottomNav.hidden ||
       event.touches.length !== 1 ||
       CollectionSync.busy ||
-      !target.closest?.(".app, #bottomnav, dialog[open]") ||
+      !target.closest?.(".app, #bottomnav, dialog[open]:not(.filter-dock)") ||
       target.closest("input, textarea, select, [contenteditable=true]")
     )
       return;
-    const dialog = target.closest("dialog[open]");
+    const dialog = target.closest("dialog[open]:not(.filter-dock)");
     const touch = event.touches[0];
     const edge = touch.clientX <= Gestes.edge;
     if (
@@ -311,7 +311,7 @@ function bindSheetGestures() {
       drag = null;
       if (event.touches.length !== 1) return;
       const target = event.target;
-      const dialog = target.closest?.("dialog[open]");
+      const dialog = target.closest?.("dialog[open]:not(.filter-dock)");
       if (
         !dialog ||
         target === dialog ||

@@ -438,9 +438,15 @@ html[data-moment][data-theme]
     box-shadow: none;
     color: #fff;
   }
+  /* Le logo est un autocollant détouré : pas de rond de verre derrière,
+     sinon ses cartes dépassent du cercle. */
+  html[data-moment] body.new-nav .page-header .portes-button {
+    background: none;
+  }
   html[data-moment] body.new-nav .page-header .portes-button img {
-    width: 32px;
-    height: 32px;
+    width: 44px;
+    height: 44px;
+    filter: drop-shadow(0 2px 5px rgb(5 20 60 / 55%));
   }
   html[data-moment] body.new-nav .page-header .header-messages[hidden],
   html[data-moment] body.new-nav .page-header .portes-button[hidden] {
@@ -971,15 +977,23 @@ html[data-moment]
 .binder-shelf .binder-tile-top {
   display: flex;
   align-items: flex-start;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 8px;
-  min-height: 52px;
+  min-height: 24px;
   margin-bottom: auto;
 }
+/* Petit logo devant le nom : l'illustration de la couverture reste visible. */
+.binder-shelf .binder-tile-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
 .binder-shelf .binder-tile .binder-avatar {
-  width: 50px;
-  height: 50px;
-  padding: 4px;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  padding: 2px;
   border-radius: 50%;
   background: rgb(255 255 255 / 18%);
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 30%);

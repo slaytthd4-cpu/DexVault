@@ -1535,33 +1535,6 @@ html[data-theme="clair"] .nav-badge {
   border: 2px solid #f7f9fb;
   color: #141d34;
 }
-/* navigation-desktop.css */
-html[data-theme="clair"] #sidebar {
-  border-right: 1px solid #e3e7f1;
-  background: #f4f6fa;
-}
-html[data-theme="clair"] .aside-note {
-  color: #405fa7;
-}
-html[data-theme="clair"] .aside-note strong {
-  color: #22335a;
-}
-html[data-theme="clair"] .navbtn {
-  color: #395597;
-}
-html[data-theme="clair"] .navbtn[aria-current="page"] {
-  background: linear-gradient(110deg, #168dff24, #7e8eb424);
-  color: #141d34;
-  box-shadow: inset 3px 0 #13204a2e;
-}
-html[data-theme="clair"] .navbtn.scan .nav-icon {
-  background: linear-gradient(115deg, #0e62df, #55efbc);
-}
-html[data-theme="clair"] .account-button {
-  border: 1px solid #d5dceb;
-  color: #1d2b4c;
-  background: #eaedf5;
-}
 /* connexion.css */
 html[data-theme="clair"] .auth-page {
   background: radial-gradient(ellipse at 16% 8%, #e4e8f2 0, transparent 48%),

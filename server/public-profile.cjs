@@ -45,7 +45,7 @@ function publicProfilePage(p, origin) {
   const grail = p.grailCardId ? catalogCard(p.grailCardId) : null;
   const ogImage =
     (p.grailCardId && grail?.image && `${grail.image}/high.webp`) ||
-    `${base}/assets/myvault-512.png`;
+    `${base}/assets/dexvault-512.png`;
   const stats = c
     ? `<div class="player-stats">
         ${c.value != null ? `<div class="player-stat value"><small>Valeur</small><b>${esc(c.value.toLocaleString("fr-FR", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }))}</b></div>` : ""}
@@ -71,7 +71,7 @@ function publicProfilePage(p, origin) {
 <meta property="og:url" content="${esc(url)}">
 <meta property="og:image" content="${esc(ogImage)}">
 <meta name="twitter:card" content="summary">
-<link rel="icon" type="image/svg+xml" href="/assets/myvault.svg">
+<link rel="icon" type="image/png" href="/assets/dexvault-64.png">
 <link rel="stylesheet" href="/fonts/polices.css?v=2">
 <link rel="stylesheet" href="/css/theme.css">
 <link rel="stylesheet" href="/css/profil.css">
@@ -79,7 +79,7 @@ function publicProfilePage(p, origin) {
 </head>
 <body>
 <main class="player-public">
-  <a class="player-public-top" href="/"><img src="/assets/myvault.svg" alt="">DexVault</a>
+  <a class="player-public-top" href="/"><img src="/assets/dexvault-192.png" alt="">DexVault</a>
   <section class="player-page">
     <div class="player-card">
       <div class="player-banner"><img class="day" src="/img/entetes/${esc(p.banner)}.webp" alt=""><img class="night" src="/img/entetes/${esc(p.banner)}-nuit.webp" alt=""></div>

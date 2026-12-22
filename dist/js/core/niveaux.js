@@ -4,7 +4,9 @@
  * l'Espace Commu, + un bonus quand les 3 sont réussis) et reste acquise : le
  * niveau ne baisse jamais. Calculs et tirage : server/levels.cjs.
  * Tous les 5 niveaux, un nouveau badge de niveau (images d'Evan,
- * img/niveaux/) et un booster de thème (core/boosters.js).
+ * img/niveaux/). Depuis le 18/12 (migration 048), chaque XP gagnée rapporte
+ * aussi un Éclat (la monnaie), à dépenser dans la Boutique (core/boutique.js) : les
+ * boosters de thème s'y achètent au lieu d'arriver tous les 5 niveaux.
  * Côté collection, l'appli compare la collection avant et après chaque
  * enregistrement confirmé (Levels.track) et envoie ce qui a avancé ; côté
  * Espace Commu, le serveur compte lui-même (Levels.soon après une action).
@@ -241,11 +243,11 @@ const Levels = {
         return `<li class="${o.done ? "done" : ""}">
           <span class="lv-ob-icon" aria-hidden="true">${o.done ? "✓" : LEVEL_ICONS[o.kind] || "★"}</span>
           <span class="lv-ob-text"><b>${esc(o.label)}</b><span class="lv-bar"><i style="width:${pct}%"></i></span></span>
-          <span class="lv-ob-xp">+${o.xp} XP<small>${o.progress}/${o.target}</small></span>
+          <span class="lv-ob-xp">+${o.xp} XP<span class="lv-coins">+${o.xp}${coinIcon()}</span><small>${o.progress}/${o.target}</small></span>
         </li>`;
       })
       .join("")}</ul>
-      <div class="lv-bonus${d.bonus.done ? " done" : ""}"><span>🎁 Les 3 objectifs réussis</span><em>${d.bonus.done ? "✓ " : ""}+${d.bonus.xp} XP</em></div>`;
+      <div class="lv-bonus${d.bonus.done ? " done" : ""}"><span>🎁 Les 3 objectifs réussis</span><em>${d.bonus.done ? "✓ " : ""}+${d.bonus.xp} XP · <span class="lv-coins">+${d.bonus.xp}${coinIcon()}</span></em></div>`;
   },
   // 🔥 série de jours (éteinte tant qu'aucun objectif n'est réussi aujourd'hui).
   streakChip() {
@@ -256,7 +258,7 @@ const Levels = {
   streakHtml() {
     const st = this.data?.streak || { days: 0 };
     const next = st.next
-      ? `<em>${st.next.days} jours : +${st.next.xp} XP</em>`
+      ? `<em>${st.next.days} jours : +${st.next.xp} XP · <span class="lv-coins">+${st.next.xp}${coinIcon()}</span></em>`
       : "";
     return `<div class="lv-streak-row${st.today ? "" : " off"}"><span>🔥 Série : ${st.days} jour${st.days > 1 ? "s" : ""}</span>${next}</div>`;
   },
@@ -300,6 +302,10 @@ const Levels = {
       el.innerHTML = this.xpBar();
       el.hidden = false;
     });
+    document.querySelectorAll("[data-money]").forEach((el) => {
+      el.innerHTML = Boutique.moneyHtml(d.coins);
+      el.hidden = false;
+    });
   },
   xpBar() {
     const d = this.data;
@@ -340,6 +346,15 @@ const Levels = {
         root.querySelector("[data-player-rating]") ||
         root.querySelector(".cm-profile-who")?.lastElementChild
       )?.after(bar);
+      // Pièces et Boutique (core/boutique.js), juste sous la barre d'XP.
+      const money = document.createElement("button");
+      money.type = "button";
+      money.className = "bq-money";
+      money.dataset.money = "";
+      money.hidden = true;
+      money.setAttribute("aria-label", "Mes éclats : ouvrir la Boutique");
+      money.onclick = () => Boutique.open();
+      bar.after(money);
       if (this.data) this.paint();
       this.load().catch(() => {});
       return;
@@ -376,7 +391,7 @@ const Levels = {
       <span class="lv-bar"><i style="width:${pct}%"></i></span>
       ${
         d.level < 100 && nextStep > d.level
-          ? `<div class="lv-next">${levelBadgeImg(nextStep, "lv-next-badge")}<span>Niveau ${nextStep} : nouveau badge + booster</span><em>${nextStep - d.level} niv.</em></div>`
+          ? `<div class="lv-next">${levelBadgeImg(nextStep, "lv-next-badge")}<span>Niveau ${nextStep} : nouveau badge</span><em>${nextStep - d.level} niv.</em></div>`
           : ""
       }
       <h3 class="lv-h">Objectifs du jour · ${d.objectives.filter((o) => o.done).length}/${d.objectives.length}</h3>
@@ -425,21 +440,21 @@ const Levels = {
       );
     else if (item.gain.kind === "serie")
       this.pop(
-        `🔥 Série de ${item.gain.days} jours ! +${item.gain.xp} XP`,
+        `🔥 Série de ${item.gain.days} jours ! +${item.gain.xp} XP · +${item.gain.xp} éclats`,
         "Reviens demain pour la continuer",
         level,
         done,
       );
     else if (item.gain.kind === "badge")
       this.pop(
-        `Badge gagné ! +${item.gain.xp} XP`,
+        `Badge gagné ! +${item.gain.xp} XP · +${item.gain.xp} éclats`,
         levelBadgeLabel(item.gain.key),
         level,
         done,
       );
     else
       this.pop(
-        `${item.gain.kind === "bonus" ? "Bravo ! " : "Objectif réussi ! "}+${item.gain.xp} XP`,
+        `${item.gain.kind === "bonus" ? "Bravo ! " : "Objectif réussi ! "}+${item.gain.xp} XP · +${item.gain.xp} éclats`,
         item.gain.label,
         level,
         done,
@@ -448,7 +463,8 @@ const Levels = {
   pop(title, text, level, done) {
     navigator.vibrate?.([30, 50, 30]);
     const host =
-      [...document.querySelectorAll("dialog[open]")].pop() || document.body;
+      [...document.querySelectorAll("dialog[open]:not(.filter-dock)")].pop() ||
+      document.body;
     const box = document.createElement("button");
     box.type = "button";
     box.className = "badge-unlock lv-pop";
@@ -467,7 +483,8 @@ const Levels = {
       done();
     }, 3200);
   },
-  // Palier de 5 niveaux : fête du nouveau badge, avec le booster en cadeau.
+  // Palier de 5 niveaux : fête du nouveau badge (les boosters s'achètent
+  // maintenant dans la Boutique).
   party(level, done) {
     const badge = levelBadge(level);
     navigator.vibrate?.([40, 60, 40, 60, 90]);
@@ -491,10 +508,8 @@ const Levels = {
       <div class="glass badge-party-card">
         <span class="badge-party-tier">Niveau ${level} · ${esc(badge.name)}</span>
         <h2 id="lv-party-name">Nouveau badge !</h2>
-        <p>🎁 + un booster de thème</p>
         <div class="badge-party-actions">
-          <button type="button" class="primary" data-open>Ouvrir mon booster</button>
-          <button type="button" class="badge-party-later" data-close>Plus tard</button>
+          <button type="button" class="primary" data-close>Super !</button>
         </div>
       </div>`;
     const close = () => {
@@ -513,16 +528,11 @@ const Levels = {
     };
     document.addEventListener("keydown", onKey);
     layer.querySelector("[data-close]").onclick = close;
-    layer.querySelector("[data-open]").onclick = () => {
-      close();
-      // Tout de suite, dans le toucher : la vidéo peut démarrer avec le son.
-      Boosters.open({ reason: "niveau-" + level });
-    };
     layer
       .querySelector(".badge-party-confetti")
       .addEventListener("animationend", (event) => event.target.remove());
     closeModal?.();
     document.body.append(layer);
-    layer.querySelector("[data-open]").focus({ preventScroll: true });
+    layer.querySelector("[data-close]").focus({ preventScroll: true });
   },
 };

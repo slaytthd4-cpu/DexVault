@@ -11,11 +11,18 @@
   inherits: false;
   initial-value: 0deg;
 }
+/* La photo tient dans le cadre (sinon sa taille fixe le recouvrait d'un côté). */
+.cm-profile-avatar.dv-frame > .account-avatar {
+  width: 100%;
+  height: 100%;
+}
 .cm-profile-avatar.dv-frame {
   isolation: isolate;
-  padding: 4px;
+  padding: 6px;
   background: conic-gradient(from var(--dv-turn), var(--dv-colors));
-  box-shadow: 0 0 16px var(--dv-glow);
+  box-shadow:
+    0 0 6px var(--dv-glow),
+    0 0 22px var(--dv-glow);
   animation: dv-turn 6s linear infinite;
 }
 /* Reflet qui passe sur le cadre. */
@@ -71,6 +78,29 @@
   --dv-colors: #10103a, #7d5cff, #ff7ad9, #49c6ff, #10103a, #7d5cff, #10103a;
   --dv-glow: rgb(140 100 255 / 80%);
 }
+/* Cadres illustrés (image d'Evan, fond retiré) : l'anneau déborde autour de
+   la photo, ses flammes passent un peu par-dessus le bord. */
+.cm-profile-avatar.dv-frame.dv-frame-anneau-de-feu {
+  background: linear-gradient(135deg, #ff8a3c, #8e1d0c);
+  box-shadow: 0 0 18px rgb(255 120 40 / 60%);
+  animation: none;
+}
+.cm-profile-avatar.dv-frame-anneau-de-feu::before {
+  inset: -12%;
+  z-index: 1;
+  border-radius: 0;
+  background: url("../img/cadres/anneau-de-feu.webp?v=1") center / contain
+    no-repeat;
+  mix-blend-mode: normal;
+  pointer-events: none;
+  animation: dv-fire 1.8s ease-in-out infinite alternate;
+}
+@keyframes dv-fire {
+  to {
+    filter: brightness(1.18) saturate(1.1);
+    transform: scale(1.025);
+  }
+}
 @keyframes dv-turn {
   to {
     --dv-turn: 360deg;
@@ -78,7 +108,8 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .cm-profile-avatar.dv-frame,
-  .cm-profile-avatar.dv-frame::before {
+  .cm-profile-avatar.dv-frame::before,
+  .cm-profile-avatar.dv-frame-anneau-de-feu::before {
     animation: none;
   }
 }
@@ -148,8 +179,8 @@ html[data-moment][data-theme] #modal:has(.dv-window) {
   backdrop-filter: var(--ds-glass-blur);
 }
 .dv-preview-card .cm-profile-avatar {
-  width: 76px;
-  height: 76px;
+  width: 86px;
+  height: 86px;
 }
 .dv-preview-card b {
   display: block;
@@ -211,11 +242,6 @@ html[data-moment] .dv-tabs button[aria-selected="true"] {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
-}
-.dv-grid-titles {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
 }
 html[data-moment] .dv-item {
   display: flex;
@@ -289,63 +315,6 @@ html[data-moment] .dv-item {
 .dv-ring {
   width: 62px;
   height: 62px;
-}
-/* Titres : des pastilles qui se suivent. */
-.dv-grid-titles .dv-item {
-  width: auto;
-}
-.dv-grid-titles .dv-pic {
-  display: flex;
-  gap: 6px;
-  width: auto;
-  aspect-ratio: auto;
-  padding: 3px;
-  overflow: visible;
-  border: 0;
-  border-radius: 999px;
-  background: none;
-}
-.dv-grid-titles .dv-title {
-  margin: 0;
-}
-.dv-grid-titles .dv-item:not(.locked) .dv-title:empty,
-.dv-grid-titles .dv-item[data-dv-item=""] .dv-title {
-  border-color: var(--ds-glass-line);
-  background: rgb(255 255 255 / 10%);
-}
-.dv-grid-titles .dv-item[data-dv-item=""] .dv-title::before {
-  content: none;
-}
-.dv-grid-titles .dv-item.locked {
-  flex-basis: 100%;
-  align-items: flex-start;
-  text-align: left;
-}
-.dv-grid-titles .dv-item.locked .dv-pic {
-  justify-content: flex-start;
-}
-.dv-grid-titles .dv-item.locked .dv-title {
-  flex: none;
-  border-color: var(--ds-glass-line);
-  background: rgb(255 255 255 / 8%);
-  color: #fff;
-}
-.dv-grid-titles .dv-lock {
-  position: static;
-  flex-direction: row;
-  gap: 4px;
-  opacity: 0.85;
-}
-.dv-grid-titles .dv-lock b {
-  font-size: 12px;
-}
-.dv-grid-titles .dv-item.picked .dv-pic {
-  outline-offset: 0;
-  border-radius: 999px;
-}
-.dv-grid-titles .dv-item.on .dv-pic::after {
-  top: -6px;
-  right: -6px;
 }
 .dv-pack .booster-pack {
   width: 48px;
@@ -464,13 +433,210 @@ html[data-moment] .dv-replay {
   background: #1d2a1a url("../img/couvertures/evoli.webp?v=1") 50% center /
     cover no-repeat;
 }
+[data-pattern="kanto"]::before {
+  content: "";
+  background: #16301c url("../img/couvertures/kanto.webp?v=1") 82% center /
+    cover no-repeat;
+}
+[data-pattern="mewtwo"]::before {
+  content: "";
+  background: #1b1a3a url("../img/couvertures/mewtwo.webp?v=1") 78% center /
+    cover no-repeat;
+}
+[data-pattern="dragons"]::before {
+  content: "";
+  background: #1a2230 url("../img/couvertures/dragons.webp?v=1") 80% center /
+    cover no-repeat;
+}
+[data-pattern="sinnoh"]::before {
+  content: "";
+  background: #120f2a url("../img/couvertures/sinnoh.webp?v=1") 82% center /
+    cover no-repeat;
+}
+/* Vignettes en hauteur (Boutique, Personnaliser, choix des illustrations
+   dans l'onglet Bannière) : version portrait 3:4 de chaque bannière. */
+html[data-moment]
+  :is(.dv-cover, .cover-illustration-sample)[data-pattern="johto"]::before {
+  background-image: url("../img/couvertures/johto-portrait.webp?v=1");
+  background-position: center;
+}
+html[data-moment]
+  :is(.dv-cover, .cover-illustration-sample)[data-pattern="evoli"]::before {
+  background-image: url("../img/couvertures/evoli-portrait.webp?v=1");
+  background-position: center;
+}
+html[data-moment]
+  :is(.dv-cover, .cover-illustration-sample)[data-pattern="cosmos"]::before {
+  background-image: url("../img/couvertures/cosmos-portrait.webp?v=1");
+  background-position: center;
+}
+html[data-moment]
+  :is(.dv-cover, .cover-illustration-sample)[data-pattern="spectres"]::before {
+  background-image: url("../img/couvertures/spectres-portrait.webp?v=1");
+  background-position: center;
+}
+html[data-moment]
+  :is(.dv-cover, .cover-illustration-sample)[data-pattern="flammes"]::before {
+  background-image: url("../img/couvertures/flammes-portrait.webp?v=1");
+  background-position: center;
+}
+html[data-moment]
+  :is(.dv-cover, .cover-illustration-sample)[data-pattern="hoenn"]::before {
+  background-image: url("../img/couvertures/hoenn-portrait.webp?v=1");
+  background-position: center;
+}
+html[data-moment]
+  :is(.dv-cover, .cover-illustration-sample)[data-pattern="kanto"]::before {
+  background-image: url("../img/couvertures/kanto-portrait.webp?v=1");
+  background-position: center;
+}
+html[data-moment]
+  :is(.dv-cover, .cover-illustration-sample)[data-pattern="mewtwo"]::before {
+  background-image: url("../img/couvertures/mewtwo-portrait.webp?v=1");
+  background-position: center;
+}
+html[data-moment]
+  :is(.dv-cover, .cover-illustration-sample)[data-pattern="dragons"]::before {
+  background-image: url("../img/couvertures/dragons-portrait.webp?v=1");
+  background-position: center;
+}
+html[data-moment]
+  :is(.dv-cover, .cover-illustration-sample)[data-pattern="sinnoh"]::before {
+  background-image: url("../img/couvertures/sinnoh-portrait.webp?v=1");
+  background-position: center;
+}
+
+/* Illustration posée sur un classeur (data-cover-art), sous l'effet choisi : elle
+   sert d'image de fond, l'effet (::before) se dessine par-dessus. Bannière
+   large partout, version en hauteur sur les tuiles de la page Classeurs,
+   avec le bas assombri pour garder le nom lisible. */
+[data-cover-art="johto"] {
+  --cover-art: url("../img/couvertures/johto.webp?v=1");
+  --cover-art-tall: url("../img/couvertures/johto-portrait.webp?v=1");
+  --cover-art-pos: right center;
+}
+[data-cover-art="cosmos"] {
+  --cover-art: url("../img/couvertures/cosmos.webp?v=1");
+  --cover-art-tall: url("../img/couvertures/cosmos-portrait.webp?v=1");
+  --cover-art-pos: 74% center;
+}
+[data-cover-art="spectres"] {
+  --cover-art: url("../img/couvertures/spectres.webp?v=1");
+  --cover-art-tall: url("../img/couvertures/spectres-portrait.webp?v=1");
+  --cover-art-pos: 86% center;
+}
+[data-cover-art="flammes"] {
+  --cover-art: url("../img/couvertures/flammes.webp?v=1");
+  --cover-art-tall: url("../img/couvertures/flammes-portrait.webp?v=1");
+  --cover-art-pos: 66% center;
+}
+[data-cover-art="hoenn"] {
+  --cover-art: url("../img/couvertures/hoenn.webp?v=1");
+  --cover-art-tall: url("../img/couvertures/hoenn-portrait.webp?v=1");
+  --cover-art-pos: 66% center;
+}
+[data-cover-art="evoli"] {
+  --cover-art: url("../img/couvertures/evoli.webp?v=1");
+  --cover-art-tall: url("../img/couvertures/evoli-portrait.webp?v=1");
+  --cover-art-pos: 50% center;
+}
+[data-cover-art="kanto"] {
+  --cover-art: url("../img/couvertures/kanto.webp?v=1");
+  --cover-art-tall: url("../img/couvertures/kanto-portrait.webp?v=1");
+  --cover-art-pos: 82% center;
+}
+[data-cover-art="mewtwo"] {
+  --cover-art: url("../img/couvertures/mewtwo.webp?v=1");
+  --cover-art-tall: url("../img/couvertures/mewtwo-portrait.webp?v=1");
+  --cover-art-pos: 78% center;
+}
+[data-cover-art="dragons"] {
+  --cover-art: url("../img/couvertures/dragons.webp?v=1");
+  --cover-art-tall: url("../img/couvertures/dragons-portrait.webp?v=1");
+  --cover-art-pos: 80% center;
+}
+[data-cover-art="sinnoh"] {
+  --cover-art: url("../img/couvertures/sinnoh.webp?v=1");
+  --cover-art-tall: url("../img/couvertures/sinnoh-portrait.webp?v=1");
+  --cover-art-pos: 82% center;
+}
+html[data-moment] [data-cover-art] {
+  background-color: #0b1424 !important;
+  background-image: var(--cover-art) !important;
+  background-position: var(--cover-art-pos) !important;
+  background-size: cover !important;
+  background-repeat: no-repeat !important;
+}
+html[data-moment] .binder-tile[data-cover-art] {
+  background-image:
+    linear-gradient(to top, rgb(0 0 0 / 50%), transparent 55%),
+    var(--cover-art-tall) !important;
+  background-position: center !important;
+}
+
+/* Option « Illustration en fond » d'un classeur : ses pages (collection et
+   profil Commu) posées sur le décor de l'illustration, sans les Pokémon. */
+[data-page-art="johto"] {
+  --page-art: url("../img/couvertures/johto-fond.webp?v=1");
+}
+[data-page-art="evoli"] {
+  --page-art: url("../img/couvertures/evoli-fond.webp?v=1");
+}
+[data-page-art="cosmos"] {
+  --page-art: url("../img/couvertures/cosmos-fond.webp?v=1");
+}
+[data-page-art="spectres"] {
+  --page-art: url("../img/couvertures/spectres-fond.webp?v=1");
+}
+[data-page-art="flammes"] {
+  --page-art: url("../img/couvertures/flammes-fond.webp?v=1");
+}
+[data-page-art="hoenn"] {
+  --page-art: url("../img/couvertures/hoenn-fond.webp?v=1");
+}
+[data-page-art="kanto"] {
+  --page-art: url("../img/couvertures/kanto-fond.webp?v=1");
+}
+[data-page-art="mewtwo"] {
+  --page-art: url("../img/couvertures/mewtwo-fond.webp?v=1");
+}
+[data-page-art="dragons"] {
+  --page-art: url("../img/couvertures/dragons-fond.webp?v=1");
+}
+[data-page-art="sinnoh"] {
+  --page-art: url("../img/couvertures/sinnoh-fond.webp?v=1");
+}
+html[data-moment][data-theme] .binder-view .binder-canvas[data-page-art],
+html[data-moment][data-theme] .cm-shelf-page[data-color][data-page-art] {
+  border-color: var(--ds-glass-border);
+  background:
+    linear-gradient(rgb(6 12 28 / 6%), rgb(6 12 28 / 6%)),
+    #0b1424 var(--page-art) center / cover no-repeat;
+}
+
+/* Pochettes vides en pointillés, pour laisser voir le décor. */
+html[data-moment]
+  .binder-view
+  .binder-canvas[data-page-art]
+  .binder-slot:not(.filled) {
+  border: 1.5px dashed rgb(255 255 255 / 42%);
+  background: rgb(255 255 255 / 5%);
+}
+html[data-moment] .binder-view .binder-canvas[data-page-art] .slot-empty {
+  background: none;
+}
+
 :is(.collectionitem, .cover-effect-sample):is(
     [data-pattern="johto"],
     [data-pattern="evoli"],
     [data-pattern="cosmos"],
     [data-pattern="spectres"],
     [data-pattern="flammes"],
-    [data-pattern="hoenn"]
+    [data-pattern="hoenn"],
+    [data-pattern="kanto"],
+    [data-pattern="mewtwo"],
+    [data-pattern="dragons"],
+    [data-pattern="sinnoh"]
   )::before {
   inset: 0;
 }
@@ -495,16 +661,6 @@ html[data-custom-theme][data-moment]
 }
 html[data-custom-theme][data-moment] #portes::before {
   background-image: var(--dv-account-art) !important;
-}
-html[data-moment][data-theme] #modal .dv-sheet .dv-tabs {
-  display: grid;
-  grid-template-columns: 1fr 1fr 1fr 1.5fr;
-  gap: 4px;
-}
-html[data-moment][data-theme] #modal .dv-sheet .dv-tabs button {
-  min-width: 0;
-  padding: 4px 1px;
-  font-size: clamp(11px, 3.2vw, 14px);
 }
 /* Petites étincelles qui scintillent par-dessus. */
 html[data-custom-theme^="legende-"] body::after {
@@ -547,52 +703,127 @@ html[data-custom-theme^="legende-"] body::after {
   }
 }
 
-/* Le décor est celui du profil. Seule la feuille de commandes est dépolie. */
+/* ---------- Fenêtre Personnaliser ----------
+   Même verre que les Paramètres et « Modifier mon profil » (compte.css) :
+   décor du thème en plein écran, une feuille de verre bleu nuit, texte
+   blanc, choix en pastille blanche, bouton principal blanc. Pareil le jour
+   et la nuit ; seul le décor change. */
 html[data-moment][data-theme] #modal:has(.dv-window) {
   width: min(480px, 100vw);
-  margin: auto;
   max-height: 96dvh;
+  margin: auto;
   border: 0;
+  background: #162743;
 }
 html[data-moment][data-theme] .cv-fenetre.dv-window {
-  --dv-sheet: rgb(243 248 255 / 79%);
-  --dv-ink: #132849;
-  --dv-tile: rgb(255 255 255 / 64%);
-  --dv-accent: #124fc0;
-  background-image: var(--dv-day);
-  --dv-icon: "☾";
-  background-color: #162743;
-  background-size: cover;
-  background-position: 85% top;
-  padding: 10px 12px 14px;
   gap: 0;
+  padding: 10px 12px 14px;
+  background: #162743 var(--dv-day) 85% top / cover no-repeat;
 }
-html[data-moment="nuit"][data-theme] .dv-window.cv-fenetre:not(.dv-reverse),
-html[data-moment="jour"][data-theme] .dv-window.cv-fenetre.dv-reverse {
+html[data-moment="nuit"][data-theme] .dv-window.cv-fenetre {
   background-image: var(--dv-night);
-  --dv-icon: "☀";
-  --dv-sheet: rgb(11 24 48 / 80%);
-  --dv-ink: #f2f7ff;
-  --dv-tile: rgb(46 70 111 / 64%);
-  --dv-accent: #abd1ff;
 }
+.dv-window .cv-tete {
+  padding: 2px 2px 6px;
+}
+.dv-window .cv-tete h2 {
+  flex: 1;
+}
+.dv-head-buttons {
+  display: flex;
+  gap: 8px;
+}
+html[data-moment][data-theme] .dv-window .cv-fermer {
+  border: 1px solid var(--ds-glass-line);
+  background: var(--ds-glass-sheen), var(--ds-glass-tint);
+  -webkit-backdrop-filter: var(--ds-glass-blur);
+  backdrop-filter: var(--ds-glass-blur);
+}
+/* Pastille 👁 Aperçu (à la place de l'ancien rond jour/nuit). */
+html[data-moment][data-theme] .dv-window .dv-eye {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--ds-glass-line);
+  border-radius: 999px;
+  background: var(--ds-glass-sheen), var(--ds-glass-tint);
+  -webkit-backdrop-filter: var(--ds-glass-blur);
+  backdrop-filter: var(--ds-glass-blur);
+  box-shadow: none;
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 900;
+}
+.dv-eye span {
+  font-size: 17px;
+  line-height: 1;
+}
+
+/* Aperçu du profil : le haut du profil sur le décor du thème choisi. */
+html[data-moment][data-theme] .cv-fenetre.dv-window {
+  position: relative;
+}
+.dv-look {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  border-radius: inherit;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 10px 12px 16px;
+  overflow-y: auto;
+  background: #162743 center top / cover no-repeat;
+  color: #fff;
+  animation: dv-look-in 0.2s ease-out;
+}
+@keyframes dv-look-in {
+  from {
+    opacity: 0;
+  }
+}
+.dv-look .cv-tete {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.dv-look .cv-tete h2 {
+  flex: 1;
+  margin: 0;
+  color: #fff;
+  text-shadow: 0 2px 8px rgb(0 0 0 / 45%);
+}
+html[data-moment][data-theme] .dv-look .cv-fermer {
+  border: 1px solid var(--ds-glass-line);
+  background: var(--ds-glass-sheen), var(--ds-glass-tint);
+  -webkit-backdrop-filter: var(--ds-glass-blur);
+  backdrop-filter: var(--ds-glass-blur);
+}
+.dv-look-profile {
+  width: 100%;
+  margin-top: 4px;
+}
+
+/* Aperçu : le haut de profil posé sur le décor. */
 .dv-window .dv-preview[data-profile] {
   min-height: 164px;
-  background: none;
-  border: 0;
-  overflow: visible;
   padding: 0;
+  overflow: visible;
+  border: 0;
+  background: none;
 }
 .dv-preview[data-profile] .dv-preview-card {
-  padding: 10px 5px;
-  background: none;
-  border: 0;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
   min-width: 0;
-  text-shadow:
-    0 1px 5px #06183d,
-    0 1px 9px #06183d;
+  padding: 10px 5px;
+  border: 0;
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  color: #fff;
+  text-shadow: var(--ds-text-shadow);
 }
 .dv-preview-card > div {
   min-width: 0;
@@ -603,106 +834,144 @@ html[data-moment="jour"][data-theme] .dv-window.cv-fenetre.dv-reverse {
 }
 .dv-mode {
   position: absolute;
-  left: 8px;
-  top: 15px;
-  background: #0a1e43ba;
-  color: white;
-  padding: 4px 10px;
-  border-radius: 20px;
+  top: 12px;
+  left: 6px;
+  padding: 5px 11px;
+  border: 1px solid var(--ds-glass-line);
+  border-radius: 999px;
+  background: var(--ds-glass-sheen), var(--ds-glass-tint);
+  -webkit-backdrop-filter: var(--ds-glass-blur);
+  backdrop-filter: var(--ds-glass-blur);
+  color: #fff;
   font-size: 12px;
+  font-weight: 900;
 }
-.dv-mew {
-  position: absolute;
-  right: 4%;
-  top: 0;
-  width: 33%;
-  pointer-events: none;
-}
-.dv-sheet {
-  background: var(--dv-sheet);
-  color: var(--dv-ink);
-  text-shadow: none;
-  border: 1px solid #ffffff57;
-  border-radius: 25px;
-  padding: 12px;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+
+/* La feuille de verre. */
+html[data-moment][data-theme] .dv-sheet {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 10px;
+  padding: 12px;
+  border: 1.5px solid var(--ds-glass-border);
+  border-radius: var(--ds-radius-glass);
+  background: var(--ds-glass-sheen), rgb(14 28 52 / 80%);
+  -webkit-backdrop-filter: var(--ds-glass-blur);
+  backdrop-filter: var(--ds-glass-blur);
+  box-shadow: var(--ds-glass-shadow);
+  color: #fff;
+  text-shadow: none;
 }
-.dv-summary,
-.dv-filters {
+html[data-moment="nuit"][data-theme] .dv-sheet {
+  background: var(--ds-glass-sheen), rgb(6 12 32 / 86%);
+}
+.dv-summary {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 6px;
 }
+.dv-summary {
+  padding: 0 4px;
+}
 .dv-summary strong {
   font-size: 18px;
+  font-weight: 900;
 }
 .dv-summary span {
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 18%);
+  color: #fff;
   font-size: 13px;
-  border-radius: 20px;
-  padding: 4px 10px;
-  background: var(--dv-tile);
-  color: var(--dv-accent);
+  font-weight: 900;
 }
-.dv-window .dv-tabs {
+
+/* Onglets : pastille blanche sur verre, comme « Qui peut voir ma
+   collection ». */
+html[data-moment][data-theme] #modal .dv-sheet .dv-tabs {
+  display: grid;
+  gap: 2px;
   width: 100%;
-}
-html[data-moment]
-  #modal
-  .dv-sheet
-  :is(.dv-filters button, .dv-tabs button, .dv-parts button, [data-dv-reset]) {
-  color: var(--dv-ink);
-  background: var(--dv-tile);
+  padding: 4px;
   border: 0;
-  border-radius: 20px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 16%);
+}
+html[data-moment][data-theme] #modal .dv-sheet .dv-tabs {
+  grid-template-columns: 1fr 1fr 1fr 1.45fr;
+}
+html[data-moment][data-theme] #modal .dv-sheet .dv-tabs button {
+  min-width: 0;
   min-height: 36px;
-  font-size: 13px;
-  font-weight: 800;
-  padding: 6px;
-  flex: auto;
+  padding: 6px 2px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  box-shadow: none;
+  color: #fff;
+  font: inherit;
+  font-size: clamp(11px, 3.3vw, 14px);
+  font-weight: 900;
   text-shadow: none;
 }
-html[data-moment]
+html[data-moment][data-theme]
   #modal
   .dv-sheet
-  :is(.dv-filters button[aria-pressed="true"], button[aria-selected="true"]) {
-  background: #145edc;
-  color: white;
+  .dv-tabs
+  button[aria-selected="true"] {
+  background: #fff;
+  color: #13204a;
+}
+
+/* Les cases : petites tuiles de verre, choix entouré de blanc. */
+.dv-sheet .dv-grid {
+  max-height: max(280px, 38dvh);
+  padding: 2px;
+  overflow-y: auto;
+  align-content: start;
+  gap: 7px;
+  scrollbar-width: thin;
 }
 html[data-moment] #modal .dv-sheet .dv-item {
-  color: var(--dv-ink);
-  text-shadow: none;
-  padding: 6px 3px;
-  border-radius: 16px;
-  background: var(--dv-tile);
   gap: 3px;
-  box-shadow: none;
+  padding: 6px 3px;
   border: 2px solid transparent;
+  border-radius: 16px;
+  background: rgb(255 255 255 / 10%);
+  box-shadow: none;
+  color: #fff;
+  text-shadow: none;
 }
 html[data-moment] #modal .dv-sheet .dv-item.picked {
-  border-color: var(--dv-accent);
+  border-color: #fff;
+  background: rgb(255 255 255 / 18%);
 }
-.dv-sheet .dv-grid {
-  gap: 7px;
+.dv-sheet .dv-item.picked .dv-pic {
+  outline: none;
+  box-shadow: none;
+}
+.dv-sheet .dv-item:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 1px;
 }
 .dv-sheet .dv-pic {
   aspect-ratio: auto;
-  background: none;
-  border: none;
+  border: 0;
   outline: none;
+  background: none;
   box-shadow: none;
 }
 .dv-sheet .dv-grid:not(.dv-grid-titles) .dv-pic {
   height: 64px;
-  border-radius: 10px;
+  border-radius: 12px;
 }
 .dv-sheet .dv-ring {
   width: 54px;
   height: 54px;
+}
+.dv-ring.dv-frame {
+  padding: 4px;
 }
 .dv-ring .account-avatar {
   width: 100%;
@@ -710,9 +979,9 @@ html[data-moment] #modal .dv-sheet .dv-item.picked {
   border-radius: 50%;
 }
 .dv-sheet .dv-lock {
-  color: white;
-  background: #091941aa;
-  border-radius: 10px;
+  border-radius: 12px;
+  background: rgb(6 12 32 / 60%);
+  color: #fff;
 }
 .dv-sheet .dv-pic:has(.dv-ring) .dv-lock {
   inset: 0 0 auto auto;
@@ -726,57 +995,174 @@ html[data-moment] #modal .dv-sheet .dv-item.picked {
 .dv-sheet .dv-item:not(.picked) .dv-frame::before {
   animation: none;
 }
+.dv-sheet small {
+  font-size: 11px;
+}
+
+/* Barres d'avancement : celles de l'XP (niveaux.css). */
 .dv-sheet progress {
   display: block;
   width: 90%;
-  height: 6px;
-  appearance: none;
-  border: 0;
+  height: 8px;
   overflow: hidden;
-  border-radius: 10px;
-  background: #8397b74a;
-  accent-color: #216bff;
+  border: 1px solid rgb(255 255 255 / 30%);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 18%);
+  appearance: none;
+  accent-color: #2c6fe0;
 }
 .dv-sheet progress::-webkit-progress-bar {
   background: transparent;
 }
 .dv-sheet progress::-webkit-progress-value {
-  background: linear-gradient(90deg, #1765ec, #8c6dfd);
-  border-radius: 10px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #7fb3ff, #2c6fe0);
 }
 .dv-sheet progress::-moz-progress-bar {
-  background: #216bff;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #7fb3ff, #2c6fe0);
 }
-.dv-sheet small {
+
+/* Titres (20/12/2026) : des cases toutes pareilles sur deux colonnes, comme
+   les autres onglets. Ce qu'on a d'abord, puis le reste sous cadenas avec son
+   avancement. */
+.dv-sheet .dv-grid.dv-grid-titles {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+html[data-moment] #modal .dv-sheet .dv-grid-titles .dv-item {
+  position: relative;
+  justify-content: center;
+  min-height: 78px;
+  padding: 8px 6px;
+  gap: 6px;
+}
+.dv-window .dv-title {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.dv-sheet .dv-grid-titles .dv-title {
+  justify-content: center;
+  margin: 0;
+  text-align: center;
+}
+.dv-sheet .dv-grid-titles .dv-item[data-dv-item=""] .dv-title,
+.dv-window .dv-sheet .dv-grid-titles .dv-item.locked .dv-title {
+  border-color: var(--ds-glass-line);
+  background: rgb(255 255 255 / 12%);
+  color: #fff;
+}
+.dv-sheet .dv-grid-titles .dv-item[data-dv-item=""] .dv-title::before {
+  content: none;
+}
+.dv-sheet .dv-grid-titles .dv-item.locked .dv-title::before {
+  filter: grayscale(1);
+  opacity: 0.6;
+}
+.dv-title-need {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 900;
+  opacity: 0.9;
+}
+.dv-title-need b {
   font-size: 11px;
 }
-.dv-detail:not(:empty) {
+.dv-sheet .dv-grid-titles progress {
+  width: 80%;
+  height: 6px;
+}
+.dv-grid-titles .dv-item.on::after {
+  content: "✓";
+  position: absolute;
+  top: -5px;
+  right: -5px;
   display: grid;
-  gap: 6px;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #2fb36b;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 900;
+}
+
+/* Bas de la feuille : la case choisie et son bouton. */
+.dv-detail:not(:empty) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
   padding: 12px;
-  background: var(--dv-tile);
-  border-radius: 16px;
-  font-size: 13px;
+  border-radius: 18px;
+  background: rgb(255 255 255 / 10%);
+  font-size: 14px;
+}
+.dv-detail:empty {
+  display: none;
+}
+.dv-detail strong {
+  font-size: 16px;
+  font-weight: 900;
 }
 .dv-detail progress {
   width: 100%;
 }
 .dv-detail :is(.dv-need, .dv-worn) {
   padding: 0;
-  text-align: left;
-  background: none;
   border: 0;
-  font-size: 13px;
+  background: none;
+  font-size: 14px;
+  text-align: left;
 }
-.dv-detail:empty {
-  display: none;
+.dv-detail > :is(strong, p, progress, small) {
+  flex: 1 1 100%;
 }
 .dv-detail .dv-actions {
+  flex: 1 1 0;
   flex-wrap: wrap;
+  min-width: 0;
 }
-.dv-detail select {
+html[data-moment][data-theme] .dv-window .dv-detail > [data-dv-reset] {
+  flex: 0 0 auto;
+  width: auto;
+  min-height: 48px;
+  margin-left: auto;
+  padding: 12px 18px;
+}
+html[data-moment][data-theme] .dv-window .dv-actions .cv-blanc {
+  flex: 1;
+  width: auto;
+  min-height: 48px;
+  padding: 12px;
+}
+html[data-moment][data-theme] .dv-window .dv-detail select {
+  flex: 1 1 100%;
+  min-width: 0;
   max-width: 100%;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1.5px solid var(--ds-glass-line);
+  border-radius: 16px;
+  background: var(--ds-glass-field);
+  color: #fff;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 800;
 }
+html[data-moment] .dv-window .dv-replay {
+  border: 1px solid var(--ds-glass-line);
+  background: rgb(255 255 255 / 22%);
+}
+.dv-window .dv-error {
+  padding: 12px;
+  border-radius: 14px;
+  background: rgb(213 24 33 / 35%);
+  color: #fff;
+}
+
 @media (max-width: 650px) {
   html[data-moment][data-theme] #modal:has(.dv-window) {
     max-height: 100dvh;
@@ -789,7 +1175,7 @@ html[data-moment] #modal .dv-sheet .dv-item.picked {
   }
 }
 @media (max-width: 370px) {
-  .dv-sheet {
+  html[data-moment][data-theme] .dv-sheet {
     padding: 8px;
   }
   .dv-sheet .dv-grid {
@@ -797,67 +1183,203 @@ html[data-moment] #modal .dv-sheet .dv-item.picked {
   }
 }
 
-html[data-moment][data-theme] .dv-window .cv-fermer {
-  background: #10274dc9;
+/* Tuiles de verre (demande d'Evan, 20/12/2026) : plus de grande feuille bleu
+   foncé, les onglets, la liste et le bas de la fenêtre sont des tuiles de
+   verre séparées posées sur le décor, comme le reste de l'appli. */
+html[data-moment][data-theme] .dv-window .dv-sheet {
+  gap: 10px;
+  padding: 0;
+  border: 0;
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
 }
-.dv-window [data-dv-light]::before {
-  content: var(--dv-icon);
-  font-size: 23px;
+html[data-moment][data-theme] #modal .dv-sheet .dv-tabs,
+.dv-sheet .dv-list,
+html[data-moment][data-theme] .dv-window .dv-detail:not(:empty) {
+  border: 1.5px solid var(--ds-glass-border);
+  background: var(--ds-glass-sheen), var(--ds-glass-tint);
+  -webkit-backdrop-filter: var(--ds-glass-blur);
+  backdrop-filter: var(--ds-glass-blur);
+  box-shadow: var(--ds-glass-shadow);
 }
-.dv-window .cv-tete h2 {
-  text-shadow: 0 2px 6px #09193e;
+.dv-sheet .dv-list {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  padding: 12px 10px;
+  border-radius: var(--ds-radius-glass);
 }
-.dv-window .dv-title {
-  background: #11284bea;
-  max-width: 100%;
-  overflow-wrap: anywhere;
+html[data-moment][data-theme] .dv-window .dv-detail:not(:empty) {
+  padding: 14px;
+  border-radius: var(--ds-radius-glass);
+}
+html[data-moment] #modal .dv-sheet .dv-item {
+  border-color: var(--ds-glass-line);
+  background: var(--ds-glass-sheen), rgb(255 255 255 / 6%);
+}
+html[data-moment] #modal .dv-sheet .dv-item.picked {
+  border-color: #fff;
+  background: var(--ds-glass-sheen), rgb(255 255 255 / 18%);
+}
+@media (max-width: 420px) {
+  .dv-sheet .dv-list {
+    padding: 10px 8px;
+  }
+}
+
+/* Hauteur fixe (20/12/2026) : la fenêtre ne grandit plus quand le bas change
+   (titre à débloquer, boutons), donc le décor derrière ne zoome plus. La
+   liste des cases prend la place qui reste et défile seule. */
+html[data-moment][data-theme] .cv-fenetre.dv-window {
+  box-sizing: border-box;
+  height: min(96dvh, 860px);
+  overflow: hidden;
+}
+.dv-window .dv-body {
+  flex: 1;
+  min-height: 0;
+}
+html[data-moment][data-theme] .dv-window .dv-sheet {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+.dv-window .dv-preview,
+html[data-moment][data-theme] #modal .dv-sheet .dv-tabs,
+html[data-moment][data-theme] .dv-window .dv-detail {
+  flex: none;
+}
+.dv-sheet .dv-list {
+  flex: 1;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-height: 0;
 }
 .dv-sheet .dv-grid {
-  max-height: max(280px, 38dvh);
-  overflow-y: auto;
-  scrollbar-width: thin;
-  padding: 2px;
-  align-content: start;
+  max-height: none;
+  min-height: 0;
 }
-.dv-sheet .dv-grid-titles {
-  justify-content: center;
+@media (max-width: 650px) {
+  html[data-moment][data-theme] .cv-fenetre.dv-window {
+    height: 100dvh;
+    min-height: 0;
+  }
 }
-.dv-sheet .dv-grid-titles .dv-item {
-  max-width: 100%;
+
+/* Couvertures : aperçu sur une vraie tuile de classeur (Boutique.coverPreview)
+   au lieu du nom écrit en plein milieu de l'illustration. */
+html[data-moment] .dv-window .dv-preview-cover .bq-cover-tile {
+  width: 150px;
+  margin: 0 auto;
 }
-.dv-sheet .dv-grid-titles .dv-pic {
-  padding: 3px;
+html[data-moment][data-theme] .dv-window .bq-cover-tile > .binder-tile {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 200px;
+  padding: 10px 10px 12px;
+  cursor: default;
 }
-.dv-sheet .dv-grid-titles .dv-lock {
-  color: white;
+html[data-moment][data-theme] .dv-window .bq-cover-tile > .binder-tile:active {
+  transform: none;
 }
-.dv-sheet .dv-item:focus-visible {
-  outline: 2px solid var(--dv-accent);
-  outline-offset: -2px;
+.dv-window .bq-cover-tile .binder-tile-top {
+  display: none;
 }
-.dv-sheet .dv-detail .primary {
-  color: white;
-  background: #145edc;
-  border-radius: 16px;
+.dv-window .bq-cover-tile .binder-tile-count {
+  font-size: 11px;
 }
-.dv-window .dv-error {
-  color: #fff;
-  background: #542033;
-  padding: 12px;
-  border-radius: 12px;
+
+/* Plus de glissement gauche/droite (demande d'Evan, 21/12/2026) : le ✓ du
+   titre porté dépassait de 5 px à droite de la grille, ce qui suffisait pour
+   que l'iPhone laisse faire glisser toute la liste de côté. La grille ne
+   défile plus que de haut en bas, et un peu de marge garde le ✓ entier. */
+.dv-sheet .dv-grid {
+  padding: 6px;
+  overflow-x: hidden;
+  overscroll-behavior-x: none;
+  touch-action: pan-y;
 }
-.dv-sheet .dv-grid-titles .dv-item.locked .dv-pic {
-  max-width: 100%;
-  flex-wrap: wrap;
+
+/* Boutique et Personnaliser accordés (demande d'Evan, 21/12/2026). */
+/* Cadres et couvertures pas encore à soi : en couleur comme dans la
+   Boutique ; le cadenas et le prix passent sous le nom. */
+.dv-sheet .dv-grid-frame .dv-item.locked .dv-pic > *,
+.dv-sheet .dv-grid-cover .dv-item.locked .dv-pic > * {
+  filter: none;
 }
-.dv-sheet .dv-grid-titles .dv-lock {
-  padding: 4px 7px;
+.dv-window .dv-sheet small.bq-price {
+  color: var(--bq-gold-text);
+  font-size: 12.5px;
 }
-.dv-window .dv-sheet .dv-grid-titles .dv-title {
-  background: #11284bea;
-  color: white;
+.dv-sheet .bq-price > b {
+  font-size: 11px;
 }
-.dv-sheet .dv-grid-titles .dv-item small {
-  overflow-wrap: anywhere;
-  white-space: normal;
+/* Thème de booster pas encore gagné : flouté avec un « ? », comme les
+   « Thèmes à gagner » de la Boutique. */
+.dv-sheet .dv-grid-theme .dv-item.locked .dv-pic > .dv-thumb {
+  filter: blur(7px) brightness(0.45) saturate(0.6);
+  transform: scale(1.2);
+}
+.dv-sheet .dv-lock.dv-mystery {
+  background: none;
+}
+.dv-sheet .dv-lock.dv-mystery b {
+  font-size: 28px;
+  opacity: 0.9;
+}
+/* Noms sur deux lignes au plus, à la même hauteur dans chaque case : les
+   prix restent alignés. */
+.dv-sheet .dv-grid:not(.dv-grid-titles) .dv-name {
+  display: -webkit-box;
+  min-height: 2.4em;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-height: 1.2;
+}
+/* Même hauteur d'aperçu sur tous les onglets : les onglets ne bougent
+   plus en passant sur Couvertures. */
+.dv-window .dv-preview,
+.dv-window .dv-preview[data-profile] {
+  box-sizing: border-box;
+  height: 180px;
+  min-height: 0;
+}
+.dv-window .dv-preview-cover {
+  padding: 10px;
+}
+html[data-moment] .dv-window .dv-preview-cover .bq-cover-tile {
+  width: auto;
+  height: 100%;
+  aspect-ratio: 3 / 4;
+}
+html[data-moment][data-theme]
+  .dv-window
+  .dv-preview-cover
+  .bq-cover-tile
+  > .binder-tile {
+  box-sizing: border-box;
+  height: 100%;
+  min-height: 0;
+}
+/* Tuile plus petite dans l'aperçu : nom et cartes en plus petit. */
+.dv-window .dv-preview-cover .binder-tile-name {
+  font-size: 14px;
+}
+.dv-window .dv-preview-cover .binder-avatar {
+  width: 22px;
+  height: 22px;
+}
+html[data-moment][data-theme]
+  .dv-window
+  .dv-preview-cover
+  .bq-cover-tile
+  > .binder-tile {
+  padding: 8px 8px 10px;
+}
+.dv-window .dv-preview-cover .bq-cover-tile .binder-tile-count {
+  font-size: 10px;
 }

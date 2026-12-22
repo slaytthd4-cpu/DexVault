@@ -457,7 +457,7 @@ function playerView() {
   if (!tabs.some(([key]) => key === Players.tab)) Players.tab = "posts";
   const actions = mine
     ? `<button type="button" class="cm-button" data-player-edit>Modifier le profil</button>
-       <button type="button" class="cm-button" data-dressing>👕 Dressing</button>
+       <button type="button" class="cm-button" data-dressing>🎨 Personnaliser</button>
        <button type="button" class="cm-round" data-player-share aria-label="Partager le profil">${COMMU_ICONS.send}</button>`
     : `<button type="button" class="cm-button${p.iFollow ? "" : " white"}" data-player-follow aria-pressed="${p.iFollow}">${p.iFollow ? "Abonné ✓" : "Suivre"}</button>
        <button type="button" class="cm-button" data-player-message>Message</button>
@@ -631,7 +631,7 @@ function shelfBinderStats(b) {
   };
 }
 function shelfBinderCover(b) {
-  return `data-color="${esc(b.cover?.color || "classic")}" data-pattern="${esc(b.cover?.pattern || "plain")}"`;
+  return coverAttrs(b.cover);
 }
 function shelfBinderIcon(b) {
   const icon = binderIcons.has(b.icon) ? b.icon : "poke-ball";
@@ -684,7 +684,7 @@ function drawShelfBinder(panel, b, page, back) {
       <button type="button" class="cm-round" data-shelf-back aria-label="Retour aux classeurs">${COMMU_ICONS.back}</button>
       <div class="cm-shelf-binder banner" ${shelfBinderCover(b)}>${shelfBinderIcon(b)}<span class="cm-shelf-text"><b>${esc(b.name)}</b><small>${filled} / ${capacity} cartes</small></span></div>
     </div>
-    <div class="cm-shelf-page cols-${b.pageSize === 12 ? 4 : 3}" ${shelfBinderCover(b)}>${slots
+    <div class="cm-shelf-page cols-${b.pageSize === 12 ? 4 : 3}" ${coverPageAttrs(b.cover)}>${slots
       .map((s) => shelfCard(s?.cardId, s?.reserved))
       .join("")}</div>
     ${
@@ -919,17 +919,19 @@ const PLAYER_VISIBILITY_ICONS = { friends: "👥", players: "🎮", public: "�
 
 function playerProfileFields(p) {
   return `<div class="profile-editor-group" id="profile-panel-about" role="tabpanel" aria-labelledby="profile-tab-about" tabindex="0" hidden>
+    <div class="pf-tuile">
     <label for="player-bio">Bio</label>
     <textarea id="player-bio" maxlength="160" rows="2" placeholder="Quelques mots sur toi">${esc(p.bio)}</textarea>
-    <fieldset><legend class="pf-titre">Qui peut voir mon profil ?</legend>
+    </div>
+    <div class="pf-tuile"><fieldset><legend class="pf-titre">Qui peut voir mon profil ?</legend>
       <div class="pf-visibilite">${PLAYER_VISIBILITIES.map(
         ([key, label]) =>
           `<label><input type="radio" name="player-visibility" value="${key}"${p.visibility === key ? " checked" : ""}><span><i aria-hidden="true">${PLAYER_VISIBILITY_ICONS[key]}</i>${label}</span></label>`,
       ).join("")}</div>
-    </fieldset>
+    </fieldset></div>
   </div>
   <div class="profile-editor-group" id="profile-panel-showcase" role="tabpanel" aria-labelledby="profile-tab-showcase" tabindex="0" hidden>
-    <div class="pf-vitrine" id="player-showcase"></div>
+    <div class="pf-vitrine pf-tuile" id="player-showcase"></div>
   </div>`;
 }
 

@@ -1,0 +1,791 @@
+/* Généré par scripts/fonds-ordinateur.cjs : ne pas modifier à la main.
+   Décors plein écran en version large (dist/img/large/) dès que l'écran est
+   plus large que haut : sur ordinateur, les images en hauteur du téléphone
+   étaient agrandies et pixelisées, et on n'en voyait qu'un tiers. */
+@media (min-aspect-ratio: 1/1) {
+  /* boosters.css */
+  html[data-decor-theme="hiver"][data-moment="jour"],
+  html[data-decor-theme="hiver"][data-moment="jour"]
+    :is(
+      body,
+      body[data-art],
+      body[data-decor],
+      body[data-decor-profil],
+      body.auth-page,
+      body.lp,
+      #premier-lancement,
+      #premier-lancement[data-decor]
+    ) {
+    --decor: url("../img/large/hiver/fond-jour.webp?v=1") !important;
+    --garden-art: url("../img/large/hiver/fond-jour.webp?v=1") !important;
+    --pl-decor: url("../img/large/hiver/fond-jour.webp?v=1") !important;
+    --vitrine-large: url("../img/large/hiver/fond-jour.webp?v=1") !important;
+  }
+  /* boosters.css */
+  html[data-decor-theme="hiver"][data-moment="nuit"],
+  html[data-decor-theme="hiver"][data-moment="nuit"]
+    :is(
+      body,
+      body[data-art],
+      body[data-decor],
+      body[data-decor-profil],
+      body.auth-page,
+      body.lp,
+      #premier-lancement,
+      #premier-lancement[data-decor]
+    ) {
+    --decor: url("../img/large/hiver/fond-nuit.webp?v=1") !important;
+    --garden-art: url("../img/large/hiver/fond-nuit.webp?v=1") !important;
+    --pl-decor: url("../img/large/hiver/fond-nuit.webp?v=1") !important;
+    --vitrine-large: url("../img/large/hiver/fond-nuit.webp?v=1") !important;
+  }
+  /* boosters.css */
+  html[data-decor-theme="hiver"][data-moment="jour"] #portes::before {
+    background-image: url("../img/large/hiver/fond-jour.webp?v=1") !important;
+  }
+  /* boosters.css */
+  html[data-decor-theme="hiver"][data-moment="nuit"] #portes::before {
+    background-image: url("../img/large/hiver/fond-nuit.webp?v=1") !important;
+  }
+  /* boosters.css */
+  html[data-decor-theme="jungle"][data-moment="jour"],
+  html[data-decor-theme="jungle"][data-moment="jour"]
+    :is(
+      body,
+      body[data-art],
+      body[data-decor],
+      body[data-decor-profil],
+      body.auth-page,
+      body.lp,
+      #premier-lancement,
+      #premier-lancement[data-decor]
+    ) {
+    --decor: url("../img/large/jungle/fond-jour-2.webp?v=1") !important;
+    --garden-art: url("../img/large/jungle/fond-jour-2.webp?v=1") !important;
+    --pl-decor: url("../img/large/jungle/fond-jour-2.webp?v=1") !important;
+    --vitrine-large: url("../img/large/jungle/fond-jour-2.webp?v=1") !important;
+  }
+  /* boosters.css */
+  html[data-decor-theme="jungle"][data-moment="nuit"],
+  html[data-decor-theme="jungle"][data-moment="nuit"]
+    :is(
+      body,
+      body[data-art],
+      body[data-decor],
+      body[data-decor-profil],
+      body.auth-page,
+      body.lp,
+      #premier-lancement,
+      #premier-lancement[data-decor]
+    ) {
+    --decor: url("../img/large/jungle/fond-nuit-2.webp?v=1") !important;
+    --garden-art: url("../img/large/jungle/fond-nuit-2.webp?v=1") !important;
+    --pl-decor: url("../img/large/jungle/fond-nuit-2.webp?v=1") !important;
+    --vitrine-large: url("../img/large/jungle/fond-nuit-2.webp?v=1") !important;
+  }
+  /* boosters.css */
+  html[data-decor-theme="jungle"][data-moment="jour"] #portes::before {
+    background-image: url("../img/large/jungle/fond-jour-2.webp?v=1") !important;
+  }
+  /* boosters.css */
+  html[data-decor-theme="jungle"][data-moment="nuit"] #portes::before {
+    background-image: url("../img/large/jungle/fond-nuit-2.webp?v=1") !important;
+  }
+  /* boosters.css */
+  html[data-decor-theme="ocean"][data-moment="jour"],
+  html[data-decor-theme="ocean"][data-moment="jour"]
+    :is(
+      body,
+      body[data-art],
+      body[data-decor],
+      body[data-decor-profil],
+      body.auth-page,
+      body.lp,
+      #premier-lancement,
+      #premier-lancement[data-decor]
+    ) {
+    --decor: url("../img/large/ocean/fond-jour.webp?v=1") !important;
+    --garden-art: url("../img/large/ocean/fond-jour.webp?v=1") !important;
+    --pl-decor: url("../img/large/ocean/fond-jour.webp?v=1") !important;
+    --vitrine-large: url("../img/large/ocean/fond-jour.webp?v=1") !important;
+  }
+  /* boosters.css */
+  html[data-decor-theme="ocean"][data-moment="nuit"],
+  html[data-decor-theme="ocean"][data-moment="nuit"]
+    :is(
+      body,
+      body[data-art],
+      body[data-decor],
+      body[data-decor-profil],
+      body.auth-page,
+      body.lp,
+      #premier-lancement,
+      #premier-lancement[data-decor]
+    ) {
+    --decor: url("../img/large/ocean/fond-nuit.webp?v=1") !important;
+    --garden-art: url("../img/large/ocean/fond-nuit.webp?v=1") !important;
+    --pl-decor: url("../img/large/ocean/fond-nuit.webp?v=1") !important;
+    --vitrine-large: url("../img/large/ocean/fond-nuit.webp?v=1") !important;
+  }
+  /* boosters.css */
+  html[data-decor-theme="ocean"][data-moment="jour"] #portes::before {
+    background-image: url("../img/large/ocean/fond-jour.webp?v=1") !important;
+  }
+  /* boosters.css */
+  html[data-decor-theme="ocean"][data-moment="nuit"] #portes::before {
+    background-image: url("../img/large/ocean/fond-nuit.webp?v=1") !important;
+  }
+  /* boosters.css */
+  html[data-decor-theme="spectre"][data-moment="jour"],
+  html[data-decor-theme="spectre"][data-moment="jour"]
+    :is(
+      body,
+      body[data-art],
+      body[data-decor],
+      body[data-decor-profil],
+      body.auth-page,
+      body.lp,
+      #premier-lancement,
+      #premier-lancement[data-decor]
+    ) {
+    --decor: url("../img/large/spectre/fond-jour.webp?v=1") !important;
+    --garden-art: url("../img/large/spectre/fond-jour.webp?v=1") !important;
+    --pl-decor: url("../img/large/spectre/fond-jour.webp?v=1") !important;
+    --vitrine-large: url("../img/large/spectre/fond-jour.webp?v=1") !important;
+  }
+  /* boosters.css */
+  html[data-decor-theme="spectre"][data-moment="nuit"],
+  html[data-decor-theme="spectre"][data-moment="nuit"]
+    :is(
+      body,
+      body[data-art],
+      body[data-decor],
+      body[data-decor-profil],
+      body.auth-page,
+      body.lp,
+      #premier-lancement,
+      #premier-lancement[data-decor]
+    ) {
+    --decor: url("../img/large/spectre/fond-nuit.webp?v=1") !important;
+    --garden-art: url("../img/large/spectre/fond-nuit.webp?v=1") !important;
+    --pl-decor: url("../img/large/spectre/fond-nuit.webp?v=1") !important;
+    --vitrine-large: url("../img/large/spectre/fond-nuit.webp?v=1") !important;
+  }
+  /* boosters.css */
+  html[data-decor-theme="spectre"][data-moment="jour"] #portes::before {
+    background-image: url("../img/large/spectre/fond-jour.webp?v=1") !important;
+  }
+  /* boosters.css */
+  html[data-decor-theme="spectre"][data-moment="nuit"] #portes::before {
+    background-image: url("../img/large/spectre/fond-nuit.webp?v=1") !important;
+  }
+  /* boosters.css */
+  html[data-decor-theme="electrique"][data-moment="jour"],
+  html[data-decor-theme="electrique"][data-moment="jour"]
+    :is(
+      body,
+      body[data-art],
+      body[data-decor],
+      body[data-decor-profil],
+      body.auth-page,
+      body.lp,
+      #premier-lancement,
+      #premier-lancement[data-decor]
+    ) {
+    --decor: url("../img/large/electrique/fond-jour.webp?v=1") !important;
+    --garden-art: url("../img/large/electrique/fond-jour.webp?v=1") !important;
+    --pl-decor: url("../img/large/electrique/fond-jour.webp?v=1") !important;
+    --vitrine-large: url("../img/large/electrique/fond-jour.webp?v=1") !important;
+  }
+  /* boosters.css */
+  html[data-decor-theme="electrique"][data-moment="nuit"],
+  html[data-decor-theme="electrique"][data-moment="nuit"]
+    :is(
+      body,
+      body[data-art],
+      body[data-decor],
+      body[data-decor-profil],
+      body.auth-page,
+      body.lp,
+      #premier-lancement,
+      #premier-lancement[data-decor]
+    ) {
+    --decor: url("../img/large/electrique/fond-nuit.webp?v=1") !important;
+    --garden-art: url("../img/large/electrique/fond-nuit.webp?v=1") !important;
+    --pl-decor: url("../img/large/electrique/fond-nuit.webp?v=1") !important;
+    --vitrine-large: url("../img/large/electrique/fond-nuit.webp?v=1") !important;
+  }
+  /* boosters.css */
+  html[data-decor-theme="electrique"][data-moment="jour"] #portes::before {
+    background-image: url("../img/large/electrique/fond-jour.webp?v=1") !important;
+  }
+  /* boosters.css */
+  html[data-decor-theme="electrique"][data-moment="nuit"] #portes::before {
+    background-image: url("../img/large/electrique/fond-nuit.webp?v=1") !important;
+  }
+  /* boosters.css */
+  html[data-decor-theme="volcan"][data-moment="jour"],
+  html[data-decor-theme="volcan"][data-moment="jour"]
+    :is(
+      body,
+      body[data-art],
+      body[data-decor],
+      body[data-decor-profil],
+      body.auth-page,
+      body.lp,
+      #premier-lancement,
+      #premier-lancement[data-decor]
+    ) {
+    --decor: url("../img/large/volcan/fond-jour.webp?v=1") !important;
+    --garden-art: url("../img/large/volcan/fond-jour.webp?v=1") !important;
+    --pl-decor: url("../img/large/volcan/fond-jour.webp?v=1") !important;
+    --vitrine-large: url("../img/large/volcan/fond-jour.webp?v=1") !important;
+  }
+  /* boosters.css */
+  html[data-decor-theme="volcan"][data-moment="nuit"],
+  html[data-decor-theme="volcan"][data-moment="nuit"]
+    :is(
+      body,
+      body[data-art],
+      body[data-decor],
+      body[data-decor-profil],
+      body.auth-page,
+      body.lp,
+      #premier-lancement,
+      #premier-lancement[data-decor]
+    ) {
+    --decor: url("../img/large/volcan/fond-nuit.webp?v=1") !important;
+    --garden-art: url("../img/large/volcan/fond-nuit.webp?v=1") !important;
+    --pl-decor: url("../img/large/volcan/fond-nuit.webp?v=1") !important;
+    --vitrine-large: url("../img/large/volcan/fond-nuit.webp?v=1") !important;
+  }
+  /* boosters.css */
+  html[data-decor-theme="volcan"][data-moment="jour"] #portes::before {
+    background-image: url("../img/large/volcan/fond-jour.webp?v=1") !important;
+  }
+  /* boosters.css */
+  html[data-decor-theme="volcan"][data-moment="nuit"] #portes::before {
+    background-image: url("../img/large/volcan/fond-nuit.webp?v=1") !important;
+  }
+  /* boosters.css */
+  html[data-decor-theme="cerisiers"][data-moment="jour"],
+  html[data-decor-theme="cerisiers"][data-moment="jour"]
+    :is(
+      body,
+      body[data-art],
+      body[data-decor],
+      body[data-decor-profil],
+      body.auth-page,
+      body.lp,
+      #premier-lancement,
+      #premier-lancement[data-decor]
+    ) {
+    --decor: url("../img/large/cerisiers/fond-jour.webp?v=1") !important;
+    --garden-art: url("../img/large/cerisiers/fond-jour.webp?v=1") !important;
+    --pl-decor: url("../img/large/cerisiers/fond-jour.webp?v=1") !important;
+    --vitrine-large: url("../img/large/cerisiers/fond-jour.webp?v=1") !important;
+  }
+  /* boosters.css */
+  html[data-decor-theme="cerisiers"][data-moment="nuit"],
+  html[data-decor-theme="cerisiers"][data-moment="nuit"]
+    :is(
+      body,
+      body[data-art],
+      body[data-decor],
+      body[data-decor-profil],
+      body.auth-page,
+      body.lp,
+      #premier-lancement,
+      #premier-lancement[data-decor]
+    ) {
+    --decor: url("../img/large/cerisiers/fond-nuit.webp?v=1") !important;
+    --garden-art: url("../img/large/cerisiers/fond-nuit.webp?v=1") !important;
+    --pl-decor: url("../img/large/cerisiers/fond-nuit.webp?v=1") !important;
+    --vitrine-large: url("../img/large/cerisiers/fond-nuit.webp?v=1") !important;
+  }
+  /* boosters.css */
+  html[data-decor-theme="cerisiers"][data-moment="jour"] #portes::before {
+    background-image: url("../img/large/cerisiers/fond-jour.webp?v=1") !important;
+  }
+  /* boosters.css */
+  html[data-decor-theme="cerisiers"][data-moment="nuit"] #portes::before {
+    background-image: url("../img/large/cerisiers/fond-nuit.webp?v=1") !important;
+  }
+  /* boosters.css */
+  html[data-decor-theme="dragon"][data-moment="jour"],
+  html[data-decor-theme="dragon"][data-moment="jour"]
+    :is(
+      body,
+      body[data-art],
+      body[data-decor],
+      body[data-decor-profil],
+      body.auth-page,
+      body.lp,
+      #premier-lancement,
+      #premier-lancement[data-decor]
+    ) {
+    --decor: url("../img/large/dragon/fond-jour.webp?v=1") !important;
+    --garden-art: url("../img/large/dragon/fond-jour.webp?v=1") !important;
+    --pl-decor: url("../img/large/dragon/fond-jour.webp?v=1") !important;
+    --vitrine-large: url("../img/large/dragon/fond-jour.webp?v=1") !important;
+  }
+  /* boosters.css */
+  html[data-decor-theme="dragon"][data-moment="nuit"],
+  html[data-decor-theme="dragon"][data-moment="nuit"]
+    :is(
+      body,
+      body[data-art],
+      body[data-decor],
+      body[data-decor-profil],
+      body.auth-page,
+      body.lp,
+      #premier-lancement,
+      #premier-lancement[data-decor]
+    ) {
+    --decor: url("../img/large/dragon/fond-nuit.webp?v=1") !important;
+    --garden-art: url("../img/large/dragon/fond-nuit.webp?v=1") !important;
+    --pl-decor: url("../img/large/dragon/fond-nuit.webp?v=1") !important;
+    --vitrine-large: url("../img/large/dragon/fond-nuit.webp?v=1") !important;
+  }
+  /* boosters.css */
+  html[data-decor-theme="dragon"][data-moment="jour"] #portes::before {
+    background-image: url("../img/large/dragon/fond-jour.webp?v=1") !important;
+  }
+  /* boosters.css */
+  html[data-decor-theme="dragon"][data-moment="nuit"] #portes::before {
+    background-image: url("../img/large/dragon/fond-nuit.webp?v=1") !important;
+  }
+  /* boosters.css */
+  html[data-decor-theme="espace"][data-moment="jour"],
+  html[data-decor-theme="espace"][data-moment="jour"]
+    :is(
+      body,
+      body[data-art],
+      body[data-decor],
+      body[data-decor-profil],
+      body.auth-page,
+      body.lp,
+      #premier-lancement,
+      #premier-lancement[data-decor]
+    ) {
+    --decor: url("../img/large/espace/fond-jour.webp?v=1") !important;
+    --garden-art: url("../img/large/espace/fond-jour.webp?v=1") !important;
+    --pl-decor: url("../img/large/espace/fond-jour.webp?v=1") !important;
+    --vitrine-large: url("../img/large/espace/fond-jour.webp?v=1") !important;
+  }
+  /* boosters.css */
+  html[data-decor-theme="espace"][data-moment="nuit"],
+  html[data-decor-theme="espace"][data-moment="nuit"]
+    :is(
+      body,
+      body[data-art],
+      body[data-decor],
+      body[data-decor-profil],
+      body.auth-page,
+      body.lp,
+      #premier-lancement,
+      #premier-lancement[data-decor]
+    ) {
+    --decor: url("../img/large/espace/fond-nuit.webp?v=1") !important;
+    --garden-art: url("../img/large/espace/fond-nuit.webp?v=1") !important;
+    --pl-decor: url("../img/large/espace/fond-nuit.webp?v=1") !important;
+    --vitrine-large: url("../img/large/espace/fond-nuit.webp?v=1") !important;
+  }
+  /* boosters.css */
+  html[data-decor-theme="espace"][data-moment="jour"] #portes::before {
+    background-image: url("../img/large/espace/fond-jour.webp?v=1") !important;
+  }
+  /* boosters.css */
+  html[data-decor-theme="espace"][data-moment="nuit"] #portes::before {
+    background-image: url("../img/large/espace/fond-nuit.webp?v=1") !important;
+  }
+  /* commu.css */
+  html[data-moment="jour"] body[data-art="commu"] {
+    --decor: url("../img/large/entetes/jardin.webp?v=1");
+  }
+  /* commu.css */
+  html[data-moment="nuit"] body[data-art="commu"] {
+    --decor: url("../img/large/entetes/jardin-nuit.webp?v=1");
+  }
+  /* commu.css */
+  html[data-moment="jour"] body[data-decor="hall"] {
+    --decor: url("../img/large/entetes/hall.webp?v=1");
+  }
+  /* commu.css */
+  html[data-moment="nuit"] body[data-decor="hall"] {
+    --decor: url("../img/large/entetes/hall-nuit.webp?v=1");
+  }
+  /* commu.css */
+  html[data-moment="jour"] body[data-decor="catalogue"] {
+    --decor: url("../img/large/entetes/catalogue.webp?v=1");
+  }
+  /* commu.css */
+  html[data-moment="nuit"] body[data-decor="catalogue"] {
+    --decor: url("../img/large/entetes/catalogue-nuit.webp?v=1");
+  }
+  /* commu.css */
+  html[data-moment="jour"] body[data-decor="badges"] {
+    --decor: url("../img/large/entetes/badges.webp?v=1");
+  }
+  /* commu.css */
+  html[data-moment="nuit"] body[data-decor="badges"] {
+    --decor: url("../img/large/entetes/badges-nuit.webp?v=1");
+  }
+  /* commu.css */
+  html[data-moment="jour"] body[data-decor="classeurs"] {
+    --decor: url("../img/large/entetes/classeurs-salle.webp?v=1");
+  }
+  /* commu.css */
+  html[data-moment="nuit"] body[data-decor="classeurs"] {
+    --decor: url("../img/large/entetes/classeurs-salle-nuit.webp?v=1");
+  }
+  /* commu.css */
+  html[data-moment="jour"] body[data-decor="souhaits"] {
+    --decor: url("../img/large/entetes/souhaits-salle.webp?v=1");
+  }
+  /* commu.css */
+  html[data-moment="nuit"] body[data-decor="souhaits"] {
+    --decor: url("../img/large/entetes/souhaits-salle-nuit.webp?v=1");
+  }
+  /* commu.css */
+  html[data-moment="jour"] body[data-decor="statistiques"] {
+    --decor: url("../img/large/entetes/statistiques.webp?v=1");
+  }
+  /* commu.css */
+  html[data-moment="nuit"] body[data-decor="statistiques"] {
+    --decor: url("../img/large/entetes/statistiques-nuit.webp?v=1");
+  }
+  /* commu.css */
+  html[data-moment="jour"] body[data-decor="compte-salon"] {
+    --decor: url("../img/large/entetes/compte-salon.webp?v=1");
+  }
+  /* commu.css */
+  html[data-moment="nuit"] body[data-decor="compte-salon"] {
+    --decor: url("../img/large/entetes/compte-salon-nuit.webp?v=1");
+  }
+  /* commu.css */
+  html[data-moment="jour"] body[data-decor="illustrateurs"] {
+    --decor: url("../img/large/entetes/illustrateurs.webp?v=1");
+  }
+  /* commu.css */
+  html[data-moment="nuit"] body[data-decor="illustrateurs"] {
+    --decor: url("../img/large/entetes/illustrateurs-nuit.webp?v=1");
+  }
+  /* commu.css */
+  html[data-moment="jour"] body[data-decor="doubles"] {
+    --decor: url("../img/large/entetes/doubles.webp?v=1");
+  }
+  /* commu.css */
+  html[data-moment="nuit"] body[data-decor="doubles"] {
+    --decor: url("../img/large/entetes/doubles-nuit.webp?v=1");
+  }
+  /* compte.css */
+  html[data-moment="jour"] body[data-art="salon"][data-decor-profil="jardin"] {
+    --decor: url("../img/large/entetes/jardin.webp?v=1");
+  }
+  /* compte.css */
+  html[data-moment="nuit"] body[data-art="salon"][data-decor-profil="jardin"] {
+    --decor: url("../img/large/entetes/jardin-nuit.webp?v=1");
+  }
+  /* compte.css */
+  html[data-moment="jour"] body[data-art="salon"][data-decor-profil="hall"] {
+    --decor: url("../img/large/entetes/hall.webp?v=1");
+  }
+  /* compte.css */
+  html[data-moment="nuit"] body[data-art="salon"][data-decor-profil="hall"] {
+    --decor: url("../img/large/entetes/hall-nuit.webp?v=1");
+  }
+  /* compte.css */
+  html[data-moment="jour"]
+    body[data-art="salon"][data-decor-profil="catalogue"] {
+    --decor: url("../img/large/entetes/catalogue.webp?v=1");
+  }
+  /* compte.css */
+  html[data-moment="nuit"]
+    body[data-art="salon"][data-decor-profil="catalogue"] {
+    --decor: url("../img/large/entetes/catalogue-nuit.webp?v=1");
+  }
+  /* compte.css */
+  html[data-moment="jour"] body[data-art="salon"][data-decor-profil="badges"] {
+    --decor: url("../img/large/entetes/badges.webp?v=1");
+  }
+  /* compte.css */
+  html[data-moment="nuit"] body[data-art="salon"][data-decor-profil="badges"] {
+    --decor: url("../img/large/entetes/badges-nuit.webp?v=1");
+  }
+  /* compte.css */
+  html[data-moment="jour"]
+    body[data-art="salon"][data-decor-profil="classeurs"] {
+    --decor: url("../img/large/entetes/classeurs-salle.webp?v=1");
+  }
+  /* compte.css */
+  html[data-moment="nuit"]
+    body[data-art="salon"][data-decor-profil="classeurs"] {
+    --decor: url("../img/large/entetes/classeurs-salle-nuit.webp?v=1");
+  }
+  /* compte.css */
+  html[data-moment="jour"]
+    body[data-art="salon"][data-decor-profil="souhaits"] {
+    --decor: url("../img/large/entetes/souhaits-salle.webp?v=1");
+  }
+  /* compte.css */
+  html[data-moment="nuit"]
+    body[data-art="salon"][data-decor-profil="souhaits"] {
+    --decor: url("../img/large/entetes/souhaits-salle-nuit.webp?v=1");
+  }
+  /* compte.css */
+  html[data-moment="jour"]
+    body[data-art="salon"][data-decor-profil="statistiques"] {
+    --decor: url("../img/large/entetes/statistiques.webp?v=1");
+  }
+  /* compte.css */
+  html[data-moment="nuit"]
+    body[data-art="salon"][data-decor-profil="statistiques"] {
+    --decor: url("../img/large/entetes/statistiques-nuit.webp?v=1");
+  }
+  /* compte.css */
+  html[data-moment="jour"]
+    body[data-art="salon"][data-decor-profil="illustrateurs"] {
+    --decor: url("../img/large/entetes/illustrateurs.webp?v=1");
+  }
+  /* compte.css */
+  html[data-moment="nuit"]
+    body[data-art="salon"][data-decor-profil="illustrateurs"] {
+    --decor: url("../img/large/entetes/illustrateurs-nuit.webp?v=1");
+  }
+  /* compte.css */
+  html[data-moment="jour"] body[data-art="salon"][data-decor-profil="doubles"] {
+    --decor: url("../img/large/entetes/doubles.webp?v=1");
+  }
+  /* compte.css */
+  html[data-moment="nuit"] body[data-art="salon"][data-decor-profil="doubles"] {
+    --decor: url("../img/large/entetes/doubles-nuit.webp?v=1");
+  }
+  /* connexion.css */
+  html[data-moment="jour"] body.auth-page {
+    --decor: url("../img/large/entetes/hall.webp?v=1");
+  }
+  /* connexion.css */
+  html[data-moment="nuit"] body.auth-page {
+    --decor: url("../img/large/entetes/hall-nuit.webp?v=1");
+  }
+  /* dressing.css */
+  html[data-custom-theme][data-moment],
+  html[data-custom-theme][data-moment]
+    :is(
+      body,
+      body[data-art],
+      body[data-decor],
+      body[data-decor-profil],
+      #premier-lancement
+    ) {
+    --decor: var(--dv-account-art-large, var(--dv-account-art)) !important;
+    --garden-art: var(--dv-account-art-large, var(--dv-account-art)) !important;
+    --pl-decor: var(--dv-account-art-large, var(--dv-account-art)) !important;
+    --vitrine-large: var(
+      --dv-account-art-large,
+      var(--dv-account-art)
+    ) !important;
+  }
+  /* dressing.css */
+  html[data-custom-theme][data-moment] #portes::before {
+    background-image: var(
+      --dv-account-art-large,
+      var(--dv-account-art)
+    ) !important;
+  }
+  /* portes.css */
+  #portes {
+    background:
+      linear-gradient(
+        180deg,
+        rgb(8 20 40 / 35%) 0%,
+        rgb(8 20 40 / 0%) 28%,
+        rgb(8 20 40 / 0%) 70%,
+        rgb(8 20 40 / 40%) 100%
+      ),
+      #0e1c34 url("../img/large/entetes/jardin.webp?v=1") center / cover
+        no-repeat;
+  }
+  /* portes.css */
+  html[data-moment="nuit"] #portes {
+    background:
+      radial-gradient(
+        120% 60% at 50% 0%,
+        rgb(40 60 140 / 25%),
+        rgb(4 8 24 / 35%)
+      ),
+      #060c20 url("../img/large/entetes/jardin-nuit.webp?v=1") center / cover
+        no-repeat;
+  }
+  /* premier-lancement.css */
+  #premier-lancement {
+    --pl-decor: url("../img/large/entetes/jardin.webp?v=1");
+  }
+  /* premier-lancement.css */
+  html[data-moment="nuit"] #premier-lancement {
+    --pl-decor: url("../img/large/entetes/jardin-nuit.webp?v=1");
+  }
+  /* premier-lancement.css */
+  #premier-lancement[data-decor="hall"] {
+    --pl-decor: url("../img/large/entetes/hall.webp?v=1");
+  }
+  /* premier-lancement.css */
+  #premier-lancement[data-decor="catalogue"] {
+    --pl-decor: url("../img/large/entetes/catalogue.webp?v=1");
+  }
+  /* premier-lancement.css */
+  #premier-lancement[data-decor="badges"] {
+    --pl-decor: url("../img/large/entetes/badges.webp?v=1");
+  }
+  /* premier-lancement.css */
+  #premier-lancement[data-decor="classeurs"] {
+    --pl-decor: url("../img/large/entetes/classeurs.webp?v=1");
+  }
+  /* premier-lancement.css */
+  #premier-lancement[data-decor="souhaits"] {
+    --pl-decor: url("../img/large/entetes/souhaits.webp?v=1");
+  }
+  /* premier-lancement.css */
+  #premier-lancement[data-decor="statistiques"] {
+    --pl-decor: url("../img/large/entetes/statistiques.webp?v=1");
+  }
+  /* premier-lancement.css */
+  #premier-lancement[data-decor="compte-salon"] {
+    --pl-decor: url("../img/large/entetes/compte-salon.webp?v=1");
+  }
+  /* premier-lancement.css */
+  #premier-lancement[data-decor="illustrateurs"] {
+    --pl-decor: url("../img/large/entetes/illustrateurs.webp?v=1");
+  }
+  /* premier-lancement.css */
+  #premier-lancement[data-decor="doubles"] {
+    --pl-decor: url("../img/large/entetes/doubles.webp?v=1");
+  }
+  /* premier-lancement.css */
+  html[data-moment="nuit"] #premier-lancement[data-decor="hall"] {
+    --pl-decor: url("../img/large/entetes/hall-nuit.webp?v=1");
+  }
+  /* premier-lancement.css */
+  html[data-moment="nuit"] #premier-lancement[data-decor="catalogue"] {
+    --pl-decor: url("../img/large/entetes/catalogue-nuit.webp?v=1");
+  }
+  /* premier-lancement.css */
+  html[data-moment="nuit"] #premier-lancement[data-decor="badges"] {
+    --pl-decor: url("../img/large/entetes/badges-nuit.webp?v=1");
+  }
+  /* premier-lancement.css */
+  html[data-moment="nuit"] #premier-lancement[data-decor="classeurs"] {
+    --pl-decor: url("../img/large/entetes/classeurs-nuit.webp?v=1");
+  }
+  /* premier-lancement.css */
+  html[data-moment="nuit"] #premier-lancement[data-decor="souhaits"] {
+    --pl-decor: url("../img/large/entetes/souhaits-nuit.webp?v=1");
+  }
+  /* premier-lancement.css */
+  html[data-moment="nuit"] #premier-lancement[data-decor="statistiques"] {
+    --pl-decor: url("../img/large/entetes/statistiques-nuit.webp?v=1");
+  }
+  /* premier-lancement.css */
+  html[data-moment="nuit"] #premier-lancement[data-decor="compte-salon"] {
+    --pl-decor: url("../img/large/entetes/compte-salon-nuit.webp?v=1");
+  }
+  /* premier-lancement.css */
+  html[data-moment="nuit"] #premier-lancement[data-decor="illustrateurs"] {
+    --pl-decor: url("../img/large/entetes/illustrateurs-nuit.webp?v=1");
+  }
+  /* premier-lancement.css */
+  html[data-moment="nuit"] #premier-lancement[data-decor="doubles"] {
+    --pl-decor: url("../img/large/entetes/doubles-nuit.webp?v=1");
+  }
+  /* presentation.css */
+  body.lp {
+    --decor: url("../img/large/entetes/hall.webp?v=1");
+  }
+  /* presentation.css */
+  html[data-moment="nuit"] body.lp {
+    --decor: url("../img/large/entetes/hall-nuit.webp?v=1");
+  }
+  /* theme.css */
+  html[data-theme="clair"] {
+    --garden-art: url("../img/large/entetes/jardin.webp?v=1");
+  }
+  /* theme.css */
+  html[data-theme="sombre"] {
+    --garden-art: url("../img/large/entetes/jardin-nuit.webp?v=1");
+  }
+  /* verre.css */
+  :root {
+    --decor: url("../img/large/entetes/jardin.webp?v=1");
+  }
+  /* verre.css */
+  html[data-moment="nuit"] {
+    --decor: url("../img/large/entetes/jardin-nuit.webp?v=1");
+  }
+  /* verre.css */
+  html[data-moment="jour"] body[data-art="accueil"],
+  html[data-moment="jour"] body[data-art="catalogue"] {
+    --decor: url("../img/large/entetes/hall.webp?v=1");
+  }
+  /* verre.css */
+  html[data-moment="nuit"] body[data-art="accueil"],
+  html[data-moment="nuit"] body[data-art="catalogue"] {
+    --decor: url("../img/large/entetes/hall-nuit.webp?v=1");
+  }
+  /* verre.css */
+  html[data-moment="jour"] body[data-art="classeurs"] {
+    --decor: url("../img/large/entetes/classeurs-salle.webp?v=1");
+  }
+  /* verre.css */
+  html[data-moment="nuit"] body[data-art="classeurs"] {
+    --decor: url("../img/large/entetes/classeurs-salle-nuit.webp?v=1");
+  }
+  /* verre.css */
+  html[data-moment="jour"] body[data-art="souhaits"] {
+    --decor: url("../img/large/entetes/souhaits-salle.webp?v=1");
+  }
+  /* verre.css */
+  html[data-moment="nuit"] body[data-art="souhaits"] {
+    --decor: url("../img/large/entetes/souhaits-salle-nuit.webp?v=1");
+  }
+  /* verre.css */
+  html[data-moment="jour"] body:is([data-art="salon"], [data-art="compte"]) {
+    --decor: url("../img/large/entetes/compte-salon.webp?v=1");
+  }
+  /* verre.css */
+  html[data-moment="nuit"] body:is([data-art="salon"], [data-art="compte"]) {
+    --decor: url("../img/large/entetes/compte-salon-nuit.webp?v=1");
+  }
+  /* verre.css */
+  html[data-moment="jour"] body[data-art="statistiques"] {
+    --decor: url("../img/large/entetes/statistiques.webp?v=1");
+  }
+  /* verre.css */
+  html[data-moment="nuit"] body[data-art="statistiques"] {
+    --decor: url("../img/large/entetes/statistiques-nuit.webp?v=1");
+  }
+  /* verre.css */
+  html[data-moment="jour"] body[data-art="badges"] {
+    --decor: url("../img/large/entetes/badges.webp?v=1");
+  }
+  /* verre.css */
+  html[data-moment="nuit"] body[data-art="badges"] {
+    --decor: url("../img/large/entetes/badges-nuit.webp?v=1");
+  }
+  /* verre.css */
+  html[data-moment="jour"] body[data-art="illustrateurs"] {
+    --decor: url("../img/large/entetes/illustrateurs.webp?v=1");
+  }
+  /* verre.css */
+  html[data-moment="nuit"] body[data-art="illustrateurs"] {
+    --decor: url("../img/large/entetes/illustrateurs-nuit.webp?v=1");
+  }
+  /* verre.css */
+  html[data-moment="jour"] body[data-art="doubles"] {
+    --decor: url("../img/large/entetes/doubles.webp?v=1");
+  }
+  /* verre.css */
+  html[data-moment="nuit"] body[data-art="doubles"] {
+    --decor: url("../img/large/entetes/doubles-nuit.webp?v=1");
+  }
+}

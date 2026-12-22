@@ -96,10 +96,10 @@ function binderTileContent(binder) {
   const filled = binder.slots.filter((slot) => slot?.recordId).length;
   const capacity = binder.pageSize * binder.pageCount;
   const percent = capacity ? Math.round((filled / capacity) * 100) : 0;
-  return `<span class="binder-tile-top"><img class="binder-avatar${animatedBinderIcons.has(icon) ? " animated" : ""}" src="${binderIconSrc(icon)}" width="46" height="46" alt="${binderIcons.get(icon)}">${binder.id ? `<span class="binder-value" data-binder-value="${esc(binder.id)}"></span>` : ""}</span><strong class="binder-tile-name">${esc(binder.name)}</strong><span class="binder-tile-count">${filled} / ${capacity} cartes · ${binder.pageCount} ${binder.pageCount === 1 ? "page" : "pages"}</span><span class="binder-fill" role="img" aria-label="Rempli à ${percent} %"><i style="width:${percent}%"></i></span>`;
+  return `<span class="binder-tile-top">${binder.id ? `<span class="binder-value" data-binder-value="${esc(binder.id)}"></span>` : ""}</span><span class="binder-tile-title"><img class="binder-avatar${animatedBinderIcons.has(icon) ? " animated" : ""}" src="${binderIconSrc(icon)}" width="30" height="30" alt="${binderIcons.get(icon)}"><strong class="binder-tile-name">${esc(binder.name)}</strong></span><span class="binder-tile-count">${filled} / ${capacity} cartes · ${binder.pageCount} ${binder.pageCount === 1 ? "page" : "pages"}</span><span class="binder-fill" role="img" aria-label="Rempli à ${percent} %"><i style="width:${percent}%"></i></span>`;
 }
 function binderTile(binder) {
-  return `<button type="button" class="binder-tile" data-color="${esc(binder.cover?.color || "classic")}" data-pattern="${esc(binder.cover?.pattern || "plain")}" data-list="${esc(binder.id)}">${binderTileContent(binder)}</button>`;
+  return `<button type="button" class="binder-tile" ${coverAttrs(binder.cover)} data-list="${esc(binder.id)}">${binderTileContent(binder)}</button>`;
 }
 
 function collections() {

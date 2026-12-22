@@ -1,0 +1,193 @@
+/**
+ * Colonne de droite sur grand écran (maquette « DexVault sur ordinateur ») :
+ * - Ma collection : la valeur de la collection, ses classeurs et les
+ *   dernières publications de l'Espace Commu ;
+ * - Espace Commu : la recherche, des joueurs à suivre et les # tendance.
+ * Seulement pour les comptes qui ont l'Espace Commu (newNavigation) et sur
+ * certaines pages ; sur les autres (cartes, statistiques, classeur ouvert,
+ * messages…), le contenu garde toute la largeur. Affichée à partir de
+ * 1 100 px de large (css/menu-ordinateur.css). Rien n'est nouveau : tout
+ * vient de ce que l'appli montre déjà ailleurs.
+ */
+const COLONNE_PAGES = {
+  collection: ["Accueil", "Classeurs", "Souhaits", "Notifications", "Compte"],
+  commu: ["Communauté", "Marché", "Notifications", "Profil"],
+};
+
+const ColonneDroite = {
+  key: "",
+  posts: null,
+  explore: null,
+  trainers: null,
+  loadedAt: 0,
+  loading: null,
+  element() {
+    return document.getElementById("colonne-droite");
+  },
+  wanted() {
+    if (!newNavigation()) return false;
+    const espace = Espace.current === "commu" ? "commu" : "collection";
+    return COLONNE_PAGES[espace].includes(page);
+  },
+  // Appelé à chaque affichage (render, core/navigation.js).
+  sync() {
+    const root = this.element();
+    if (!root) return;
+    const on = this.wanted();
+    document.body.classList.toggle("avec-colonne", on);
+    root.hidden = !on;
+    if (!on) {
+      this.key = "";
+      return;
+    }
+    if (!window.matchMedia("(min-width: 1100px)").matches) return;
+    const key = Espace.current + "|" + page;
+    if (key !== this.key) {
+      this.key = key;
+      this.draw();
+    }
+    this.load();
+  },
+  // Publications et tendances relues au plus toutes les 2 minutes.
+  load() {
+    if (this.loading || Date.now() - this.loadedAt < 120000) return;
+    this.loading = Promise.all([
+      postsRequest("?scope=all").catch(() => null),
+      explorerRead().catch(() => null),
+      explorerRead("/dresseurs").catch(() => null),
+    ])
+      .then(([posts, explore, trainers]) => {
+        if (posts) this.posts = posts.items || [];
+        if (explore) this.explore = explore;
+        if (trainers) this.trainers = trainers.collectors || [];
+        this.loadedAt = Date.now();
+        if (this.key && !this.element()?.hidden) this.draw();
+      })
+      .finally(() => (this.loading = null));
+  },
+  draw() {
+    const root = this.element();
+    if (!root) return;
+    root.innerHTML =
+      Espace.current === "commu" ? this.commuHtml() : this.collectionHtml();
+    this.bind(root);
+    if (root.querySelector("[data-binder-value]")) showBinderValues();
+    const value = root.querySelector("[data-cd-valeur]");
+    if (value)
+      loadMarketPrices(
+        state.cards.filter((r) => r.cardId).map((r) => r.cardId),
+      ).then((ok) => {
+        if (value.isConnected)
+          value.textContent = ok
+            ? euros.format(collectionValuation().value)
+            : "—";
+      });
+  },
+  collectionHtml() {
+    const copies = state.cards.reduce((n, r) => n + Number(r.qty || 1), 0);
+    const binders = state.binders.length;
+    const valeur =
+      page === "Accueil"
+        ? ""
+        : `<button type="button" class="cd-tile cd-valeur" data-cd-stats>
+        <span class="cd-label">Ma collection</span>
+        <b data-cd-valeur><span class="skeleton skeleton-text"></span></b>
+        <span>${copies.toLocaleString("fr-FR")} carte${copies > 1 ? "s" : ""} · ${binders} classeur${binders > 1 ? "s" : ""}</span>
+        <span class="cd-pill">Voir les statistiques</span>
+      </button>`;
+    const classeurs =
+      page === "Classeurs" || !binders
+        ? ""
+        : `<section class="cd-tile">
+        <h2>Mes classeurs</h2>
+        <div class="binder-shelf single cd-classeurs">${state.binders.slice(0, 4).map(binderTile).join("")}</div>
+      </section>`;
+    return valeur + classeurs + this.postsHtml();
+  },
+  postsHtml() {
+    const items = (this.posts || []).slice(0, 3);
+    if (!items.length) return "";
+    return `<section class="cd-tile">
+      <h2>Dans l’Espace Commu</h2>
+      <ul class="cd-list">${items
+        .map(
+          (
+            post,
+          ) => `<li><button type="button" class="cd-row" data-cd-post="${esc(post.id)}">
+          ${profileAvatar(post.author.displayName, post.author.avatarCardId, "small")}
+          <span class="cd-row-text"><b>${esc(post.author.displayName)}</b><small>${esc(post.body || (post.kind === "booster" ? "Ouverture de booster" : "Publication"))}</small></span>
+        </button></li>`,
+        )
+        .join("")}</ul>
+    </section>`;
+  },
+  commuHtml() {
+    const data = this.explore;
+    // Suggestions d'Explorer, sinon les dresseurs les plus suivis.
+    const players = [...(data?.collectors || []), ...(this.trainers || [])]
+      .filter(
+        (p, i, all) =>
+          p.id !== Account.user?.id &&
+          all.findIndex((q) => q.id === p.id) === i,
+      )
+      .slice(0, 3);
+    const tags = (data?.hashtags || []).slice(0, 5);
+    return `<button type="button" class="cd-search" data-cd-search>
+        ${COMMU_ICONS.search}<span>Chercher un joueur, une carte, un #</span>
+      </button>
+      ${
+        players.length
+          ? `<section class="cd-tile"><h2>Suggestions pour toi</h2>${explorerCollectors(players, false)}</section>`
+          : ""
+      }
+      ${
+        tags.length
+          ? `<section class="cd-tile"><h2>Tendances</h2><ul class="cd-list">${tags
+              .map(
+                ({ tag, count }) =>
+                  `<li><button type="button" class="cd-row cd-tag" data-cd-tag="${esc(tag)}"><span class="cd-row-text"><b>#${esc(tag)}</b><small>${count} publication${count === 1 ? "" : "s"}</small></span></button></li>`,
+              )
+              .join("")}</ul></section>`
+          : ""
+      }`;
+  },
+  bind(root) {
+    root.onclick = (event) => {
+      const button = event.target.closest("button");
+      if (!button) return;
+      const d = button.dataset;
+      if (d.cdStats !== undefined) go("Statistiques");
+      else if (d.list) openBinder(d.list);
+      else if (d.cdPost) {
+        Espace.set("commu");
+        openCommunity("fil", "all", { id: d.cdPost });
+      } else if (d.cdSearch !== undefined) openCommunity("explorer");
+      else if (d.cdTag) openCommunity("fil", "all", { tag: d.cdTag });
+      else if (d.explorerPlayer) openPlayer(d.explorerPlayer);
+      else if (d.explorerFollow) this.follow(button);
+    };
+  },
+  follow(button) {
+    const id = button.dataset.explorerFollow;
+    const following = button.getAttribute("aria-pressed") === "true";
+    const player = [
+      ...(this.explore?.collectors || []),
+      ...(this.trainers || []),
+    ].find((p) => p.id === id);
+    button.disabled = true;
+    Players.act(following ? "unfollow" : "follow", { id })
+      .then((result) => {
+        if (!result) return;
+        button.setAttribute("aria-pressed", String(result.following));
+        button.textContent = result.following ? "Suivi ✓" : "Suivre";
+        if (result.following && player) toast(`Tu suis ${player.displayName}.`);
+      })
+      .catch((e) => toast(e.message, "warning"))
+      .finally(() => (button.disabled = false));
+  },
+};
+
+// Passer d'une fenêtre étroite à une large : la colonne se remplit.
+window
+  .matchMedia("(min-width: 1100px)")
+  .addEventListener("change", () => ColonneDroite.sync());

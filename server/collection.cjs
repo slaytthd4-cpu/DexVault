@@ -36,7 +36,7 @@ async function writeCollection(db, owner, body) {
     const exclusive = [
       ...new Set(
         state.binders
-          .map((b) => b.cover?.pattern)
+          .flatMap((b) => [b.cover?.pattern, b.cover?.art])
           .filter((pattern) => Object.hasOwn(coverExclusives, pattern || "")),
       ),
     ];

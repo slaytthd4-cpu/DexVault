@@ -7,29 +7,29 @@
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#1767ea",
+  "background_color": "#050a17",
+  "theme_color": "#050a17",
   "icons": [
     {
-      "src": "/assets/myvault-192.png",
+      "src": "/assets/dexvault-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/assets/myvault-512.png",
+      "src": "/assets/dexvault-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/assets/myvault-maskable-512.png",
+      "src": "/assets/dexvault-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
     },
     {
-      "src": "/assets/myvault-monochrome-512.png",
+      "src": "/assets/dexvault-monochrome-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "monochrome"

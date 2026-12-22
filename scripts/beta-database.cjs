@@ -9,6 +9,7 @@
 //   node scripts/beta-database.cjs supprimer-faux-joueurs (les retire)
 //   node scripts/beta-database.cjs compte-demo NOM (remplit un compte existant)
 //   node scripts/beta-database.cjs mot-de-passe NOM EMPREINTE (nouveau mot de passe)
+//   node scripts/beta-database.cjs pieces NOM NOMBRE (pièces pour la Boutique)
 //
 // - La base d'essai s'appelle myvault_beta et son site se connecte avec
 //   myvault_betaapp : les noms de la production (myvault_v2,
@@ -1160,6 +1161,54 @@ $compte$;`,
   ].join("\n");
 }
 
+// Ajoute des pièces (Boutique, migration 048) à un vrai compte de l'essai,
+// pour essayer les achats. Base d'essai seulement ; 100 000 au plus d'un
+// coup. Affiche le nouveau solde.
+function pieces(nom, quantite) {
+  if (typeof nom !== "string" || !/^[\p{L}\p{N} _.-]{1,70}$/u.test(nom.trim()))
+    throw Error("Nom de compte non valide.");
+  const n = Number(quantite);
+  if (!Number.isInteger(n) || n < 1 || n > 100000)
+    throw Error("Nombre de pièces non valide (1 à 100 000).");
+  nom = nom.trim();
+  return [
+    "\\set ON_ERROR_STOP on",
+    "BEGIN;",
+    `DO $garde$
+BEGIN
+  IF current_database() <> '${BASE}' THEN
+    RAISE EXCEPTION 'Refusé : réservé à la base ${BASE}.';
+  END IF;
+END
+$garde$;`,
+    "CREATE TEMP TABLE cible(id uuid) ON COMMIT DROP;",
+    `INSERT INTO cible SELECT u.id FROM myvault.users u
+  LEFT JOIN myvault.profiles p ON p.user_id = u.id
+  WHERE (lower(btrim(u.display_name)) = lower(${q(nom)}) OR p.handle = lower(${q(nom)}))
+    AND u.email NOT LIKE '%@faux-joueur.invalid';`,
+    `DO $pieces$
+DECLARE
+  n integer := (SELECT count(*) FROM cible);
+  joueur uuid := (SELECT id FROM cible LIMIT 1);
+BEGIN
+  IF n <> 1 THEN
+    RAISE EXCEPTION 'Refusé : % compte(s) trouvé(s) à ce nom, il en faut exactement un.', n;
+  END IF;
+  PERFORM set_config('myvault.user_id', joueur::text, true);
+  INSERT INTO myvault.player_xp(user_id) VALUES (joueur) ON CONFLICT DO NOTHING;
+  UPDATE myvault.player_xp SET coins = coins + ${n}, updated_at = now() WHERE user_id = joueur;
+END
+$pieces$;`,
+    `SELECT set_config('myvault.user_id', (SELECT id FROM cible)::text, true) IS NOT NULL AS ok;`,
+    `SELECT u.display_name AS nom, p.handle AS pseudo, x.coins AS pieces
+  FROM myvault.users u LEFT JOIN myvault.profiles p ON p.user_id = u.id
+  JOIN myvault.player_xp x ON x.user_id = u.id
+  WHERE u.id = (SELECT id FROM cible);`,
+    "COMMIT;",
+    "",
+  ].join("\n");
+}
+
 // Retire les faux joueurs (comptes @faux-joueur.invalid sans mot de passe)
 // et tout ce qui leur appartient : publications, annonces, échanges,
 // messages, abonnements… comme « Supprimer mon compte », compte par compte.
@@ -1207,6 +1256,7 @@ module.exports = {
   supprimerFauxJoueurs,
   compteDemo,
   motDePasse,
+  pieces,
   collectionDemo,
   nouvellesMigrations,
   fauxJoueurs,
@@ -1228,9 +1278,11 @@ if (require.main === module) {
     process.stdout.write(compteDemo(process.argv[3]));
   else if (what === "mot-de-passe")
     process.stdout.write(motDePasse(process.argv[3], process.argv[4]));
+  else if (what === "pieces")
+    process.stdout.write(pieces(process.argv[3], process.argv[4]));
   else {
     console.error(
-      "Usage : node scripts/beta-database.cjs installation|migrations|faux-joueurs|supprimer-faux-joueurs|droits|compte-demo NOM|mot-de-passe NOM EMPREINTE",
+      "Usage : node scripts/beta-database.cjs installation|migrations|faux-joueurs|supprimer-faux-joueurs|droits|compte-demo NOM|mot-de-passe NOM EMPREINTE|pieces NOM NOMBRE",
     );
     process.exit(2);
   }
