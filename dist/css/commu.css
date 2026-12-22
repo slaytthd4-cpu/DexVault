@@ -336,6 +336,10 @@ html[data-moment] .cm-button.small {
   padding: 6px 13px;
   font-size: 13px;
 }
+/* Le « display » ci-dessus l'emporterait sur l'attribut hidden. */
+html[data-moment] .cm-button[hidden] {
+  display: none;
+}
 .cm-button.wide {
   width: 100%;
 }

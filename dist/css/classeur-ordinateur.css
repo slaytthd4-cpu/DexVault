@@ -1,7 +1,8 @@
 /* ---------- Classeur ouvert sur ordinateur (dès 1 100 px) ----------
    Deux pages côte à côte autour d'une reliure, aussi grandes que la tuile le
    permet ; ‹ et › sur les côtés, « Pages 5-6 sur 24 » en petit dessous.
-   Dès 1 280 px, « Cartes à ranger » est une colonne à droite des pages. */
+   Dès 1 280 px, « Cartes à ranger » est une colonne à droite, sur toute la
+   hauteur. */
 html[data-moment] .app-shell.binder-view .app {
   --reader-top: 16px;
   --reader-bottom: 14px;
@@ -19,7 +20,7 @@ html[data-moment][data-theme] .binder-view .binder-canvas.double {
   align-items: center;
   justify-content: center;
   gap: var(--reliure);
-  padding: 12px 58px;
+  padding: 12px 54px;
 }
 html[data-moment][data-theme] .binder-view .binder-canvas.double::after {
   content: "";
@@ -204,15 +205,15 @@ html[data-moment][data-theme]
   background: linear-gradient(270deg, rgb(0 0 0 / 70%), rgb(0 0 0 / 18%));
 }
 
-/* « Cartes à ranger » en colonne, sur la hauteur des pages. */
+/* « Cartes à ranger » en colonne, sur toute la hauteur. */
 @media (min-width: 1280px) {
   html[data-moment][data-theme] .binder-view #main {
     grid-template:
-      "toolbar toolbar" auto
-      "notice notice" auto
+      "toolbar inventory" auto
+      "notice inventory" auto
       "sheet inventory" minmax(204px, 1fr)
       "pages inventory" auto
-      / minmax(0, 1fr) clamp(200px, 13.5vw, 280px);
+      / minmax(0, 1fr) clamp(200px, calc(22vw - 76px), 330px);
     column-gap: 12px;
   }
   /* Hors du calcul des rangées : c'est l'écran qui donne la hauteur, et la
