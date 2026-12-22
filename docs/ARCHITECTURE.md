@@ -467,6 +467,7 @@ Explorer n'a pas de colonne (`ColonneDroite.wanted`) : il montre déjà la reche
 - **Voile du décor** : le voile sombre des pages intérieures est posé sur tout le décor (`body::after`), plus sur `.app` ; sinon ses bords dessinaient un rectangle derrière les pages.
 - **Titre et retour** : sur ordinateur, le titre commence au bord de la colonne de la page (`--page-max` par page : 680 px pour l'Espace Commu, les profils et Mon compte) et le « ‹ » de l'Espace Commu est à sa gauche.
 - **Rangées à la souris** (`core/rangees.js`) : au survol d'une rangée qui défile sur le côté, deux flèches ‹ › apparaissent sur ses bords. C'est automatique pour toute rangée en `overflow-x: auto`, y compris dans une fenêtre ; rien à ajouter dans les écrans. Au doigt, rien ne change.
+- **Fiche d'une carte** (`css/fiche-carte.css`, dès 1 000 × 560 px) : la carte à gauche, à droite le nom, les boutons, la cote (prix à côté de sa courbe, chiffres sur une ligne), le partage et les exemplaires. La fenêtre ne défile pas ; seule la colonne de droite le fait si elle est trop longue.
 - **Séries du catalogue** : une tuile par ère sur toute la largeur, ses extensions sur 2 ou 3 colonnes ; une ère d'une ou deux extensions ne prend que sa place.
 - **Échanges et Authentification** : à partir de 1 340 px, le bouton rond flottant devient un bouton rouge écrit (« Proposer un échange », « Faire authentifier une carte ») sur la ligne des pastilles.
 - **Volet Filtres** : il s'ouvre sans prendre le clavier (pas de cadre blanc autour de sa liste).
