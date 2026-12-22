@@ -11,6 +11,8 @@
 //   node scripts/beta-database.cjs mot-de-passe NOM EMPREINTE (nouveau mot de passe)
 //   node scripts/beta-database.cjs pieces NOM NOMBRE (pièces pour la Boutique)
 //   node scripts/beta-database.cjs decors-legendaires NOM (les offre à un compte)
+//   node scripts/beta-database.cjs voir-themes NOM (ce que retirer-themes ferait, sans rien changer)
+//   node scripts/beta-database.cjs retirer-themes NOM (thèmes achetés, retirés)
 //
 // - La base d'essai s'appelle myvault_beta et son site se connecte avec
 //   myvault_betaapp : les noms de la production (myvault_v2,
@@ -1210,6 +1212,60 @@ $pieces$;`,
   ].join("\n");
 }
 
+// Retire à un vrai compte de l'essai les thèmes gagnés avec des boosters
+// ACHETÉS dans la Boutique (raison « achat-… », server/boutique.cjs), pour
+// refaire les ouvertures. Ne touche ni aux thèmes offerts (bienvenue,
+// niveaux), ni aux boosters encore fermés, ni au solde, ni à l'historique des
+// achats. Si le thème porté est retiré, le compte revient au thème DexVault.
+// Affiche les thèmes retirés (de quoi les remettre) puis ce qui reste.
+// `essai` : montre la même chose puis annule tout (« voir-themes »).
+function retirerThemes(nom, { essai = false } = {}) {
+  if (typeof nom !== "string" || !/^[\p{L}\p{N} _.-]{1,70}$/u.test(nom.trim()))
+    throw Error("Nom de compte non valide.");
+  nom = nom.trim();
+  return [
+    "\\set ON_ERROR_STOP on",
+    "BEGIN;",
+    `DO $garde$
+BEGIN
+  IF current_database() <> '${BASE}' THEN
+    RAISE EXCEPTION 'Refusé : réservé à la base ${BASE}.';
+  END IF;
+END
+$garde$;`,
+    "CREATE TEMP TABLE cible(id uuid) ON COMMIT DROP;",
+    `INSERT INTO cible SELECT u.id FROM myvault.users u
+  LEFT JOIN myvault.profiles p ON p.user_id = u.id
+  WHERE (lower(btrim(u.display_name)) = lower(${q(nom)}) OR p.handle = lower(${q(nom)}))
+    AND u.email NOT LIKE '%@faux-joueur.invalid';`,
+    `DO $themes$
+DECLARE n integer := (SELECT count(*) FROM cible);
+BEGIN
+  IF n <> 1 THEN
+    RAISE EXCEPTION 'Refusé : % compte(s) trouvé(s) à ce nom, il en faut exactement un.', n;
+  END IF;
+  PERFORM set_config('myvault.user_id', (SELECT id FROM cible)::text, true);
+END
+$themes$;`,
+    "CREATE TEMP TABLE retires(reason text, theme text, opened_at timestamptz) ON COMMIT DROP;",
+    `WITH d AS (DELETE FROM myvault.boosters
+    WHERE user_id = (SELECT id FROM cible) AND reason LIKE 'achat-%' AND theme IS NOT NULL
+    RETURNING reason, theme, opened_at)
+INSERT INTO retires SELECT * FROM d;`,
+    `UPDATE myvault.profiles SET banner = 'dexvault', updated_at = now()
+  WHERE user_id = (SELECT id FROM cible) AND banner IN (SELECT theme FROM retires);`,
+    "SELECT theme AS theme_retire, reason, opened_at FROM retires ORDER BY opened_at;",
+    `SELECT reason AS booster_garde, theme FROM myvault.boosters
+  WHERE user_id = (SELECT id FROM cible) ORDER BY created_at;`,
+    `SELECT u.display_name AS nom, p.handle AS pseudo, p.banner AS theme_porte, x.coins AS pieces
+  FROM myvault.users u LEFT JOIN myvault.profiles p ON p.user_id = u.id
+  LEFT JOIN myvault.player_xp x ON x.user_id = u.id
+  WHERE u.id = (SELECT id FROM cible);`,
+    essai ? "ROLLBACK;" : "COMMIT;",
+    "",
+  ].join("\n");
+}
+
 // Offre les décors légendaires (server/rewards.cjs, gagnés aux niveaux 20 à
 // 100) à un vrai compte de l'essai, pour les voir dans Personnaliser. Base
 // d'essai seulement ; le niveau, l'XP et les éclats ne changent pas.
@@ -1307,6 +1363,7 @@ module.exports = {
   motDePasse,
   pieces,
   decorsLegendaires,
+  retirerThemes,
   collectionDemo,
   nouvellesMigrations,
   fauxJoueurs,
@@ -1332,9 +1389,13 @@ if (require.main === module) {
     process.stdout.write(pieces(process.argv[3], process.argv[4]));
   else if (what === "decors-legendaires")
     process.stdout.write(decorsLegendaires(process.argv[3]));
+  else if (what === "retirer-themes")
+    process.stdout.write(retirerThemes(process.argv[3]));
+  else if (what === "voir-themes")
+    process.stdout.write(retirerThemes(process.argv[3], { essai: true }));
   else {
     console.error(
-      "Usage : node scripts/beta-database.cjs installation|migrations|faux-joueurs|supprimer-faux-joueurs|droits|compte-demo NOM|mot-de-passe NOM EMPREINTE|pieces NOM NOMBRE|decors-legendaires NOM",
+      "Usage : node scripts/beta-database.cjs installation|migrations|faux-joueurs|supprimer-faux-joueurs|droits|compte-demo NOM|mot-de-passe NOM EMPREINTE|pieces NOM NOMBRE|decors-legendaires NOM|voir-themes NOM|retirer-themes NOM",
     );
     process.exit(2);
   }
