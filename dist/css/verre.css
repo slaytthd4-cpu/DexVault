@@ -2744,7 +2744,7 @@ html[data-moment][data-theme]
     .cm-online-title,
     .notif-group h2,
     .wl-sum,
-    .dv-window .cv-tete h2,
+    :is(.dv-window, .cv-reglages) .cv-tete h2,
     .dv-preview[data-profile] .dv-preview-card > div,
     .auth-page .auth-switch,
     .auth-page .auth-legal
@@ -2773,7 +2773,7 @@ html[data-moment][data-theme] .cm-online-title {
   width: fit-content;
   padding: 5px 12px;
 }
-html[data-moment][data-theme] .dv-window .cv-tete h2 {
+html[data-moment][data-theme] :is(.dv-window, .cv-reglages) .cv-tete h2 {
   flex: none;
   margin-right: auto;
   padding: 6px 14px;

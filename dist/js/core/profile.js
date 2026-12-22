@@ -198,8 +198,9 @@ async function openProfileEditor(focus = null, onBack = null) {
   const social = newNavigation();
   if (social && !Players.mine) {
     modal(
-      `<div class="auth-panel profile-editor" id="profile-editor-loading">
-      <h2>Modifier mon profil</h2><p class="note" role="status">Chargement du profil…</p>
+      `<div class="cv-fenetre cv-feuille" id="profile-editor-loading">
+      <span class="cv-poignee" aria-hidden="true"></span>
+      <h2>Modifier mon profil</h2><p class="cv-texte" role="status">Chargement du profil…</p>
     </div>`,
       onBack,
     );
@@ -211,7 +212,7 @@ async function openProfileEditor(focus = null, onBack = null) {
         "Le profil est momentanément indisponible.";
       const retry = document.createElement("button");
       retry.type = "button";
-      retry.className = "secondary";
+      retry.className = "cv-blanc";
       retry.textContent = "Réessayer";
       retry.onclick = () => openProfileEditor(focus, onBack);
       loading.append(retry);
@@ -272,17 +273,7 @@ async function openProfileEditor(focus = null, onBack = null) {
   );
   const form = $("#profile-form");
   // Décor du thème porté en fond, comme Personnaliser et la Boutique.
-  if (typeof Boosters !== "undefined") {
-    const decor = Boosters.current();
-    for (const [name, night] of [
-      ["--dv-day", false],
-      ["--dv-night", true],
-    ])
-      form.style.setProperty(
-        name,
-        `url("${new URL(Boosters.preview(decor, night), document.baseURI).href}")`,
-      );
-  }
+  if (typeof Boosters !== "undefined") Boosters.paintWindow(form);
   if (player) bindProfileEditorTabs(form);
   const publicFields = player ? bindPlayerProfileFields(player, owned) : null;
   const name = $("#profile-display-name"),

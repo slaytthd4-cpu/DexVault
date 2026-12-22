@@ -313,6 +313,7 @@ async function openPushSettings() {
         : [];
   const root = commuSheet("Notifications", actions, {
     cancel: "Fermer",
+    setting: true,
     html: `<p class="push-sheet-state ${state}">${state === "on" ? "🔔" : "🔕"} ${pushLabels[state]}</p>${
       pushHints[state]
         ? `<p class="push-sheet-hint">${esc(pushHints[state])}</p>`

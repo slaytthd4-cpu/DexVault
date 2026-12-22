@@ -1325,6 +1325,7 @@ async function openMessageSettings() {
         toast("Réglage des messages enregistré.");
       },
     })),
+    { setting: true },
   );
 }
 
@@ -1364,6 +1365,7 @@ async function openOnlineSetting() {
         );
       },
     })),
+    { setting: true },
   );
 }
 

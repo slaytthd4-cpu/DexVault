@@ -1,0 +1,15 @@
+{
+  "cookies": [
+    {
+      "name": "myvault_dev_csrf",
+      "value": "1797959800188.jie22uXiGmy96fr766jc2mJeM55XZSjeoojtjwlT6h8.rivPckXp3ghdZzkVetB3-Hf5NurHB4jaxIB7RxnLOmo",
+      "domain": "127.0.0.1",
+      "path": "/",
+      "expires": 1797967000.189764,
+      "httpOnly": true,
+      "secure": false,
+      "sameSite": "Lax"
+    }
+  ],
+  "origins": []
+}
