@@ -58,6 +58,28 @@ function bindSidebar() {
   document
     .querySelector("[data-sidebar-boutique]")
     ?.addEventListener("click", () => Boutique.open());
+  // Menu réduit aux icônes (écrans moyens, menu-ordinateur.css) : le nom de
+  // la rubrique s'affiche en bulle au survol.
+  $("#sidebar")?.addEventListener("pointerover", (event) => {
+    const button = event.target.closest?.("#sidebar button");
+    if (!button) return;
+    if (!window.matchMedia?.("(max-width: 899px)").matches)
+      return button.removeAttribute("title");
+    const text = [...button.childNodes]
+      .filter(
+        (n) =>
+          n.nodeType === 3 ||
+          (n.nodeType === 1 &&
+            !n.matches(
+              "svg, img, .nav-badge, .sidebar-chevron, .sidebar-me-avatar",
+            )),
+      )
+      .map((n) => n.textContent)
+      .join(" ")
+      .replace(/\s+/g, " ")
+      .trim();
+    if (text) button.title = text;
+  });
 }
 bindSidebar();
 // Rubrique allumée dans la navigation (barre du bas, menu ordinateur ou

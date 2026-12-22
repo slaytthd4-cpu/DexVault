@@ -1,3 +1,6 @@
+/* Grand écran (≥ 651 px) : la barre du bas laisse la place au menu de
+   gauche. Ce fichier ne garde que la mise en place (menu fixé, contenu
+   décalé) ; l'apparence du menu de verre est dans menu-ordinateur.css. */
 .app-shell {
   --sidebar-width: 248px;
   --dock-top: 0px;
@@ -11,108 +14,22 @@
   position: fixed;
   display: flex;
   flex-direction: column;
-  width: var(--sidebar-width);
-  padding: 38px 25px 40px;
-  height: 100vh;
-  overflow-y: auto;
-  border-right: 1px solid #203d49;
-  background: #091720;
-}
-
-#sidebar p {
-  color: var(--muted);
-  font-size: 12px;
-  margin-bottom: 48px;
-}
-
-.aside-note {
-  margin-top: auto;
-  padding-top: 24px;
-  font-size: 10px;
-  letter-spacing: 2px;
-  color: #9a9fbc;
-}
-
-.aside-note strong {
-  display: block;
-  font-size: 25px;
-  line-height: 1.4;
-  letter-spacing: -1px;
-  color: #d7dbef;
-  margin: 15px 0;
-}
-
-.aside-note small {
-  letter-spacing: 0;
 }
 
 .navbtn {
   display: flex;
   align-items: center;
-  gap: 14px;
   width: 100%;
-  padding: 15px;
-  border-radius: 12px;
-  color: #a8afc6;
-  margin-bottom: 7px;
   text-align: left;
 }
 
-.navbtn[aria-current="page"] {
-  background: linear-gradient(110deg, #168dff24, #ffffff24);
-  color: #fff;
-  box-shadow: inset 3px 0 #fff;
-}
-
 .navbtn .nav-icon {
-  width: 28px;
-  height: 28px;
   flex: none;
-  padding: 2px;
-}
-
-.navbtn.scan .nav-icon {
-  padding: 4px;
-  border-radius: 8px;
-  background: linear-gradient(115deg, #00c7ed, #55efbc);
-  color: #0a202d;
 }
 
 .page-header {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr);
   column-gap: 8px;
-}
-.page-header h1 {
-  grid-column: 2;
-}
-
-.account-button {
-  grid-column: 3;
-  justify-self: end;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-  max-width: min(180px, 100%);
-  padding: 10px 14px;
-  border: 1px solid #324269;
-  border-radius: 12px;
-  color: #dceaff;
-  background: #172038;
-  font-weight: 650;
-}
-
-.account-button .nav-icon {
-  width: 18px;
-  height: 18px;
-  flex: none;
-}
-
-.account-button span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .app {
@@ -137,19 +54,7 @@
   bottom: 110px;
 }
 
-@media (min-width: 1500px) {
-  .app {
-    margin: auto;
-    padding-left: 300px;
-    max-width: 1550px;
-  }
-}
-
 @media (max-width: 1000px) {
-  .app-shell {
-    --sidebar-width: 210px;
-  }
-
   .app {
     padding: 30px;
   }

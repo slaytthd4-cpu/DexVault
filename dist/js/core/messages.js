@@ -287,16 +287,20 @@ function messagePreview(last) {
   return (last.mine ? "Toi : " : "") + text;
 }
 
-// Ordinateur (≥ 1100 px) : Messages sur deux colonnes, comme la maquette.
-// La liste des conversations reste à gauche, la conversation ouverte s'affiche
-// à côté. Les demandes reçues gardent leur page entière.
-const messagesDuoMedia = window.matchMedia("(min-width: 1100px)");
+// Ordinateur (≥ 960 px) : Messages sur deux colonnes, comme la maquette.
+// La liste des conversations (ou des demandes reçues) reste à gauche, la
+// conversation ouverte s'affiche à côté.
+const messagesDuoMedia = window.matchMedia("(min-width: 960px)");
 function messagesDuo() {
   return (
-    messagesDuoMedia.matches &&
-    Messages.tab !== "demandes" &&
-    (page === "Messages" || page === "Conversation")
+    messagesDuoMedia.matches && (page === "Messages" || page === "Conversation")
   );
+}
+// Des demandes reçues à la liste des conversations.
+function messagesBackToList() {
+  Messages.tab = "messages";
+  if (page === "Conversation") go("Messages");
+  else render();
 }
 // Où dessiner : la liste (centre = false) ou la conversation (centre = true).
 // Sur téléphone, les deux prennent toute la page (#main).
@@ -348,7 +352,8 @@ function messageOnline(list) {
 
 // Demande reçue : le premier message, Accepter ou Supprimer (maquette).
 function messageRequest(c) {
-  return `<li class="cm-tile cm-request">
+  const open = page === "Conversation" && Messages.current?.id === c.id;
+  return `<li class="cm-tile cm-request${open ? " current" : ""}">
     <button type="button" class="cm-request-who" data-open="${esc(c.id)}">
       ${messageAvatar(c.player)}
       <span><b>${esc(c.player.displayName)}</b>${c.player.handle ? ` <small>@${esc(c.player.handle)}</small>` : ""}<span class="cm-request-text">${esc(messagePreview(c.last))}</span></span>
@@ -366,14 +371,10 @@ function messagesView() {
   // Ordinateur, sans conversation ouverte : une phrase au milieu.
   if (duo && page === "Messages") {
     const centre = messagesZone(true);
-    if (!centre.firstElementChild)
-      centre.innerHTML = `<p class="cm-tile cm-empty msg-duo-vide">Choisis une conversation.</p>`;
+    if (!centre.firstElementChild || centre.querySelector(".msg-duo-vide"))
+      centre.innerHTML = `<p class="cm-tile cm-empty msg-duo-vide">${requests ? "Choisis une demande." : "Choisis une conversation."}</p>`;
   }
-  if (requests)
-    commuSubPage("Demandes", () => {
-      Messages.tab = "messages";
-      render();
-    });
+  if (requests) commuSubPage("Demandes", messagesBackToList);
   if (!d) {
     main.innerHTML = `<section class="cm-page">
       ${Messages.failed ? '<p class="empty">La messagerie est momentanément indisponible.</p><button class="cm-button red" id="messages-retry" type="button">Réessayer</button>' : '<span class="skeleton skeleton-row"></span><span class="skeleton skeleton-row"></span>'}
@@ -391,9 +392,12 @@ function messagesView() {
   const received = d.conversations.filter((c) => c.status === "received");
   if (requests) {
     main.innerHTML = `<section class="cm-page" aria-label="Demandes de message">
+      ${duo ? `<div class="msg-duo-tete"><button type="button" class="cm-round" id="messages-list-back" aria-label="Retour aux messages">${COMMU_ICONS.back}</button><h1 class="msg-duo-titre">Demandes</h1></div>` : ""}
       ${received.length ? `<ul class="cm-list">${received.map(messageRequest).join("")}</ul>` : '<p class="cm-empty">Aucune demande.</p>'}
     </section>`;
     commuBackButton(main);
+    if ($("#messages-list-back"))
+      $("#messages-list-back").onclick = messagesBackToList;
   } else {
     const q = norm(Messages.search);
     const list = d.conversations
@@ -492,7 +496,15 @@ function messagesView() {
         await Messages.load();
         Messages.refreshCounts();
         toast("Demande acceptée.");
-        if (page === "Messages") messagesView();
+        // Ordinateur : la demande ouverte à côté devient une conversation.
+        if (
+          page === "Conversation" &&
+          Messages.current?.id === b.dataset.accept
+        ) {
+          Messages.tab = "messages";
+          return openConversation(b.dataset.accept);
+        }
+        if (page === "Messages" || messagesDuo()) messagesView();
       },
     ),
   );
@@ -505,7 +517,12 @@ function messagesView() {
           await Messages.load();
           Messages.refreshCounts();
           toast("Demande supprimée.");
-          if (page === "Messages") messagesView();
+          if (
+            page === "Conversation" &&
+            Messages.current?.id === b.dataset.decline
+          )
+            return go("Messages");
+          if (page === "Messages" || messagesDuo()) messagesView();
         })),
   );
   CreateMenu.sync();
@@ -999,6 +1016,10 @@ function bindConversation(cur) {
         await loadConversation();
         drawConversation(true);
         Messages.refreshCounts();
+        if (messagesDuo()) {
+          Messages.tab = "messages";
+          Messages.load().then(messagesRefresh);
+        }
         toast("Demande acceptée : vous pouvez discuter !");
       } catch (e) {
         toast(e.message, "warning");
