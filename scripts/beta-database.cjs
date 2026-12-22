@@ -10,6 +10,7 @@
 //   node scripts/beta-database.cjs compte-demo NOM (remplit un compte existant)
 //   node scripts/beta-database.cjs mot-de-passe NOM EMPREINTE (nouveau mot de passe)
 //   node scripts/beta-database.cjs pieces NOM NOMBRE (pièces pour la Boutique)
+//   node scripts/beta-database.cjs decors-legendaires NOM (les offre à un compte)
 //   node scripts/beta-database.cjs voir-themes NOM (ce que retirer-themes ferait, sans rien changer)
 //   node scripts/beta-database.cjs retirer-themes NOM (thèmes achetés, retirés)
 //
@@ -1265,6 +1266,54 @@ INSERT INTO retires SELECT * FROM d;`,
   ].join("\n");
 }
 
+// Offre les décors légendaires (server/rewards.cjs, gagnés aux niveaux 20 à
+// 100) à un vrai compte de l'essai, pour les voir dans Personnaliser. Base
+// d'essai seulement ; le niveau, l'XP et les éclats ne changent pas.
+// Rejouable. Affiche les décors légendaires du compte.
+function decorsLegendaires(nom) {
+  if (typeof nom !== "string" || !/^[\p{L}\p{N} _.-]{1,70}$/u.test(nom.trim()))
+    throw Error("Nom de compte non valide.");
+  nom = nom.trim();
+  const { LEGEND_DECORS } = require("../server/rewards.cjs");
+  const decors = Object.keys(LEGEND_DECORS).map((id) => q("decor:" + id));
+  return [
+    "\\set ON_ERROR_STOP on",
+    "BEGIN;",
+    `DO $garde$
+BEGIN
+  IF current_database() <> '${BASE}' THEN
+    RAISE EXCEPTION 'Refusé : réservé à la base ${BASE}.';
+  END IF;
+END
+$garde$;`,
+    "CREATE TEMP TABLE cible(id uuid) ON COMMIT DROP;",
+    `INSERT INTO cible SELECT u.id FROM myvault.users u
+  LEFT JOIN myvault.profiles p ON p.user_id = u.id
+  WHERE (lower(btrim(u.display_name)) = lower(${q(nom)}) OR p.handle = lower(${q(nom)}))
+    AND u.email NOT LIKE '%@faux-joueur.invalid';`,
+    `DO $decors$
+DECLARE
+  n integer := (SELECT count(*) FROM cible);
+  joueur uuid := (SELECT id FROM cible LIMIT 1);
+BEGIN
+  IF n <> 1 THEN
+    RAISE EXCEPTION 'Refusé : % compte(s) trouvé(s) à ce nom, il en faut exactement un.', n;
+  END IF;
+  PERFORM set_config('myvault.user_id', joueur::text, true);
+  INSERT INTO myvault.rewards(user_id, reward)
+    SELECT joueur, reward FROM unnest(ARRAY[${decors.join(", ")}]) AS offert(reward)
+    ON CONFLICT DO NOTHING;
+END
+$decors$;`,
+    `SELECT u.display_name AS nom, p.handle AS pseudo, r.reward AS decor
+  FROM myvault.users u LEFT JOIN myvault.profiles p ON p.user_id = u.id
+  JOIN myvault.rewards r ON r.user_id = u.id AND r.reward LIKE 'decor:%'
+  WHERE u.id = (SELECT id FROM cible) ORDER BY r.reward;`,
+    "COMMIT;",
+    "",
+  ].join("\n");
+}
+
 // Retire les faux joueurs (comptes @faux-joueur.invalid sans mot de passe)
 // et tout ce qui leur appartient : publications, annonces, échanges,
 // messages, abonnements… comme « Supprimer mon compte », compte par compte.
@@ -1313,6 +1362,7 @@ module.exports = {
   compteDemo,
   motDePasse,
   pieces,
+  decorsLegendaires,
   retirerThemes,
   collectionDemo,
   nouvellesMigrations,
@@ -1337,13 +1387,15 @@ if (require.main === module) {
     process.stdout.write(motDePasse(process.argv[3], process.argv[4]));
   else if (what === "pieces")
     process.stdout.write(pieces(process.argv[3], process.argv[4]));
+  else if (what === "decors-legendaires")
+    process.stdout.write(decorsLegendaires(process.argv[3]));
   else if (what === "retirer-themes")
     process.stdout.write(retirerThemes(process.argv[3]));
   else if (what === "voir-themes")
     process.stdout.write(retirerThemes(process.argv[3], { essai: true }));
   else {
     console.error(
-      "Usage : node scripts/beta-database.cjs installation|migrations|faux-joueurs|supprimer-faux-joueurs|droits|compte-demo NOM|mot-de-passe NOM EMPREINTE|pieces NOM NOMBRE|voir-themes NOM|retirer-themes NOM",
+      "Usage : node scripts/beta-database.cjs installation|migrations|faux-joueurs|supprimer-faux-joueurs|droits|compte-demo NOM|mot-de-passe NOM EMPREINTE|pieces NOM NOMBRE|decors-legendaires NOM|voir-themes NOM|retirer-themes NOM",
     );
     process.exit(2);
   }

@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       action:
-        description: "publier = envoyer le code ; installer = première mise en route (site, base, faux joueurs, code) ; faux-joueurs = remettre les comptes fictifs ; supprimer-faux-joueurs = retirer les comptes fictifs et tout ce qui leur appartient ; diagnostic = contrôles en lecture seule si le site ne répond pas ; compte-demo = remplit le compte nommé ci-dessous avec une collection et des publications fictives ; mot-de-passe = remet au compte nommé ci-dessous le mot de passe dont l'empreinte est donnée, et affiche son adresse e-mail masquée ; pieces = ajoute au compte nommé ci-dessous le nombre de pièces donné (Boutique) ; voir-themes = montre ce que retirer-themes enlèverait, sans rien changer ; retirer-themes = retire au compte nommé ci-dessous les thèmes de ses boosters achetés ; renouveler-secrets = nouveaux mots de passe de la base d'essai, nouvelle clé de session et nouvelles clés des notifications, puis publie"
+        description: "publier = envoyer le code ; installer = première mise en route (site, base, faux joueurs, code) ; faux-joueurs = remettre les comptes fictifs ; supprimer-faux-joueurs = retirer les comptes fictifs et tout ce qui leur appartient ; diagnostic = contrôles en lecture seule si le site ne répond pas ; compte-demo = remplit le compte nommé ci-dessous avec une collection et des publications fictives ; mot-de-passe = remet au compte nommé ci-dessous le mot de passe dont l'empreinte est donnée, et affiche son adresse e-mail masquée ; pieces = ajoute au compte nommé ci-dessous le nombre de pièces donné (Boutique) ; decors-legendaires = offre les décors légendaires au compte nommé ci-dessous ; voir-themes = montre ce que retirer-themes enlèverait, sans rien changer ; retirer-themes = retire au compte nommé ci-dessous les thèmes de ses boosters achetés ; renouveler-secrets = nouveaux mots de passe de la base d'essai, nouvelle clé de session et nouvelles clés des notifications, puis publie"
         required: true
         default: publier
         type: choice
@@ -22,6 +22,7 @@ on:
             compte-demo,
             mot-de-passe,
             pieces,
+            decors-legendaires,
             voir-themes,
             retirer-themes,
             renouveler-secrets,
@@ -32,7 +33,7 @@ on:
         default: main
         type: string
       compte:
-        description: "compte-demo, mot-de-passe, pieces, voir-themes et retirer-themes : nom affiché ou pseudo du compte de l'essai"
+        description: "compte-demo, mot-de-passe, pieces, decors-legendaires, voir-themes et retirer-themes : nom affiché ou pseudo du compte de l'essai"
         required: false
         default: Test
         type: string
@@ -159,6 +160,14 @@ jobs:
         run: |
           node scripts/beta-database.cjs "$ACTION" "$COMPTE" > "$RUNNER_TEMP/beta-retirer-themes.sql"
           /usr/bin/python3 deployment/beta.py "$ACTION" "$RUNNER_TEMP/beta-retirer-themes.sql"
+
+      - name: Offrir les décors légendaires au compte nommé
+        if: inputs.action == 'decors-legendaires'
+        env:
+          COMPTE: ${{ inputs.compte }}
+        run: |
+          node scripts/beta-database.cjs decors-legendaires "$COMPTE" > "$RUNNER_TEMP/beta-decors-legendaires.sql"
+          /usr/bin/python3 deployment/beta.py decors-legendaires "$RUNNER_TEMP/beta-decors-legendaires.sql"
 
       - name: Diagnostic (lecture seule)
         if: inputs.action == 'diagnostic'
