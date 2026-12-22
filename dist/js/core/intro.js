@@ -1,11 +1,11 @@
 // Introduction animée à l'ouverture de l'appli.
 //
-// Première ouverture du jour : « Le coffre-fort » en 3D (choix d'Evan,
-// 22/12/2026, core/intro-coffre.js), environ 4 secondes. La porte s'ouvre sur
+// À chaque ouverture : « Le coffre-fort » en 3D (choix d'Evan, 22/12/2026,
+// core/intro-coffre.js), environ 4 secondes. La porte s'ouvre sur
 // l'appli, puis le logo glisse jusqu'à sa place sur l'écran des deux portes.
 // Si le catalogue charge encore, le logo attend devant la porte ouverte.
-// Ensuite (même jour) : le logo seul, qui s'efface dès que le catalogue est
-// prêt (choix d'Evan, 09/12/2026, pour ouvrir plus vite).
+// Page rechargée sans avoir fermé l'appli : le logo seul, qui s'efface dès que
+// le catalogue est prêt.
 // Un appui passe l'introduction. Jamais plus de 7 secondes.
 //
 // Le coffre est dessiné dans un worker (il ne saccade pas pendant que la page
@@ -17,10 +17,17 @@
   const SCRIPT = "js/core/intro-coffre.js?v=2";
   const LIMIT = 7000;
   const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const today = new Date().toLocaleDateString("fr-CA");
   // « ?intro » dans l'adresse : la rejouer autant de fois qu'on veut (essais).
   const again = /[?&]intro\b/.test(window.location.search);
-  const seenToday = !again && DisplayPreferences.read().introCoffre === today;
+  // Effacée par le navigateur quand l'appli (ou l'onglet) se ferme.
+  const MARK = "myvault-intro";
+  let reloaded = false;
+  try {
+    reloaded = !again && sessionStorage.getItem(MARK) === "1";
+    sessionStorage.setItem(MARK, "1");
+  } catch {
+    // Stockage refusé : l'intro se joue, c'est tout.
+  }
   let done = false;
   let vault = null; // { ready(rect), resize(l, h), stop() }
 
@@ -40,7 +47,7 @@
     done = true;
     intro.classList.add("intro-out");
     document.body.classList.add("intro-entre");
-    setTimeout(leave, seenToday ? 300 : 650);
+    setTimeout(leave, reloaded ? 300 : 650);
   };
   const resize = () => vault?.resize(innerWidth, innerHeight);
   intro.addEventListener("click", finish);
@@ -48,7 +55,7 @@
   /* ---------- Le logo seul ---------- */
   const classic = () => {
     const from = performance.now();
-    const minimum = seenToday ? 0 : calm ? 500 : 2800;
+    const minimum = reloaded ? 0 : calm ? 500 : 2800;
     intro.classList.add("intro-classique");
     document.body.classList.remove("intro-coffre");
     const check = () => {
@@ -57,15 +64,14 @@
       if ((loaded() && elapsed >= minimum) || performance.now() > LIMIT)
         return finish();
       intro.classList.toggle("intro-waiting", elapsed > minimum + 300);
-      setTimeout(check, seenToday ? 30 : 100);
+      setTimeout(check, reloaded ? 30 : 100);
     };
     check();
   };
-  if (seenToday) {
+  if (reloaded) {
     intro.classList.add("intro-quick");
     return classic();
   }
-  DisplayPreferences.set("introCoffre", today);
 
   /* ---------- Le coffre-fort ---------- */
   const image = (src) => {
