@@ -327,12 +327,14 @@ async function sharePost(id) {
 
 function openPostReplies(post, refreshPost, reload) {
   modal(`<div class="posts-replies cm-comments">
-    <div class="cm-comments-post" data-post-reply-post></div>
     <h2>Commentaires</h2>
-    <div class="cm-comments-list">
-      <div class="posts-reply-list" data-post-reply-list></div>
-      <p class="note" role="status" data-post-reply-status>Chargement…</p>
-      <button class="secondary posts-more" type="button" data-post-reply-more hidden>Voir plus</button>
+    <div class="cm-comments-scroll">
+      <div class="cm-comments-post" data-post-reply-post></div>
+      <div class="cm-comments-list">
+        <div class="posts-reply-list" data-post-reply-list></div>
+        <p class="note" role="status" data-post-reply-status>Chargement…</p>
+        <button class="secondary posts-more" type="button" data-post-reply-more hidden>Voir plus</button>
+      </div>
     </div>
     <form class="posts-reply-form cm-composer">
       <textarea id="post-reply-text" name="body" maxlength="500" required rows="1" aria-label="Ton commentaire" placeholder="Ton commentaire…"></textarea>
@@ -344,8 +346,8 @@ function openPostReplies(post, refreshPost, reload) {
   const list = root.querySelector("[data-post-reply-list]");
   const status = root.querySelector("[data-post-reply-status]");
   const more = root.querySelector("[data-post-reply-more]");
-  // Sur ordinateur, la publication est à gauche (cachée en CSS sur téléphone) :
-  // sa bulle de commentaire ramène au champ de saisie.
+  // La publication est à gauche sur ordinateur, au-dessus sur téléphone : sa
+  // bulle de commentaire ramène au champ de saisie.
   const side = root.querySelector("[data-post-reply-post]");
   side.append(drawPost(post, reload, refreshPost));
   side.addEventListener(
@@ -424,6 +426,11 @@ function openPostReplies(post, refreshPost, reload) {
         return;
       input.value = "";
       await read();
+      // Sur téléphone, la liste est sous la publication : on montre le nouveau.
+      list.firstElementChild?.scrollIntoView({
+        block: "nearest",
+        behavior: "smooth",
+      });
       await refreshPost();
     } catch (e) {
       error.textContent = e.message;

@@ -36,10 +36,11 @@ verre (`dist/css/commu.css`, outils communs dans `dist/js/core/commu.js`).
 - Marché : voir la section « Marché » plus bas.
 - Publications façon Instagram : ♡ 💬 ➤, « N j'aime », « Voir les N
   commentaires » ; ⋯ ouvre un volet (Retirer / Suivre, Signaler, Bloquer).
-- Commentaires : volet du bas sur téléphone, petite fenêtre sur tablette. Dès
-  900 px de large, la publication entière est à gauche (♡, sondage et ➤ y
-  marchent) et les commentaires à droite. Partout, seule la liste défile : la
-  saisie reste en bas.
+- Commentaires : une tuile en verre avec la publication entière (♡, sondage et
+  ➤ y marchent) et ses commentaires, l'un sous l'autre sur téléphone et
+  tablette, côte à côte dès 900 px de large. La saisie reste toujours en bas.
+- Photos d'une publication : entières, jamais recadrées, dans le Fil comme avec
+  les commentaires.
 - Messages (comme l'écran de la maquette, 9 décembre 2026) : recherche,
   rangée « En ligne » (ronds avec point vert), pastilles Tous / Non lus /
   Échanges (conversations où une carte a été envoyée), tuile « Demandes de
