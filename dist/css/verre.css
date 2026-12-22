@@ -136,6 +136,26 @@ html[data-moment] body::after {
   content: "";
   pointer-events: none;
 }
+/* Appli installée sur iPhone (iOS 26 et suivants) : le système floute et
+   assombrit tout le haut de la page (une quarantaine de points sous l'heure),
+   sauf s'il trouve en haut un élément fixe, sur toute la largeur, de couleur
+   unie et de plus de 10 px de haut. Cette bande le lui donne : il peint la
+   zone de l'heure de cette couleur et ne floute plus rien. Elle est invisible
+   (couleur découpée sur un texte vide). Première balise de <body> sur chaque
+   page ; ne pas la masquer ni la rendre transparente. */
+.haut-net {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 2000;
+  height: 12px;
+  background-color: #0e1c34;
+  -webkit-background-clip: text;
+  background-clip: text;
+  pointer-events: none;
+}
+html[data-moment="nuit"] .haut-net {
+  background-color: #060c20;
+}
 html[data-moment] body::before {
   z-index: -2;
   background: #0e1c34 var(--decor) center / cover no-repeat;

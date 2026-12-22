@@ -34,6 +34,26 @@ html[data-decor-theme]
   pointer-events: none;
 }
 
+/* Sur téléphone, la barre « Accueil » descend un peu pour que son Pokémon
+   (jusqu'à 53 px de haut) tienne en entier sous l'heure. Dès qu'on fait
+   défiler, la barre se colle en haut : il s'efface au lieu d'être coupé. */
+@media (max-width: 650px) {
+  html[data-moment][data-decor-theme]
+    body.new-nav[data-art="accueil"]
+    .app
+    > .page-header.page-header.page-header {
+    margin-top: 36px;
+  }
+  html[data-decor-theme] body[data-art="accueil"] header.page-header::before {
+    transition: opacity 0.18s ease;
+  }
+  html.defile[data-decor-theme]
+    body.new-nav[data-art="accueil"]
+    header.page-header::before {
+    opacity: 0;
+  }
+}
+
 /* Les cartes récentes restent devant le Pokémon de leur tuile. */
 /* Sur ordinateur, la barre du haut n'est pas une tuile : pas de Pokémon. */
 @media (min-width: 651px) {
