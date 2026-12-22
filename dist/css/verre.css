@@ -2029,9 +2029,11 @@ html[data-theme] .home-hero:has(.home-duo) + .home-image-tiles {
   backdrop-filter: var(--ds-glass-blur);
   color: #fff;
 }
+/* La case « Valeur » prend la place de son montant (45 583,97 € ne tient
+   pas dans un tiers de téléphone) ; les deux autres se partagent le reste. */
 .dbl-stats {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(max-content, 1fr);
   gap: 8px;
 }
 .dbl-stats > div {
@@ -2045,7 +2047,7 @@ html[data-theme] .home-hero:has(.home-duo) + .home-image-tiles {
 }
 .dbl-stats b {
   color: #fff;
-  font-size: 24px;
+  font-size: clamp(17px, 5.6vw, 24px);
   font-weight: 900;
   line-height: 1.1;
   font-variant-numeric: tabular-nums;

@@ -182,7 +182,7 @@ class AuthService {
       if (e.code === "23505")
         throw new HttpError(
           409,
-          "Création impossible avec ces informations. Essayez de vous connecter ou de récupérer votre compte.",
+          "Création impossible avec ces informations. Essaie de te connecter ou de récupérer ton compte.",
         );
       throw e;
     }
@@ -287,7 +287,7 @@ class AuthService {
       if (rows.length !== 1)
         throw new HttpError(
           409,
-          "Le mot de passe vient de changer. Reconnectez-vous puis réessayez.",
+          "Le mot de passe vient de changer. Reconnecte-toi puis réessaie.",
         );
     });
   }
@@ -354,7 +354,7 @@ class AuthService {
         FROM myvault.users WHERE id=$1 FOR UPDATE`,
         [userId],
       );
-      if (!u) throw new HttpError(401, "Reconnectez-vous pour continuer.");
+      if (!u) throw new HttpError(401, "Reconnecte-toi pour continuer.");
       // Date déjà donnée : seule l'adresse d'un parent peut manquer (un
       // joueur de moins de 13 ans qui a eu 13 ans depuis).
       const born = u.born || birthDate(body.birthDate);
@@ -412,7 +412,7 @@ class AuthService {
       });
     return {
       message:
-        "Si un compte correspond à cette adresse, un lien de récupération vous sera envoyé.",
+        "Si un compte correspond à cette adresse, un lien de récupération te sera envoyé.",
     };
   }
   async consumeToken(token, purpose, password) {

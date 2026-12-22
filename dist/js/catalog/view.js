@@ -59,7 +59,9 @@ function seriesRows(text) {
 function seriesOverview(s) {
   const total = s.available,
     have = countsBySet().get(s.id) || 0;
-  const percent = total ? Math.round((have * 100) / total) : 0;
+  // Arrondi vers le bas, comme l'Accueil et les Statistiques : 100 % veut
+  // dire « complète ».
+  const percent = total ? Math.floor((have * 100) / total) : 0;
   const date = s.releaseDate?.split("-").reverse().join("/");
   return `<section class="series-overview" aria-label="Progression dans la série">
     ${setLogo(s)}<div><span class="series-code">${esc(setLogos[s.id] || s.id.toUpperCase())}</span>
@@ -305,7 +307,10 @@ function drawCards() {
       .join("") ||
     (manual.length
       ? ""
-      : '<div class="empty"><strong>Aucune carte trouvée.</strong>Essaie un autre nom ou modifie les filtres.</div>');
+      : page === "Mes cartes" && !state.cards.length
+        ? // Collection encore vide : rien à chercher ni à filtrer.
+          '<div class="empty"><strong>Aucune carte pour l’instant.</strong></div>'
+        : '<div class="empty"><strong>Aucune carte trouvée.</strong>Essaie un autre nom ou modifie les filtres.</div>');
   place();
   $("#more").innerHTML =
     visibleCards.length < results.length

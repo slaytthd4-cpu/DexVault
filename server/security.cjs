@@ -26,7 +26,7 @@ async function derive(password, salt) {
   if (hashing >= 2)
     throw new HttpError(
       503,
-      "Le serveur est occupé. Réessayez dans quelques instants.",
+      "Le serveur est occupé. Réessaie dans quelques instants.",
     );
   hashing++;
   try {
@@ -68,7 +68,7 @@ function emailAddress(value) {
       email,
     )
   )
-    throw new HttpError(400, "Indiquez une adresse e-mail valide.");
+    throw new HttpError(400, "Indique une adresse e-mail valide.");
   return email;
 }
 function displayName(value) {

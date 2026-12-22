@@ -121,6 +121,7 @@ function showCelebration(
   const setName = box.querySelector(".celebrate-set-name");
   if (setName) setName.textContent = set?.name || card.setName;
   host.append(box);
+  popBelowClose(box, host);
   navigator.vibrate?.(complete ? [30, 60, 30] : 20);
 
   // Le compteur monte et la barre se remplit, après l'apparition de la carte.

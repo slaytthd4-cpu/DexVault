@@ -1254,6 +1254,16 @@ const { digest, verifyPassword } = require("../server/security.cjs");
         );
         check(r.status, 404, "Fichier privé non servi");
       }
+      // Adresse inconnue : une page DexVault, pas le « Cannot GET » du serveur.
+      const lost = await fetch(
+        "http://127.0.0.1:" + prodServer.address().port + "/page-inconnue",
+      );
+      check(lost.status, 404, "Adresse inconnue : 404");
+      check(
+        /Page introuvable/.test(await lost.text()),
+        true,
+        "Adresse inconnue : page DexVault",
+      );
     } finally {
       await new Promise((r) => prodServer.close(r));
     }

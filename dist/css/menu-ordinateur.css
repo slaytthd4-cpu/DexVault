@@ -405,6 +405,13 @@ html[data-moment][data-theme] body.binder-view::before {
     --colonne-largeur: 290px;
   }
 }
+/* Les boutons ronds (Proposer un échange, Faire authentifier une carte)
+   restent à gauche de la colonne : dessous, on ne pouvait plus les cliquer. */
+@media (min-width: 1100px) {
+  html[data-moment][data-theme] body.avec-colonne .mk-fab {
+    right: calc(var(--droite) + var(--menu-marge));
+  }
+}
 /* La loupe d'Explorer est dans la colonne : plus dans la barre du haut. */
 @media (min-width: 1100px) {
   html[data-moment] body.new-nav.avec-colonne .page-header #commu-search {

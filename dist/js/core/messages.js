@@ -562,7 +562,11 @@ function newMessage() {
     event.preventDefault();
     const input = $("#messages-to-handle"),
       button = $("#messages-to-go");
-    if (!input.value.trim()) return input.focus();
+    if (!input.value.trim()) {
+      fail(Error("Écris le pseudo du joueur."));
+      return input.focus();
+    }
+    $("#messages-to-error").textContent = "";
     button.disabled = true;
     try {
       await writeTo({ handle: input.value });

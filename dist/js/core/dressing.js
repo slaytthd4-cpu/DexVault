@@ -315,23 +315,30 @@ const Dressing = {
   next() {
     const generation = this.scope();
     if (this.showing || !this.queue.length) return;
-    if (document.querySelector(".badge-party, .booster-stage")) {
+    // Une fête, un booster ou « Nouvelle carte ! » à l'écran : on attend.
+    if (document.querySelector(".badge-party, .booster-stage, .celebrate")) {
       setTimeout(() => this.next(), 1500);
       return;
     }
-    const reward = this.queue.shift();
+    // Un cadre ou un décor a sa fête à lui. Les titres et les couvertures
+    // gagnés d'un coup tiennent dans une seule annonce : à la file, elles
+    // cachaient le haut de l'écran pendant de longues secondes.
+    const festive = (reward) => /^(frame|decor):/.test(reward);
+    const rewards = festive(this.queue[0])
+      ? [this.queue.shift()]
+      : this.queue.filter((reward) => !festive(reward));
+    this.queue = this.queue.filter((reward) => !rewards.includes(reward));
     this.showing = true;
-    this.announced.add(reward);
+    for (const reward of rewards) this.announced.add(reward);
     const done = () => {
       if (generation !== this.scope()) return;
       this.showing = false;
-      this.pendingSeen.add(reward);
+      for (const reward of rewards) this.pendingSeen.add(reward);
       this.flushSeen();
       setTimeout(() => this.next(), 400);
     };
-    const [kind, id] = reward.split(":");
-    if (kind === "frame" || kind === "decor") this.party(kind, id, done);
-    else this.pop(kind, id, done);
+    if (festive(rewards[0])) this.party(...rewards[0].split(":"), done);
+    else this.pop(rewards, done);
   },
   rewardName(kind, id) {
     if (kind === "title") return this.titleName(id);
@@ -340,7 +347,31 @@ const Dressing = {
     if (kind === "cover") return coverPatterns[id] || "";
     return "";
   },
-  pop(kind, id, done) {
+  // « Nouveau titre ! » pour un seul, « 3 nouveaux titres ! » pour plusieurs.
+  popText(rewards) {
+    const list = rewards.map((reward) => reward.split(":"));
+    const titles = list.filter(([kind]) => kind === "title").length;
+    const many = list.length > 1;
+    const names = list.map(([kind, id]) => this.rewardName(kind, id));
+    return {
+      kind: titles ? "title" : "cover",
+      title: !many
+        ? titles
+          ? "Nouveau titre !"
+          : "Nouvelle couverture !"
+        : titles === list.length
+          ? `${list.length} nouveaux titres !`
+          : titles
+            ? `${list.length} nouvelles récompenses !`
+            : `${list.length} nouvelles couvertures !`,
+      detail:
+        names.length > 2
+          ? `${names[0]}, ${names[1]} et ${names.length - 2} autre${names.length > 3 ? "s" : ""}`
+          : names.join(" et "),
+    };
+  },
+  pop(rewards, done) {
+    const { kind, title, detail } = this.popText(rewards);
     navigator.vibrate?.([30, 50, 30]);
     const host =
       [...document.querySelectorAll("dialog[open]:not(.filter-dock)")].pop() ||
@@ -350,14 +381,14 @@ const Dressing = {
     box.className = "badge-unlock dv-pop";
     box.setAttribute("role", "status");
     box.innerHTML = `<span class="dv-pop-icon" aria-hidden="true">${kind === "title" ? "🏆" : "📒"}</span><span><b></b><small></small></span>`;
-    box.querySelector("b").textContent =
-      kind === "title" ? "Nouveau titre !" : "Nouvelle couverture !";
-    box.querySelector("small").textContent = this.rewardName(kind, id);
+    box.querySelector("b").textContent = title;
+    box.querySelector("small").textContent = detail;
     box.onclick = () => {
       box.remove();
       this.open(kind === "title" ? "title" : "cover");
     };
     host.append(box);
+    popBelowClose(box, host);
     setTimeout(() => box.classList.add("leaving"), 2800);
     setTimeout(() => {
       box.remove();

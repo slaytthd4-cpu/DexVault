@@ -12,7 +12,7 @@ const escape = (value) =>
 
 const MESSAGES = {
   reset: {
-    subject: "DexVault — réinitialiser votre mot de passe",
+    subject: "DexVault — réinitialiser ton mot de passe",
     title: "Choisis un nouveau mot de passe",
     intro:
       "Tu as demandé à changer le mot de passe de ton compte DexVault. Touche le bouton ci-dessous pour en choisir un nouveau.",
@@ -43,7 +43,7 @@ const MESSAGES = {
       "Vous ne connaissez pas ce compte ou vous refusez ? Ignorez ce message : l’Espace Commu restera fermé.",
   },
   verify: {
-    subject: "DexVault — confirmer votre adresse e-mail",
+    subject: "DexVault — confirmer ton adresse e-mail",
     title: "Confirme ton adresse e-mail",
     intro:
       "Bienvenue sur DexVault ! Touche le bouton ci-dessous pour confirmer que cette adresse est bien la tienne.",

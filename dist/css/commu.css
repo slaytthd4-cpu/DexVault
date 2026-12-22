@@ -833,9 +833,36 @@ html[data-moment] .cm-switch {
   align-items: center;
   gap: 8px;
 }
+/* Erreur lisible, comme à la connexion : verre bordé de rouge, pastille
+   « ! », texte à gauche. */
 .cm-add .auth-error {
+  display: flex;
   flex-basis: 100%;
+  align-items: center;
+  gap: 10px;
   margin: 0;
+  padding: 10px 14px;
+  border: 1.5px solid rgb(255 92 92 / 90%);
+  border-radius: 14px;
+  background: var(--ds-glass-tint);
+  color: #ffd4d1;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.35;
+  text-align: left;
+}
+.cm-add .auth-error::before {
+  content: "!";
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #d51821;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 900;
 }
 .cm-add .auth-error:empty {
   display: none;
