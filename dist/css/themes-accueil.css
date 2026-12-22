@@ -47,6 +47,20 @@ html[data-decor-theme] body[data-art="accueil"] .hero-recent .hero-rail {
   z-index: 2;
 }
 
+/* Collection vide : la tuile « Ma collection » n'existe pas, #home-hero n'a
+   aucune hauteur. On le colle au bord haut des raccourcis (Mes cartes…), sans
+   changer l'espace total, pour que son Pokémon soit posé sur cette rangée
+   au lieu de flotter sur la recherche. */
+html[data-decor-theme] body[data-art="accueil"] #home-hero:empty {
+  margin: 42px 0 0;
+}
+html[data-decor-theme]
+  body[data-art="accueil"]
+  #home-hero:empty
+  + .home-image-tiles {
+  margin-top: 0;
+}
+
 /* ---------- Nuit polaire ---------- */
 html[data-decor-theme="hiver"]
   body[data-art="accueil"]
