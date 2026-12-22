@@ -897,6 +897,11 @@ function drawConversation(scroll = false) {
       ? "draft-request"
       : "draft";
   const canSend = c ? c.canSend : true;
+  // Sur ordinateur, les messages défilent dans leur tuile : la place est
+  // gardée quand la conversation est redessinée (comptée depuis le bas, pour
+  // que « Messages plus anciens » ne fasse pas sauter la lecture).
+  const before = main.querySelector(".chat-messages");
+  const fromBottom = before ? before.scrollHeight - before.scrollTop : 0;
   let banner = "";
   if (status === "received")
     banner = `<div class="chat-request" role="region" aria-label="Demande de message">
@@ -933,6 +938,8 @@ function drawConversation(scroll = false) {
     ${footer}
   </section>`;
   bindConversation(cur);
+  const list = main.querySelector(".chat-messages");
+  list.scrollTop = scroll ? list.scrollHeight : list.scrollHeight - fromBottom;
   if (scroll)
     requestAnimationFrame(() =>
       window.scrollTo({ top: document.body.scrollHeight }),

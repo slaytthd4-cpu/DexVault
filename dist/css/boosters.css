@@ -1408,7 +1408,8 @@ html[data-decor-theme] body[data-art] {
       transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1),
       translate 0.8s cubic-bezier(0.3, 0.7, 0.2, 1);
   }
-  .booster-stage.revealed:not(.film) :is(.booster-scene, .booster-rays) {
+  .booster-stage.revealed:not(.film, .grand)
+    :is(.booster-scene, .booster-rays) {
     translate: calc(-1 * var(--aside)) 0;
   }
   .booster-stage:not(.film) .booster-result {
@@ -1434,6 +1435,249 @@ html[data-decor-theme] body[data-art] {
   .booster-actions button {
     min-height: 56px;
     font-size: 18px;
+  }
+}
+
+/* ---------- 6. Mise en scène grand écran ----------
+   Paquet en volume, cartes mystère, décor plein écran. Les positions sont
+   calculées par core/booster-scene.js à chaque image (--pw : largeur du
+   paquet) ; ici, seulement l'aspect. */
+.booster-stage.grand {
+  --aside: min(20vw, 400px);
+  perspective: 1700px;
+  perspective-origin: 50% 48%;
+  background: radial-gradient(
+    ellipse 80% 90% at 50% 42%,
+    #1b3f93,
+    #0d2257 42%,
+    #071233 74%,
+    #040a1d
+  );
+}
+.booster-stage.grand:not(.torn) {
+  cursor: grab;
+}
+.booster-stage.grand.cutting:not(.torn) {
+  cursor: grabbing;
+}
+.booster-stage.grand::before,
+.booster-stage.grand .booster-rays {
+  display: none;
+}
+.bs-night,
+.bs-world,
+.bs-veil,
+.bs-back,
+.bs-front,
+.bs-floor {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.bs-back,
+.bs-front {
+  width: 100%;
+  height: 100%;
+}
+.bs-front {
+  z-index: 3;
+}
+/* Sol brillant : ligne d'horizon et reflet qui s'éteint. */
+.bs-floor {
+  top: 80%;
+  background: linear-gradient(
+    rgb(120 170 255 / 20%),
+    rgb(30 64 150 / 14%) 12%,
+    rgb(2 5 18 / 65%)
+  );
+}
+/* Les projecteurs s'éteignent pendant que la carte se charge. */
+.bs-night {
+  opacity: 0;
+  background: #02040f;
+}
+.bs-world {
+  visibility: hidden;
+  background: center / cover no-repeat;
+}
+/* Assombrit le côté du résultat pour que le texte se lise sur tout décor. */
+.bs-veil {
+  opacity: 0;
+  background:
+    radial-gradient(
+      ellipse 42% 62% at 71% 48%,
+      rgb(4 9 28 / 74%),
+      rgb(4 9 28 / 40%) 55%,
+      transparent
+    ),
+    linear-gradient(90deg, rgb(4 9 28 / 12%), rgb(4 9 28 / 38%));
+}
+.booster-stage.grand .booster-scene {
+  position: absolute;
+  top: 48%;
+  left: 50%;
+  z-index: 2;
+  width: var(--pw);
+  transform-style: preserve-3d;
+  transition: none;
+  translate: none;
+}
+.booster-stage.grand .booster-tear {
+  transform-style: preserve-3d;
+  transition: none;
+  opacity: 1;
+}
+.booster-stage.grand .booster-tear:focus-visible {
+  outline: none;
+}
+.booster-stage.grand .booster-tear:focus-visible .booster-cut i {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+.booster-stage.grand .booster-pack.big {
+  --w: var(--pw);
+  filter: none;
+  transform: translateZ(9px);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+/* Tranche, dos et reflet au sol du paquet. */
+.bs-body,
+.bs-behind,
+.bs-mirror {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.bs-body {
+  background: linear-gradient(#9fb4d8, #1a2f6d 12% 88%, #9fb4d8);
+  -webkit-mask: url("../img/booster-paquet.webp?v=1") center / 100% 100%;
+  mask: url("../img/booster-paquet.webp?v=1") center / 100% 100%;
+}
+.bs-behind {
+  background:
+    linear-gradient(105deg, rgb(4 10 40 / 55%), rgb(120 160 255 / 25%)),
+    url("../img/booster-paquet.webp?v=1") center / 100% 100%;
+  -webkit-mask: url("../img/booster-paquet.webp?v=1") center / 100% 100%;
+  mask: url("../img/booster-paquet.webp?v=1") center / 100% 100%;
+  transform: translateZ(-9px) rotateY(180deg);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+.bs-mirror {
+  opacity: 0;
+  background: url("../img/booster-paquet.webp?v=1") center / 100% 100%;
+  -webkit-mask: linear-gradient(transparent 62%, #000);
+  mask: linear-gradient(transparent 62%, #000);
+  transform: translateY(100.5%) scaleY(-1);
+}
+.booster-stage.grand.torn .booster-pack.big,
+.booster-stage.grand.torn :is(.bs-body, .bs-behind) {
+  clip-path: inset(10.5% 0 0);
+}
+.booster-stage.grand.torn .booster-pack.big {
+  -webkit-mask: none;
+  mask: none;
+}
+.booster-stage.grand .booster-top {
+  transform: translateZ(12px);
+  animation: none;
+}
+.booster-stage.grand .booster-cut {
+  transform: translateZ(14px);
+}
+/* Cartes mystère en cercle derrière le paquet : le dos DexVault, bordé de la
+   couleur d'un thème. */
+.bs-mystery {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: calc(var(--pw) * 0.72);
+  aspect-ratio: 63 / 88;
+  overflow: hidden;
+  border: 3px solid rgb(var(--c));
+  border-radius: 18px;
+  background:
+    radial-gradient(circle, rgb(var(--c) / 55%), transparent 68%),
+    linear-gradient(150deg, #2f6fe0, #16367f);
+  pointer-events: none;
+}
+.bs-mystery img {
+  width: 48%;
+}
+.bs-mystery i {
+  position: absolute;
+  inset: -3px;
+  background: #050b22;
+}
+.booster-stage.grand .booster-card {
+  z-index: auto;
+  visibility: hidden;
+  width: 116%;
+  transition: none;
+  animation: none;
+}
+.booster-stage.grand .booster-card > span {
+  border-radius: 28px;
+  box-shadow:
+    0 0 0 4px #fff,
+    0 0 70px rgb(var(--reveal) / 80%);
+}
+.booster-stage.grand .booster-card-back {
+  background:
+    radial-gradient(circle, rgb(var(--reveal) / 85%), transparent 72%),
+    linear-gradient(150deg, #2f6fe0, #16367f);
+}
+.booster-stage.grand .booster-hint {
+  position: absolute;
+  bottom: 3.5%;
+  left: 50%;
+  z-index: 4;
+  translate: -50% 0;
+  animation:
+    booster-hint 1.6s ease-in-out infinite,
+    party-fade 0.6s 1.6s both;
+}
+.booster-stage.grand .booster-error {
+  position: absolute;
+  bottom: 12%;
+  left: 50%;
+  z-index: 5;
+  translate: -50% 0;
+}
+.booster-stage.grand .booster-result {
+  left: calc(50% + var(--aside) - 200px);
+  z-index: 4;
+  width: 420px;
+  animation: none;
+}
+.booster-stage.grand .booster-name small {
+  animation: party-fade 0.3s 0.1s both;
+}
+.booster-stage.grand .booster-name b {
+  font-size: clamp(52px, 9.5vh, 104px);
+  white-space: nowrap;
+  text-shadow:
+    0 4px 22px rgb(0 0 0 / 55%),
+    0 0 44px rgb(var(--reveal) / 70%);
+  animation: bs-name 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.booster-stage.grand .booster-count {
+  animation: party-fade 0.35s 0.35s both;
+}
+.booster-stage.grand .booster-actions button {
+  animation: party-rise 0.5s 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.booster-stage.grand .booster-actions button + button {
+  animation-delay: 0.53s;
+}
+@keyframes bs-name {
+  from {
+    opacity: 0;
+    filter: blur(14px);
+    transform: scale(1.35);
   }
 }
 

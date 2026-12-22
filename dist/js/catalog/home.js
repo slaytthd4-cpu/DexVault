@@ -150,6 +150,21 @@ function homeDuoTiles(best) {
     : "";
 }
 
+// Les dernières cartes ajoutées, sans répétition (Accueil et colonne de
+// droite de l'Espace Commu).
+function recentCards(limit) {
+  const recent = [];
+  const seen = new Set();
+  for (let i = state.cards.length - 1; i >= 0 && recent.length < limit; i--) {
+    const card = byCard.get(state.cards[i].cardId);
+    if (card && !seen.has(card.id)) {
+      seen.add(card.id);
+      recent.push(card);
+    }
+  }
+  return recent;
+}
+
 // Haut de l'accueil : la collection en bref, les dernières cartes ajoutées et
 // l'extension la plus avancée.
 function drawHomeHero(section) {
@@ -166,15 +181,7 @@ function drawHomeHero(section) {
     const ratio = have / set.available;
     if (!best || ratio > best.ratio) best = { set, have, ratio };
   }
-  const recent = [];
-  const seen = new Set();
-  for (let i = state.cards.length - 1; i >= 0 && recent.length < 12; i--) {
-    const card = byCard.get(state.cards[i].cardId);
-    if (card && !seen.has(card.id)) {
-      seen.add(card.id);
-      recent.push(card);
-    }
-  }
+  const recent = recentCards(12);
   section.innerHTML = `<button class="hero-summary" type="button" id="hero-stats">
       <span class="hero-label">Ma collection</span>
       <span class="hero-value" id="hero-value"><span class="skeleton skeleton-text"></span></span>

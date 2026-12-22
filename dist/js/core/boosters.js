@@ -233,6 +233,23 @@ const BoosterSound = {
     src.connect(filter).connect(amp).connect(ctx.destination);
     src.start(t, 0, 0.8);
   },
+  // Grand écran : coup sourd quand le décor s'ouvre.
+  boom() {
+    const ctx = this.ctx;
+    if (!ctx || !this.on()) return;
+    const t = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    osc.frequency.setValueAtTime(150, t);
+    osc.frequency.exponentialRampToValueAtTime(38, t + 0.5);
+    const amp = ctx.createGain();
+    amp.gain.setValueAtTime(0.0001, t);
+    amp.gain.exponentialRampToValueAtTime(0.5, t + 0.015);
+    amp.gain.exponentialRampToValueAtTime(0.0001, t + 0.8);
+    osc.connect(amp).connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + 0.85);
+    this.burst({ length: 0.5, freq: 500, q: 0.5, gain: 0.3, type: "lowpass" });
+  },
   // La carte se retourne : petit carillon montant.
   chime() {
     const ctx = this.ctx;
@@ -458,7 +475,10 @@ const Boosters = {
     const candidates = (replay ? [replay] : []).filter(
       (id) => BOOSTER_THEMES[id]?.video,
     );
-    const film = candidates.length > 0;
+    // Sur grand écran, mise en scène en largeur pour tous les thèmes
+    // (core/booster-scene.js) ; les vidéos, en hauteur, restent au téléphone.
+    const grand = BoosterScene.wanted();
+    const film = candidates.length > 0 && !grand;
     const stage = document.createElement("div");
     stage.className = "booster-stage" + (film ? " film" : "");
     stage.setAttribute("role", "dialog");
@@ -497,17 +517,25 @@ const Boosters = {
           <button type="button" class="badge-party-later" data-later>Plus tard</button>
         </div>
       </div>`;
-    // Grand écran : le décor du thème, flou, remplit tout le fond
-    // (css/boosters.css, « Ouverture sur grand écran »).
+    // Version large du décor d'un thème.
+    const largeArt = (id) =>
+      new URL(
+        this.preview(id).replace(/^img\//, "img/large/"),
+        document.baseURI,
+      ).href;
+    // Écran large sans la mise en scène (animations réduites) : le décor,
+    // flou, remplit le fond (css/boosters.css, « Ouverture sur grand écran »).
     const paintBackdrop = (id) => {
-      if (!matchMedia("(min-width: 900px)").matches) return;
-      const art = this.preview(id).replace(/^img\//, "img/large/");
-      stage.style.setProperty(
-        "--reveal-art",
-        `url("${new URL(art, document.baseURI).href}")`,
-      );
+      if (!grand && matchMedia("(min-width: 900px)").matches)
+        stage.style.setProperty("--reveal-art", `url("${largeArt(id)}")`);
     };
     document.body.append(stage);
+    const show = grand
+      ? BoosterScene.mount(
+          stage,
+          Object.values(BOOSTER_THEMES).map((info) => info.color),
+        )
+      : null;
     const tear = stage.querySelector(".booster-tear");
     const cut = stage.querySelector(".booster-cut");
     const films = new Map(
@@ -539,6 +567,7 @@ const Boosters = {
       if (!film && next > progress + 0.005 && next < 1) BoosterSound.scratch();
       progress = next;
       cut.style.setProperty("--cut", progress);
+      show?.cut(progress);
     };
     // 3D : le paquet (puis la carte) penche sous le doigt, la souris ou
     // l'inclinaison du téléphone ; le reflet holo suit.
@@ -614,7 +643,7 @@ const Boosters = {
       if (shown) return;
       shown = true;
       stage.classList.add("revealed");
-      if (!stage.classList.contains("film")) {
+      if (!show && !stage.classList.contains("film")) {
         this.burst(stage, theme);
         BoosterSound.chime();
       }
@@ -627,6 +656,21 @@ const Boosters = {
     // de la couleur du thème, puis elle se retourne.
     const drawnReveal = () => {
       stage.classList.add("torn");
+      if (show) {
+        const info = BOOSTER_THEMES[theme] || {};
+        show.reveal({
+          color: info.color || "127 214 255",
+          kind: info.particles,
+          art: largeArt(theme),
+          onRise: () => BoosterSound.whoosh(),
+          onFlip: () => {
+            BoosterSound.boom();
+            BoosterSound.chime();
+          },
+          onDone: showResult,
+        });
+        return;
+      }
       setTimeout(() => {
         stage.classList.add("rising", "tinted");
         BoosterSound.whoosh();
@@ -790,15 +834,20 @@ const Boosters = {
       };
       requestAnimationFrame(step);
     };
-    tear.addEventListener("pointerdown", (event) => {
+    // Grand écran : le geste marche partout sur la scène, même pendant que
+    // le paquet arrive en tournant.
+    const pad = show ? stage : tear;
+    pad.addEventListener("pointerdown", (event) => {
       if (busy || theme) return;
+      if (show && event.target.closest("button:not(.booster-tear)")) return;
       start = { x: event.clientX, at: progress, time: Date.now() };
-      tear.setPointerCapture?.(event.pointerId);
+      pad.setPointerCapture?.(event.pointerId);
       stage.classList.add("cutting");
     });
-    tear.addEventListener("pointermove", (event) => {
+    pad.addEventListener("pointermove", (event) => {
       if (!start) return;
-      const width = cut.getBoundingClientRect().width * 0.9;
+      const width =
+        (show ? cut.offsetWidth : cut.getBoundingClientRect().width) * 0.9;
       setProgress(start.at + (event.clientX - start.x) / width);
       if (progress >= 1) {
         start = null;
@@ -815,8 +864,8 @@ const Boosters = {
       if (progress > 0.7) return autoCut();
       setProgress(0);
     };
-    tear.addEventListener("pointerup", release);
-    tear.addEventListener("pointercancel", () => {
+    pad.addEventListener("pointerup", release);
+    pad.addEventListener("pointercancel", () => {
       start = null;
       setProgress(0);
     });

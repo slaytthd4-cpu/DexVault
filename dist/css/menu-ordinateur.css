@@ -591,6 +591,101 @@ html[data-moment] #colonne-droite .cd-tag {
   padding-inline: 10px;
 }
 
+/* Titre d'une tuile et « Tout voir ». */
+.cd-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+#colonne-droite .cd-head h2 {
+  margin: 0;
+}
+html[data-moment] #colonne-droite .cd-plus {
+  flex: none;
+  margin: -6px -8px -6px 0;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  text-shadow: inherit;
+  opacity: 0.9;
+  cursor: pointer;
+}
+html[data-moment] #colonne-droite .cd-plus:hover {
+  background: rgb(255 255 255 / 14%);
+}
+/* Cartes en petit : publication, annonces, échanges, derniers ajouts. */
+.cd-thumb {
+  flex: none;
+  width: 38px;
+  aspect-ratio: 63 / 88;
+}
+.cd-row > .cd-row-text {
+  flex: 1;
+}
+.cd-side {
+  display: flex;
+}
+.cd-side .cd-thumb + .cd-thumb {
+  margin-left: -22px;
+}
+#colonne-droite :is(.cd-thumb, .cd-card) img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 63 / 88;
+  border-radius: 5% / 3.6%;
+  object-fit: cover;
+  box-shadow: 0 4px 10px rgb(0 0 0 / 35%);
+}
+.cd-swap svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.cd-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.cd-cards-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+html[data-moment] #colonne-droite .cd-card {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 900;
+  text-align: center;
+  text-shadow: inherit;
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+html[data-moment] #colonne-droite .cd-card:hover {
+  transform: translateY(-3px);
+}
+#colonne-droite :is(.cd-card, .cd-plus):focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
 /* Joueurs à suivre : la ligne d'Explorer, en plus serré. */
 #colonne-droite .cm-list {
   margin: 0;
@@ -666,13 +761,73 @@ html[data-moment] #colonne-droite .cd-tag {
   html[data-moment][data-theme] .msg-duo-liste .cm-convo.current time {
     color: #3d4b72;
   }
+  /* La conversation tient dans une tuile de verre à la hauteur de l'écran
+     (demande d'Evan du 22/12) : le nom en haut, les messages qui défilent
+     au milieu, la zone de saisie en bas. */
+  html[data-moment] .msg-duo-centre {
+    position: sticky;
+    top: var(--menu-marge);
+    min-width: 0;
+  }
   html[data-moment] .msg-duo-centre .chat-page {
+    gap: 0;
     max-width: none;
-    min-height: calc(100vh - var(--menu-marge) * 2);
+    height: calc(100vh - var(--menu-marge) * 2);
+    min-height: 0;
+    overflow: hidden;
+    border: 1.5px solid var(--ds-glass-border);
+    border-radius: 26px;
+    background: var(--ds-glass-sheen), var(--ds-glass-tint);
+    -webkit-backdrop-filter: var(--ds-glass-blur);
+    backdrop-filter: var(--ds-glass-blur);
+    box-shadow: var(--ds-glass-shadow);
   }
   html[data-moment] .msg-duo-centre .chat-page .chat-bar {
-    top: var(--menu-marge);
-    margin-top: 0;
+    position: static;
+    flex: none;
+    margin: 0;
+    padding: 12px 14px;
+    border: 0;
+    border-bottom: 1px solid var(--ds-glass-line);
+    border-radius: 0;
+    background: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+  }
+  html[data-moment] .msg-duo-centre .chat-page .chat-messages {
+    min-height: 0;
+    margin: 0;
+    padding: 16px 18px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: rgb(255 255 255 / 40%) transparent;
+  }
+  /* Bulles reçues : plus claires que la tuile, pour s'en détacher. */
+  .msg-duo-centre .chat-bubble.theirs .chat-body {
+    border-color: var(--ds-glass-line);
+    background: rgb(255 255 255 / 15%);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  html[data-moment] .msg-duo-centre .chat-page .chat-older {
+    flex: none;
+    align-self: center;
+    margin-top: 12px;
+  }
+  html[data-moment]
+    .msg-duo-centre
+    .chat-page
+    :is(.chat-info, .chat-request, .chat-empty) {
+    flex: none;
+    margin: 0 16px 14px;
+  }
+  html[data-moment] .msg-duo-centre .chat-page .chat-composer {
+    position: static;
+    flex: none;
+    margin: 0;
+    padding: 4px 14px 14px;
   }
   /* Plus de flèche retour : la liste est déjà à côté. */
   html[data-moment] .msg-duo-centre .chat-back {
