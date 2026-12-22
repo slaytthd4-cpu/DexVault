@@ -497,6 +497,16 @@ const Boosters = {
           <button type="button" class="badge-party-later" data-later>Plus tard</button>
         </div>
       </div>`;
+    // Grand écran : le décor du thème, flou, remplit tout le fond
+    // (css/boosters.css, « Ouverture sur grand écran »).
+    const paintBackdrop = (id) => {
+      if (!matchMedia("(min-width: 900px)").matches) return;
+      const art = this.preview(id).replace(/^img\//, "img/large/");
+      stage.style.setProperty(
+        "--reveal-art",
+        `url("${new URL(art, document.baseURI).href}")`,
+      );
+    };
     document.body.append(stage);
     const tear = stage.querySelector(".booster-tear");
     const cut = stage.querySelector(".booster-cut");
@@ -747,6 +757,7 @@ const Boosters = {
       const info = this.themeOf(theme) || { name: theme };
       stage.querySelector(".booster-card-front").style.backgroundImage =
         `url("${this.preview(theme)}")`;
+      paintBackdrop(theme);
       stage.querySelector(".booster-name b").textContent = info.name;
       if (info.color) stage.style.setProperty("--reveal", info.color);
       // Nombre de thèmes gagnés, celui-ci compris.
@@ -839,10 +850,13 @@ const Boosters = {
     layer.className = "booster-burst";
     layer.dataset.kind = kind;
     layer.setAttribute("aria-hidden", "true");
-    layer.innerHTML = Array.from({ length: 26 }, (_, i) => {
-      const angle = (i / 26) * Math.PI * 2 + Math.random() * 0.4;
-      const reach = 120 + Math.random() * 110;
-      const size = 7 + Math.round(Math.random() * 12);
+    // La gerbe suit la taille du paquet (plus grand sur ordinateur).
+    const zoom = Math.max(1, scene.offsetWidth / 240);
+    const total = Math.round(26 * zoom);
+    layer.innerHTML = Array.from({ length: total }, (_, i) => {
+      const angle = (i / total) * Math.PI * 2 + Math.random() * 0.4;
+      const reach = (120 + Math.random() * 110) * zoom * (zoom > 1 ? 1.3 : 1);
+      const size = Math.round((7 + Math.random() * 12) * zoom);
       return `<i style="--x:${Math.round(Math.cos(angle) * reach * 0.8)}px;--y:${Math.round(Math.sin(angle) * reach)}px;--r:${Math.round((Math.random() - 0.5) * 540)}deg;--s:${size}px;--d:${Math.round(Math.random() * 180)}ms;--f:${(2.4 + Math.random() * 2).toFixed(1)}s"></i>`;
     }).join("");
     scene.append(layer);

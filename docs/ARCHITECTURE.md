@@ -470,6 +470,7 @@ Explorer n'a pas de colonne (`ColonneDroite.wanted`) : il montre déjà la reche
 - **Séries du catalogue** : une tuile par ère sur toute la largeur, ses extensions sur 2 ou 3 colonnes ; une ère d'une ou deux extensions ne prend que sa place.
 - **Échanges et Authentification** : à partir de 1 340 px, le bouton rond flottant devient un bouton rouge écrit (« Proposer un échange », « Faire authentifier une carte ») sur la ligne des pastilles.
 - **Volet Filtres** : il s'ouvre sans prendre le clavier (pas de cadre blanc autour de sa liste).
+- **Ouverture d'un booster** : à partir de 900 px, le fond cache toute la page, le paquet et la carte se règlent sur la hauteur de l'écran ; à la fin la carte glisse à gauche, le nom du thème et les boutons sont à droite, sur le décor large du thème flouté (`--reveal-art`, posé par `Boosters.open`). Téléphone inchangé.
 
 ### Messages sur deux colonnes (ordinateur)
 

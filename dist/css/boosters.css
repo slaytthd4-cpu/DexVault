@@ -1303,6 +1303,140 @@ html[data-decor-theme] body[data-art] {
   pointer-events: none;
 }
 
+/* ---------- 5. Ouverture sur grand écran ----------
+   Sur ordinateur, le fond cache toute la page (avant, on voyait l'Accueil
+   flouté derrière), le paquet et la carte prennent la hauteur de l'écran,
+   et une fois la carte retournée elle glisse à gauche : le nom du thème et
+   les boutons se posent à sa droite. */
+@media (min-width: 900px) {
+  .booster-stage {
+    /* Décalage de la carte (vers la gauche) et du résultat (à droite). */
+    --aside: min(19vw, 340px);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .booster-stage:not(.film) {
+    background: radial-gradient(
+        ellipse 75% 85% at 50% 48%,
+        #2c5cc4,
+        #14307a 38%,
+        #0a1740 70%,
+        #060c22
+      )
+      #060c22;
+  }
+  /* Décor du thème (--reveal-art, posé par Boosters.open). */
+  .booster-stage::before {
+    inset: -40px;
+    background:
+      radial-gradient(circle, rgb(var(--reveal) / 30%), transparent 60%),
+      linear-gradient(rgb(6 12 32 / 38%), rgb(6 12 32 / 38%)),
+      var(--reveal-art, none) center / cover;
+    filter: blur(14px);
+  }
+  .booster-scene {
+    width: min(26vw, 37dvh, 420px);
+  }
+  .booster-pack.big {
+    --w: min(26vw, 37dvh, 420px);
+  }
+  .booster-stage:not(.film) .booster-scene {
+    transform: perspective(1500px) rotateX(var(--tx, 0deg))
+      rotateY(var(--ty, 0deg));
+    transition:
+      transform 0.22s ease-out,
+      translate 0.8s cubic-bezier(0.3, 0.7, 0.2, 1);
+  }
+  .booster-stage:not(.film) .booster-tear {
+    cursor: grab;
+  }
+  .booster-stage.cutting .booster-tear {
+    cursor: grabbing;
+  }
+  .booster-cut {
+    border-top-width: 4px;
+  }
+  .booster-cut-done {
+    top: -4px;
+    height: 4px;
+  }
+  .booster-cut i {
+    top: -24px;
+    left: calc(var(--cut) * 100% - 22px);
+    width: 44px;
+    height: 44px;
+    font-size: 24px;
+  }
+  .booster-hint {
+    font-size: 40px;
+  }
+  .booster-hint span {
+    width: 170px;
+    height: 8px;
+  }
+  .booster-sound {
+    right: calc(var(--ds-space-3) + 56px);
+    left: auto;
+  }
+  .booster-stage.torn .booster-sound {
+    right: var(--ds-space-3); /* la croix n'est plus là */
+  }
+
+  /* Dos de la carte opaque : on ne voit plus le paquet au travers. */
+  .booster-card-back {
+    background:
+      radial-gradient(circle, rgb(255 255 255 / 25%), transparent 60%),
+      linear-gradient(150deg, #2f6fe0, #16367f);
+  }
+  .booster-stage.tinted .booster-card-back {
+    background:
+      radial-gradient(circle, rgb(var(--reveal) / 75%), transparent 70%),
+      linear-gradient(150deg, #2f6fe0, #16367f);
+  }
+  .booster-card > span {
+    border-radius: 24px;
+  }
+  .booster-stage.revealed .booster-card {
+    transform: translateY(0) rotateY(180deg) scale(1.2);
+  }
+
+  .booster-rays {
+    top: 48%;
+    width: max(150dvh, 90vw);
+    transition:
+      opacity 0.6s,
+      transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1),
+      translate 0.8s cubic-bezier(0.3, 0.7, 0.2, 1);
+  }
+  .booster-stage.revealed:not(.film) :is(.booster-scene, .booster-rays) {
+    translate: calc(-1 * var(--aside)) 0;
+  }
+  .booster-stage:not(.film) .booster-result {
+    position: absolute;
+    top: 48%;
+    left: calc(50% + var(--aside) - 170px);
+    gap: var(--ds-space-6);
+    width: 380px;
+    translate: 0 -50%;
+    animation-delay: 0.35s;
+  }
+  .booster-name small {
+    font-size: 15px;
+  }
+  .booster-name b {
+    font-size: clamp(40px, 4vw, 64px);
+  }
+  .booster-count {
+    margin-top: var(--ds-space-3);
+    padding: 6px 16px;
+    font-size: 15px;
+  }
+  .booster-actions button {
+    min-height: 56px;
+    font-size: 18px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .booster-stage *,
   .booster-pack,
