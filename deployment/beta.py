@@ -664,7 +664,7 @@ if __name__ == "__main__":
         lancer_sql(sys.argv[2])
     elif action == "supprimer-faux-joueurs":
         lancer_sql_texte(pathlib.Path(sys.argv[2]).read_bytes(), afficher=True)
-    elif action in ("mot-de-passe", "pieces"):
+    elif action in ("mot-de-passe", "pieces", "decors-legendaires"):
         lancer_sql_texte(pathlib.Path(sys.argv[2]).read_bytes(), afficher=True)
     elif action == "publier":
         publier(sys.argv[2])
@@ -673,4 +673,4 @@ if __name__ == "__main__":
     elif action == "renouveler-secrets":
         renouveler_secrets()
     else:
-        raise SystemExit("Usage : beta.py site|comptes|base FICHIER|migrations FICHIER|faux-joueurs FICHIER|supprimer-faux-joueurs FICHIER|compte-demo FICHIER|mot-de-passe FICHIER|pieces FICHIER|droits FICHIER|publier ARCHIVE|diagnostic|renouveler-secrets")
+        raise SystemExit("Usage : beta.py site|comptes|base FICHIER|migrations FICHIER|faux-joueurs FICHIER|supprimer-faux-joueurs FICHIER|compte-demo FICHIER|mot-de-passe FICHIER|pieces FICHIER|decors-legendaires FICHIER|droits FICHIER|publier ARCHIVE|diagnostic|renouveler-secrets")

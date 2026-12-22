@@ -302,6 +302,33 @@ const local = (sql) =>
   const soldes = await db.exec(local(beta.pieces("Test", "250")));
   const solde = soldes.flatMap((r) => r.rows).find((r) => r.pieces != null);
   assert.equal(solde.pieces, 750);
+  // Décors légendaires offerts : tous, à un vrai compte seulement, rejouable,
+  // comme propriétaire de la base soumis à la sécurité par ligne.
+  const { LEGEND_DECORS } = require("../server/rewards.cjs");
+  assert.throws(() => beta.decorsLegendaires("x'; DROP"), /non valide/);
+  await assert.rejects(
+    () =>
+      db.exec(
+        beta.decorsLegendaires("Test").replace("\\set ON_ERROR_STOP on\n", ""),
+      ),
+    /réservé à la base myvault_beta/,
+  );
+  await db.exec("ROLLBACK");
+  await assert.rejects(
+    () => db.exec(local(beta.decorsLegendaires("Personne"))),
+    /0 compte\(s\) trouvé/,
+  );
+  await db.exec("ROLLBACK");
+  await db.exec("SET ROLE myvault_beta");
+  await db.exec(local(beta.decorsLegendaires("testeur")));
+  const offerts = await db.exec(local(beta.decorsLegendaires("Test")));
+  await db.exec("RESET ROLE");
+  assert.deepEqual(
+    offerts.flatMap((r) => r.rows).flatMap((r) => r.decor || []),
+    Object.keys(LEGEND_DECORS)
+      .map((id) => "decor:" + id)
+      .sort(),
+  );
   // Suppression des faux joueurs : eux et leurs données partent, le compte
   // Test garde sa collection, ses publications et ses abonnés réels.
   const supprimer = beta.supprimerFauxJoueurs();
