@@ -775,3 +775,77 @@ html[data-decor-theme="legende-cosmos"]
   background: url("../img/legende-cosmos/accueil-deoxys.webp?v=1") center / 100%
     100% no-repeat;
 }
+
+/* ---------- Sanctuaire des abysses ---------- */
+html[data-decor-theme="legende-abysses"]
+  body[data-art="accueil"]
+  header.page-header::before {
+  /* lugia */
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -48.5px;
+  left: 22px;
+  width: 96px;
+  height: 47px;
+  background: url("../img/legende-abysses/accueil-lugia.webp?v=1") center / 100%
+    100% no-repeat;
+}
+html[data-decor-theme="legende-abysses"]
+  body[data-art="accueil"]
+  #home-hero::before {
+  /* manaphy */
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -39.3px;
+  left: 12px;
+  width: 50.3px;
+  height: 39.3px;
+  background: url("../img/legende-abysses/accueil-manaphy.webp?v=1") center /
+    100% 100% no-repeat;
+}
+html[data-decor-theme="legende-abysses"]
+  body[data-art="accueil"]
+  .hero-recent::after {
+  /* phione */
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -45px;
+  right: 22px;
+  width: 52.7px;
+  height: 44px;
+  background: url("../img/legende-abysses/accueil-phione.webp?v=1") center /
+    100% 100% no-repeat;
+}
+html[data-decor-theme="legende-abysses"]
+  body[data-art="accueil"]
+  .home-duo
+  > .duo-tile:first-child::after {
+  /* kyogre */
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -38px;
+  left: 18px;
+  width: 100.3px;
+  height: 37px;
+  background: url("../img/legende-abysses/accueil-kyogre.webp?v=1") center /
+    100% 100% no-repeat;
+}
+html[data-decor-theme="legende-abysses"]
+  body[data-art="accueil"]
+  .home-duo
+  > .duo-tile:last-child::after {
+  /* keldeo */
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -38px;
+  right: 18px;
+  width: 37px;
+  height: 37px;
+  background: url("../img/legende-abysses/accueil-keldeo.webp?v=1") center /
+    100% 100% no-repeat;
+}
