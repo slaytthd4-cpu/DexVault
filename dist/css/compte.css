@@ -249,7 +249,7 @@ html[data-moment] :is(#modal:has(.cv-feuille), #demande)::backdrop {
    passer ses couleurs, pas les tuiles sombres de la page d'où l'on vient. */
 @media (max-width: 650px) {
   html[data-moment][data-theme]
-    #modal:has(:is(.cv-feuille, .cm-reglage))::backdrop {
+    #modal:has(> #modalbody > :is(.cv-feuille, .cm-reglage))::backdrop {
     background: var(--decor) 85% top / cover no-repeat;
   }
 }
