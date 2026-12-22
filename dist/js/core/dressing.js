@@ -80,6 +80,14 @@ const DRESSING_FRAMES = {
   "holo-or": { name: "Holo or", days: 60 },
   // Cadres dessinés par Evan (image découpée dans img/cadres/).
   "anneau-de-feu": { name: "Anneau de feu" },
+  "ecailles-de-dragon": { name: "Écailles de dragon" },
+  ombre: { name: "Ombre" },
+  "or-royal": { name: "Or royal" },
+  nebuleuse: { name: "Nébuleuse" },
+  givre: { name: "Givre" },
+  "couronne-de-fleurs": { name: "Couronne de fleurs" },
+  foudre: { name: "Foudre" },
+  vague: { name: "Vague" },
   prisme: { name: "Prisme", days: 100 },
   cosmos: { name: "Cosmos", days: 365 },
 };

@@ -95,6 +95,77 @@
   pointer-events: none;
   animation: dv-fire 1.8s ease-in-out infinite alternate;
 }
+/* Cadres illustrés du 22/12/2026 : images toutes recadrées de la même façon
+   (trou à 66 % du rayon), donc une seule règle ; chacun a son image et sa lueur. */
+.dv-frame-ecailles-de-dragon {
+  --dv-image: url("../img/cadres/ecailles-de-dragon.webp?v=1");
+  --dv-glow: rgb(70 190 120 / 55%);
+}
+.dv-frame-ombre {
+  --dv-image: url("../img/cadres/ombre.webp?v=1");
+  --dv-glow: rgb(150 70 255 / 55%);
+}
+.dv-frame-or-royal {
+  --dv-image: url("../img/cadres/or-royal.webp?v=1");
+  --dv-glow: rgb(255 205 90 / 55%);
+}
+.dv-frame-nebuleuse {
+  --dv-image: url("../img/cadres/nebuleuse.webp?v=1");
+  --dv-glow: rgb(130 90 255 / 55%);
+}
+.dv-frame-givre {
+  --dv-image: url("../img/cadres/givre.webp?v=1");
+  --dv-glow: rgb(150 215 255 / 55%);
+}
+.dv-frame-couronne-de-fleurs {
+  --dv-image: url("../img/cadres/couronne-de-fleurs.webp?v=1");
+  --dv-glow: rgb(255 150 205 / 55%);
+}
+.dv-frame-foudre {
+  --dv-image: url("../img/cadres/foudre.webp?v=1");
+  --dv-glow: rgb(255 215 70 / 55%);
+}
+.dv-frame-vague {
+  --dv-image: url("../img/cadres/vague.webp?v=1");
+  --dv-glow: rgb(60 190 230 / 55%);
+}
+.cm-profile-avatar.dv-frame:is(
+    .dv-frame-ecailles-de-dragon,
+    .dv-frame-ombre,
+    .dv-frame-or-royal,
+    .dv-frame-nebuleuse,
+    .dv-frame-givre,
+    .dv-frame-couronne-de-fleurs,
+    .dv-frame-foudre,
+    .dv-frame-vague
+  ) {
+  background: none;
+  box-shadow: 0 0 16px var(--dv-glow);
+  animation: none;
+}
+.cm-profile-avatar.dv-frame:is(
+    .dv-frame-ecailles-de-dragon,
+    .dv-frame-ombre,
+    .dv-frame-or-royal,
+    .dv-frame-nebuleuse,
+    .dv-frame-givre,
+    .dv-frame-couronne-de-fleurs,
+    .dv-frame-foudre,
+    .dv-frame-vague
+  )::before {
+  inset: -14%;
+  z-index: 1;
+  border-radius: 0;
+  background: var(--dv-image) center / contain no-repeat;
+  mix-blend-mode: normal;
+  pointer-events: none;
+  animation: dv-lueur 2.4s ease-in-out infinite alternate;
+}
+@keyframes dv-lueur {
+  to {
+    filter: brightness(1.12) saturate(1.08);
+  }
+}
 @keyframes dv-fire {
   to {
     filter: brightness(1.18) saturate(1.1);
@@ -108,8 +179,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .cm-profile-avatar.dv-frame,
-  .cm-profile-avatar.dv-frame::before,
-  .cm-profile-avatar.dv-frame-anneau-de-feu::before {
+  .cm-profile-avatar.dv-frame[class*="dv-frame-"]::before {
     animation: none;
   }
 }
