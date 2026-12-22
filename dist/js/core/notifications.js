@@ -91,6 +91,7 @@ const Notifications = {
     }
   },
   showBadge() {
+    Push.badge();
     const n = this.unread || 0;
     for (const button of document.querySelectorAll(
       '[data-nav="Notifications"]',
@@ -246,4 +247,5 @@ function notificationsView() {
     if (item) openNotification(item);
   };
   Notifications.markSeen();
+  Push.seen();
 }

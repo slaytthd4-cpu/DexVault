@@ -736,18 +736,26 @@ function pushMessage(sender, notify) {
     : notify.post
       ? "📮 t’a envoyé une publication"
       : "🃏 t’a envoyé une carte";
+  const message = {
+    type: "messages",
+    from: name,
+    url: "/?vue=messages&conversation=" + notify.conversation,
+    tag: "message-" + notify.conversation,
+  };
   return notify.request
     ? {
-        title: "💬 Nouvelle demande de message",
-        body: `${name} veut t’écrire sur DexVault : « ${text} »`,
-        url: "/?vue=messages&conversation=" + notify.conversation,
-        tag: "message-" + notify.conversation,
+        ...message,
+        title: `${name} veut t’écrire`,
+        body: `« ${text} »`,
+        open: "Voir la demande",
       }
     : {
-        title: "💬 " + name,
+        ...message,
+        title: name,
         body: text,
-        url: "/?vue=messages&conversation=" + notify.conversation,
-        tag: "message-" + notify.conversation,
+        lines: true,
+        open: "Ouvrir",
+        read: notify.conversation,
       };
 }
 

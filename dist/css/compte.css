@@ -3,12 +3,14 @@
      verre (avatar cerclé, chiffres, nom, pseudo, bio, ligne de la
      collection en jaune, « Modifier le profil », « Partager le profil »,
      bouton ☰), puis « Mes badges » et la porte vers l'Espace Commu.
-   - Paramètres : un volet de verre qui glisse depuis la droite sur
-     téléphone (au centre sur ordinateur), une ligne par réglage, la valeur
-     à droite, sans sous-texte.
+   - Paramètres (Ma collection et Espace Commu) : le décor du thème porté
+     en fond, une tuile de verre par rubrique, une ligne par réglage, la
+     valeur à droite, sans sous-texte. Plein écran sur téléphone, au centre
+     sur ordinateur.
    - Petites fenêtres (Qui peut voir ma collection, e-mail, export,
      Réinitialiser, Supprimer, Modifier mon profil) : verre, titre centré,
-     boutons blanc / rouge / verre empilés.
+     boutons blanc / rouge / verre empilés. Même verre que les tuiles des
+     pages : le décor reste net autour et se voit au travers.
    Classes en « cv- » (js/core/account.js et profile.js).
    Chargée après verre.css. */
 
@@ -212,8 +214,9 @@ html[data-moment][data-theme] .cv-commu {
   font-weight: 900;
 }
 
-/* ---------- Fenêtres de verre (#modal) ---------- */
-html[data-moment][data-theme] #modal:has(.cv-fenetre) {
+/* ---------- Fenêtres de verre (#modal) ----------
+   #demande : question posée par-dessus la fenêtre ouverte (glassConfirm). */
+html[data-moment][data-theme] :is(#modal:has(.cv-fenetre), #demande) {
   width: min(440px, calc(100vw - 20px));
   max-width: none;
   max-height: calc(100dvh - 24px);
@@ -224,27 +227,37 @@ html[data-moment][data-theme] #modal:has(.cv-fenetre) {
   scrollbar-width: none;
   border: 1.5px solid var(--ds-glass-border);
   border-radius: 30px;
-  background: var(--ds-glass-sheen), rgb(14 28 52 / 80%);
+  background: var(--ds-glass-sheen), var(--ds-glass-tint);
   -webkit-backdrop-filter: var(--ds-glass-blur);
   backdrop-filter: var(--ds-glass-blur);
-  box-shadow:
-    0 30px 60px -20px rgb(0 0 0 / 70%),
-    inset 0 1px 0 rgb(255 255 255 / 45%);
+  box-shadow: var(--ds-glass-shadow);
   color: #fff;
-}
-html[data-moment="nuit"][data-theme] #modal:has(.cv-fenetre) {
-  background: var(--ds-glass-sheen), rgb(6 12 32 / 86%);
 }
 html[data-moment] #modal:has(.cv-fenetre)::backdrop {
   background: rgb(5 12 28 / 50%);
   -webkit-backdrop-filter: blur(4px);
   backdrop-filter: blur(4px);
 }
+/* Petites fenêtres : le décor reste net autour, c'est ce qui fait le verre
+   (comme les Commentaires). */
+html[data-moment] :is(#modal:has(.cv-feuille), #demande)::backdrop {
+  background: rgb(4 10 24 / 28%);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+/* Sur téléphone, on reste sur le décor des Paramètres : le verre laisse
+   passer ses couleurs, pas les tuiles sombres de la page d'où l'on vient. */
+@media (max-width: 650px) {
+  html[data-moment][data-theme]
+    #modal:has(> #modalbody > :is(.cv-feuille, .cm-reglage))::backdrop {
+    background: var(--decor) 85% top / cover no-repeat;
+  }
+}
 html[data-moment][data-theme] #modal:has(.cv-fenetre) > .close {
   display: none;
 }
 @media (min-width: 651px) {
-  html[data-moment][data-theme] #modal:has(.cv-fenetre) {
+  html[data-moment][data-theme] :is(#modal:has(.cv-fenetre), #demande) {
     margin: auto;
   }
 }
@@ -497,17 +510,23 @@ html[data-moment][data-theme] .cv-fenetre .cv-interrupteur input:checked {
   transform: translateX(20px);
 }
 
-/* ---------- Volet Paramètres ---------- */
+/* ---------- Paramètres ----------
+   Comme Personnaliser et « Modifier mon profil » : le décor du thème porté
+   (Boosters.paintWindow) reste fixe, les tuiles de verre défilent dessus. */
 html[data-moment][data-theme] #modal:has(.cv-reglages) {
-  position: fixed;
-  inset: 0 0 0 auto;
-  width: min(86vw, 420px);
+  width: 100vw;
+  max-width: none;
   height: 100dvh;
-  max-height: none;
+  max-height: 100dvh;
   margin: 0;
-  border-right: 0;
-  border-radius: 30px 0 0 30px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  background: #162743;
   animation: cv-volet 0.35s ease;
+}
+html[data-moment][data-theme] #modal:has(.cv-reglages) > #modalbody {
+  height: 100%;
 }
 @keyframes cv-volet {
   from {
@@ -519,22 +538,40 @@ html[data-moment][data-theme] #modal:has(.cv-reglages) {
     animation: none;
   }
 }
+html[data-moment][data-theme] .cv-fenetre.cv-reglages {
+  height: 100%;
+  padding: max(10px, env(safe-area-inset-top)) 12px 0;
+  background: #162743 var(--dv-day) 85% top / cover no-repeat;
+  box-sizing: border-box;
+}
+html[data-moment="nuit"][data-theme] .cv-fenetre.cv-reglages {
+  background-image: var(--dv-night);
+}
 @media (min-width: 651px) {
   html[data-moment][data-theme] #modal:has(.cv-reglages) {
-    inset: 0;
     width: min(560px, calc(100vw - 100px));
-    height: auto;
-    max-height: calc(100dvh - 80px);
+    height: min(860px, calc(100dvh - 80px));
     margin: auto;
-    border-right: 1.5px solid var(--ds-glass-border);
     border-radius: 30px;
     animation: none;
   }
 }
-html[data-moment][data-theme] .cv-reglages {
-  gap: 8px;
-  padding: max(20px, env(safe-area-inset-top)) 14px
-    max(20px, env(safe-area-inset-bottom));
+.cv-corps {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  padding: 2px 0 max(16px, env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.cv-corps > * {
+  flex: none;
+}
+.cv-corps::-webkit-scrollbar {
+  display: none;
 }
 .cv-tete {
   display: flex;
@@ -569,33 +606,86 @@ html[data-moment][data-theme] .cv-fermer {
   font-weight: 900;
   cursor: pointer;
 }
+html[data-moment][data-theme] .cv-reglages .cv-fermer {
+  border: 1px solid var(--ds-glass-line);
+  background: var(--ds-glass-sheen), var(--ds-glass-tint);
+  -webkit-backdrop-filter: var(--ds-glass-blur);
+  backdrop-filter: var(--ds-glass-blur);
+}
+/* Une rubrique : son titre puis ses lignes, dans la même tuile de verre. */
+html[data-moment][data-theme] .cv-reglages .cv-groupe {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1.5px solid var(--ds-glass-border);
+  border-radius: var(--ds-radius-glass);
+  background: var(--ds-glass-sheen), var(--ds-glass-tint);
+  -webkit-backdrop-filter: var(--ds-glass-blur);
+  backdrop-filter: var(--ds-glass-blur);
+  box-shadow: var(--ds-glass-shadow);
+}
 html[data-moment][data-theme] .cv-reglages .cv-section {
-  margin: 8px 0 0;
-  padding: 0 6px;
+  margin: 0;
+  padding: 12px 16px 4px;
   color: #fff;
   font-size: 12px;
   font-weight: 900;
   letter-spacing: 0.8px;
   text-transform: uppercase;
-  text-shadow: var(--ds-text-shadow);
-  opacity: 0.9;
+  text-shadow: none;
 }
-.cv-groupe {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+html[data-moment][data-theme] .cv-reglages .cv-ligne {
+  padding: 10px 16px;
+  border-top: 1px solid var(--ds-glass-line);
+  border-radius: 0;
+  background: transparent;
+  font-weight: 800;
+  text-shadow: none;
+}
+html[data-moment][data-theme]
+  .cv-reglages
+  .cv-groupe
+  > :is(.cv-ligne:first-child, .cv-section + .cv-ligne) {
+  border-top: 0;
+}
+html[data-moment][data-theme] .cv-reglages .cv-ligne:focus-visible {
+  outline-offset: -4px;
+  border-radius: 20px;
+}
+@media (hover: hover) {
+  html[data-moment][data-theme]
+    .cv-reglages
+    .cv-ligne:not(:disabled, [data-danger]):hover {
+    background: rgb(255 255 255 / 12%);
+  }
+}
+html[data-moment][data-theme] .cv-reglages .cv-ligne[data-danger] {
+  background: transparent;
+  color: #ff9c9c;
+}
+.cv-reglages .cv-ico {
+  font-size: 18px;
+}
+.cv-reglages .cv-val {
+  color: rgb(255 255 255 / 80%);
+  font-size: 13px;
+  opacity: 1;
+}
+.cv-reglages .cv-ligne > i {
+  font-size: 20px;
+  line-height: 1;
+  opacity: 0.7;
 }
 .cv-installer {
   display: flex;
   flex-direction: column;
-  gap: 6px;
 }
 .cv-installer[hidden] {
   display: none;
 }
 html[data-moment][data-theme] .cv-aide {
   margin: 0;
-  padding: 0 8px;
+  padding: 0 16px 12px 52px;
   color: #fff;
   font-size: 13px;
   font-weight: 700;
@@ -1247,40 +1337,18 @@ html[data-moment][data-theme] .cv-profil .profile-actions .cv-verre-bouton {
   }
 }
 
-/* Paramètres de la collection : les mêmes lignes groupées que ceux de
-   l'Espace Commu (un bloc par rubrique, un trait entre les lignes). */
-html[data-moment][data-theme] .cv-reglages .cv-groupe {
-  gap: 0;
-  overflow: hidden;
-  border: 1.5px solid var(--ds-glass-line);
-  border-radius: 20px;
-  background: rgb(255 255 255 / 8%);
-}
-html[data-moment][data-theme] .cv-reglages .cv-groupe > .cv-ligne {
-  padding: 10px 16px;
-  border-top: 1px solid var(--ds-glass-line);
-  border-radius: 0;
-  background: transparent;
-  font-weight: 800;
-  text-shadow: none;
-}
-html[data-moment][data-theme] .cv-reglages .cv-groupe > .cv-ligne:first-child {
-  border-top: 0;
-}
-html[data-moment][data-theme] .cv-reglages .cv-groupe > .cv-ligne[data-danger] {
-  background: transparent;
-  color: #ff8a8a;
-}
-.cv-reglages .cv-ico {
-  font-size: 18px;
-}
-.cv-reglages .cv-val {
-  color: rgb(255 255 255 / 72%);
-  font-size: 13px;
-  opacity: 1;
-}
-.cv-reglages .cv-ligne > i {
-  font-size: 20px;
-  line-height: 1;
-  opacity: 0.7;
+/* Modifier mon profil : le titre, le nom et le pseudo étaient écrits à même
+   les fleurs du décor ; chacun prend sa pastille de verre, comme la règle
+   « Textes posés sur le décor » (verre.css). */
+html[data-moment][data-theme]
+  .cv-profil
+  :is(h2, .profile-preview > span:last-child) {
+  align-self: center;
+  width: fit-content;
+  padding: 5px 16px;
+  border: 1px solid var(--ds-glass-line);
+  border-radius: 18px;
+  background: var(--ds-glass-sheen), var(--ds-glass-tint);
+  -webkit-backdrop-filter: var(--ds-glass-blur);
+  backdrop-filter: var(--ds-glass-blur);
 }

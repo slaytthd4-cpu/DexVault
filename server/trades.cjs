@@ -80,6 +80,36 @@ function cleanPlayer(player) {
   };
 }
 
+const PUSH_ANSWERS = {
+  accept: "a accepté l’échange",
+  refuse: "a refusé l’échange",
+  cancel: "a annulé sa proposition",
+  close: "a clôturé l’échange",
+};
+// Notification sur le téléphone (server/http/push-routes.cjs) : la
+// proposition, avec l'image de la carte offerte, puis la réponse.
+function pushTrade(sender, notify) {
+  const name = sender.displayName || "Un joueur";
+  const { action, give, want } = notify.trade;
+  const short = (text) => (text.length > 160 ? text.slice(0, 159) + "…" : text);
+  const single = give.length === 1 && want.length === 1;
+  const image = action === "propose" && catalogCard(give[0])?.image;
+  return {
+    type: "echanges",
+    from: name,
+    title: `${name} ${PUSH_ANSWERS[action] || "te propose un échange"}`,
+    body: short(
+      action === "propose" && single
+        ? `Son ${names(give)} contre ton ${names(want)}`
+        : `${names(give)} contre ${names(want)}`,
+    ),
+    ...(image && { card: image + "/low.webp" }),
+    url: "/?vue=messages&conversation=" + notify.conversation,
+    tag: "echange-" + notify.conversation,
+    open: "Voir l’échange",
+  };
+}
+
 const names = (ids) => ids.map((id) => catalogCard(id)?.name || id).join(", ");
 
 function cursorOf(value, label) {
@@ -231,7 +261,7 @@ async function propose(db, me, body, allowed) {
     return {
       id: row.id,
       conversationId: sent.conversationId,
-      notify: sent.notify,
+      notify: { ...sent.notify, trade: { action: "propose", give, want } },
     };
   });
 }
@@ -313,6 +343,12 @@ async function answer(db, me, body) {
         await tx.query("ROLLBACK TO SAVEPOINT trade_note");
         if (!(error instanceof HttpError)) throw error;
       }
+    if (notify)
+      notify.trade = {
+        action: body.action,
+        give: trade.give,
+        want: trade.want,
+      };
     return { trade, notify };
   });
 }
@@ -377,6 +413,7 @@ async function reviews(db, me, id, query, allowed) {
 }
 
 module.exports = {
+  pushTrade,
   offers,
   createOffer,
   removeOffer,

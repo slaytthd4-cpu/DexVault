@@ -209,9 +209,29 @@ const Account = {
   row(id, icon, label, value = "", extra = "") {
     return `<button type="button" class="cv-ligne" id="${id}"${extra}><span class="cv-ico" aria-hidden="true">${icon}</span><span class="cv-txt">${label}</span><span class="cv-val">${value}</span><i aria-hidden="true">›</i></button>`;
   },
-  // Volet « Paramètres » (bouton ☰ de Mon compte) : il glisse depuis la
-  // droite sur téléphone, au centre sur ordinateur. Une ligne par réglage,
-  // sans sous-texte, la valeur choisie à droite.
+  // Fenêtre « Paramètres », la même dans Ma collection et dans l'Espace
+  // Commu (openCommuSettings) : le décor du thème porté en fond, une tuile
+  // de verre par rubrique, une ligne par réglage (row), sans sous-texte.
+  // Plein écran sur téléphone, au centre sur ordinateur (css/compte.css).
+  settingsWindow(groups) {
+    modal(`<div class="cv-fenetre cv-reglages">
+      <div class="cv-tete"><h2>Paramètres</h2><button type="button" class="cv-fermer" id="cv-close" aria-label="Fermer">✕</button></div>
+      <div class="cv-corps">
+      ${groups
+        .map(
+          ([title, rows]) =>
+            `<section class="cv-groupe">${title ? `<h3 class="cv-section">${title}</h3>` : ""}${rows}</section>`,
+        )
+        .join("")}
+      <p id="auth-error" class="auth-error" role="alert"></p>
+      </div>
+    </div>`);
+    const root = $("#modalbody .cv-reglages");
+    Boosters.paintWindow(root);
+    $("#cv-close").onclick = closeModal;
+    return root;
+  },
+  // Ouvre les Paramètres (☰ de Mon compte, menu de gauche sur ordinateur).
   openSettings() {
     const p = PlayerProfile.data;
     const theme = {
@@ -224,14 +244,37 @@ const Account = {
       ? (VISIBILITY_LABELS[p.visibility] || VISIBILITY_LABELS.private)[0]
       : "";
     const off = p ? "" : " disabled";
-    const section = (title, rows) =>
-      `<h3 class="cv-section">${title}</h3><div class="cv-groupe">${rows}</div>`;
-    modal(`<div class="cv-fenetre cv-reglages">
-      <div class="cv-tete"><h2>Paramètres</h2><button type="button" class="cv-fermer" id="cv-close" aria-label="Fermer">✕</button></div>
-      ${section("Mon profil", this.row("profile-edit", "✎", "Modifier mon profil", "", off) + this.row("badges-open", "🏅", "Mes badges", '<span id="account-badge-count"></span>'))}
-      ${section("Notifications", this.row("push-row", "🔔", "Notifications sur cet appareil", "…"))}
-      ${section("Apparence", this.row("theme-row", themeIcon[Theme.get()], "Mode nuit", theme[Theme.get()]) + this.row("themes-row", "🎨", "Personnaliser", esc(Boosters.summary())))}
-      ${section(
+    this.settingsWindow([
+      [
+        "Mon profil",
+        this.row("profile-edit", "✎", "Modifier mon profil", "", off) +
+          this.row(
+            "badges-open",
+            "🏅",
+            "Mes badges",
+            '<span id="account-badge-count"></span>',
+          ),
+      ],
+      [
+        "Notifications",
+        this.row("push-row", "🔔", "Notifications sur cet appareil", "…"),
+      ],
+      [
+        "Apparence",
+        this.row(
+          "theme-row",
+          themeIcon[Theme.get()],
+          "Mode nuit",
+          theme[Theme.get()],
+        ) +
+          this.row(
+            "themes-row",
+            "🎨",
+            "Personnaliser",
+            esc(Boosters.summary()),
+          ),
+      ],
+      [
         "Confidentialité",
         this.row(
           "privacy-edit",
@@ -257,15 +300,15 @@ const Account = {
               )
             : "") +
           `<a class="cv-ligne" href="/confidentialite" target="_blank" rel="noopener"><span class="cv-ico" aria-hidden="true">📄</span><span class="cv-txt">Politique de confidentialité</span><span class="cv-val"></span><i aria-hidden="true">›</i></a>`,
-      )}
-      ${section(
+      ],
+      [
         "Aide",
         this.row("tuto-collection", "🧭", "Revoir le tuto Ma collection") +
           (newNavigation()
             ? this.row("tuto-commu", "💬", "Revoir le tuto Espace Commu")
             : ""),
-      )}
-      ${section(
+      ],
+      [
         "Mon compte",
         (this.moderator
           ? this.row("moderation-open", "🛡️", "Modération")
@@ -297,10 +340,8 @@ const Account = {
           ) +
           this.row("collection-reset", "♻", "Réinitialiser ma collection") +
           this.row("account-delete", "🗑", "Supprimer mon compte"),
-      )}
-      <p id="auth-error" class="auth-error" role="alert"></p>
-    </div>`);
-    $("#cv-close").onclick = closeModal;
+      ],
+    ]);
     const back = () => this.openSettings();
     $("#profile-edit").onclick = () => openProfileEditor(null, back);
     $("#badges-open").onclick = () => {
@@ -513,6 +554,7 @@ const Account = {
         );
         await Offline.forget();
         try {
+          Push.setOwner(null);
           await (await Push.current())?.unsubscribe();
         } catch {}
         this.channel?.postMessage("changed");

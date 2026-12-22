@@ -938,6 +938,7 @@ function openPostComposer(done, preset = {}) {
       if (form.isConnected && form.closest("dialog").open) leave();
       toast("Ta publication a été ajoutée.");
       done();
+      Push.inviteSoon();
     } catch (e) {
       error.textContent = e.message;
     } finally {

@@ -217,17 +217,26 @@ const CollectionSync = {
     // Une révision obsolète ne peut jamais écraser l'autre appareil.
     // L'utilisateur doit pouvoir consulter la version en ligne avant de choisir.
     modal(
-      '<h2>Modification en attente</h2><p>La collection en ligne ne peut pas accepter cette modification. Elle reste conservée sur cet appareil.</p><p>Tu peux réessayer ou vérifier la collection en ligne. Si nécessaire, abandonne cette modification pour la refaire.</p><button class="primary" id="pending-retry">Réessayer</button><button class="secondary" id="pending-discard">Abandonner la modification</button>',
+      Account.sheet({
+        title: "Modification en attente",
+        text: "La collection en ligne ne peut pas accepter cette modification. Elle reste conservée sur cet appareil.",
+        buttons: `<button type="button" class="cv-blanc" id="pending-retry">Réessayer</button>
+      <button type="button" class="cv-rouge" id="pending-discard">Abandonner la modification</button>
+      <button type="button" class="cv-verre-bouton" id="pending-close">Fermer</button>`,
+      }),
     );
+    $("#pending-close").onclick = closeModal;
     $("#pending-retry").onclick = () => {
       closeModal();
       this.retry(true);
     };
     $("#pending-discard").onclick = async () => {
       if (
-        !window.confirm(
-          "Abandonner cette modification en attente ? Vérifie ta collection avant de la refaire.",
-        )
+        !(await glassConfirm({
+          title: "Abandonner cette modification ?",
+          text: "Vérifie ta collection avant de la refaire.",
+          yes: "Abandonner",
+        }))
       )
         return;
       try {
@@ -373,9 +382,11 @@ const CollectionSync = {
     const record = await this.loadPending();
     if (!record) return true;
     if (
-      !window.confirm(
-        "Une modification attend d’être enregistrée. Quitter sans la renvoyer ? Elle sera retirée de cet appareil.",
-      )
+      !(await glassConfirm({
+        title: "Quitter sans enregistrer ?",
+        text: "Une modification attend d’être enregistrée. Elle sera retirée de cet appareil.",
+        yes: "Quitter",
+      }))
     ) {
       this.notice();
       return false;

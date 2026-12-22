@@ -107,6 +107,7 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
     await db.exec(read("039_commu_ferme_visibilite.sql"));
     await db.exec(read("041_montrer_en_ligne.sql"));
     await db.exec(read("042_mentions_abonnes.sql"));
+    await db.exec(read("049_choix_notifications.sql"));
     await db.exec("RESET ROLE");
     await db.exec("SET ROLE myvault_authapp");
 
@@ -437,6 +438,35 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
     await post(gael, "Coucou @emma_inconnue et @emma");
     check(await delivered(), ["emma"], "Seulement le pseudo exact");
 
+    // Types coupés (migration 049) : plus rien sur le téléphone, mais la
+    // cloche garde tout.
+    const setOff = (off, status = 200) =>
+      expect(emma, "push/settings", status, "Choix des types", { off });
+    await setOff(["inconnu"], 400);
+    await setOff("messages", 400);
+    check(await setOff(["publications"]), { off: ["publications"] }, "Coupé");
+    check(
+      await expect(emma, "push/settings", 200, "Relu"),
+      { off: ["publications"] },
+      "Le choix est gardé",
+    );
+    await expect(farid, "community/posts/reply", 201, "Farid répond encore", {
+      id: emmaPost,
+      body: "Encore bravo",
+    });
+    check(await delivered(), [], "Réponses coupées : pas de téléphone");
+    check(
+      (await only(emma, "reply")).length,
+      2,
+      "… mais la réponse est dans la cloche",
+    );
+    await expect(gael, "messages/start", 200, "Gaël écrit à Emma", {
+      id: emma.id,
+      text: "Salut",
+    });
+    check(await delivered(), ["emma"], "Les autres types arrivent toujours");
+    await setOff([]);
+
     // Échanges : proposition, réponse, clôture, avis.
     const trades = "community/trades";
     const proposed = await expect(farid, trades + "/propose", 200, "Proposer", {
@@ -711,8 +741,11 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
     check(
       pushEvent("reply", sender, { text: "Super !", postId: "p1" }),
       {
-        title: "💬 Nouvelle réponse",
-        body: "Emma a répondu à ta publication : « Super ! »",
+        type: "publications",
+        from: "Emma",
+        title: "Emma a répondu à ta publication",
+        body: "« Super ! »",
+        many: "ont répondu à ta publication.",
         url: "/?vue=communaute&post=p1",
         tag: "post-p1",
       },
@@ -723,12 +756,12 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
         text: "Écris-moi au 06 12 34 56 78",
         postId: "p1",
       }).body,
-      "Emma a répondu à ta publication.",
+      "",
       "Un numéro n'est jamais cité",
     );
     check(
       pushEvent("trade_review", sender, { stars: 4 }).body,
-      "Emma t’a donné ★★★★☆ après votre échange.",
+      "★★★★☆ après votre échange",
       "Étoiles d'un avis",
     );
     check(

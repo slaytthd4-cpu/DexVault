@@ -328,6 +328,18 @@ const Boosters = {
     }
     return null;
   },
+  // Pose le décor du thème porté derrière une fenêtre en tuiles de verre
+  // (--dv-day / --dv-night, lus par css/compte.css).
+  paintWindow(shell) {
+    for (const [name, night] of [
+      ["--dv-day", false],
+      ["--dv-night", true],
+    ])
+      shell.style.setProperty(
+        name,
+        `url("${new URL(this.preview(this.current(), night), document.baseURI).href}")`,
+      );
+  },
   preview(id, night = Theme.night()) {
     const theme = this.themeOf(id) || BOOSTER_BASE;
     return night ? theme.nuit : theme.jour;
