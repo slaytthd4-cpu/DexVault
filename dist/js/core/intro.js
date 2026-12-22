@@ -1,7 +1,7 @@
 // Introduction animée à l'ouverture de l'appli.
 //
 // Première ouverture du jour : « Le coffre-fort » en 3D (choix d'Evan,
-// 22/12/2026, core/intro-coffre.js), environ 3 secondes. La porte s'ouvre sur
+// 22/12/2026, core/intro-coffre.js), environ 4 secondes. La porte s'ouvre sur
 // l'appli, puis le logo glisse jusqu'à sa place sur l'écran des deux portes.
 // Si le catalogue charge encore, le logo attend devant la porte ouverte.
 // Ensuite (même jour) : le logo seul, qui s'efface dès que le catalogue est
@@ -14,7 +14,7 @@
 (() => {
   const intro = document.getElementById("intro");
   if (!intro?.isConnected) return;
-  const SCRIPT = "js/core/intro-coffre.js?v=1";
+  const SCRIPT = "js/core/intro-coffre.js?v=2";
   const LIMIT = 7000;
   const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const today = new Date().toLocaleDateString("fr-CA");
@@ -106,7 +106,7 @@
     if (!loaded() && !late) {
       intro.classList.toggle(
         "intro-waiting",
-        performance.now() - started > 3000,
+        performance.now() - started > 4000,
       );
       return setTimeout(wait, 50);
     }

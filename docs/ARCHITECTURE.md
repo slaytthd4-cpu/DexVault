@@ -327,7 +327,7 @@ Les chemins `data/` et `assets/` restent relatifs au document HTML. `dist/data/`
 
 `catalog/home.js` affiche en haut de l'accueil la collection en bref (`drawHomeHero`) : valeur estimée (cotes Cardmarket), nombre de cartes et d'extensions commencées, dernières cartes ajoutées (ouvrent la fiche) et extension la plus avancée. Sans carte, un message de bienvenue renvoie vers les séries. Pendant les chargements, `skeleton()` (`catalog/view.js`) affiche des blocs gris animés à la place du texte « Chargement… ». Boutons `.primary` / `.secondary` et barres de progression ont un style commun (`palette.css`, `base.css`).
 
-À l'ouverture de l'appli, une introduction animée (`#intro` dans `server/collection.html`, `css/intro.css`, `js/core/intro.js`) se joue. Première ouverture du jour (marque `introCoffre` dans les préférences d'affichage) : « Le coffre-fort » en 3D, environ 3 secondes, plus si le catalogue charge encore. Ensuite (même jour) : le logo seul, qui s'efface dès que le catalogue est prêt, avec un fondu de 0,25 s (choix d'Evan, 09/12/2026). Un appui passe l'introduction ; elle n'attend jamais le catalogue plus de 7 secondes. Détails dans « Logo et introduction ».
+À l'ouverture de l'appli, une introduction animée (`#intro` dans `server/collection.html`, `css/intro.css`, `js/core/intro.js`) se joue. Première ouverture du jour (marque `introCoffre` dans les préférences d'affichage) : « Le coffre-fort » en 3D, environ 4 secondes, plus si le catalogue charge encore. Ensuite (même jour) : le logo seul, qui s'efface dès que le catalogue est prêt, avec un fondu de 0,25 s (choix d'Evan, 09/12/2026). Un appui passe l'introduction ; elle n'attend jamais le catalogue plus de 7 secondes. Détails dans « Logo et introduction ».
 
 ## Visite guidée
 

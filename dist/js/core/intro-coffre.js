@@ -538,7 +538,8 @@ const IntroCoffre = (() => {
       canvas.width = Math.round(W * k);
       canvas.height = Math.round(H * k);
       px = k;
-      R = Math.min(W * 0.455, H * 0.4);
+      // Coffre entier, cadre compris, même sur un téléphone (demande d'Evan).
+      R = Math.min(W * 0.345, H * 0.4);
       hx = W / 2 / R;
       hy = H / 2 / R;
     };
@@ -960,6 +961,8 @@ const IntroCoffre = (() => {
       END = GO + 0.72;
     return {
       resize,
+      // Lenteur de la scène : 1,42 → environ 4 s en tout (demande d'Evan).
+      pace: calm ? 1.15 : 1.42,
       // Le logo tient ici tant que l'appli n'est pas prête dessous.
       hold: GO,
       end: END,
@@ -1189,7 +1192,7 @@ const IntroCoffre = (() => {
         scene.resize(quality);
       }
       idle += dt;
-      clock += dt;
+      clock += dt / scene.pace;
       if (ready && clock > scene.sight) seen = Math.min(1, seen + dt / 0.5);
       if (seen < 1) clock = Math.min(clock, scene.hold);
       if (!opened && clock > scene.open) {
