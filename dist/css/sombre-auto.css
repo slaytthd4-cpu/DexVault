@@ -141,6 +141,9 @@ html[data-theme="sombre"] .binder-view .binder-slot {
 html[data-theme="sombre"] .binder-view .binder-slot.filled > .cardart:has(> img:not([hidden])) {
   background: #080c13;
 }
+html[data-theme="sombre"] .pocket-badges > span {
+  background: #0e1f3c9e;
+}
 html[data-theme="sombre"] .binder-view .binder-pagination {
   background: #091324f5;
   border-top: 1px solid #2d446d;

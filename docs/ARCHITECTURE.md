@@ -443,7 +443,8 @@ Ces règles évitent que deux écrans fassent la même chose de deux façons.
 - **Boutons** : l'action principale est rouge, « Annuler » est en verre sombre. Une confirmation de l'Espace Commu (`commuConfirm`, `core/commu.js`) montre « Annuler » à gauche et l'action en rouge à droite.
 - **Fenêtres Publier / Nouvelle annonce** (`publier.css`) : la marge du haut et celle du bas sont une bordure transparente de la fenêtre, pour que rien ne défile au-dessus du titre ni sous le bouton rouge.
 - **Mots** : « Cartes à ranger », « Dans mes souhaits » (filtre des Échanges), « sur cet appareil », tutoiement partout (sauf les e-mails aux parents).
-- **Étiquettes d'une case de classeur** : version, série et quantité, en pastilles blanches ; « À trouver » en rouge. Plus de « FR » (tout le catalogue est en français).
+- **Étiquettes d'une case de classeur** (`pocketBadges`, `binders/view.js`) : une petite pastille de verre sombre avec le symbole de rareté et le code de la série (« ★★ MEW »), « ×2 » pour un doublon, « À trouver » sur une place réservée. Plus de « FR » ni de type de carte (NV, holo…).
+- **Page Souhaits** : pas de compteur de listes en haut, seulement le bouton « Nouvelle liste ».
 - **Vignettes des thèmes** (Personnaliser) : une salle est cadrée sur son comptoir (`.dv-thumb-salle`) ; le thème DexVault, qui change de salle à chaque rubrique, en montre quatre (`.dv-thumb-salles`).
 
 ## Deux portes et deux espaces

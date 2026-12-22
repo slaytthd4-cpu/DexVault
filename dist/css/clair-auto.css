@@ -326,10 +326,8 @@ html[data-theme="clair"] .binder-view .slot-empty {
   color: #141d34;
 }
 html[data-theme="clair"] .pocket-badges > span {
-  box-shadow: 0 2px 6px -2px #13204a2e;
-}
-html[data-theme="clair"] .pocket-badges > .a-trouver {
-  color: #141d34;
+  color: #141d34eb;
+  background: #eef1f79e;
 }
 html[data-theme="clair"] .binder-view .binder-pagination {
   background: #f6f7faf5;

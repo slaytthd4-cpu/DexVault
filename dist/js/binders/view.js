@@ -1,4 +1,21 @@
 let binderBadges = true;
+// Étiquette d'une case : le symbole de rareté et le code de la série, en
+// petit ; « À trouver » sur une place réservée, « ×2 » pour un doublon.
+function pocketBadges(slot, card, record) {
+  const key = card ? canonicalRarity(cardRarities().get(card.id) || "") : "";
+  const rarity =
+    key && key !== "Sans Rareté"
+      ? `<b aria-hidden="true">${raritySymbol(key, card.setId)}</b>`
+      : "";
+  const parts = [
+    slot.reserved ? '<span class="a-trouver">À trouver</span>' : "",
+    card
+      ? `<span>${rarity}${esc(imageMap[card.setId] || card.setId.toUpperCase())}</span>`
+      : "",
+    record?.qty > 1 ? `<span>×${record.qty}</span>` : "",
+  ];
+  return `<span class="pocket-badges">${parts.join("")}</span>`;
+}
 let binderId = null,
   binderPage = 0,
   binderMove = null,
@@ -141,7 +158,7 @@ function showBinderPage(b, requestedPage) {
             : ", vide"),
       );
       el.innerHTML = s
-        ? `${c ? art(c) : '<div class="cardart"><span>◈</span></div>'}${binderBadges ? `<span class="pocket-badges"><span${s.reserved ? ' class="a-trouver"' : ""}>${s.reserved ? "À trouver" : esc(s.variant === "non précisée" ? "NV" : s.variant || "NV")}</span>${c ? `<span>${esc(imageMap[c.setId] || c.setId.toUpperCase())}</span>` : ""}${r?.qty > 1 ? `<span>×${r.qty}</span>` : ""}</span>` : ""}`
+        ? `${c ? art(c) : '<div class="cardart"><span>◈</span></div>'}${binderBadges ? pocketBadges(s, c, r) : ""}`
         : '<div class="slot-empty" aria-hidden="true"></div>';
     });
   });

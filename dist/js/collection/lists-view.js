@@ -183,7 +183,7 @@ function renderWishLists() {
   const { own } = playerHoldings();
   const lists = state.wishes;
   $("#main").innerHTML =
-    `<div class="wish-head"><p class="note">${lists.length} liste${lists.length > 1 ? "s" : ""}</p><button class="wish-new" id="new" type="button"><span aria-hidden="true">＋</span> Nouvelle liste</button></div>
+    `<div class="wish-head"><button class="wish-new" id="new" type="button"><span aria-hidden="true">＋</span> Nouvelle liste</button></div>
   ${
     lists.length
       ? `<div class="wish-lists">${lists

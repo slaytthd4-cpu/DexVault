@@ -2731,7 +2731,6 @@ html[data-moment][data-theme]
     .cm-section,
     .cm-online-title,
     .notif-group h2,
-    .wish-head > .note,
     .wl-sum,
     .dv-window .cv-tete h2,
     .dv-preview[data-profile] .dv-preview-card > div,
@@ -2744,14 +2743,6 @@ html[data-moment][data-theme]
   -webkit-backdrop-filter: var(--ds-glass-blur);
   backdrop-filter: var(--ds-glass-blur);
   text-shadow: none;
-}
-html[data-moment][data-theme] .wish-head > .note {
-  flex: none;
-  width: fit-content;
-  margin: 0 auto 0 0;
-  padding: 6px 14px;
-  color: #fff;
-  font-weight: 800;
 }
 html[data-moment][data-theme] .notif-group h2 {
   width: fit-content;
