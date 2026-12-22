@@ -302,6 +302,61 @@ const local = (sql) =>
   const soldes = await db.exec(local(beta.pieces("Test", "250")));
   const solde = soldes.flatMap((r) => r.rows).find((r) => r.pieces != null);
   assert.equal(solde.pieces, 750);
+
+  // « retirer-themes » : seulement les thèmes des boosters achetés.
+  assert.throws(() => beta.retirerThemes("x'; DROP"), /non valide/);
+  await assert.rejects(
+    () => db.exec(local(beta.retirerThemes("Personne"))),
+    /exactement un/,
+  );
+  await db.exec("ROLLBACK");
+  const {
+    rows: [testeur],
+  } = await db.query(
+    "SELECT user_id AS id FROM myvault.profiles WHERE handle='testeur'",
+  );
+  await db.query("SELECT set_config('myvault.user_id', $1, false)", [
+    testeur.id,
+  ]);
+  await db.query(
+    `INSERT INTO myvault.boosters(user_id,reason,theme,opened_at) VALUES
+      ($1,'achat-a','volcan',now()), ($1,'achat-b','ocean',now()),
+      ($1,'achat-c',NULL,NULL), ($1,'bienvenue','hiver',now())`,
+    [testeur.id],
+  );
+  await db.query(
+    "UPDATE myvault.profiles SET banner='volcan' WHERE user_id=$1",
+    [testeur.id],
+  );
+  await db.exec(local(beta.retirerThemes("testeur", { essai: true })));
+  await db.query("SELECT set_config('myvault.user_id', $1, false)", [
+    testeur.id,
+  ]);
+  assert.equal(
+    await n("SELECT count(*) n FROM myvault.boosters"),
+    4,
+    "voir-themes ne change rien",
+  );
+  const retrait = (await db.exec(local(beta.retirerThemes("testeur")))).flatMap(
+    (r) => r.rows,
+  );
+  assert.deepEqual(
+    retrait
+      .filter((r) => r.theme_retire)
+      .map((r) => r.theme_retire)
+      .sort(),
+    ["ocean", "volcan"],
+  );
+  assert.deepEqual(
+    retrait
+      .filter((r) => r.booster_garde)
+      .map((r) => r.booster_garde)
+      .sort(),
+    ["achat-c", "bienvenue"],
+  );
+  const etat = retrait.find((r) => r.theme_porte);
+  assert.equal(etat.theme_porte, "dexvault");
+  assert.equal(etat.pieces, 750);
   // Suppression des faux joueurs : eux et leurs données partent, le compte
   // Test garde sa collection, ses publications et ses abonnés réels.
   const supprimer = beta.supprimerFauxJoueurs();
