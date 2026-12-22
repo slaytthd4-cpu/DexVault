@@ -1,0 +1,273 @@
+/* ---------- Classeur ouvert sur ordinateur (dès 1 100 px) ----------
+   Deux pages côte à côte autour d'une reliure, aussi grandes que la tuile le
+   permet ; ‹ et › sur les côtés, « Pages 5-6 sur 24 » en petit dessous.
+   Dès 1 280 px, « Cartes à ranger » est une colonne à droite, sur toute la
+   hauteur. */
+html[data-moment] .app-shell.binder-view .app {
+  --reader-top: 16px;
+  --reader-bottom: 14px;
+  max-width: none;
+  padding-inline: 24px;
+}
+html[data-moment][data-theme] .binder-view #main {
+  position: relative;
+  max-width: none;
+}
+html[data-moment][data-theme] .binder-view .binder-canvas.double {
+  --reliure: 36px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--reliure);
+  padding: 12px 54px;
+}
+html[data-moment][data-theme] .binder-view .binder-canvas.double::after {
+  content: "";
+  position: absolute;
+  top: 14px;
+  bottom: 14px;
+  left: calc(50% - 3px);
+  width: 6px;
+  border-radius: 3px;
+  background: linear-gradient(
+    90deg,
+    rgb(0 0 0 / 28%),
+    rgb(255 255 255 / 14%),
+    rgb(0 0 0 / 28%)
+  );
+  pointer-events: none;
+}
+
+/* Une page : la plus grande qui tient en largeur et en hauteur (cartes au
+   format 0,716, 3 rangées), sur une feuille à la couleur du classeur. */
+html[data-moment][data-theme] .binder-view .binder-canvas.double .binder-sheet {
+  --pocket-gap: 8px;
+  --feuille: 9px;
+  --colonnes: 3;
+  --place: calc((100% - var(--reliure)) / 2);
+  flex: none;
+  width: min(
+    var(--place),
+    calc(
+      (100cqh - 2 * var(--pocket-gap) - 2 * var(--feuille)) * 0.716 *
+        var(--colonnes) / 3 + (var(--colonnes) - 1) * var(--pocket-gap) + 2 *
+        var(--feuille)
+    )
+  );
+  max-width: none;
+  margin: 0;
+  padding: var(--feuille);
+  border: 0;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--cover-tone, #2a3c5e) 34%, #0a1322);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 12%),
+    0 10px 26px rgb(3 8 17 / 34%);
+}
+html[data-moment][data-theme]
+  .binder-view
+  .binder-canvas.double
+  .binder-sheet.cols-4 {
+  --pocket-gap: 6px;
+  --colonnes: 4;
+}
+
+/* « Illustration en fond » : la feuille laisse voir le décor. */
+html[data-moment][data-theme]
+  .binder-view
+  .binder-canvas.double[data-page-art]
+  > .binder-sheet {
+  background: rgb(8 16 34 / 38%);
+}
+
+/* La carte qu'on fait glisser garde une bonne taille. */
+body > .tray-ghost.tray-card,
+body > .tray-ghost.binder-slot {
+  width: 100px;
+  height: auto;
+}
+body > .tray-ghost.tray-card .cardart {
+  height: 140px;
+}
+body > .tray-ghost .tray-name {
+  display: none;
+}
+
+/* Pas de page de droite (classeur d'une page, ou dernière page seule) :
+   la page restante se met au milieu, sans reliure. */
+html[data-moment][data-theme]
+  .binder-view
+  .binder-canvas.double
+  .binder-sheet.binder-blank,
+html[data-moment][data-theme]
+  .binder-view
+  .binder-canvas.double:has(> .binder-blank)::after {
+  display: none;
+}
+
+html[data-moment][data-theme]
+  .binder-view
+  .binder-canvas.double:has(> .binder-blank)
+  > .binder-sheet {
+  --place: 100%;
+}
+
+/* Changement de page : ‹ et › au bord de la tuile, le numéro dessous. */
+html[data-moment][data-theme] .binder-view .binder-pagination {
+  display: contents;
+}
+html[data-moment][data-theme] .binder-view .binder-pagination button {
+  z-index: 3;
+  grid-area: sheet;
+  align-self: center;
+  justify-self: start;
+  width: 42px;
+  height: 42px;
+  margin: 0 9px;
+  border: 1.5px solid var(--ds-glass-border);
+  background: var(--ds-glass-sheen), rgb(255 255 255 / 20%);
+  font-size: 26px;
+  transition:
+    transform 0.16s,
+    background-color 0.16s;
+}
+html[data-moment][data-theme] .binder-view .binder-pagination #nextpage {
+  justify-self: end;
+}
+html[data-moment][data-theme]
+  .binder-view
+  .binder-pagination
+  button:enabled:hover {
+  background: var(--ds-glass-sheen), rgb(255 255 255 / 38%);
+  transform: scale(1.08);
+}
+html[data-moment][data-theme] .binder-view .binder-pagination button:disabled {
+  opacity: 0.25;
+}
+html[data-moment][data-theme] .binder-view .binder-pagination select {
+  grid-area: pages;
+  justify-self: center;
+  width: auto;
+  max-width: none;
+  height: 32px;
+  min-height: 0;
+  margin: 8px 0 0;
+  padding: 0 16px;
+  border: 1.5px solid var(--ds-glass-border);
+  border-radius: 999px;
+  background: var(--ds-glass-sheen), var(--ds-glass-tint);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+/* La feuille qui tourne (binders/page-turn.js). */
+.binder-tourne {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  perspective: 2200px;
+  pointer-events: none;
+}
+.binder-feuille {
+  position: absolute;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.binder-tourne-page {
+  position: absolute;
+}
+.binder-feuille > .binder-tourne-page {
+  inset: 0;
+  backface-visibility: hidden;
+}
+.binder-feuille > .verso {
+  transform: rotateY(180deg);
+}
+html[data-moment][data-theme]
+  .binder-view
+  .binder-canvas.double
+  .binder-tourne-page
+  > .binder-sheet {
+  width: 100%;
+  height: 100%;
+}
+.binder-tourne-page > i {
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+  opacity: 0;
+}
+.binder-tourne-page > .depuis-gauche {
+  background: linear-gradient(90deg, rgb(0 0 0 / 70%), rgb(0 0 0 / 18%));
+}
+.binder-tourne-page > .depuis-droite {
+  background: linear-gradient(270deg, rgb(0 0 0 / 70%), rgb(0 0 0 / 18%));
+}
+
+/* « Cartes à ranger » en colonne, sur toute la hauteur. */
+@media (min-width: 1280px) {
+  html[data-moment][data-theme] .binder-view #main {
+    grid-template:
+      "toolbar inventory" auto
+      "notice inventory" auto
+      "sheet inventory" minmax(204px, 1fr)
+      "pages inventory" auto
+      / minmax(0, 1fr) clamp(200px, calc(22vw - 76px), 330px);
+    column-gap: 12px;
+  }
+  /* Hors du calcul des rangées : c'est l'écran qui donne la hauteur, et la
+     liste défile dedans. */
+  html[data-moment][data-theme] .binder-view #bindertray {
+    position: absolute;
+    inset: 0;
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+    align-items: stretch;
+    gap: 10px;
+    margin: 0;
+    padding: 12px 6px 6px 12px;
+    border-radius: 26px;
+    overflow: hidden;
+  }
+  html[data-moment] .binder-view .tray-head {
+    flex-wrap: wrap;
+    gap: 10px;
+    padding-right: 6px;
+  }
+  html[data-moment][data-theme] .binder-view #bindertray .tray-label {
+    flex: 1 1 100%;
+    justify-content: space-between;
+    font-size: 15px;
+    white-space: nowrap;
+  }
+  html[data-moment][data-theme] .binder-view #bindertray .tray-add {
+    flex: 1;
+    justify-content: center;
+    min-height: 36px;
+  }
+  html[data-moment] .binder-view #bindertray .tray-rail {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: start;
+    gap: 10px 9px;
+    padding: 5px 6px 6px 0;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    scrollbar-color: rgb(255 255 255 / 35%) transparent;
+  }
+  html[data-moment][data-theme] .binder-view #bindertray .tray-card {
+    width: auto;
+    touch-action: pan-y;
+  }
+  html[data-moment][data-theme]
+    .binder-view
+    #bindertray
+    :is(.tray-card .cardart, .tray-placeholder) {
+    height: auto;
+    aspect-ratio: 0.716;
+  }
+  html[data-moment] .binder-view #bindertray .tray-empty {
+    grid-column: 1 / -1;
+    text-align: center;
+  }
+}

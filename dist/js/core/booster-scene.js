@@ -188,10 +188,10 @@ const BoosterScene = (() => {
   }
 
   return {
-    // Écran large, assez haut, et animations acceptées par l'appareil.
+    // Écran large. La hauteur minimale reste basse : un portable en
+    // affichage agrandi (125 ou 150 %) n'a souvent que 480 px de haut.
     wanted: () =>
-      matchMedia("(min-width: 900px) and (min-height: 560px)").matches &&
-      !matchMedia("(prefers-reduced-motion: reduce)").matches,
+      matchMedia("(min-width: 900px) and (min-height: 420px)").matches,
 
     /**
      * Installe la scène dans la fenêtre d'ouverture.
@@ -212,6 +212,9 @@ const BoosterScene = (() => {
         return el;
       };
       stage.classList.add("grand");
+      // Animations coupées sur l'appareil (« Effets d'animation » de Windows) :
+      // la même scène en doux, sans tournoiement, secousse ni éclair.
+      const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
       const world = make("span", "bs-world");
       const veil = make("span", "bs-veil");
       const floor = make("span", "bs-floor");
@@ -325,8 +328,12 @@ const BoosterScene = (() => {
         }
         const n = ring.length;
         ring.forEach(({ el, shade }, i) => {
-          const inn = outExpo(seg(life, 0.45 + i * 0.06, 2.1 + i * 0.06));
-          const suck = inCubic(seg(t, 0.12 + i * 0.055, 0.78 + i * 0.055));
+          const inn = calm
+            ? 1
+            : outExpo(seg(life, 0.45 + i * 0.06, 2.1 + i * 0.06));
+          const suck = calm
+            ? 0
+            : inCubic(seg(t, 0.12 + i * 0.055, 0.78 + i * 0.055));
           const a =
             (i / n) * Math.PI * 2 +
             life * 0.13 +
@@ -345,7 +352,7 @@ const BoosterScene = (() => {
           const size = Math.max(0.001, inn * lerp(1, 0.1, suck));
           const turn = Math.sin(a) * -42 + suck * 420 + (1 - inn) * 200;
           el.style.transform = `translate(-50%,-50%) translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,${z.toFixed(1)}px) rotateY(${turn.toFixed(2)}deg) rotateZ(${(suck * 60).toFixed(1)}deg) scale(${size.toFixed(3)})`;
-          el.style.opacity = suck > 0.94 ? 0 : 1;
+          el.style.opacity = calm ? 1 - seg(t, 0.2, 1) : suck > 0.94 ? 0 : 1;
           shade.style.opacity = (
             lerp(0.12 + 0.62 * (0.5 - Math.cos(a) / 2), 0, suck) *
             (1 - slit * 0.3)
@@ -396,7 +403,7 @@ const BoosterScene = (() => {
 
         /* Caméra */
         const jolt =
-          lit *
+          (calm ? 0 : lit) *
           (12 * Math.exp(-t * 7) +
             (t > FLIP ? 11 * Math.exp((FLIP - t) * 6) : 0) +
             3 * seg(t, 0.3, 1.1) * (1 - seg(t, 1.1, 1.3)));
@@ -406,9 +413,10 @@ const BoosterScene = (() => {
         scene.style.transform = `translate(-50%,-50%) translate3d(${shakeX.toFixed(1)}px,${(slit * ph * 0.05 * (1 - lit * seg(t, 1.1, 2)) + shakeY).toFixed(1)}px,${push.toFixed(1)}px) rotateX(${(-eye.y * 3).toFixed(2)}deg) rotateY(${(eye.x * 4).toFixed(2)}deg)`;
 
         /* Paquet */
-        const come = outExpo(seg(life, 0, 1.9));
+        const come = calm ? 1 : outExpo(seg(life, 0, 1.9));
         const fall = lit * inCubic(seg(t, 1.45, 2.15));
-        const strain = lit * seg(t, 0.3, 1.2) * (1 - seg(t, 1.2, 1.5));
+        const strain =
+          (calm ? 0 : lit) * seg(t, 0.3, 1.2) * (1 - seg(t, 1.2, 1.5));
         const packY = lerp(-H * 0.16, 0, come) + fall * H * 1.25;
         const packTurn =
           -(1 - come) * 560 +
@@ -436,6 +444,7 @@ const BoosterScene = (() => {
         const rise = lit * inOut(seg(t, 1.1, 1.85));
         const center = lit * inOut(seg(t, 1.75, 2.35));
         const charge = lit * seg(t, 2.1, FLIP - 0.15) * (t < FLIP ? 1 : 0);
+        const shiver = calm ? 0 : charge * charge;
         const flip = lit * inOut(seg(t, FLIP - 0.3, FLIP + 0.42));
         card.style.visibility = rise > 0 ? "visible" : "hidden";
         if (rise > 0) {
@@ -448,14 +457,13 @@ const BoosterScene = (() => {
           const calm = 1 - center;
           const turn =
             packTurn * calm +
-            flip * 540 +
+            flip * (calm ? 180 : 540) +
             (center - flip) * eye.x * 8 +
             settle * (11 + eye.x * 13) +
             Math.sin(life * 0.8) * 2.5 * settle +
-            Math.sin(life * 67) * charge * charge * 2.4;
+            Math.sin(life * 67) * shiver * 2.4;
           const lean = packLean * calm - eye.y * 9 * center;
-          const roll =
-            packRoll * calm + Math.cos(life * 59) * charge * charge * 1.4;
+          const roll = packRoll * calm + Math.cos(life * 59) * shiver * 1.4;
           card.style.transform = `translate3d(${(-aside * settle).toFixed(1)}px,${(y + Math.sin(life * 1.1) * 5 * settle).toFixed(1)}px,${(center * 40).toFixed(1)}px) rotateX(${lean.toFixed(2)}deg) rotateY(${turn.toFixed(2)}deg) rotateZ(${roll.toFixed(2)}deg) scale(${size.toFixed(4)})`;
         }
 
@@ -614,7 +622,9 @@ const BoosterScene = (() => {
         if (shape) weather(g, t, 1);
         // Éclair blanc au moment où la carte se retourne.
         const flash =
-          lit * seg(t, FLIP - 0.12, FLIP) * (1 - outCubic(seg(t, FLIP, 3.5)));
+          (calm ? 0.2 : lit) *
+          seg(t, FLIP - 0.12, FLIP) *
+          (1 - outCubic(seg(t, FLIP, 3.5)));
         if (flash > 0) {
           put(g, white.glow, cx, cy, W * 1.5, W * 1.5, flash);
           g.globalCompositeOperation = "source-over";

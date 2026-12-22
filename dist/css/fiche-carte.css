@@ -850,3 +850,212 @@ html[data-moment][data-theme] #modal .fiche-carte .detail-share {
 html[data-moment] #modal .fiche-carte > .note {
   text-shadow: 0 1px 6px rgb(0 0 0 / 60%);
 }
+
+/* Dates de la courbe : la première et la dernière restent dans le cadre. Un
+   liseré sombre garde les valeurs lisibles quand la courbe passe derrière. */
+html[data-moment] #modal .fiche-carte .price-curve-label.start {
+  text-anchor: start;
+  transform: translateX(-8px);
+}
+html[data-moment] #modal .fiche-carte .price-curve-label.end {
+  text-anchor: end;
+  transform: translateX(8px);
+}
+html[data-moment] #modal .fiche-carte .price-curve-value {
+  paint-order: stroke;
+  stroke: rgb(14 28 52 / 85%);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
+/* La carte quittée, le temps qu'elle parte (slideGallery, cards/gallery.js). */
+#modal.gallery-dialog .gallery-track > .gallery-ghost {
+  position: absolute;
+  z-index: 0;
+  margin: 0;
+  pointer-events: none;
+}
+#modal.gallery-dialog .cardart > img.gallery-wait {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+}
+#modal.gallery-dialog .gallery-current:not(.gallery-ghost) {
+  z-index: 1;
+}
+#modal.gallery-dialog .gallery-step .step-arrow {
+  z-index: 2;
+}
+
+/* ---------- Grand écran ----------
+   Tout tient sans défiler : à gauche la carte, aussi haute que la fenêtre ; à
+   droite le nom, les boutons, la cote (prix à côté de sa courbe, chiffres sur
+   une ligne), le partage et les exemplaires. S'il y en a beaucoup, seule la
+   colonne de droite défile. */
+@media (min-width: 1000px) and (min-height: 560px) {
+  html[data-moment][data-theme] #modal[open].gallery-dialog {
+    --fc-height: min(92dvh, 780px);
+    width: min(1160px, 94vw);
+    max-width: none;
+    height: var(--fc-height);
+    max-height: none;
+    overflow: hidden;
+  }
+  html[data-moment] #modal.gallery-dialog #modalbody {
+    display: grid;
+    grid-template: auto minmax(0, 1fr) / minmax(0, 43fr) minmax(0, 57fr);
+    align-items: stretch;
+    height: 100%;
+  }
+  html[data-moment] #modal.gallery-dialog .card-stage {
+    position: relative;
+    display: grid;
+    grid-row: 1 / -1;
+    grid-column: 1;
+    align-content: center;
+  }
+  #modal.gallery-dialog .gallery-track {
+    padding: 0;
+  }
+  #modal.gallery-dialog .gallery-current {
+    width: min(72%, calc((var(--fc-height) - 96px) * 0.716));
+  }
+  /* Voisines entières, un peu plus petites, à moitié cachées derrière la
+     carte : plus rien n'est coupé net. Chaque bouton couvre sa moitié. */
+  #modal.gallery-dialog .gallery-step {
+    --fc-half: min(72%, calc((var(--fc-height) - 96px) * 0.358));
+    --fc-side: min(120%, calc((var(--fc-height) - 96px) * 0.6));
+    top: 0;
+    bottom: 0;
+    width: 50%;
+    padding: 0 12px;
+    overflow: visible;
+  }
+  #modal.gallery-dialog .gallery-step.previous {
+    justify-items: start;
+  }
+  #modal.gallery-dialog .gallery-step.next {
+    justify-items: end;
+  }
+  #modal.gallery-dialog .neighbor-art {
+    width: var(--fc-side);
+    opacity: 1;
+    filter: brightness(0.62);
+    transform: none;
+  }
+  #modal.gallery-dialog .previous .neighbor-art {
+    right: calc(var(--fc-half) + 46px - var(--fc-side));
+  }
+  #modal.gallery-dialog .next .neighbor-art {
+    left: calc(var(--fc-half) + 46px - var(--fc-side));
+  }
+  html[data-moment][data-theme] #modal.gallery-dialog .card-detail-heading {
+    grid-row: 1;
+    grid-column: 2;
+    padding: 16px 76px 0 10px;
+    background: none;
+  }
+  /* Pastilles plus sombres : elles sont ici sur le décor, sans voile. */
+  html[data-moment][data-theme]
+    #modal
+    .card-detail-heading
+    .fc-sub
+    .card-number,
+  html[data-moment] #modal .card-detail-heading .fc-meta > :is(span, button) {
+    background: var(--ds-glass-tint);
+  }
+  html[data-moment] #modal.gallery-dialog .card-detail-controls.fiche-carte {
+    grid-row: 2;
+    grid-column: 2;
+    align-content: start;
+    gap: 8px;
+    padding: 12px 20px 8px 10px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-color: rgb(255 255 255 / 35%) transparent;
+    scrollbar-width: thin;
+  }
+  html[data-moment] #modal .fiche-carte .fc-btn {
+    min-height: 46px;
+  }
+  html[data-moment] #modal .fiche-carte .fc-heart {
+    width: 46px;
+  }
+  /* Cote : prix et date à gauche, courbe à droite, chiffres dessous. */
+  html[data-moment] #modal .fiche-carte .fc-price #detail-price {
+    gap: 10px 14px;
+  }
+  html[data-moment]
+    #modal
+    .fiche-carte
+    .fc-price
+    #detail-price:has(.price-curve) {
+    grid-template: 1fr auto / minmax(0, 34fr) minmax(0, 66fr);
+  }
+  html[data-moment]
+    #modal.gallery-dialog
+    .fiche-carte
+    #detail-price:has(.price-curve)
+    .detail-price-main {
+    align-content: center;
+  }
+  html[data-moment] #modal .fiche-carte .price-curve {
+    grid-row: 1 / 3;
+    grid-column: 2;
+  }
+  html[data-moment] #modal .fiche-carte .price-curve svg {
+    display: block;
+    width: 100%;
+    max-height: 122px;
+  }
+  html[data-moment] #modal .fiche-carte .detail-price-date {
+    text-align: left;
+  }
+  html[data-moment]
+    #modal
+    .fiche-carte
+    #detail-price:has(.price-curve)
+    .detail-price-date {
+    grid-row: 2;
+    grid-column: 1;
+  }
+  html[data-moment] #modal .fiche-carte .detail-price-grid {
+    grid-template-columns: none;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    grid-column: 1 / -1;
+  }
+  html[data-moment]
+    #modal
+    .fiche-carte
+    .detail-price-grid
+    > div:last-child:nth-child(odd) {
+    grid-column: auto;
+  }
+  html[data-moment] #modal .fiche-carte .market-links {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 12px;
+  }
+  html[data-moment] #modal .fiche-carte .market-links-title {
+    flex: none;
+    margin: 0;
+  }
+  html[data-moment] #modal .fiche-carte .market-links-row {
+    flex: 1;
+  }
+  html[data-moment][data-theme] #modal .fiche-carte .detail-share {
+    min-height: 42px;
+  }
+  html[data-moment] #modal .fiche-carte .fc-owned {
+    padding: 10px 14px 12px;
+  }
+  html[data-moment] #modal .fiche-carte .fc-owned .fc-copies {
+    margin-top: 8px;
+  }
+  /* Exemplaires : deux par ligne quand il y en a plusieurs. */
+  html[data-moment] #modal .fiche-carte .fc-copies:has(> :nth-child(2)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

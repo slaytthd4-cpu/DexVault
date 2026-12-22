@@ -46,11 +46,11 @@ function explorerCatalogue(query) {
   return exact.length || !search.relax() ? exact : collect();
 }
 
-function explorerSection(title, items, empty, aside = "") {
-  if (!items && !empty) return "";
-  return `<section class="explorer-section">
+function explorerSection(title, items, aside = "", name = "") {
+  if (!items) return "";
+  return `<section class="explorer-section ${name}">
     <h2 class="cm-section">${title}${aside ? `<small>${aside}</small>` : ""}</h2>
-    ${items || `<p class="cm-empty">${empty}</p>`}
+    ${items}
   </section>`;
 }
 
@@ -157,20 +157,28 @@ function bindExplorerSearch(root) {
     status.append(button);
   }
 
+  // Au centre les cartes et les publications ; à côté (dessous sur téléphone)
+  // les hashtags et les joueurs. Une rubrique sans résultat ne s'affiche pas.
+  function draw(center, side) {
+    const block = (name, html) =>
+      html ? `<div class="explorer-${name}">${html}</div>` : "";
+    results.innerHTML = block("centre", center) + block("cote", side);
+  }
+
   async function find(query, current) {
-    const cards = query ? explorerCatalogue(query) : [];
     const first = query.charAt(0);
-    const cardSection =
+    const cards =
       query && first !== "#" && first !== "@"
         ? explorerSection(
             "Cartes",
-            explorerCards(cards, false),
-            "Aucune carte trouvée.",
+            explorerCards(explorerCatalogue(query), false),
           )
         : "";
-    results.innerHTML = cardSection;
+    draw(cards, "");
     if (query === "#" || query === "@") return status.replaceChildren();
-    message("Chargement…");
+    // Les cartes sont déjà là : le reste arrive sans faire bouger la page.
+    if (cards) status.replaceChildren();
+    else message("Chargement…");
     try {
       const [data, trainers] = query
         ? [await explorerRead("/search", { q: query }), null]
@@ -182,49 +190,46 @@ function bindExplorerSearch(root) {
       status.replaceChildren();
       posts = data.catches || [];
       players = [...data.collectors, ...(trainers?.collectors || [])];
-      results.innerHTML = query
-        ? cardSection +
-          (first !== "@"
-            ? explorerSection(
-                "Hashtags",
-                explorerTags(data.hashtags),
-                "Aucun hashtag trouvé.",
-              )
-            : "") +
-          (first !== "#"
-            ? explorerSection(
-                "Joueurs",
-                explorerCollectors(data.collectors),
-                "Aucun joueur trouvé.",
-              )
-            : "")
-        : explorerSection(
-            "🔥 Tendances",
-            explorerTags(data.hashtags),
-            "",
-            "cette semaine",
+      if (query)
+        draw(
+          cards,
+          explorerSection(
+            "Hashtags",
+            first === "@" ? "" : explorerTags(data.hashtags),
           ) +
             explorerSection(
-              "✨ Cartes du moment",
-              explorerCards(data.cards),
-              "",
-              "les plus partagées",
-            ) +
+              "Joueurs",
+              first === "#" ? "" : explorerCollectors(data.collectors),
+            ),
+        );
+      else
+        draw(
+          explorerSection(
+            "✨ Cartes du moment",
+            explorerCards(data.cards),
+            "les plus partagées",
+          ) +
             explorerSection(
               "❤️ Posts populaires",
               explorerCatches(data.catches),
-              "",
-            ) +
+            ),
+          explorerSection(
+            "🔥 Tendances",
+            explorerTags(data.hashtags),
+            "cette semaine",
+            "tendances",
+          ) +
             explorerSection(
               "👋 Dresseurs à suivre",
               explorerCollectors(trainers.collectors, false),
-              "",
             ) +
             explorerSection(
               "Suggestions pour toi",
               explorerCollectors(data.collectors),
-              "",
-            ) || '<p class="cm-empty">Rien à découvrir pour l’instant.</p>';
+            ),
+        );
+      if (!results.firstElementChild)
+        results.innerHTML = `<p class="cm-empty">${query ? "Aucun résultat." : "Rien à découvrir pour l’instant."}</p>`;
     } catch (e) {
       if (results.isConnected && current === request) message(e.message, true);
     }

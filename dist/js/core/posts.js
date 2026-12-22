@@ -108,17 +108,22 @@ function mountPosts(host, filter) {
   read();
 }
 
-function postAuthor({ author, mine, createdAt }) {
-  const title = mine
-    ? "Voir mon profil"
-    : "Voir le profil de " + author.displayName;
-  return `<div class="posts-author">
-    <button class="posts-author-link" type="button" data-post-player="${esc(mine ? "me" : author.handle)}" aria-label="${esc(title)}">
-      ${profileAvatar(author.displayName, author.avatarCardId, "small")}
-      <span><b>${esc(author.displayName)}</b><small>@${esc(author.handle)}</small></span>
-    </button>
-    <time datetime="${esc(createdAt)}">${communityAgo(createdAt)}</time>
-  </div>`;
+// Un commentaire : rond, puis « @pseudo · il y a 5 min » et le texte dessous.
+function drawReply(reply) {
+  const { author, mine } = reply;
+  const node = document.createElement("article");
+  node.className = "cm-comment";
+  const player = esc(mine ? "me" : author.handle);
+  const title = esc(
+    mine ? "Voir mon profil" : "Voir le profil de " + author.displayName,
+  );
+  node.innerHTML = `
+    <button class="cm-comment-face" type="button" data-post-player="${player}" aria-label="${title}">${profileAvatar(author.displayName, author.avatarCardId, "small")}</button>
+    <p class="cm-comment-head"><button type="button" data-post-player="${player}">@${esc(author.handle)}</button><time datetime="${esc(reply.createdAt)}">${communityAgo(reply.createdAt)}</time></p>
+    <p class="cm-comment-text">${esc(reply.body.replace(/ (?=[?!:;»])/g, "\u00a0"))}</p>
+    <button type="button" class="cm-icon-button cm-comment-menu" aria-label="Options du commentaire">${COMMU_ICONS.more}</button>`;
+  bindPostAuthor(node);
+  return node;
 }
 
 function postBody(body, hashtags) {
@@ -217,7 +222,9 @@ function postFan(post) {
     .join("")}</div>`;
 }
 
-function drawPost(post, reload) {
+// changed : prévenu après un j'aime ou un vote (publication affichée à côté de
+// ses commentaires, alors que la même est dessous dans le Fil).
+function drawPost(post, reload, changed = null) {
   const article = document.createElement("article");
   article.className = "post cm-post";
   const kind =
@@ -248,10 +255,18 @@ function drawPost(post, reload) {
     ${!textOnly && !post.poll && body ? `<p class="cm-post-text"><b>${name}</b> ${body}</p>` : ""}
     ${post.replies ? `<button type="button" class="cm-post-comments" data-post-replies>${post.replies === 1 ? "Voir le commentaire" : `Voir les ${post.replies} commentaires`}</button>` : ""}`;
   const select = (s) => article.querySelector(s);
+  // La publication est redessinée à chaque changement : on garde la dernière,
+  // sinon le deuxième commentaire d'affilée ne se voyait plus dans le Fil.
+  let shown = article;
   const refresh = async () => {
-    if (!article.isConnected) return;
+    if (!shown.isConnected) return;
     const latest = await postsRequest("/" + encodeURIComponent(post.id));
-    if (article.isConnected) article.replaceWith(drawPost(latest.post, reload));
+    if (shown.isConnected) {
+      const next = drawPost(latest.post, reload, changed);
+      shown.replaceWith(next);
+      shown = next;
+    }
+    changed?.();
   };
   bindPostAuthor(article);
   select("[data-post-menu]").onclick = () => openPostMenu(post, "post", reload);
@@ -281,14 +296,60 @@ function drawPost(post, reload) {
   for (const button of article.querySelectorAll("[data-post-tag]"))
     button.onclick = () =>
       openCommunity("fil", "all", { tag: button.dataset.postTag });
-  for (const button of article.querySelectorAll("[data-post-photo]"))
-    button.onclick = () => {
-      const position = Number(button.dataset.postPhoto);
-      modal(
-        `<div class="posts-photo-modal"><h2>Photo ${position}</h2><img src="${POSTS_API}/${encodeURIComponent(post.id)}/photo/${position}" alt="Photo de carte ${position}"></div>`,
+  // Plusieurs photos : la première donne le format, les autres s'y logent.
+  const first = post.photoCount > 1 && select(".posts-photo img");
+  if (first)
+    first.onload = () => {
+      const row = first.closest(".posts-photos");
+      row.classList.add("cadre");
+      row.style.aspectRatio = Math.max(
+        0.8,
+        first.naturalWidth / first.naturalHeight,
       );
     };
+  for (const button of article.querySelectorAll("[data-post-photo]"))
+    button.onclick = () => openPostPhotos(post, button.dataset.postPhoto);
   return article;
+}
+
+// Photos en grand, plein écran, par-dessus la page ou les commentaires : on
+// passe de l'une à l'autre en glissant, avec les ‹ › de core/rangees.js ou les
+// flèches du clavier.
+// Un appui à côté, ✕ ou Échap ramène là où on était.
+function openPostPhotos(post, position) {
+  const zoom = document.createElement("dialog");
+  zoom.className = "photo-zoom";
+  zoom.setAttribute("aria-label", "Photo en grand");
+  const url = (n) => `${POSTS_API}/${encodeURIComponent(post.id)}/photo/${n}`;
+  const photos = Array.from({ length: post.photoCount }, (_, i) => i + 1);
+  zoom.innerHTML = `<img class="photo-zoom-decor" src="${url(position)}" alt="" aria-hidden="true">
+    <div class="photo-zoom-track">${photos.map((n) => `<div><img src="${url(n)}" alt="Photo de carte ${n}"></div>`).join("")}</div>
+    ${photos.length > 1 ? `<p class="photo-zoom-count" role="status"></p>` : ""}
+    <button type="button" class="photo-zoom-close" aria-label="Fermer">×</button>`;
+  document.body.append(zoom);
+  const track = zoom.querySelector(".photo-zoom-track");
+  const count = zoom.querySelector(".photo-zoom-count");
+  const current = () => Math.round(track.scrollLeft / track.clientWidth) || 0;
+  const step = (by) =>
+    track.scrollTo({
+      left: (current() + by) * track.clientWidth,
+      behavior: "smooth",
+    });
+  const refresh = () => {
+    if (count) count.textContent = `${current() + 1} / ${photos.length}`;
+  };
+  track.onscroll = refresh;
+  zoom.onkeydown = (event) => {
+    if (event.key === "ArrowLeft") step(-1);
+    if (event.key === "ArrowRight") step(1);
+  };
+  zoom.onclick = (event) => {
+    if (!event.target.closest(".photo-zoom-track img")) zoom.close();
+  };
+  zoom.onclose = () => zoom.remove();
+  zoom.showModal();
+  track.scrollLeft = (position - 1) * track.clientWidth;
+  refresh();
 }
 
 // Lien de la publication (⋯ → Partager le lien) : feuille de partage du
@@ -316,11 +377,16 @@ async function sharePost(id) {
 }
 
 function openPostReplies(post, refreshPost, reload) {
-  modal(`<div class="auth-panel posts-replies cm-comments">
+  modal(`<div class="posts-replies cm-comments">
     <h2>Commentaires</h2>
-    <div class="posts-reply-list" data-post-reply-list></div>
-    <p class="note" role="status" data-post-reply-status>Chargement…</p>
-    <button class="secondary posts-more" type="button" data-post-reply-more hidden>Voir plus</button>
+    <div class="cm-comments-scroll">
+      <div class="cm-comments-post" data-post-reply-post></div>
+      <div class="cm-comments-list">
+        <div class="posts-reply-list" data-post-reply-list></div>
+        <p class="note" role="status" data-post-reply-status>Chargement…</p>
+        <button class="secondary posts-more" type="button" data-post-reply-more hidden>Voir plus</button>
+      </div>
+    </div>
     <form class="posts-reply-form cm-composer">
       <textarea id="post-reply-text" name="body" maxlength="500" required rows="1" aria-label="Ton commentaire" placeholder="Ton commentaire…"></textarea>
       <button class="cm-send" type="submit" aria-label="Publier le commentaire">${COMMU_ICONS.send}</button>
@@ -331,6 +397,19 @@ function openPostReplies(post, refreshPost, reload) {
   const list = root.querySelector("[data-post-reply-list]");
   const status = root.querySelector("[data-post-reply-status]");
   const more = root.querySelector("[data-post-reply-more]");
+  // La publication est à gauche sur ordinateur, au-dessus sur téléphone : sa
+  // bulle de commentaire ramène au champ de saisie.
+  const side = root.querySelector("[data-post-reply-post]");
+  side.append(drawPost(post, reload, refreshPost));
+  side.addEventListener(
+    "click",
+    (event) => {
+      if (!event.target.closest("[data-post-replies]")) return;
+      event.stopPropagation();
+      root.querySelector("#post-reply-text").focus();
+    },
+    true,
+  );
   const reloadReplies = () => {
     reload();
     openPostReplies(post, refreshPost, reload);
@@ -338,6 +417,7 @@ function openPostReplies(post, refreshPost, reload) {
   const read = async (before) => {
     more.disabled = true;
     more.hidden = true;
+    status.classList.remove("cm-tile", "cm-empty");
     status.textContent = "Chargement…";
     try {
       const query = before ? "?before=" + encodeURIComponent(before) : "";
@@ -347,13 +427,8 @@ function openPostReplies(post, refreshPost, reload) {
       if (!root.isConnected) return;
       const fragment = document.createDocumentFragment();
       for (const reply of result.items) {
-        const node = document.createElement("article");
-        node.className = "posts-reply cm-comment";
-        node.innerHTML = `${postAuthor(reply)}
-          <p class="posts-body">${esc(reply.body)}</p>
-          <button type="button" class="cm-icon-button posts-menu" aria-label="Options du commentaire">${COMMU_ICONS.more}</button>`;
-        bindPostAuthor(node);
-        node.querySelector(".posts-menu").onclick = () =>
+        const node = drawReply(reply);
+        node.querySelector(".cm-comment-menu").onclick = () =>
           openPostMenu(reply, "reply", reloadReplies);
         fragment.append(node);
       }
@@ -361,7 +436,9 @@ function openPostReplies(post, refreshPost, reload) {
       list.append(fragment);
       status.textContent = list.childElementCount
         ? ""
-        : "Aucune réponse pour l’instant.";
+        : "Aucun commentaire pour l’instant.";
+      for (const name of ["cm-tile", "cm-empty"])
+        status.classList.toggle(name, !list.childElementCount);
       if (result.next) {
         more.textContent = "Voir plus";
         more.onclick = () => read(result.next);
@@ -395,6 +472,11 @@ function openPostReplies(post, refreshPost, reload) {
         return;
       input.value = "";
       await read();
+      // Sur téléphone, la liste est sous la publication : on montre le nouveau.
+      list.firstElementChild?.scrollIntoView({
+        block: "nearest",
+        behavior: "smooth",
+      });
       await refreshPost();
     } catch (e) {
       error.textContent = e.message;

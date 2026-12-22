@@ -20,6 +20,7 @@
 
 .explorer-results {
   grid-template-columns: minmax(0, 1fr);
+  align-items: start;
   gap: var(--ds-space-3);
 }
 
@@ -210,11 +211,4 @@
 
 .explorer-doubles h2 {
   margin: 0;
-}
-
-@media (min-width: 900px) {
-  .explorer-results {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: start;
-  }
 }

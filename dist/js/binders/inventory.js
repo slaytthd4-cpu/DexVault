@@ -25,6 +25,10 @@ function unfiledGroups() {
   }));
 }
 
+// Où on en était dans « Cartes à ranger » : la page est redessinée après
+// chaque carte rangée, la liste doit rester au même endroit.
+let trayPlace = { binder: null, rendered: 0, left: 0, top: 0 };
+
 function renderInventoryTray(binder) {
   const tray = $("#bindertray");
   const records = unfiledRecords();
@@ -60,15 +64,33 @@ function renderInventoryTray(binder) {
     );
   }
   function loadNearEnd() {
-    if (
-      rendered < groups.length &&
-      (rail.scrollWidth - rail.scrollLeft - rail.clientWidth < 400 ||
-        rail.scrollHeight - rail.scrollTop - rail.clientHeight < 400)
-    )
-      appendBatch();
+    // La liste défile de haut en bas sur ordinateur, sur le côté sinon.
+    const left =
+      getComputedStyle(rail).overflowX === "hidden"
+        ? rail.scrollHeight - rail.scrollTop - rail.clientHeight
+        : rail.scrollWidth - rail.scrollLeft - rail.clientWidth;
+    if (rendered < groups.length && left < 400) appendBatch();
   }
-  appendBatch();
-  rail.addEventListener("scroll", loadNearEnd, { passive: true });
+  const place =
+    trayPlace.binder === binder.id
+      ? trayPlace
+      : { binder: binder.id, rendered: 0, left: 0, top: 0 };
+  trayPlace = place;
+  do appendBatch();
+  while (rendered < Math.min(place.rendered, groups.length));
+  rail.scrollTo(place.left, place.top);
+  rail.addEventListener(
+    "scroll",
+    () => {
+      loadNearEnd();
+      Object.assign(place, {
+        rendered,
+        left: rail.scrollLeft,
+        top: rail.scrollTop,
+      });
+    },
+    { passive: true },
+  );
   rail.addEventListener("focusin", loadNearEnd);
   tray.querySelector(".tray-add").onclick = () =>
     openCatalog(
@@ -127,7 +149,7 @@ function bindPocketDrag(surface, selector, binder) {
       if (!surface.isConnected || currentBinder() !== binder || arrow.disabled)
         return;
       const step = binderSpread();
-      showBinderPage(
+      BinderTurn.go(
         binder,
         binderPage + (arrow.id === "nextpage" ? step : -step),
       );
@@ -193,7 +215,7 @@ function bindPocketDrag(surface, selector, binder) {
       const dy = Math.abs(event.clientY - drag.y);
       // Les glissements dans le sens du défilement de l'inventaire le font
       // défiler (vertical dans le tiroir, horizontal sinon).
-      const vertical = surface.scrollHeight > surface.clientHeight + 2;
+      const vertical = getComputedStyle(surface).overflowX === "hidden";
       if (
         drag.source === null &&
         event.pointerType === "touch" &&
