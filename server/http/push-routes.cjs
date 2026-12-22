@@ -17,10 +17,10 @@ function createPushService(db, settings) {
   const fetchImpl = settings?.fetch || fetch;
   const endpointOk = settings?.allowEndpoint || allowedEndpoint;
 
-  async function deliver(owner, rows, message) {
+  async function deliver(owner, rows, message, urgency) {
     let sent = 0;
     for (const row of rows) {
-      const result = await sendPush(row, message, keys, fetchImpl);
+      const result = await sendPush(row, message, keys, fetchImpl, urgency);
       if (result === "sent") sent++;
       if (result === "gone")
         await collectionTransaction(db, owner, (tx) =>
@@ -46,7 +46,7 @@ function createPushService(db, settings) {
       return deliver(sender, rows, message);
     },
     // Prévient l'autre joueur d'une conversation d'un nouveau message
-    // (server/messages.cjs).
+    // (server/messages.cjs) : il doit arriver tout de suite.
     async notifyConversation(sender, conversation, message) {
       if (!keys) return 0;
       const { rows } = await collectionTransaction(db, sender, (tx) =>
@@ -55,7 +55,7 @@ function createPushService(db, settings) {
           [conversation],
         ),
       );
-      return deliver(sender, rows, message);
+      return deliver(sender, rows, message, "high");
     },
     // Prévient le joueur concerné par ce que `sender` vient d'écrire : une
     // réponse, une @mention, un avis (migration 036, event_push_targets).
@@ -78,7 +78,7 @@ function createPushService(db, settings) {
           [owner],
         ),
       );
-      return deliver(owner, rows, message);
+      return deliver(owner, rows, message, "high");
     },
   };
 }

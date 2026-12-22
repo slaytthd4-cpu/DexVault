@@ -513,6 +513,7 @@ const Account = {
         );
         await Offline.forget();
         try {
+          Push.setOwner(null);
           await (await Push.current())?.unsubscribe();
         } catch {}
         this.channel?.postMessage("changed");

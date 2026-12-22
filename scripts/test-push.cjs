@@ -408,6 +408,7 @@ function device() {
     },
     "Bob lit : « Alice s’est abonné à toi »",
   );
+  check(delivery.options.headers.Urgency, "normal", "Un abonné peut attendre");
   assert.throws(() => alice.device.decrypt(delivery.options.body));
   checks++;
   assert(
@@ -468,6 +469,11 @@ function device() {
     (await bob.call("push/test", {})).data,
     { sent: 1 },
     "Essai envoyé à Bob",
+  );
+  check(
+    sent.at(-1).options.headers.Urgency,
+    "high",
+    "Essai et messages : réveillent un Android en veille",
   );
   gone.add("https://push.test/" + bob.id);
   check(
@@ -607,6 +613,7 @@ function device() {
     const context = {
       atob: (t) => Buffer.from(t, "base64").toString("latin1"),
       navigator: {},
+      Account: { user: { id: "moi" } },
     };
     vm.createContext(context);
     vm.runInContext(
@@ -624,6 +631,60 @@ function device() {
     assert.equal(Push.stale(sub([1, 2, 250]), key), true);
     assert.equal(Push.stale(null, key), false);
     assert.equal(Push.stale(sub([1]), null), false);
+
+    // À l'ouverture : l'appareil est redéclaré au serveur, et coupé s'il a
+    // été activé par un autre compte.
+    const store = {};
+    context.DisplayPreferences = {
+      read: () => store,
+      set: (name, value) => (store[name] = value),
+    };
+    context.Notification = { permission: "granted" };
+    let current, calls;
+    const fresh = () => ({
+      ...sub([1, 2, 250, 251]),
+      unsubscribe: async () => ((current = null), calls.push("coupe")),
+      toJSON: () => ({ endpoint: "https://push.test/x", keys: {} }),
+    });
+    Object.assign(Push, {
+      supported: () => true,
+      serverKey: async () => key,
+      registration: async () => ({
+        pushManager: {
+          getSubscription: async () => current,
+          subscribe: async () => ((current = fresh()), current),
+        },
+      }),
+      send: async (path) => void calls.push(path),
+    });
+    const open = async (subscription, owner) => {
+      current = subscription;
+      calls = [];
+      Push.setOwner(null);
+      if (owner) store.push = owner;
+      await Push.renew();
+      return calls.join();
+    };
+    const old = Date.now() - 13 * 3600000;
+    assert.equal(await open(null, null), "", "Jamais activé : rien");
+    assert.equal(await open(fresh(), null), "subscribe");
+    assert.equal(Push.owner().id, "moi");
+    assert.equal(await open(fresh(), { id: "moi", at: Date.now() }), "");
+    assert.equal(await open(fresh(), { id: "moi", at: old }), "subscribe");
+    assert.equal(
+      await open(null, { id: "moi", at: Date.now() }),
+      "subscribe",
+      "Abonnement perdu : refait",
+    );
+    assert.equal(await open(fresh(), { id: "autre", at: Date.now() }), "coupe");
+    assert.equal(Push.owner(), null);
+    assert.equal(current, null);
+    current = fresh();
+    calls = [];
+    Push.setOwner("moi");
+    await Push.disable();
+    assert.equal(calls.join(), "coupe,unsubscribe");
+    assert.equal(Push.owner(), null);
   }
 })().catch((error) => {
   console.error(error);

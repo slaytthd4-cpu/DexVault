@@ -651,4 +651,6 @@ Depuis le 9 décembre 2026 (« On va pouvoir faire les notifications », migrati
 - **Échanges** : une proposition reçue (sauf si elle a été annulée), ma proposition acceptée ou refusée, un échange clôturé par l'autre joueur, un avis reçu (étoiles et texte). Toucher ouvre la conversation de l'échange, ou l'onglet Avis de mon profil pour un avis. `trades.answered_at` et `trades.closed_by` (remplis par `trade_answer`) retiennent qui a répondu et clôturé.
 - **Authentification** : un avis sur ma demande, et la fin du vote avec le verdict (« Authentique ✅ » dès la moitié des votes, « Contrefaçon ❌ », ou aucun vote), avec la photo recto de la demande. Toucher ouvre la demande.
 
+Fiabilité sur le téléphone (22 décembre 2026) : les messages et propositions d'échange partent en priorité haute (`Urgency: high`), pour réveiller un Android en veille. À l'ouverture de l'appli, `Push.renew` redéclare l'appareil au serveur (au plus toutes les 12 heures) et refait un abonnement disparu. Si un autre compte avait activé les notifications sur cet appareil (session expirée), elles sont coupées : le nouveau compte les active lui-même. Le compte qui les a activées est retenu sur l'appareil (`DisplayPreferences`, préférence `push`).
+
 Les messages privés restent sur la pastille 💬 et le Marché passe par les messages : ils ne sont pas répétés dans la cloche.

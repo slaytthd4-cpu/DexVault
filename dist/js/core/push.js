@@ -52,6 +52,14 @@ const Push = {
     const registration = await this.registration();
     return registration?.pushManager.getSubscription();
   },
+  // Le compte qui a activé les notifications sur cet appareil, et quand le
+  // serveur a été prévenu pour la dernière fois ({ id, at }, ou null).
+  owner() {
+    return DisplayPreferences.read().push || null;
+  },
+  setOwner(id) {
+    DisplayPreferences.set("push", id ? { id, at: Date.now() } : null);
+  },
   // État pour l'affichage : on, off, denied, install-ios, unsupported, server.
   async state() {
     if (this.ios() && !this.installed()) return "install-ios";
@@ -108,6 +116,7 @@ const Push = {
       });
     const json = subscription.toJSON();
     await this.send("subscribe", { endpoint: json.endpoint, keys: json.keys });
+    this.setOwner(Account.user.id);
   },
   async enable() {
     if (!Offline.canWrite()) return false;
@@ -124,21 +133,34 @@ const Push = {
     await this.subscribe(await this.registration(), key);
     return true;
   },
-  // À l'ouverture : si ce téléphone était abonné avec d'anciennes clés, le
-  // réabonne sans rien demander (la permission est déjà donnée).
+  // À l'ouverture, sans rien demander (la permission est déjà donnée) :
+  // - un autre compte avait activé les notifications ici (session expirée) :
+  //   elles sont coupées, ce téléphone ne doit plus recevoir les siennes ;
+  // - sinon l'appareil est redéclaré au serveur, au plus toutes les 12 heures,
+  //   ou tout de suite si l'abonnement a disparu ou date d'anciennes clés.
   async renew() {
     if (!this.supported() || Notification.permission !== "granted") return;
     const registration = await this.registration();
     const subscription = await registration?.pushManager.getSubscription();
-    if (!subscription) return;
+    const owner = this.owner();
+    if (owner && owner.id !== Account.user.id) {
+      await subscription?.unsubscribe();
+      this.setOwner(null);
+      return;
+    }
+    if (!subscription && !owner) return;
     const key = await this.serverKey();
-    if (this.stale(subscription, key)) await this.subscribe(registration, key);
+    if (!key) return;
+    const recent = owner && Date.now() - owner.at < 12 * 3600000;
+    if (!subscription || !recent || this.stale(subscription, key))
+      await this.subscribe(registration, key);
   },
   // Désactive sur cet appareil (aussi à la déconnexion : le prochain compte
   // utilisé sur ce téléphone ne reçoit pas les notifications du précédent).
   async disable({ quiet = false } = {}) {
     try {
       const subscription = await this.current();
+      this.setOwner(null);
       if (!subscription) return true;
       const endpoint = subscription.endpoint;
       await subscription.unsubscribe();
