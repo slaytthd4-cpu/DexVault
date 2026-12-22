@@ -188,7 +188,7 @@ function renderCollectionValue(section, hosts = {}) {
     section.innerHTML = `<div class="value-hero">
       <small>Valeur estimée</small>
       <strong>${euros.format(v.value)}</strong>
-      <span>${v.valued} exemplaire${v.valued > 1 ? "s" : ""} évalué${v.valued > 1 ? "s" : ""}${v.unvalued ? ` · ${v.unvalued} sans cote` : ""}</span>
+      <span>${v.valued.toLocaleString("fr-FR")} exemplaire${v.valued > 1 ? "s" : ""} évalué${v.valued > 1 ? "s" : ""}${v.unvalued ? ` · ${v.unvalued.toLocaleString("fr-FR")} sans cote` : ""}</span>
     </div>
     ${
       v.withPurchase

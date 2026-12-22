@@ -88,8 +88,8 @@ html[data-moment]
 html[data-moment] body.new-nav[data-espace="commu"][data-own] #commu-settings {
   display: grid;
 }
-/* Mon compte (collection) : ☰ des Paramètres dans la barre du haut, à côté
-   des messages, comme la maquette (pas de cloche sur cette page). Pastille
+/* Mon compte (collection) : ☰ des Paramètres dans la barre du haut, après
+   le caddie, la cloche et les messages, comme sur les autres pages. Pastille
    rouge quand une action attend (adresse e-mail à confirmer). */
 html[data-moment] body.new-nav[data-page="Compte"] #commu-settings {
   display: grid;
@@ -101,8 +101,16 @@ html[data-moment] body.new-nav[data-page="Compte"] #commu-settings {
     right: auto;
   }
 }
-html[data-moment] body.new-nav[data-page="Compte"] #notifications-button {
-  display: none;
+/* Quatre boutons sur un petit téléphone : un peu plus petits, pour laisser
+   de la place au pseudo. */
+@media (max-width: 400px) {
+  html[data-moment]
+    body.new-nav[data-page="Compte"]
+    .page-header
+    .header-messages {
+    width: 40px;
+    height: 40px;
+  }
 }
 body[data-page="Compte"] #commu-settings[data-dot]::after {
   content: "";
@@ -122,13 +130,11 @@ html[data-moment] body.new-nav[data-page="Modération"] #commu-back {
 html[data-moment] body.new-nav[data-sub] .page-header .portes-button {
   display: none;
 }
-/* Les cloches et messages de la collection ne vont pas sur une page
-   intérieure ni sur le profil. */
+/* Le caddie et la cloche sont sur toutes les pages (les messages sont dans
+   la barre du bas de l'Espace Commu) ; une page intérieure n'a que son
+   retour. */
 html[data-moment]
-  body.new-nav[data-espace="commu"]:is([data-sub], [data-own])
-  #notifications-button,
-html[data-moment]
-  body.new-nav[data-espace="commu"]:not([data-page="Communauté"])
+  body.new-nav[data-espace="commu"][data-sub]
   #notifications-button {
   display: none;
 }
@@ -673,6 +679,14 @@ html[data-moment] .cm-sheet-cancel {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
+}
+/* Confirmation : « Annuler » à gauche, l'action en rouge à droite. */
+html[data-moment] .cm-confirm .cm-button.red {
+  min-width: 0;
+  min-height: 50px;
+  border-radius: 18px;
+  font-size: 15px;
+  font-weight: 900;
 }
 .cm-sheet-empty {
   margin: 10px 0;

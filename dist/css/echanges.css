@@ -51,6 +51,16 @@ html[data-moment][data-theme] .tr-chips > button {
   text-shadow: var(--ds-text-shadow);
   white-space: nowrap;
 }
+/* Petit téléphone : les trois pastilles tiennent sur une ligne. */
+@media (max-width: 400px) {
+  .tr-chips {
+    gap: 6px;
+  }
+  html[data-moment][data-theme] .tr-chips > button {
+    padding: 8px 10px;
+    font-size: 13px;
+  }
+}
 html[data-moment][data-theme] .tr-chips > button[aria-pressed="true"] {
   border-color: #fff;
   background: #fff;

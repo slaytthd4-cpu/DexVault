@@ -1403,7 +1403,7 @@ async function sendPostTo(post) {
     <div class="sendto-grid" id="sendto-grid" role="group" aria-label="Joueurs"></div>
     <textarea class="sendto-text" id="sendto-text" rows="1" maxlength="${MESSAGE_MAX}" placeholder="Écris un message…" aria-label="Écris un message" hidden></textarea>
     <p class="auth-error" id="sendto-error" role="alert"></p>
-    <button type="button" class="cm-button white sendto-go" id="sendto-go" disabled>Envoyer</button>`,
+    <button type="button" class="cm-button red sendto-go" id="sendto-go" disabled>Envoyer</button>`,
   });
   root.classList.add("sendto");
   $("#sendto-search").oninput = (event) => {

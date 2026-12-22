@@ -264,7 +264,7 @@ async function openProfileEditor(focus = null, onBack = null) {
     <p class="auth-error" id="profile-error" role="alert"></p>
     <div class="profile-actions">
       <button class="secondary cv-verre-bouton" id="profile-cancel" type="button">Annuler</button>
-      <button class="primary cv-blanc" id="profile-submit" type="submit">Enregistrer</button>
+      <button class="primary cv-rouge" id="profile-submit" type="submit">Enregistrer</button>
     </div>
     </div>
   </form>`,
@@ -423,7 +423,7 @@ function openPrivacySettings(onBack = null) {
     <label class="cv-interrupteur privacy-value"><span>Montrer la valeur en €</span><input type="checkbox" role="switch" id="privacy-show-value" ${current.showValue ? "checked" : ""}></label>
     <p class="auth-error" id="privacy-error" role="alert"></p>
     <div class="cv-boutons">
-      <button class="primary cv-blanc" id="privacy-submit" type="submit">Enregistrer</button>
+      <button class="primary cv-rouge" id="privacy-submit" type="submit">Enregistrer</button>
       <button class="secondary cv-verre-bouton" id="privacy-cancel" type="button">Annuler</button>
     </div>
   </form>`,
@@ -477,7 +477,7 @@ async function askForHandle() {
     <div class="handle-field"><span aria-hidden="true">@</span><input id="handle-ask-input" maxlength="21" autocapitalize="none" autocomplete="off" spellcheck="false" value="${esc(suggestedHandle(Account.user.displayName))}" aria-label="Ton pseudo"></div>
     <p class="auth-error" id="handle-ask-error" role="alert"></p>
     <div class="cv-boutons">
-      <button class="primary cv-blanc" id="handle-ask-submit" type="submit">Valider</button>
+      <button class="primary cv-rouge" id="handle-ask-submit" type="submit">Valider</button>
       <button class="secondary cv-verre-bouton" id="handle-ask-later" type="button">Plus tard</button>
     </div>
   </form>`);

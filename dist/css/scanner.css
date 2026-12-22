@@ -474,20 +474,6 @@
 .scanner-page .secondary {
   margin-top: 10px;
 }
-.scanner-tips {
-  display: grid;
-  gap: 6px;
-  margin: 22px auto 0;
-  padding: 0;
-  color: var(--muted);
-  font-size: 14px;
-  list-style: none;
-}
-.scanner-tips li::before {
-  content: "✓ ";
-  color: #ffffff;
-}
-
 /* Lampe proposée quand il fait sombre : simplement en jaune. */
 .scanner-round.suggest {
   color: #ffe28a;

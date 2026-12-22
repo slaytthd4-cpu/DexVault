@@ -202,7 +202,7 @@ function renderWishList() {
   const wishFilters = readCardFilters(scope);
   $("#title").textContent = list.name;
   $("#main").innerHTML = `<div class="wl-top">
-      <button type="button" id="back" class="wl-round" aria-label="Retour aux listes de souhaits"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      ${backButton("Retour aux listes de souhaits")}
       <div class="wl-tabs"><span class="wl-tab"><b>${esc(list.name)}</b><span>${entries.length}</span></span></div>
       <button type="button" id="wishmenu" class="wl-round" aria-label="Options de la liste" aria-haspopup="dialog"><span aria-hidden="true">···</span></button>
     </div>

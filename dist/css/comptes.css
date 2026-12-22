@@ -161,12 +161,6 @@
 .scanner-page h2 {
   margin: 20px 0 8px;
 }
-.scanner-page p {
-  margin: 0 auto 22px;
-  max-width: 40ch;
-  color: var(--muted);
-  line-height: 1.55;
-}
 .scanner-page .primary {
   min-height: 46px;
 }

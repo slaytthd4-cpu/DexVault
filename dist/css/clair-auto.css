@@ -1155,9 +1155,6 @@ html[data-theme="clair"] .scanner-qty button {
 html[data-theme="clair"] .scanner-choice {
   background: #f0f2f7;
 }
-html[data-theme="clair"] .scanner-tips li::before {
-  color: #141d34;
-}
 /* card-gallery.css */
 html[data-theme="clair"] .browse-sets {
   color: #0d58c9;

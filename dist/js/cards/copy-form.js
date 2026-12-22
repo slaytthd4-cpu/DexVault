@@ -30,7 +30,7 @@ function openCopyForm(card, onSaved) {
       </div>
       <label class="ca-tile">
         <span class="ca-title">Classeur</span>
-        <select name="binder"><option value="">Sans classeur</option>${state.binders.map((b) => `<option value="${esc(b.id)}" ${context?.key === "binders" && context.id === b.id ? "selected" : ""}>${esc(b.name)}</option>`).join("")}</select>
+        <select name="binder"><option value="">Cartes à ranger</option>${state.binders.map((b) => `<option value="${esc(b.id)}" ${context?.key === "binders" && context.id === b.id ? "selected" : ""}>${esc(b.name)}</option>`).join("")}</select>
       </label>
       <details class="ca-tile ca-more">
         <summary class="ca-title">Plus de détails<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>

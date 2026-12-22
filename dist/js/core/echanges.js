@@ -218,7 +218,7 @@ function tradeItemHtml(t) {
 function tradesHtml() {
   const scope = Trades.scope;
   const chips = [
-    ["pour", "Pour toi"],
+    ["pour", "Dans mes souhaits"],
     ["tous", "Tous"],
     ["mes", "Mes échanges"],
   ];
@@ -412,9 +412,10 @@ function bindTradeButtons(root, trade, redraw) {
           {
             refuse: "Refuser",
             cancel: "Annuler la proposition",
-            close: "✓ Clôturer l’échange",
+            close: "Clôturer l’échange",
           }[action],
           run,
+          action === "cancel" ? "Garder" : "Annuler",
         );
       }),
   );
@@ -594,7 +595,7 @@ function openTradeReview(trade, done = () => {}) {
       <p class="tr-word" aria-live="polite"></p>
       <textarea name="text" rows="3" maxlength="300" aria-label="Ton avis" placeholder="Ton avis (envoi rapide, carte bien protégée…)"></textarea>
       <p class="auth-error" role="alert"></p>
-      <button type="submit" class="cm-button white wide" disabled>Publier mon avis</button>
+      <button type="submit" class="cm-button red wide" disabled>Publier mon avis</button>
       <button type="button" class="cm-button wide" data-review-later>Plus tard</button>
     </form>`,
   });

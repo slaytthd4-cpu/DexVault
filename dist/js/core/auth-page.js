@@ -295,7 +295,7 @@
         ${passwordInput("confirmPassword", "Confirme le mot de passe", true)}
       </div>
       ${errorBlock}
-      <button class="auth-btn white" type="submit">Enregistrer</button>
+      <button class="auth-btn red" type="submit">Enregistrer</button>
     </form>`;
     const form = content.querySelector("form");
     bindForm(form, async () => {

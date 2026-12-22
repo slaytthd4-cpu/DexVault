@@ -79,7 +79,7 @@ function catalogView() {
   $("#main").innerHTML = `<div class="catalog-selection-tools">${
     isBulkSelection()
       ? '<button type="button" class="bulk-mode-button bulk-cancel" id="bulk-mode" aria-label="Annuler la sélection"><span aria-hidden="true">✕</span> Annuler</button>'
-      : `<button class="back" id="back" aria-label="${page === "Illustrateur" ? "Retour aux illustrateurs" : s && setReturn?.page === "Catalogue" ? "Retour au catalogue" : context?.key === "inventory" ? "Retour au classeur" : context ? "Retour" : catalogHome === "Scan" ? "Retour au scanner" : "Retour à l’accueil"}"><span aria-hidden="true">‹</span> Retour</button><button type="button" class="bulk-mode-button" id="bulk-mode">Ajout multiple</button>`
+      : `${backButton(page === "Illustrateur" ? "Retour aux illustrateurs" : s && setReturn?.page === "Catalogue" ? "Retour au catalogue" : context?.key === "inventory" ? "Retour au classeur" : context ? "Retour" : catalogHome === "Scan" ? "Retour au scanner" : "Retour à l’accueil")}<button type="button" class="bulk-mode-button" id="bulk-mode">Ajout multiple</button>`
   }</div>
     ${s ? `<div id="setprogress" data-revision="${CollectionSync.revision}">${seriesOverview(s)}</div>` : ""}
     ${page === "Illustrateur" ? `<div id="illustratorprogress" data-revision="${CollectionSync.revision}">${illustratorOverview()}</div>` : ""}

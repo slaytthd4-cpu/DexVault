@@ -73,7 +73,12 @@ function renderInventoryTray(binder) {
   tray.querySelector(".tray-add").onclick = () =>
     openCatalog(
       "",
-      { key: "inventory", id: binder.id, name: "Inventaire", multiple: true },
+      {
+        key: "inventory",
+        id: binder.id,
+        name: "Cartes à ranger",
+        multiple: true,
+      },
       "Cartes",
     );
   rail.onclick = (event) => {

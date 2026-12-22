@@ -772,9 +772,9 @@ html[data-moment][data-theme] .cv-profil .profile-actions button {
   font-weight: 900;
   text-shadow: none;
 }
-html[data-moment][data-theme] .cv-profil .profile-actions .cv-blanc {
-  background: #fff;
-  color: #13204a;
+html[data-moment][data-theme] .cv-profil .profile-actions .cv-rouge {
+  background: var(--cm-red, #d51821);
+  color: #fff;
 }
 html[data-moment][data-theme] .cv-profil .profile-actions .cv-verre-bouton {
   background: rgb(255 255 255 / 22%);
@@ -1245,4 +1245,42 @@ html[data-moment][data-theme] .cv-profil .profile-actions .cv-verre-bouton {
     padding-top: max(8px, env(safe-area-inset-top));
     padding-bottom: max(12px, env(safe-area-inset-bottom));
   }
+}
+
+/* Paramètres de la collection : les mêmes lignes groupées que ceux de
+   l'Espace Commu (un bloc par rubrique, un trait entre les lignes). */
+html[data-moment][data-theme] .cv-reglages .cv-groupe {
+  gap: 0;
+  overflow: hidden;
+  border: 1.5px solid var(--ds-glass-line);
+  border-radius: 20px;
+  background: rgb(255 255 255 / 8%);
+}
+html[data-moment][data-theme] .cv-reglages .cv-groupe > .cv-ligne {
+  padding: 10px 16px;
+  border-top: 1px solid var(--ds-glass-line);
+  border-radius: 0;
+  background: transparent;
+  font-weight: 800;
+  text-shadow: none;
+}
+html[data-moment][data-theme] .cv-reglages .cv-groupe > .cv-ligne:first-child {
+  border-top: 0;
+}
+html[data-moment][data-theme] .cv-reglages .cv-groupe > .cv-ligne[data-danger] {
+  background: transparent;
+  color: #ff8a8a;
+}
+.cv-reglages .cv-ico {
+  font-size: 18px;
+}
+.cv-reglages .cv-val {
+  color: rgb(255 255 255 / 72%);
+  font-size: 13px;
+  opacity: 1;
+}
+.cv-reglages .cv-ligne > i {
+  font-size: 20px;
+  line-height: 1;
+  opacity: 0.7;
 }

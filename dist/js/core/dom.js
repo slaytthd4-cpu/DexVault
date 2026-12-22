@@ -49,6 +49,19 @@ function toast(
     action ? 10000 : kind === "warning" ? 4000 : 2600,
   );
 }
+// Le bouton Retour, le même partout : un rond « ‹ » en verre, en haut à
+// gauche de la page (css/verre.css, .retour). `to` nomme la page où il
+// ramène quand la page n'a pas son propre retour à brancher.
+const BACK_ICON =
+  '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>';
+function backButton(label, { id = "back", to = "", extra = "" } = {}) {
+  return `<button type="button" class="retour${extra ? " " + extra : ""}" id="${id}" aria-label="${label}"${to ? ` data-back-to="${to}"` : ""}>${BACK_ICON}</button>`;
+}
+document.addEventListener("click", (event) => {
+  const back = event.target.closest?.("[data-back-to]");
+  if (back) go(back.dataset.backTo);
+});
+
 // Annonce en haut d'une fenêtre (carte ajoutée, titre gagné) : elle se pose
 // juste sous la croix, pour qu'on lise toujours le titre de la fenêtre et
 // qu'on puisse la fermer. Sur une page, elle reste tout en haut.

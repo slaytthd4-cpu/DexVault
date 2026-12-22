@@ -29,7 +29,7 @@ function chooseBinderCards() {
 let lastBulkDestination = null;
 function bulkDestinations() {
   const targets = [
-    { key: "inventory", name: "Inventaire" },
+    { key: "inventory", name: "Cartes à ranger" },
     ...state.binders.map(({ id, name, icon }) => ({
       key: "binder-slot",
       id,

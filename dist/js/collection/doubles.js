@@ -119,7 +119,7 @@ function drawDoubles(pricesLoading) {
   let { groups, extra, value } = doublesSummary();
   const main = $("#main");
   if (!groups.length) {
-    main.innerHTML = `<div class="empty doubles-empty">Aucun double pour l’instant.</div>`;
+    main.innerHTML = `<div class="page-retour">${backButton("Retour à l’accueil", { to: "Accueil" })}</div><div class="empty doubles-empty">Aucun double pour l’instant.</div>`;
     return;
   }
   const money = (n) =>
@@ -127,7 +127,7 @@ function drawDoubles(pricesLoading) {
       ? '<span class="skeleton skeleton-text"></span>'
       : euros.format(n);
   const plural = (n, word) => `${word}${n > 1 ? "s" : ""}`;
-  main.innerHTML = `<section class="dbl-summary" aria-label="Mes cartes en trop">
+  main.innerHTML = `<div class="page-retour">${backButton("Retour à l’accueil", { to: "Accueil" })}</div><section class="dbl-summary" aria-label="Mes cartes en trop">
       <div class="dbl-stats">
         <div><b>${extra.toLocaleString("fr-FR")}</b><small>${plural(extra, "Carte")} en trop</small></div>
         <div><b>${groups.length.toLocaleString("fr-FR")}</b><small>${plural(groups.length, "Différente")}</small></div>

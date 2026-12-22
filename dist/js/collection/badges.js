@@ -482,7 +482,7 @@ function badgesView() {
     const { earned, total } = badgeSummary(metrics);
     $("#main").innerHTML = `<section class="badges-page">
       <div class="glass badges-hero">
-        <button class="back badges-back" id="back" type="button" aria-label="Retour à mon compte"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+        ${backButton("Retour à mon compte")}
         <span class="badges-ring" style="--p:${Math.round((earned / total) * 100)}%" role="img" aria-label="${earned} badges gagnés sur ${total}"><b>${earned}</b><small>/ ${total}</small></span>
       </div>
       <div class="glass badges-tabs" role="tablist">${BADGE_TABS.map(

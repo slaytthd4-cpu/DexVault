@@ -93,18 +93,25 @@ function commuSheet(title, actions, { cancel = "Annuler", html = "" } = {}) {
   return root;
 }
 
-// Confirmation d'un choix délicat : un volet avec le bouton rouge.
-function commuConfirm(title, label, run) {
-  commuSheet(title, [
-    {
-      label,
-      danger: true,
-      run: async () => {
-        const result = await run();
-        return result === false;
-      },
-    },
-  ]);
+// Confirmation : partout la même, « Annuler » à gauche et le bouton rouge
+// de l'action à droite (comme pour supprimer un classeur).
+function commuConfirm(title, label, run, cancel = "Annuler") {
+  const root = commuSheet(title, [], {
+    cancel: "",
+    html: `<div class="cm-sheet-row cm-confirm"><button type="button" class="cm-sheet-cancel" data-sheet-cancel>${esc(cancel)}</button><button type="button" class="cm-button red" data-confirm>${esc(label)}</button></div>`,
+  });
+  const button = root.querySelector("[data-confirm]");
+  button.onclick = async () => {
+    button.disabled = true;
+    try {
+      const stay = (await run()) === false;
+      if (!stay && $("#modalbody .cm-sheet") === root) closeModal();
+    } catch (e) {
+      toast(e.message, "warning");
+    }
+    button.disabled = false;
+  };
+  return root;
 }
 
 // Barre du haut de l'Espace Commu.
@@ -286,6 +293,17 @@ async function openCommuSettings() {
   </aside>`);
   const root = $("#modalbody .cm-settings");
   root.querySelector("[data-sheet-cancel]").onclick = closeModal;
+  // « Qui peut m’écrire ? » : le choix s'affiche même si les messages n'ont
+  // pas encore été lus.
+  if (!Messages.data)
+    Messages.load()
+      .then(() => {
+        const value = root.querySelector('[data-setting="0-1"] small');
+        if (value && Messages.data)
+          value.textContent =
+            MESSAGE_SETTINGS[Messages.data.messagesFrom]?.[0] || "";
+      })
+      .catch(() => {});
   root.querySelectorAll("[data-setting]").forEach((button) => {
     const [g, i] = button.dataset.setting.split("-").map(Number);
     const action = rows[g][1][i];

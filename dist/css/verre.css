@@ -1297,6 +1297,8 @@ html[data-moment] .illu-overview .illu-bar {
    Barre : recherche en pilule + bouton rond « Filtres » (avec le nombre de
    filtres actifs). Dessous, les filtres actifs en pastilles blanches (×),
    le tri en cours en premier, « Tout effacer » dès qu'il y en a deux.
+   La recherche est la même sur toutes les pages (Accueil et Séries
+   comprises) : une pilule de verre avec la loupe à gauche.
    Volet en verre bleu nuit (en bas sur téléphone, au centre sur ordinateur) :
    Trier par (+ ↑ ↓), Ma collection, Rareté, Type, Partie de la série, Série.
    Pastille choisie = blanche ; bouton rouge « Afficher les N cartes ». */
@@ -1306,13 +1308,13 @@ html[data-moment][data-theme] .filter-tools {
   gap: 8px;
   margin: 0 0 var(--ds-space-2);
 }
-html[data-moment][data-theme] .filter-tools .search {
+html[data-moment][data-theme] :is(.filter-tools, #main) .search {
   position: relative;
   flex: 1;
   min-width: 0;
   margin: 0;
 }
-html[data-moment][data-theme] .filter-tools .search input {
+html[data-moment][data-theme] :is(.filter-tools, #main) .search input {
   width: 100%;
   height: 48px;
   margin: 0;
@@ -1327,14 +1329,17 @@ html[data-moment][data-theme] .filter-tools .search input {
   -webkit-backdrop-filter: var(--ds-glass-blur);
   backdrop-filter: var(--ds-glass-blur);
 }
-html[data-moment][data-theme] .filter-tools .search input::placeholder {
+html[data-moment][data-theme]
+  :is(.filter-tools, #main)
+  .search
+  input::placeholder {
   color: rgb(255 255 255 / 65%);
 }
-html[data-moment][data-theme] .filter-tools .search input:focus {
+html[data-moment][data-theme] :is(.filter-tools, #main) .search input:focus {
   border-color: #fff;
   outline: none;
 }
-html[data-moment][data-theme] .filter-tools .search::before {
+html[data-moment][data-theme] :is(.filter-tools, #main) .search::before {
   content: "";
   position: absolute;
   z-index: 1;
@@ -2855,4 +2860,122 @@ html[data-moment][data-theme]
 html[data-moment][data-theme]
   :is(.cm-empty, .cm-sheet-empty, .posts-status, .empty):empty {
   display: none;
+}
+
+/* ---------- Bouton Retour ----------
+   Le même partout : un rond « ‹ » en verre, en haut à gauche de la page. */
+html[data-moment][data-theme] body .retour.retour {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 1.5px solid var(--ds-glass-border);
+  border-radius: 50%;
+  background: var(--ds-glass-sheen), var(--ds-glass-tint);
+  -webkit-backdrop-filter: var(--ds-glass-blur);
+  backdrop-filter: var(--ds-glass-blur);
+  box-shadow: var(--ds-glass-shadow);
+  color: #fff;
+}
+html[data-moment][data-theme] body .retour.retour svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.page-retour {
+  display: flex;
+  margin: 0 0 var(--ds-space-3);
+}
+
+/* Recherche hors de la barre des filtres (Accueil, Séries) : de l'air sous
+   la pilule ; sur l'Accueil, le bouton rouge « → » est un rond dans la
+   pilule. */
+html[data-moment][data-theme] #main :not(.filter-tools) > .search {
+  margin-bottom: var(--ds-space-3);
+}
+html[data-moment][data-theme] #main #globalsearch input {
+  padding-right: 56px;
+}
+html[data-moment][data-theme] #main #globalsearch .searchgo {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  min-width: 40px;
+  height: 40px;
+  min-height: 40px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+}
+
+/* ---------- Page d'une série et Scanner ----------
+   Les deux derniers blocs bleus opaques à touches turquoise passent au
+   verre, comme le reste. */
+html[data-moment][data-theme] :is(.series-overview, .scanner-page) {
+  border: 1.5px solid var(--ds-glass-border);
+  border-radius: var(--ds-radius-glass);
+  background: var(--ds-glass-sheen), var(--ds-glass-tint);
+  box-shadow: var(--ds-glass-shadow);
+  -webkit-backdrop-filter: var(--ds-glass-blur);
+  backdrop-filter: var(--ds-glass-blur);
+  color: #fff;
+}
+html[data-moment][data-theme] .series-overview {
+  padding: 16px;
+}
+html[data-moment][data-theme] .series-overview small {
+  color: rgb(255 255 255 / 78%);
+}
+html[data-moment][data-theme] .series-code {
+  border-color: var(--ds-glass-border);
+  border-radius: 999px;
+  padding: 3px 9px;
+  color: #fff;
+}
+html[data-moment][data-theme] .series-progress,
+html[data-moment][data-theme] .series-progress > strong {
+  color: #fff;
+}
+html[data-moment][data-theme] .series-progress progress {
+  height: 8px;
+  background: rgb(255 255 255 / 24%);
+}
+html[data-moment][data-theme] .series-progress progress::-webkit-progress-bar {
+  background: rgb(255 255 255 / 24%);
+}
+html[data-moment][data-theme]
+  .series-progress
+  progress::-webkit-progress-value {
+  background: #fff;
+}
+html[data-moment][data-theme] .series-progress progress::-moz-progress-bar {
+  background: #fff;
+}
+html[data-moment][data-theme] .scanner-viewfinder {
+  border: 1px solid var(--ds-glass-line);
+  border-radius: 20px;
+  background: rgb(255 255 255 / 10%);
+  color: #fff;
+}
+html[data-moment][data-theme] .scanner-page h2 {
+  margin: 18px 0 16px;
+}
+html[data-moment][data-theme] .scanner-page :is(.primary, .secondary) {
+  width: 100%;
+  min-height: 50px;
+  margin: 0 0 10px;
 }
