@@ -421,18 +421,145 @@ html[data-moment][data-theme] body.binder-view::before {
     display: none;
   }
 }
-/* Explorer n'a pas de colonne de droite (il montre déjà la recherche, les
-   tendances et les dresseurs) : la page prend la place, et les tendances
-   passent à la ligne au lieu d'être coupées. */
-@media (min-width: 1100px) {
-  html[data-moment] .cm-page:has(.explorer-results) {
-    max-width: 1040px;
+/* ---------- Explorer ----------
+   Pas de colonne de droite : la page en fait office. Chaque rubrique est une
+   seule tuile (titre et contenu), les cartes en grille au centre, les joueurs
+   et les hashtags à côté dès 1 100 px. */
+@media (min-width: 900px) {
+  html[data-moment] .cm-page .explorer-results {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  html[data-moment] .cm-page .explorer-results > div {
+    display: grid;
+    align-content: start;
+    gap: 16px;
+    min-width: 0;
+  }
+  html[data-moment][data-theme] .cm-page .explorer-section {
+    gap: 14px;
+    padding: 18px;
+    border: 1.5px solid var(--ds-glass-border);
+    border-radius: 28px;
+    background: var(--ds-glass-sheen), var(--ds-glass-tint);
+    -webkit-backdrop-filter: var(--ds-glass-blur);
+    backdrop-filter: var(--ds-glass-blur);
+    box-shadow: var(--ds-glass-shadow);
+  }
+  html[data-moment][data-theme]
+    body
+    .cm-page
+    .explorer-results
+    .explorer-section
+    > .cm-section {
+    padding: 0 2px;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+  }
+  /* Plus de tuile dans la tuile : les cartes sont posées sur le verre. */
+  .cm-page .explorer-section .cm-rail {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(116px, 1fr));
+    gap: 16px 12px;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+  }
+  html[data-moment][data-theme] .cm-page .explorer-section .cm-moment {
+    align-content: start;
+    gap: 3px;
+    width: auto;
+    padding: 0;
+    border: 0;
+    border-radius: 10px;
+    background: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+  }
+  .explorer-section .cm-moment-art {
+    width: 100%;
+    margin-bottom: 5px;
+    transition: transform 0.18s;
+  }
+  .explorer-section .cm-moment-art img {
+    width: 100%;
+    aspect-ratio: 0.716;
+    object-fit: contain;
+  }
+  .explorer-section .cm-moment:hover .cm-moment-art {
+    transform: translateY(-4px);
+  }
+  .explorer-section .cm-moment :is(b, small) {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .explorer-section .cm-mosaic {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 10px;
+  }
+  .cm-page .explorer-section .cm-rail:has(.cm-tag) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  html[data-moment][data-theme] .cm-page .explorer-section .cm-tag {
+    min-width: 0;
+    padding: 9px 14px;
+    border-radius: 16px;
+    background: rgb(255 255 255 / 12%);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+  }
+  .explorer-section .cm-tag b {
+    font-size: 14.5px;
+  }
+  html[data-moment][data-theme] .cm-page .explorer-section .cm-list {
+    gap: 4px;
+  }
+  html[data-moment][data-theme] .cm-page .explorer-section .cm-player-row {
+    padding: 6px 2px;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
   }
 }
-@media (min-width: 900px) {
-  .cm-page .explorer-section .cm-rail:has(.cm-tag) {
-    flex-wrap: wrap;
-    overflow: visible;
+@media (min-width: 1100px) {
+  html[data-moment] .cm-page:has(.explorer-results) {
+    max-width: 1240px;
+  }
+  html[data-moment]
+    .cm-page
+    .explorer-results:has(> .explorer-centre):has(> .explorer-cote) {
+    grid-template-columns: minmax(0, 1fr) clamp(280px, 24vw, 340px);
+  }
+  /* 12 cartes trouvées au plus : des lignes pleines. */
+  html[data-moment] .cm-page .explorer-section .cm-rail:has(.cm-moment) {
+    grid-template-columns: repeat(var(--par-ligne, 3), minmax(0, 1fr));
+  }
+  /* À la recherche d'un joueur ou d'un hashtag, sans carte trouvée. */
+  html[data-moment] .cm-page .explorer-cote:only-child {
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  }
+}
+@media (min-width: 1250px) {
+  .explorer-results {
+    --par-ligne: 4;
+  }
+}
+@media (min-width: 1400px) {
+  .explorer-results {
+    --par-ligne: 6;
   }
 }
 /* Ajout multiple : la barre du bas s'arrête avant le volet des filtres,
@@ -998,7 +1125,7 @@ html[data-moment] body[data-art]:not([data-art="accueil"])::after {
 }
 @media (min-width: 1100px) {
   .app-shell[data-page="Communauté"]:has(.explorer-results) {
-    --page-max: 1040px;
+    --page-max: 1240px;
   }
 }
 html[data-moment]

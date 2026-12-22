@@ -1448,6 +1448,13 @@ html[data-moment] .cm-page :is(.explorer-search, .explorer-section) {
 .cm-page .explorer-results {
   gap: 18px;
 }
+/* Téléphone : les rubriques l'une sous l'autre, les tendances en premier. */
+.explorer-results > div {
+  display: contents;
+}
+.explorer-section.tendances {
+  order: -1;
+}
 .cm-rail {
   display: flex;
   gap: 10px;
