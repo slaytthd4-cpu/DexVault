@@ -1,11 +1,14 @@
 /* Introduction animée à l'ouverture de l'appli (dist/js/core/intro.js).
-   Le logo DexVault se monte sous les yeux (21/12/2026, demande d'Evan) :
-   le nom rebondit, les cartes jaillissent de derrière les lettres à gauche
-   puis à droite, l'Éclat tombe en tournant avec un flash et des étincelles,
-   un reflet traverse le nom, puis la devise apparaît. Le logo est découpé en
-   calques de même taille (dist/img/intro/, 1000 × 463) qui se superposent
-   exactement. Fond toujours bleu nuit (comme l'écran d'ouverture d'Android,
-   manifest). Presque immédiate si l'appareil limite les animations. */
+   Première ouverture du jour : « Le coffre-fort » en 3D, dessiné dans
+   .intro-toile (core/intro-coffre.js) ; la toile devient transparente là où
+   l'appli apparaît. Les autres fois, et sans 3D (.intro-classique), le logo
+   DexVault se monte sous les yeux : le nom rebondit, les cartes jaillissent de
+   derrière les lettres, l'Éclat tombe en tournant avec un flash et des
+   étincelles, un reflet traverse le nom, puis la devise apparaît. Le logo est
+   découpé en calques de même taille (dist/img/intro/, 1000 × 463) qui se
+   superposent exactement. Fond toujours bleu nuit (comme l'écran d'ouverture
+   d'Android, manifest). Mouvements réduits : le coffre s'ouvre en douceur (ni
+   secousse, ni cartes qui foncent vers l'écran), le logo seul est immédiat. */
 #intro {
   --intro-bg: #050a17;
   --intro-muted: #a9b8dc;
@@ -37,6 +40,42 @@
   transition:
     opacity 0.25s ease,
     transform 0.3s cubic-bezier(0.3, 0, 0.2, 1);
+}
+
+/* Le coffre-fort. */
+.intro-toile {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#intro.intro-ouverte {
+  background: none;
+}
+#intro.intro-3d .intro-wait {
+  position: absolute;
+  bottom: 12%;
+  left: 50%;
+  translate: -50% 0;
+}
+#intro:not(.intro-classique) :is(.intro-glow, .intro-logo, .intro-tag) {
+  display: none;
+}
+/* Par la porte ouverte, on voit d'abord le décor ; les deux portes arrivent
+   quand on entre. Leur logo reste caché : celui de l'intro vient s'y poser. */
+.intro-coffre #portes > * {
+  opacity: 0;
+}
+.intro-coffre.intro-entre #portes > * {
+  opacity: 1;
+  transition: opacity 0.55s 0.4s ease;
+}
+.intro-coffre #portes .portes-logo {
+  visibility: hidden;
+}
+/* Intro passée d'un appui : tout de suite à sa place. */
+.intro-coffre.intro-entre:has(#intro.intro-out) #portes .portes-logo {
+  visibility: visible;
 }
 
 /* Lueur dorée qui s'allume derrière le logo. */

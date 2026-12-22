@@ -546,6 +546,11 @@ html[data-moment][data-theme] .bq-window .bq-hero-action .dv-actions > * {
   flex: none;
   grid-template-rows: none;
 }
+/* Toute la Boutique défile : la grille garde sa vraie hauteur (sur ordinateur,
+   la 3e rangée de cadres dépassait de la tuile de verre). */
+html[data-moment] #modal .bq-window .bq-scroll .dv-grid {
+  max-height: none;
+}
 .bq-hero,
 .bq-waiting {
   border: 1.5px solid var(--ds-glass-border);
