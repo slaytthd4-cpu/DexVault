@@ -868,6 +868,25 @@ html[data-moment] #modal .fiche-carte .price-curve-value {
   stroke-linejoin: round;
 }
 
+/* La carte quittée, le temps qu'elle parte (slideGallery, cards/gallery.js). */
+#modal.gallery-dialog .gallery-track > .gallery-ghost {
+  position: absolute;
+  z-index: 0;
+  margin: 0;
+  pointer-events: none;
+}
+#modal.gallery-dialog .cardart > img.gallery-wait {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+}
+#modal.gallery-dialog .gallery-current:not(.gallery-ghost) {
+  z-index: 1;
+}
+#modal.gallery-dialog .gallery-step .step-arrow {
+  z-index: 2;
+}
+
 /* ---------- Grand écran ----------
    Tout tient sans défiler : à gauche la carte, aussi haute que la fenêtre ; à
    droite le nom, les boutons, la cote (prix à côté de sa courbe, chiffres sur
@@ -901,9 +920,34 @@ html[data-moment] #modal .fiche-carte .price-curve-value {
   #modal.gallery-dialog .gallery-current {
     width: min(72%, calc((var(--fc-height) - 96px) * 0.716));
   }
+  /* Voisines entières, un peu plus petites, à moitié cachées derrière la
+     carte : plus rien n'est coupé net. Chaque bouton couvre sa moitié. */
   #modal.gallery-dialog .gallery-step {
+    --fc-half: min(72%, calc((var(--fc-height) - 96px) * 0.358));
+    --fc-side: min(120%, calc((var(--fc-height) - 96px) * 0.6));
     top: 0;
     bottom: 0;
+    width: 50%;
+    padding: 0 12px;
+    overflow: visible;
+  }
+  #modal.gallery-dialog .gallery-step.previous {
+    justify-items: start;
+  }
+  #modal.gallery-dialog .gallery-step.next {
+    justify-items: end;
+  }
+  #modal.gallery-dialog .neighbor-art {
+    width: var(--fc-side);
+    opacity: 1;
+    filter: brightness(0.62);
+    transform: none;
+  }
+  #modal.gallery-dialog .previous .neighbor-art {
+    right: calc(var(--fc-half) + 46px - var(--fc-side));
+  }
+  #modal.gallery-dialog .next .neighbor-art {
+    left: calc(var(--fc-half) + 46px - var(--fc-side));
   }
   html[data-moment][data-theme] #modal.gallery-dialog .card-detail-heading {
     grid-row: 1;
