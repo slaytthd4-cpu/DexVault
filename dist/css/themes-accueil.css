@@ -696,3 +696,82 @@ html[data-decor-theme="espace"]
   background: url("../img/espace/accueil-melofee.webp?v=1") center / 100% 100%
     no-repeat;
 }
+
+/* ==========================================================================
+   Décors légendaires (niveaux 20 à 100) : cinq légendaires aux mêmes places,
+   coupés net au bord de la tuile qui les cache.
+   ========================================================================== */
+
+/* ---------- Origine du cosmos ---------- */
+html[data-decor-theme="legende-cosmos"]
+  body[data-art="accueil"]
+  header.page-header::before {
+  /* arceus */
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -48.8px;
+  left: 24px;
+  width: 45.3px;
+  height: 47.3px;
+  background: url("../img/legende-cosmos/accueil-arceus.webp?v=1") center / 100%
+    100% no-repeat;
+}
+html[data-decor-theme="legende-cosmos"]
+  body[data-art="accueil"]
+  #home-hero::before {
+  /* dialga */
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -46.3px;
+  left: 20px;
+  width: 60.7px;
+  height: 46.3px;
+  background: url("../img/legende-cosmos/accueil-dialga.webp?v=1") center / 100%
+    100% no-repeat;
+}
+html[data-decor-theme="legende-cosmos"]
+  body[data-art="accueil"]
+  .hero-recent::after {
+  /* palkia */
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -46.3px;
+  right: 16px;
+  width: 73.7px;
+  height: 45.3px;
+  background: url("../img/legende-cosmos/accueil-palkia.webp?v=1") center / 100%
+    100% no-repeat;
+}
+html[data-decor-theme="legende-cosmos"]
+  body[data-art="accueil"]
+  .home-duo
+  > .duo-tile:first-child::after {
+  /* giratina */
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -38px;
+  left: 6px;
+  width: 88.7px;
+  height: 37px;
+  background: url("../img/legende-cosmos/accueil-giratina.webp?v=1") center /
+    100% 100% no-repeat;
+}
+html[data-decor-theme="legende-cosmos"]
+  body[data-art="accueil"]
+  .home-duo
+  > .duo-tile:last-child::after {
+  /* deoxys */
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -38.3px;
+  right: 14px;
+  width: 48.7px;
+  height: 37.3px;
+  background: url("../img/legende-cosmos/accueil-deoxys.webp?v=1") center / 100%
+    100% no-repeat;
+}

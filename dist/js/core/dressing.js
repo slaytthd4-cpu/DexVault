@@ -83,14 +83,15 @@ const DRESSING_FRAMES = {
   prisme: { name: "Prisme", days: 100 },
   cosmos: { name: "Cosmos", days: 365 },
 };
-// Décors légendaires : images provisoires (fonds des thèmes) en attendant
-// celles d'Evan.
+// Décors légendaires. « Origine du cosmos » a ses images (fond et cinq
+// légendaires de l'Accueil, css/themes-accueil.css) ; les quatre autres
+// gardent le fond d'un thème en attendant celles d'Evan.
 const DRESSING_LEGENDS = {
   "legende-cosmos": {
     name: "Origine du cosmos",
     level: 20,
-    jour: "img/espace/fond-jour.webp?v=1",
-    nuit: "img/espace/fond-nuit.webp?v=1",
+    jour: "img/legende-cosmos/fond-jour.webp?v=1",
+    nuit: "img/legende-cosmos/fond-nuit.webp?v=1",
   },
   "legende-abysses": {
     name: "Sanctuaire des abysses",
