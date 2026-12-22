@@ -174,6 +174,52 @@ const Push = {
   test() {
     return this.send("test", {});
   },
+  tell(message) {
+    navigator.serviceWorker?.controller?.postMessage(message);
+  },
+  // Ce que l'appli vient de montrer disparaît du téléphone : une conversation
+  // (ses messages et ses échanges), ou tout le reste (page Notifications).
+  seen(conversation) {
+    if (!conversation) return this.tell({ type: "seen" });
+    for (const kind of ["message-", "echange-"])
+      this.tell({ type: "seen", tag: kind + conversation });
+  },
+  // Pastille sur l'icône de l'appli : messages et notifications non vus.
+  badge() {
+    if (!this.supported()) return;
+    const { unread = 0, requests = 0 } = Messages.counts || {};
+    const count = unread + requests + (Notifications.unread || 0);
+    this.tell({ type: "badge", count });
+    navigator.setAppBadge?.(count).catch(() => {});
+  },
+  // Types coupés par le joueur (migration 049).
+  async settings() {
+    const response = await fetch("/api/push/settings", {
+      credentials: "same-origin",
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!response.ok) throw Error("Réglages indisponibles.");
+    return (await response.json()).off;
+  },
+  inviteSoon() {
+    clearTimeout(this.inviting);
+    this.inviting = setTimeout(() => this.invite(), 1500);
+  },
+  // Propose d'activer les notifications, à un moment où elles servent (page
+  // Messages, échange proposé, publication) : deux fois au plus, à deux
+  // semaines d'écart, et jamais par-dessus une autre fenêtre.
+  async invite() {
+    if (!this.supported() || Notification.permission !== "default") return;
+    const asked = DisplayPreferences.read().pushInvite || { times: 0, at: 0 };
+    if (asked.times >= 2 || Date.now() - asked.at < 14 * 86400000) return;
+    if ((await this.state().catch(() => "")) !== "off") return;
+    if ($("#modal").open || Tutorial.root || Tutorial.timer) return;
+    DisplayPreferences.set("pushInvite", {
+      times: asked.times + 1,
+      at: Date.now(),
+    });
+    openPushInvite();
+  },
 };
 
 const pushLabels = {
@@ -203,8 +249,29 @@ const pushHints = {
   unsupported: "Essaie avec Chrome, Edge, Firefox ou Safari.",
 };
 
+// Types de notifications, dans l'ordre du volet.
+const PUSH_TYPES = [
+  ["messages", "💬", "Messages"],
+  ["echanges", "⇄", "Échanges et avis"],
+  ["abonnes", "👥", "Abonnés"],
+  ["publications", "📣", "Réponses et mentions"],
+  ["authentification", "🔍", "Authentification"],
+];
+
+function openPushInvite() {
+  commuConfirm(
+    "Être prévenu même appli fermée ?",
+    "Activer",
+    async () => {
+      if (await Push.enable()) toast("Notifications activées.");
+    },
+    "Plus tard",
+  );
+}
+
 async function openPushSettings() {
   const state = await Push.state().catch(() => "unsupported");
+  const off = state === "on" ? await Push.settings().catch(() => null) : null;
   const actions =
     state === "off"
       ? [
@@ -244,18 +311,44 @@ async function openPushSettings() {
             },
           ]
         : [];
-  commuSheet("Notifications", actions, {
+  const root = commuSheet("Notifications", actions, {
     cancel: "Fermer",
     html: `<p class="push-sheet-state ${state}">${state === "on" ? "🔔" : "🔕"} ${pushLabels[state]}</p>${
       pushHints[state]
         ? `<p class="push-sheet-hint">${esc(pushHints[state])}</p>`
         : ""
+    }${
+      off
+        ? `<div class="push-types">${PUSH_TYPES.map(
+            ([type, icon, label]) =>
+              `<label class="cm-switch"><i aria-hidden="true">${icon}</i><input type="checkbox" data-push-type="${type}"${off.includes(type) ? "" : " checked"}><span>${label}</span></label>`,
+          ).join("")}</div>`
+        : ""
     }`,
+  });
+  // Chaque interrupteur s'enregistre tout de suite, et revient si ça échoue.
+  root.querySelectorAll("[data-push-type]").forEach((input) => {
+    input.onchange = async () => {
+      const boxes = [...root.querySelectorAll("[data-push-type]")];
+      try {
+        await Push.send("settings", {
+          off: boxes.filter((b) => !b.checked).map((b) => b.dataset.pushType),
+        });
+      } catch (e) {
+        input.checked = !input.checked;
+        toast(e.message, "warning");
+      }
+    };
   });
 }
 
 // Appui sur une notification alors que DexVault est déjà ouvert.
 navigator.serviceWorker?.addEventListener("message", (event) => {
+  // Reçue pendant que DexVault est à l'écran : les pastilles suivent.
+  if (event.data?.type === "news" && Account.user) {
+    Messages.refreshCounts();
+    Notifications.load();
+  }
   if (event.data?.type !== "open") return;
   const target = new URL(event.data.url);
   if (target.searchParams.get("vue") === "messages") {

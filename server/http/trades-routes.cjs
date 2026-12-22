@@ -1,7 +1,6 @@
 const { Router, json } = require("express");
 const { HttpError } = require("../security.cjs");
 const trades = require("../trades.cjs");
-const messages = require("../messages.cjs");
 const { pushEvent } = require("../notifications.cjs");
 
 // Échanges et avis (server/trades.cjs). Ce routeur est monté sous
@@ -60,7 +59,7 @@ function tradesRoutes(db, auth, session, push = null, { testers = null } = {}) {
             .notifyConversation(
               req.user.id,
               notify.conversation,
-              messages.pushMessage(req.user, notify),
+              trades.pushTrade(req.user, notify),
             )
             .catch(() => {});
         // Avis après l'échange : le joueur noté est prévenu (migration 036).

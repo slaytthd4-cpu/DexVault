@@ -53,32 +53,43 @@ function pushEvent(kind, sender, details = {}) {
   const name = communityName(sender.displayName, sender.handle);
   const said = quote(details.text);
   const post = "/?vue=communaute&post=" + details.postId;
+  const quoted = said ? "« " + said + " »" : "";
   switch (kind) {
     case "reply":
       return {
-        title: "💬 Nouvelle réponse",
-        body: `${name} a répondu à ta publication${said ? " : « " + said + " »" : "."}`,
+        type: "publications",
+        from: name,
+        title: `${name} a répondu à ta publication`,
+        body: quoted,
+        many: "ont répondu à ta publication.",
         url: post,
         tag: "post-" + details.postId,
       };
     case "mention":
       return {
-        title: "@ Tu es mentionné",
-        body: `${name} t’a mentionné${said ? " : « " + said + " »" : " dans une publication."}`,
+        type: "publications",
+        from: name,
+        title: `${name} t’a mentionné`,
+        body: quoted,
         url: post,
-        tag: "post-" + details.postId,
+        tag: "mention-" + details.postId,
       };
     case "trade_review":
       return {
-        title: "⭐ Nouvel avis",
-        body: `${name} t’a donné ${"★".repeat(details.stars)}${"☆".repeat(5 - details.stars)} après votre échange.`,
+        type: "echanges",
+        from: name,
+        title: `${name} t’a laissé un avis`,
+        body: `${"★".repeat(details.stars)}${"☆".repeat(5 - details.stars)} après votre échange`,
         url: "/?vue=notifications",
         tag: "avis",
       };
     case "legit_review":
       return {
-        title: "🔍 Avis sur ta demande",
-        body: `${name}${said ? " : « " + said + " »" : " a donné son avis."}`,
+        type: "authentification",
+        from: name,
+        title: `${name} a donné son avis sur ta carte`,
+        body: quoted,
+        many: "ont donné leur avis sur ta carte.",
         url: "/?vue=communaute&authentification=" + details.checkId,
         tag: "legit-" + details.checkId,
       };

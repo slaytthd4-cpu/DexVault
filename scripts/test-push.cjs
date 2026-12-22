@@ -259,6 +259,7 @@ function device() {
   await db.exec("SET ROLE proprio");
   await db.exec(read("039_commu_ferme_visibilite.sql"));
   await db.exec(read("041_montrer_en_ligne.sql"));
+  await db.exec(read("049_choix_notifications.sql"));
   await db.exec("RESET ROLE");
   await db.exec("SET ROLE myvault_authapp");
   const adapter = {
@@ -401,8 +402,11 @@ function device() {
   check(
     bob.device.decrypt(delivery.options.body),
     {
-      title: "＋ Nouvel abonné",
+      type: "abonnes",
+      from: "Alice",
+      title: "Nouvel abonné",
       body: "Alice s’est abonné à toi.",
+      many: "se sont abonnés à toi.",
       url: "/?vue=notifications",
       tag: "abonnes",
     },

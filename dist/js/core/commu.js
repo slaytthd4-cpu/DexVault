@@ -199,13 +199,19 @@ async function openCommuSettings() {
       ],
     ],
     [
-      "Messages",
+      "Messages et notifications",
       [
         {
           icon: "📥",
           label: "Demandes de message",
           value: requests ? String(requests) : "",
           run: () => openMessages("demandes"),
+        },
+        {
+          icon: "🔔",
+          label: "Notifications",
+          keep: true,
+          run: () => openPushSettings(),
         },
       ],
     ],

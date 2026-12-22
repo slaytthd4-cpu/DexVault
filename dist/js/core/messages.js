@@ -112,6 +112,7 @@ const Messages = {
   },
   // Pastille rouge sur le bouton 💬 (téléphone) et « Messages » (ordinateur).
   showBadge() {
+    Push.badge();
     const n = (this.counts.unread || 0) + (this.counts.requests || 0);
     for (const button of document.querySelectorAll('[data-nav="Messages"]')) {
       let badge = button.querySelector(".nav-badge");
@@ -364,6 +365,7 @@ function messageRequest(c) {
 
 function messagesView() {
   if (page === "Conversation" && !messagesDuo()) return;
+  Push.inviteSoon();
   const main = messagesZone();
   const d = Messages.data;
   const requests = Messages.tab === "demandes";
@@ -780,6 +782,7 @@ async function loadConversation() {
 }
 
 function markConversationRead(cur) {
+  Push.seen(cur.id);
   const c = cur.conversation;
   // Une demande n'est pas marquée lue tant qu'elle n'est pas acceptée.
   if (!c || !c.unread || c.status === "received") return;

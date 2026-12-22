@@ -2462,6 +2462,18 @@ html[data-moment][data-theme] .unfiled-head .active-filter-chips:not(:empty) {
   font-size: 13.5px;
   font-weight: 700;
 }
+.push-types {
+  display: grid;
+  gap: 4px;
+}
+.push-types .cm-switch {
+  min-height: 48px;
+}
+.push-types i {
+  width: 28px;
+  font-style: normal;
+  text-align: center;
+}
 .notif-row time {
   align-self: start;
   color: rgb(255 255 255 / 70%);

@@ -570,6 +570,7 @@ function openTradeProposal(player, preset = {}, done = null) {
       Messages.loadedAt = 0;
       closeModal();
       toast(`Proposition envoyée à ${player.displayName}.`);
+      Push.inviteSoon();
       if (done) done(result);
       else openConversation(result.conversationId, player);
     } catch (e) {
