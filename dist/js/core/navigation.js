@@ -440,3 +440,13 @@ window.addEventListener("popstate", () => {
 
 // Gestes au doigt (retour par le bord gauche, rubriques, volets) :
 // core/gestes.js.
+
+// Page défilée ou non : le voile sous l'heure n'apparaît qu'une fois la page
+// défilée (css/navigation.css), pour garder le haut du décor net. Pendant
+// qu'une fenêtre bloque la page (PageLock), on garde l'état d'avant.
+function syncScrolled() {
+  const root = document.documentElement;
+  if (root.classList.contains("page-locked")) return;
+  root.classList.toggle("defile", window.scrollY > 8);
+}
+window.addEventListener("scroll", syncScrolled, { passive: true });

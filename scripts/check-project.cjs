@@ -157,6 +157,21 @@ assert.match(
   /@media \(pointer: coarse\) \{\s*input:not\([^{]*\),\s*textarea,\s*select \{\s*font-size: 16px !important;/,
   "Champs de saisie à 16 px sur téléphone",
 );
+// iPhone (iOS 26 et suivants) : sans cette bande invisible en tête de page, le
+// système floute le haut de l'appli installée (docs/ARCHITECTURE.md).
+for (const page of [
+  "server/collection.html",
+  "dist/index.html",
+  "dist/presentation.html",
+  "dist/confidentialite.html",
+  "dist/supprimer-compte.html",
+  "dist/introuvable.html",
+])
+  assert.match(
+    fs.readFileSync(page, "utf8"),
+    /<body[^>]*>\s*<div class="haut-net" aria-hidden="true"><\/div>/,
+    "Bande .haut-net en tête de " + page,
+  );
 for (const code of Object.values(vm.runInContext("setLogos", context)))
   assert(fs.existsSync(`dist/assets/set-logos/${code}.png`), "Logo " + code);
 console.log(
