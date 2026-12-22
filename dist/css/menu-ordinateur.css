@@ -868,62 +868,6 @@ html[data-moment] #colonne-droite .cd-card:hover {
   }
 }
 
-/* ---------- Classeur ouvert en double page (binders/view.js) ----------
-   Deux pages côte à côte, comme un vrai classeur posé à plat, avec une
-   reliure au milieu. Les cartes gardent la taille qui tient dans l'écran. */
-@media (min-width: 1100px) {
-  html[data-moment] .binder-view #main {
-    max-width: none;
-  }
-  html[data-moment][data-theme] .binder-view .binder-canvas.double {
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 44px;
-  }
-  html[data-moment][data-theme] .binder-view .binder-canvas.double::after {
-    content: "";
-    position: absolute;
-    top: 14px;
-    bottom: 10px;
-    left: calc(50% + 11px);
-    width: 6px;
-    border-radius: 3px;
-    background: linear-gradient(
-      90deg,
-      rgb(0 0 0 / 28%),
-      rgb(255 255 255 / 14%),
-      rgb(0 0 0 / 28%)
-    );
-    pointer-events: none;
-  }
-  html[data-moment][data-theme]
-    .binder-view
-    .binder-canvas.double
-    .binder-sheet.cols-3 {
-    flex: none;
-    width: min(
-      calc((100% - 44px) / 2),
-      calc((100cqh - 2 * var(--pocket-gap)) * 0.716 + 2 * var(--pocket-gap))
-    );
-    margin: 0;
-  }
-  html[data-moment][data-theme]
-    .binder-view
-    .binder-canvas.double
-    .binder-sheet.cols-4 {
-    flex: none;
-    width: min(
-      calc((100% - 44px) / 2),
-      calc(
-        (100cqh - 2 * var(--pocket-gap)) * 0.716 * 4 / 3 + 3 * var(--pocket-gap)
-      )
-    );
-    margin: 0;
-  }
-}
-
 /* ---------- Filtres dans la colonne de droite (catalog/filters.js) ----------
    Le volet « Filtres » reste ouvert à droite des cartes : chaque choix
    s'applique tout de suite, sans bouton « Afficher » ni croix. */
@@ -1015,19 +959,6 @@ html[data-moment] #colonne-droite .cd-card:hover {
     max-width: 400px;
   }
 }
-/* Pas de page de droite (classeur d'une page, ou dernière page seule) :
-   la page restante se met au milieu, sans reliure. */
-@media (min-width: 1100px) {
-  html[data-moment][data-theme] .binder-view .binder-sheet.binder-blank {
-    display: none;
-  }
-  html[data-moment][data-theme]
-    .binder-view
-    .binder-canvas.double:has(.binder-blank)::after {
-    display: none;
-  }
-}
-
 /* Le léger voile qui aide à lire le texte (verre.css) couvre tout le décor,
    pas seulement la colonne du milieu : sinon on en voyait les bords, comme un
    rectangle plus sombre derrière les Notifications. */
