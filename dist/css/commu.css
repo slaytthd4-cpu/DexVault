@@ -944,7 +944,7 @@ html[data-moment] .cm-post-actions button {
   width: 25px;
   height: 25px;
 }
-.cm-post-like[aria-pressed="true"] {
+html[data-moment] .cm-post-actions .cm-post-like[aria-pressed="true"] {
   color: #ff4d5e;
 }
 .cm-post-like[aria-pressed="true"] svg {
@@ -1038,16 +1038,51 @@ html[data-moment] .cm-post .posts-vote {
   object-fit: cover;
 }
 
-/* Commentaires */
+/* Commentaires : seule la liste défile, la saisie reste en bas et la croix
+   en haut (hors du flux, sinon elle décale toute la fenêtre à gauche). */
+html[data-moment][data-theme] #modal[open]:has(> #modalbody > .cm-comments) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+html[data-moment][data-theme] #modal:has(> #modalbody > .cm-comments) > .close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 1;
+  float: none;
+  margin: 0;
+}
+#modalbody:has(> .cm-comments) {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  min-height: 0;
+}
 html[data-moment] #modalbody .cm-comments {
   display: grid;
+  grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
   gap: 10px;
+  min-height: 0;
 }
 html[data-moment] #modalbody .cm-comments h2 {
   margin: 0;
+  padding: 10px 44px 6px;
   font-size: 18px;
   font-weight: 900;
   text-align: center;
+}
+.cm-comments-post {
+  display: none;
+}
+.cm-comments-list {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.cm-comments .cm-composer {
+  position: static;
 }
 .cm-comments .posts-reply-list {
   display: grid;
@@ -1136,6 +1171,82 @@ html[data-moment] button[type="submit"].cm-send {
 }
 .cm-composer .auth-error:empty {
   display: none;
+}
+
+/* Ordinateur : la publication à gauche, ses commentaires à droite, la saisie
+   toujours en bas. */
+@media (min-width: 900px) {
+  html[data-moment][data-theme] #modal:has(> #modalbody > .cm-comments) {
+    --cm-comments-height: min(86svh, 780px);
+    width: min(1080px, 94vw);
+    max-width: none;
+    height: var(--cm-comments-height);
+    max-height: none;
+    padding: 0;
+  }
+  #modal > #modalbody:has(> .cm-comments) {
+    flex: 1;
+  }
+  html[data-moment] #modalbody .cm-comments {
+    grid-template-columns: minmax(0, 1fr) 400px;
+    gap: 0;
+  }
+  .cm-comments-post {
+    display: grid;
+    grid-row: 1 / -1;
+    align-content: safe center;
+    min-width: 0;
+    padding: 20px;
+    overflow-y: auto;
+    border-right: 1.5px solid var(--cm-line);
+    background: rgb(0 0 0 / 18%);
+  }
+  html[data-moment][data-theme] .cm-comments-post .cm-post {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  html[data-moment] .cm-comments-post .cm-post-comments {
+    display: none;
+  }
+  .cm-comments-post .cm-post .posts-photo {
+    border: 0;
+    background: none;
+  }
+  .cm-comments-post .cm-post .posts-photo img {
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: calc(var(--cm-comments-height) - 210px);
+    margin: auto;
+  }
+  .cm-comments-post .cm-fan {
+    min-height: 380px;
+  }
+  .cm-comments-post .cm-fan-card {
+    width: 200px;
+  }
+  .cm-comments-post .cm-fan-card.cm-fan-left {
+    transform: translateX(-104px) rotate(-12deg) scale(0.86);
+  }
+  .cm-comments-post .cm-fan-card.cm-fan-right {
+    transform: translateX(104px) rotate(12deg) scale(0.86);
+  }
+  html[data-moment] #modalbody .cm-comments h2 {
+    padding: 20px 60px 16px;
+  }
+  .cm-comments-list {
+    padding: 2px 16px 12px;
+  }
+  .cm-comments .cm-composer {
+    padding: 12px 16px 16px;
+    border-top: 1.5px solid var(--cm-line);
+  }
 }
 
 /* ---------- Explorer ---------- */

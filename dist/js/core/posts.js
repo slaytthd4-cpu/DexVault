@@ -217,7 +217,9 @@ function postFan(post) {
     .join("")}</div>`;
 }
 
-function drawPost(post, reload) {
+// changed : prévenu après un j'aime ou un vote (publication affichée à côté de
+// ses commentaires, alors que la même est dessous dans le Fil).
+function drawPost(post, reload, changed = null) {
   const article = document.createElement("article");
   article.className = "post cm-post";
   const kind =
@@ -248,10 +250,18 @@ function drawPost(post, reload) {
     ${!textOnly && !post.poll && body ? `<p class="cm-post-text"><b>${name}</b> ${body}</p>` : ""}
     ${post.replies ? `<button type="button" class="cm-post-comments" data-post-replies>${post.replies === 1 ? "Voir le commentaire" : `Voir les ${post.replies} commentaires`}</button>` : ""}`;
   const select = (s) => article.querySelector(s);
+  // La publication est redessinée à chaque changement : on garde la dernière,
+  // sinon le deuxième commentaire d'affilée ne se voyait plus dans le Fil.
+  let shown = article;
   const refresh = async () => {
-    if (!article.isConnected) return;
+    if (!shown.isConnected) return;
     const latest = await postsRequest("/" + encodeURIComponent(post.id));
-    if (article.isConnected) article.replaceWith(drawPost(latest.post, reload));
+    if (shown.isConnected) {
+      const next = drawPost(latest.post, reload, changed);
+      shown.replaceWith(next);
+      shown = next;
+    }
+    changed?.();
   };
   bindPostAuthor(article);
   select("[data-post-menu]").onclick = () => openPostMenu(post, "post", reload);
@@ -316,11 +326,14 @@ async function sharePost(id) {
 }
 
 function openPostReplies(post, refreshPost, reload) {
-  modal(`<div class="auth-panel posts-replies cm-comments">
+  modal(`<div class="posts-replies cm-comments">
+    <div class="cm-comments-post" data-post-reply-post></div>
     <h2>Commentaires</h2>
-    <div class="posts-reply-list" data-post-reply-list></div>
-    <p class="note" role="status" data-post-reply-status>Chargement…</p>
-    <button class="secondary posts-more" type="button" data-post-reply-more hidden>Voir plus</button>
+    <div class="cm-comments-list">
+      <div class="posts-reply-list" data-post-reply-list></div>
+      <p class="note" role="status" data-post-reply-status>Chargement…</p>
+      <button class="secondary posts-more" type="button" data-post-reply-more hidden>Voir plus</button>
+    </div>
     <form class="posts-reply-form cm-composer">
       <textarea id="post-reply-text" name="body" maxlength="500" required rows="1" aria-label="Ton commentaire" placeholder="Ton commentaire…"></textarea>
       <button class="cm-send" type="submit" aria-label="Publier le commentaire">${COMMU_ICONS.send}</button>
@@ -331,6 +344,19 @@ function openPostReplies(post, refreshPost, reload) {
   const list = root.querySelector("[data-post-reply-list]");
   const status = root.querySelector("[data-post-reply-status]");
   const more = root.querySelector("[data-post-reply-more]");
+  // Sur ordinateur, la publication est à gauche (cachée en CSS sur téléphone) :
+  // sa bulle de commentaire ramène au champ de saisie.
+  const side = root.querySelector("[data-post-reply-post]");
+  side.append(drawPost(post, reload, refreshPost));
+  side.addEventListener(
+    "click",
+    (event) => {
+      if (!event.target.closest("[data-post-replies]")) return;
+      event.stopPropagation();
+      root.querySelector("#post-reply-text").focus();
+    },
+    true,
+  );
   const reloadReplies = () => {
     reload();
     openPostReplies(post, refreshPost, reload);
@@ -338,6 +364,7 @@ function openPostReplies(post, refreshPost, reload) {
   const read = async (before) => {
     more.disabled = true;
     more.hidden = true;
+    status.classList.remove("cm-tile", "cm-empty");
     status.textContent = "Chargement…";
     try {
       const query = before ? "?before=" + encodeURIComponent(before) : "";
@@ -361,7 +388,9 @@ function openPostReplies(post, refreshPost, reload) {
       list.append(fragment);
       status.textContent = list.childElementCount
         ? ""
-        : "Aucune réponse pour l’instant.";
+        : "Aucun commentaire pour l’instant.";
+      for (const name of ["cm-tile", "cm-empty"])
+        status.classList.toggle(name, !list.childElementCount);
       if (result.next) {
         more.textContent = "Voir plus";
         more.onclick = () => read(result.next);
