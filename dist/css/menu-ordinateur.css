@@ -1051,17 +1051,9 @@ html[data-moment] #colonne-droite .cd-card:hover {
 }
 
 /* ---------- Fenêtres sur grand écran ----------
-   Toutes au centre de l'écran, sur le fond assombri (comme la maquette) :
-   les Paramètres de l'Espace Commu ne sont plus un tiroir collé à droite,
-   la Boutique et Personnaliser s'élargissent et montrent plus de cases. */
+   Toutes au centre de l'écran (comme la maquette) : la Boutique et
+   Personnaliser s'élargissent et montrent plus de cases. */
 @media (min-width: 1100px) {
-  html[data-moment][data-theme] #modal:has(> #modalbody > .cm-settings) {
-    width: min(560px, 92vw);
-    height: auto;
-    max-height: min(92svh, 860px);
-    margin: auto;
-    border-radius: 30px;
-  }
   html[data-moment][data-theme] #modal:has(.dv-window) {
     width: min(880px, calc(100vw - 64px));
   }
@@ -1336,20 +1328,4 @@ html[data-moment][data-theme] .rangee-fleche:hover {
   stroke-linecap: round;
   stroke-linejoin: round;
   pointer-events: none;
-}
-
-/* Modifier mon profil : le titre, le nom et le pseudo étaient écrits à même
-   les fleurs du décor ; chacun prend sa pastille de verre, comme la règle
-   « Textes posés sur le décor » (verre.css). */
-html[data-moment][data-theme]
-  .cv-profil
-  :is(h2, .profile-preview > span:last-child) {
-  align-self: center;
-  width: fit-content;
-  padding: 5px 16px;
-  border: 1px solid var(--ds-glass-line);
-  border-radius: 18px;
-  background: var(--ds-glass-sheen), var(--ds-glass-tint);
-  -webkit-backdrop-filter: var(--ds-glass-blur);
-  backdrop-filter: var(--ds-glass-blur);
 }

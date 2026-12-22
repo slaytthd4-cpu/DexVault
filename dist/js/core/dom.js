@@ -149,6 +149,35 @@ function closeModal() {
   activeCard = null;
   $("#modal").close();
 }
+// Question en verre par-dessus la fenêtre ouverte (qui reste derrière), au
+// lieu de la boîte grise du navigateur. Répond true ou false (Annuler,
+// Échap, retour d'Android).
+function glassConfirm({ title, text = "", yes, no = "Annuler" }) {
+  return new Promise((resolve) => {
+    $("#demande")?.remove();
+    const dialog = document.createElement("dialog");
+    dialog.id = "demande";
+    dialog.setAttribute("aria-labelledby", "demande-titre");
+    dialog.innerHTML = `<div class="cv-fenetre cv-feuille">
+      <span class="cv-poignee" aria-hidden="true"></span>
+      <h2 id="demande-titre">${esc(title)}</h2>
+      ${text ? `<p class="cv-texte">${esc(text)}</p>` : ""}
+      <div class="cv-boutons"><button type="button" class="cv-blanc" data-non>${esc(no)}</button><button type="button" class="cv-rouge" data-oui>${esc(yes)}</button></div>
+    </div>`;
+    let answer = false;
+    dialog.querySelector("[data-non]").onclick = () => dialog.close();
+    dialog.querySelector("[data-oui]").onclick = () => {
+      answer = true;
+      dialog.close();
+    };
+    dialog.addEventListener("close", () => {
+      dialog.remove();
+      resolve(answer);
+    });
+    document.body.append(dialog);
+    dialog.showModal();
+  });
+}
 $(".close").onclick = closeModal;
 $("#modal").addEventListener("close", () => (activeCard = null));
 
