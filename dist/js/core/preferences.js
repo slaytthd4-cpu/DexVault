@@ -58,8 +58,9 @@ const Theme = {
     root.dataset.theme = "sombre";
     root.dataset.moment = this.night() ? "nuit" : "jour";
     this.paintTheme?.();
+    // Couleur de départ ; core/haut-ecran.js met ensuite celle du décor.
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta)
+    if (meta && !root.style?.getPropertyValue?.("--haut"))
       meta.content = root.dataset.moment === "nuit" ? "#060c20" : "#0e1c34";
   },
   set(choice) {

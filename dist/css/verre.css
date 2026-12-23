@@ -119,8 +119,21 @@ html[data-moment="nuit"] body[data-art="doubles"] {
   --decor: url("../img/entetes/doubles-nuit.webp?v=1");
 }
 
+/* Haut de l'écran (téléphone) : --haut est la couleur du haut du décor,
+   mesurée par js/core/haut-ecran.js ; c'est aussi celle de la zone de l'heure.
+   --haut-fondu, posé sur chaque décor plein écran, l'y raccorde sans trait. */
 html[data-moment] {
-  background: #0e1c34;
+  --haut: #0e1c34;
+  --haut-fondu: linear-gradient(transparent, transparent);
+  background: var(--haut);
+}
+html[data-moment="nuit"] {
+  --haut: #060c20;
+}
+@media (max-width: 650px) {
+  html[data-moment] {
+    --haut-fondu: linear-gradient(180deg, var(--haut), transparent 72px);
+  }
 }
 html[data-moment][data-theme] :is(body, body[data-art], body.auth-page) {
   position: relative;
@@ -148,13 +161,10 @@ html[data-moment] body::after {
   inset: 0 0 auto;
   z-index: 2000;
   height: 12px;
-  background-color: #0e1c34;
+  background-color: var(--haut);
   -webkit-background-clip: text;
   background-clip: text;
   pointer-events: none;
-}
-html[data-moment="nuit"] .haut-net {
-  background-color: #060c20;
 }
 html[data-moment] body::before {
   z-index: -2;
@@ -162,16 +172,19 @@ html[data-moment] body::before {
 }
 html[data-moment] body::after {
   z-index: -1;
-  background: linear-gradient(
-    180deg,
-    rgb(8 20 40 / 35%) 0%,
-    rgb(8 20 40 / 0%) 28%,
-    rgb(8 20 40 / 0%) 70%,
-    rgb(8 20 40 / 40%) 100%
-  );
+  background:
+    var(--haut-fondu),
+    linear-gradient(
+      180deg,
+      rgb(8 20 40 / 35%) 0%,
+      rgb(8 20 40 / 0%) 28%,
+      rgb(8 20 40 / 0%) 70%,
+      rgb(8 20 40 / 40%) 100%
+    );
 }
 html[data-moment="nuit"] body::after {
   background:
+    var(--haut-fondu),
     radial-gradient(
       120% 60% at 50% 0%,
       rgb(40 60 140 / 25%),
@@ -187,7 +200,7 @@ html[data-moment="nuit"] body::after {
 }
 /* Rubriques « intérieures » : léger voile pour lire le texte. */
 html[data-moment] body[data-art]:not([data-art="accueil"]) .app {
-  background: rgb(8 20 40 / 18%);
+  background: linear-gradient(180deg, transparent, rgb(8 20 40 / 18%) 90px);
 }
 
 /* L'ancienne illustration en haut de page et son sol laissent place au décor. */
@@ -296,6 +309,27 @@ html[data-moment] :is(#modal, dialog) {
   -webkit-backdrop-filter: var(--ds-glass-blur);
   backdrop-filter: var(--ds-glass-blur);
   border: 1.5px solid var(--ds-glass-border);
+}
+/* Fenêtre plein écran (attribut posé par js/core/haut-ecran.js) : même couleur
+   que la zone de l'heure, juste au-dessus. */
+html[data-moment][data-theme] dialog[data-plein-ecran] {
+  background-color: var(--haut) !important;
+}
+/* Carte en grand, et fiche d'une carte sur téléphone : le décor touche les
+   quatre bords. Le bord des autres fenêtres en verre laissait un liseré tout
+   autour de l'écran. */
+html[data-moment][data-theme] #card-zoom {
+  border: 0;
+}
+@media (max-width: 650px) {
+  html[data-moment][data-theme] #modal.gallery-dialog {
+    --haut-voile: linear-gradient(
+      180deg,
+      rgb(6 12 32 / 50%),
+      transparent 150px
+    );
+    border: 0;
+  }
 }
 html[data-moment="nuit"] :is(#modal, dialog) {
   background:

@@ -45,6 +45,13 @@ html[data-moment][data-theme] #modal.gallery-dialog .card-detail-heading {
   border: 0;
   background: linear-gradient(to bottom, rgb(6 12 32 / 50%), transparent);
 }
+/* Téléphone : le voile est dans le fond de la fenêtre (theme.css), pour que le
+   haut du décor se fonde dans la zone de l'heure (--haut-fondu, verre.css). */
+@media (max-width: 650px) {
+  html[data-moment][data-theme] #modal.gallery-dialog .card-detail-heading {
+    background: none;
+  }
+}
 html[data-moment][data-theme] #modal.gallery-dialog .card-detail-heading h2 {
   margin: 0;
   color: #fff;

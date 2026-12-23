@@ -242,15 +242,18 @@ const ColonneDroite = {
   // Vers une page de l'autre espace (ou du même).
   visit(to) {
     const commu = ["fil", "marche", "echanges"].includes(to);
-    Espace.set(commu ? "commu" : "collection");
-    if (to === "marche") go("Marché");
-    else if (commu) openCommunity(to);
-    else
-      go(
-        { stats: "Statistiques", cartes: "Mes cartes", classeurs: "Classeurs" }[
-          to
-        ],
-      );
+    Passage.vers(commu ? "commu" : "collection", () => {
+      if (to === "marche") go("Marché");
+      else if (commu) openCommunity(to);
+      else
+        go(
+          {
+            stats: "Statistiques",
+            cartes: "Mes cartes",
+            classeurs: "Classeurs",
+          }[to],
+        );
+    });
   },
   bind(root) {
     root.onclick = (event) => {
@@ -259,15 +262,15 @@ const ColonneDroite = {
       const d = button.dataset;
       if (d.cdGo) this.visit(d.cdGo);
       else if (d.list) {
-        Espace.set("collection");
-        openBinder(d.list);
+        Passage.vers("collection", () => openBinder(d.list));
       } else if (d.cdCard) cardDetail(d.cdCard);
       else if (d.cdListing) {
         const item = this.listings.find(({ id }) => id === d.cdListing);
         if (item) openListing(item);
       } else if (d.cdPost) {
-        Espace.set("commu");
-        openCommunity("fil", "all", { id: d.cdPost });
+        Passage.vers("commu", () =>
+          openCommunity("fil", "all", { id: d.cdPost }),
+        );
       } else if (d.cdSearch !== undefined) openCommunity("explorer");
       else if (d.cdTag) openCommunity("fil", "all", { tag: d.cdTag });
       else if (d.explorerPlayer) openPlayer(d.explorerPlayer);

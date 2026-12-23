@@ -259,6 +259,7 @@ html[data-moment][data-theme] .cf-finder .cf-pick {
    l'écran du téléphone, sur le décor, comme les autres. */
 html[data-moment][data-theme] #modal:has(.profile-editor .cf-finder) {
   background:
+    var(--haut-fondu),
     linear-gradient(
       180deg,
       rgb(8 20 40 / 30%),

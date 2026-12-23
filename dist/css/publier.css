@@ -17,6 +17,7 @@ html[data-moment][data-theme] #modal:has(.post-composer) {
   overflow-y: auto;
   /* Le décor du jardin derrière les tuiles, comme la fiche d'une carte. */
   background:
+    var(--haut-fondu),
     linear-gradient(
       180deg,
       rgb(8 20 40 / 30%),

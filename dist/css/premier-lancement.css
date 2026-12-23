@@ -24,6 +24,7 @@
   inset: 0;
   z-index: -1;
   background:
+    var(--haut-fondu),
     linear-gradient(
       180deg,
       rgb(8 20 40 / 35%) 0%,

@@ -13,6 +13,50 @@ const Espace = {
   },
 };
 
+/**
+ * Passage d'un espace à l'autre : un glissement doux, comme une appli iPhone
+ * (choix d'Evan, 23/12/2026). Ma collection est à gauche, l'Espace Commu à
+ * droite et les portes entre les deux : on entre dans un espace en venant de
+ * son côté, et on en ressort par le même côté. Le navigateur photographie
+ * l'écran avant et après `change` puis fait glisser les deux images
+ * (css/portes.css) ; sans cette fonction, l'écran change tout de suite.
+ */
+const Passage = {
+  busy: false,
+  // `sens` : « entre » ou « sort » ; `espace` : l'espace où l'on va, ou celui
+  // que l'on quitte pour revenir aux portes.
+  run(sens, espace, change) {
+    // Deuxième appui avant que l'écran ait changé : déjà en route.
+    if (this.busy) return;
+    if (typeof document.startViewTransition !== "function") return change();
+    const root = document.documentElement;
+    const name = `${sens}-${espace}`;
+    this.busy = true;
+    root.dataset.passage = name;
+    const transition = document.startViewTransition(() => {
+      this.busy = false;
+      change();
+    });
+    // Animation sautée (appli en arrière-plan…) : l'écran a changé quand même.
+    transition.ready.catch(() => {});
+    transition.finished
+      .catch(() => {})
+      .then(() => {
+        if (this.last === transition) delete root.dataset.passage;
+      });
+    this.last = transition;
+  },
+  // Ouvre une page de `espace` ; ne glisse que si on change d'espace.
+  vers(espace, open) {
+    const change = () => {
+      Espace.set(espace);
+      open();
+    };
+    if (espace === Espace.current) change();
+    else this.run("entre", espace, change);
+  },
+};
+
 const PORTES = [
   {
     espace: "collection",
@@ -135,13 +179,24 @@ const Portes = {
     root.querySelector(".suivante").hidden = this.index === PORTES.length - 1;
   },
   enter(porte) {
-    Espace.set(porte.espace);
-    this.close();
-    sectionTrail.length = 0;
-    go(porte.page);
-    const after = this.after;
-    this.after = null;
-    if (after) after();
+    Passage.run("entre", porte.espace, () => {
+      Espace.set(porte.espace);
+      this.close();
+      sectionTrail.length = 0;
+      go(porte.page);
+      const after = this.after;
+      this.after = null;
+      if (after) after();
+    });
+  },
+  // Retour aux portes depuis un espace.
+  back() {
+    Passage.run("sort", Espace.current, () => {
+      this.open();
+      // Elles arrivent déjà en glissant : pas de fondu en plus.
+      if (document.documentElement.dataset.passage)
+        this.element.style.animation = "none";
+    });
   },
   close(restoreFocus = true) {
     if (!this.element) return;
@@ -153,4 +208,4 @@ const Portes = {
 };
 document
   .getElementById("portes-button")
-  ?.addEventListener("click", () => Portes.open());
+  ?.addEventListener("click", () => Portes.back());
