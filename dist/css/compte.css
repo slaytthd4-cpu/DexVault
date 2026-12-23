@@ -250,7 +250,9 @@ html[data-moment] :is(#modal:has(.cv-feuille), #demande)::backdrop {
 @media (max-width: 650px) {
   html[data-moment][data-theme]
     #modal:has(> #modalbody > :is(.cv-feuille, .cm-reglage))::backdrop {
-    background: var(--decor) 85% top / cover no-repeat;
+    background:
+      var(--haut-fondu),
+      var(--decor) 85% top / cover no-repeat;
   }
 }
 html[data-moment][data-theme] #modal:has(.cv-fenetre) > .close {
@@ -541,11 +543,13 @@ html[data-moment][data-theme] #modal:has(.cv-reglages) > #modalbody {
 html[data-moment][data-theme] .cv-fenetre.cv-reglages {
   height: 100%;
   padding: max(10px, env(safe-area-inset-top)) 12px 0;
-  background: #162743 var(--dv-day) 85% top / cover no-repeat;
+  background:
+    var(--haut-fondu),
+    #162743 var(--dv-day) 85% top / cover no-repeat;
   box-sizing: border-box;
 }
 html[data-moment="nuit"][data-theme] .cv-fenetre.cv-reglages {
-  background-image: var(--dv-night);
+  background-image: var(--haut-fondu), var(--dv-night);
 }
 @media (min-width: 651px) {
   html[data-moment][data-theme] #modal:has(.cv-reglages) {
@@ -1230,10 +1234,12 @@ html[data-moment][data-theme] #modal:has(#profile-form.cv-profil) {
 html[data-moment][data-theme] #profile-form.cv-profil {
   gap: 10px;
   padding: 10px 12px 14px;
-  background: #162743 var(--dv-day) 85% top / cover no-repeat;
+  background:
+    var(--haut-fondu),
+    #162743 var(--dv-day) 85% top / cover no-repeat;
 }
 html[data-moment="nuit"][data-theme] #profile-form.cv-profil {
-  background-image: var(--dv-night);
+  background-image: var(--haut-fondu), var(--dv-night);
 }
 html[data-moment][data-theme] #profile-form.cv-profil > h2 {
   font-size: 22px;

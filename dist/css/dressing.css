@@ -765,7 +765,7 @@ html[data-custom-theme][data-moment] #portes::before {
 /* Petites étincelles qui scintillent par-dessus. */
 html[data-custom-theme^="legende-"] body::after {
   background:
-    radial-gradient(2px 2px at 18% 24%, #fff, transparent),
+    var(--haut-fondu), radial-gradient(2px 2px at 18% 24%, #fff, transparent),
     radial-gradient(1.5px 1.5px at 72% 18%, #fff, transparent),
     radial-gradient(2px 2px at 86% 58%, #ffe9a8, transparent),
     radial-gradient(1.5px 1.5px at 28% 72%, #bfe0ff, transparent),
@@ -818,10 +818,12 @@ html[data-moment][data-theme] #modal:has(.dv-window) {
 html[data-moment][data-theme] .cv-fenetre.dv-window {
   gap: 0;
   padding: 10px 12px 14px;
-  background: #162743 var(--dv-day) 85% top / cover no-repeat;
+  background:
+    var(--haut-fondu),
+    #162743 var(--dv-day) 85% top / cover no-repeat;
 }
 html[data-moment="nuit"][data-theme] .dv-window.cv-fenetre {
-  background-image: var(--dv-night);
+  background-image: var(--haut-fondu), var(--dv-night);
 }
 .dv-window .cv-tete {
   padding: 2px 2px 6px;

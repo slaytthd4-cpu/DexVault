@@ -597,6 +597,7 @@
   /* portes.css */
   #portes {
     background:
+      var(--haut-fondu),
       linear-gradient(
         180deg,
         rgb(8 20 40 / 35%) 0%,
@@ -610,6 +611,7 @@
   /* portes.css */
   html[data-moment="nuit"] #portes {
     background:
+      var(--haut-fondu),
       radial-gradient(
         120% 60% at 50% 0%,
         rgb(40 60 140 / 25%),

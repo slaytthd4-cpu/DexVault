@@ -1415,7 +1415,9 @@
   position: fixed;
   inset: 0;
   z-index: 0;
-  background: radial-gradient(circle at 50% 46%, #0000 25%, #03070ebb 80%);
+  background:
+    var(--haut-fondu),
+    radial-gradient(circle at 50% 46%, #0000 25%, #03070ebb 80%);
   pointer-events: none;
 }
 .zoom-card {

@@ -415,7 +415,9 @@ html[data-moment] #scanner {
   /* Plein écran : sans le bord ni le flou des autres fenêtres en verre
      (verre.css), qui laissaient un liseré clair tout autour de la caméra. */
   border: 0;
-  background: #0e1c34 var(--decor) center / cover no-repeat;
+  background:
+    var(--haut-fondu),
+    #0e1c34 var(--decor) center / cover no-repeat;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
