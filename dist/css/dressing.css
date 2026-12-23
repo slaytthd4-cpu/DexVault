@@ -106,23 +106,23 @@
   --dv-glow: rgb(150 70 255 / 55%);
 }
 .dv-frame-or-royal {
-  --dv-image: url("../img/cadres/or-royal.webp?v=1");
+  --dv-image: url("../img/cadres/or-royal.webp?v=2");
   --dv-glow: rgb(255 205 90 / 55%);
 }
 .dv-frame-nebuleuse {
-  --dv-image: url("../img/cadres/nebuleuse.webp?v=1");
+  --dv-image: url("../img/cadres/nebuleuse.webp?v=2");
   --dv-glow: rgb(130 90 255 / 55%);
 }
 .dv-frame-givre {
-  --dv-image: url("../img/cadres/givre.webp?v=1");
+  --dv-image: url("../img/cadres/givre.webp?v=2");
   --dv-glow: rgb(150 215 255 / 55%);
 }
 .dv-frame-couronne-de-fleurs {
-  --dv-image: url("../img/cadres/couronne-de-fleurs.webp?v=1");
+  --dv-image: url("../img/cadres/couronne-de-fleurs.webp?v=2");
   --dv-glow: rgb(255 150 205 / 55%);
 }
 .dv-frame-foudre {
-  --dv-image: url("../img/cadres/foudre.webp?v=1");
+  --dv-image: url("../img/cadres/foudre.webp?v=2");
   --dv-glow: rgb(255 215 70 / 55%);
 }
 .dv-frame-vague {
