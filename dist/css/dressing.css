@@ -98,11 +98,11 @@
 /* Cadres illustrés du 22/12/2026 : images toutes recadrées de la même façon
    (trou à 66 % du rayon), donc une seule règle ; chacun a son image et sa lueur. */
 .dv-frame-ecailles-de-dragon {
-  --dv-image: url("../img/cadres/ecailles-de-dragon.webp?v=1");
+  --dv-image: url("../img/cadres/ecailles-de-dragon.webp?v=2");
   --dv-glow: rgb(70 190 120 / 55%);
 }
 .dv-frame-ombre {
-  --dv-image: url("../img/cadres/ombre.webp?v=1");
+  --dv-image: url("../img/cadres/ombre.webp?v=2");
   --dv-glow: rgb(150 70 255 / 55%);
 }
 .dv-frame-or-royal {
@@ -126,7 +126,7 @@
   --dv-glow: rgb(255 215 70 / 55%);
 }
 .dv-frame-vague {
-  --dv-image: url("../img/cadres/vague.webp?v=1");
+  --dv-image: url("../img/cadres/vague.webp?v=2");
   --dv-glow: rgb(60 190 230 / 55%);
 }
 .cm-profile-avatar.dv-frame:is(
@@ -139,6 +139,7 @@
     .dv-frame-foudre,
     .dv-frame-vague
   ) {
+  padding: 4px;
   background: none;
   box-shadow: 0 0 16px var(--dv-glow);
   animation: none;
@@ -160,6 +161,22 @@
   mix-blend-mode: normal;
   pointer-events: none;
   animation: dv-lueur 2.4s ease-in-out infinite alternate;
+}
+/* Pas de liseré blanc : il se voyait entre les flammes ou les vagues. */
+html[data-moment]
+  .cm-profile-avatar.dv-frame:is(
+    .dv-frame-ecailles-de-dragon,
+    .dv-frame-ombre,
+    .dv-frame-or-royal,
+    .dv-frame-nebuleuse,
+    .dv-frame-givre,
+    .dv-frame-couronne-de-fleurs,
+    .dv-frame-foudre,
+    .dv-frame-vague
+  )
+  > .account-avatar {
+  border: 0;
+  box-shadow: none;
 }
 @keyframes dv-lueur {
   to {
