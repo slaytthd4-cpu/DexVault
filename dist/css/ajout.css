@@ -5,6 +5,7 @@
    - la carte avec la quantité (− 1 +), la version en pastilles, le
      classeur, « Plus de détails » repliable, séparés par un fin trait ;
    - le bouton vert « ＋ Ajouter » (comme sur la fiche) toujours visible en bas.
+   Le verre lui-même est dans fenetres.css, commun aux petites fenêtres.
    Chargée après verre.css, fiche-carte.css et publier.css. */
 
 html[data-moment][data-theme] #copy-dialog {
@@ -13,31 +14,13 @@ html[data-moment][data-theme] #copy-dialog {
   max-height: calc(100dvh - 32px);
   margin: auto;
   padding: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  border: 1.5px solid var(--ds-glass-border);
-  border-radius: 24px;
-  background: var(--ds-glass-sheen), rgb(14 28 52 / 78%);
-  -webkit-backdrop-filter: var(--ds-glass-blur);
-  backdrop-filter: var(--ds-glass-blur);
-  box-shadow:
-    0 30px 60px -20px rgb(0 0 0 / 70%),
-    inset 0 1px 0 rgb(255 255 255 / 45%);
-  color: #fff;
-}
-html[data-moment="nuit"][data-theme] #copy-dialog {
-  background: var(--ds-glass-sheen), rgb(6 12 32 / 84%);
-}
-html[data-moment] #copy-dialog::backdrop {
-  background: rgb(4 10 24 / 45%);
-  -webkit-backdrop-filter: blur(4px);
-  backdrop-filter: blur(4px);
+  overflow: hidden;
 }
 
 #copy-dialog .ca {
   display: flex;
   flex-direction: column;
-  min-height: 100%;
+  max-height: calc(100dvh - 35px);
 }
 #copy-dialog svg {
   width: 18px;
@@ -113,7 +96,11 @@ html[data-moment][data-theme] #copy-dialog .ca-round:disabled {
   display: grid;
   flex: 1;
   align-content: start;
+  min-height: 0;
   padding: 0 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
 }
 
 /* Parties de la fenêtre, séparées par un fin trait. */
@@ -190,7 +177,7 @@ html[data-moment][data-theme] #copy-dialog .ca-stepper input {
   padding: 0;
   border: 1px solid rgb(255 255 255 / 40%);
   border-radius: 12px;
-  background: var(--ds-glass-field);
+  background: rgb(255 255 255 / 12%);
   color: #fff;
   font: inherit;
   font-size: 16px;
@@ -261,7 +248,7 @@ html[data-moment][data-theme]
   padding: 0 12px;
   border: 1px solid rgb(255 255 255 / 40%);
   border-radius: 12px;
-  background-color: var(--ds-glass-field);
+  background-color: rgb(255 255 255 / 12%);
   color: #fff;
   font: inherit;
   font-size: 16px;
@@ -348,14 +335,11 @@ html[data-moment][data-theme] #copy-dialog .ca-more {
   display: none;
 }
 
-/* ＋ Ajouter : vert en verre, comme sur la fiche d'une carte. */
+/* ＋ Ajouter : vert en verre, comme sur la fiche d'une carte. Il reste en
+   bas : seul le milieu de la fenêtre défile. */
 #copy-dialog .ca-foot {
-  position: sticky;
-  bottom: 0;
-  z-index: 3;
+  flex: none;
   padding: 6px 16px 16px;
-  background: linear-gradient(transparent, rgb(10 20 40 / 70%) 40%);
-  border-radius: 0 0 22px 22px;
 }
 html[data-moment][data-theme] #copy-dialog .ca-add {
   position: relative;
@@ -416,7 +400,7 @@ html[data-moment][data-theme] #copy-dialog .ca-new-name:not([hidden]) {
   padding: 0 12px;
   border: 1px solid rgb(255 255 255 / 40%);
   border-radius: 12px;
-  background-color: var(--ds-glass-field);
+  background-color: rgb(255 255 255 / 12%);
   color: #fff;
   font: inherit;
   font-size: 16px;

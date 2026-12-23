@@ -9,6 +9,32 @@
    Aussi l'encadré « dans le classeur / la liste » de la fiche (.slot-place).
    Chargée après ajout.css et souhaits.css, avant cartes.css. */
 
+/* Même verre que les tuiles des pages et les fenêtres des Paramètres
+   (compte.css), aussi pour « Ajouter à ma collection », « Ajouter aux
+   souhaits » (#copy-dialog) et la fenêtre d'un classeur. */
+html[data-moment][data-theme]
+  :is(#modal.pop-dialog, #copy-dialog, #modal:has(.appearance-editor)) {
+  border: 1.5px solid var(--ds-glass-border);
+  border-radius: 30px;
+  background: var(--ds-glass-sheen), var(--ds-glass-tint);
+  /* La page est assombrie derrière : on lui rend sa lumière sous le verre. */
+  -webkit-backdrop-filter: var(--ds-glass-blur) brightness(1.35);
+  backdrop-filter: var(--ds-glass-blur) brightness(1.35);
+  box-shadow: var(--ds-glass-shadow);
+  color: #fff;
+  text-shadow: var(--ds-text-shadow);
+}
+/* Le décor reste net autour : c'est ce qui fait le verre. */
+html[data-moment]
+  :is(
+    #modal.pop-dialog,
+    #copy-dialog,
+    #modal:has(.appearance-editor)
+  )::backdrop {
+  background: rgb(4 10 24 / 28%);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
 html[data-moment][data-theme] #modal.pop-dialog {
   width: min(400px, calc(100vw - 24px));
   max-width: none;
@@ -17,23 +43,7 @@ html[data-moment][data-theme] #modal.pop-dialog {
   padding: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  border: 1.5px solid var(--ds-glass-border);
-  border-radius: 24px;
-  background: var(--ds-glass-sheen), rgb(14 28 52 / 78%);
-  -webkit-backdrop-filter: var(--ds-glass-blur);
-  backdrop-filter: var(--ds-glass-blur);
-  box-shadow:
-    0 30px 60px -20px rgb(0 0 0 / 70%),
-    inset 0 1px 0 rgb(255 255 255 / 45%);
-  color: #fff;
-}
-html[data-moment="nuit"][data-theme] #modal.pop-dialog {
-  background: var(--ds-glass-sheen), rgb(6 12 32 / 84%);
-}
-html[data-moment] #modal.pop-dialog::backdrop {
-  background: rgb(4 10 24 / 45%);
-  -webkit-backdrop-filter: blur(4px);
-  backdrop-filter: blur(4px);
+  scrollbar-width: none;
 }
 /* ✕ en verre, en haut à droite. */
 html[data-moment][data-theme] #modal.pop-dialog > .close {
@@ -41,11 +51,15 @@ html[data-moment][data-theme] #modal.pop-dialog > .close {
   top: 12px;
   right: 12px;
   float: none;
+  margin: 0;
+}
+html[data-moment][data-theme]
+  #modal:is(.pop-dialog, :has(.appearance-editor))
+  > .close {
   display: grid;
   place-items: center;
   width: 34px;
   height: 34px;
-  margin: 0;
   border: 1.5px solid var(--ds-glass-border);
   border-radius: 50%;
   background: var(--ds-glass-sheen), rgb(255 255 255 / 14%);
@@ -103,10 +117,41 @@ html[data-moment][data-theme] .pop select option {
   color: #13204a;
 }
 
-/* Lignes : un rond pour l'icône, le libellé, une flèche. */
+/* « Ma liste de doubles » : le texte à copier. */
+html[data-moment][data-theme] .pop .doubles-text {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1.5px solid rgb(255 255 255 / 35%);
+  border-radius: 14px;
+  background: rgb(255 255 255 / 12%);
+  color: #fff;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.45;
+  resize: none;
+  box-sizing: border-box;
+}
+/* « Ajouter dans… » : l'espace entre les groupes vient de .pop. */
+html[data-moment] .pop .dest-group:first-child {
+  margin-top: 0;
+}
+html[data-moment][data-theme] .pop .dest-picker [aria-pressed="true"],
+html[data-moment][data-theme] #copy-dialog .ca-chip input:checked + span,
+html[data-moment][data-theme]
+  #modal:has(.appearance-editor)
+  [aria-selected="true"] {
+  text-shadow: none;
+}
+
+/* Lignes : un rond pour l'icône, le libellé, une flèche. Un groupe = une
+   tuile, un fin trait entre les lignes (comme les Paramètres). */
 .pop-list {
   display: grid;
-  gap: 6px;
+  overflow: hidden;
+  border: 1px solid var(--ds-glass-line);
+  border-radius: 20px;
+  background: rgb(255 255 255 / 10%);
 }
 html[data-moment][data-theme] .pop .pop-row {
   position: relative;
@@ -118,8 +163,8 @@ html[data-moment][data-theme] .pop .pop-row {
   margin: 0;
   padding: 7px 14px 7px 8px;
   border: 0;
-  border-radius: 16px;
-  background: rgb(255 255 255 / 10%);
+  border-radius: 0;
+  background: transparent;
   box-shadow: none;
   color: #fff;
   font: inherit;
@@ -127,6 +172,18 @@ html[data-moment][data-theme] .pop .pop-row {
   font-weight: 800;
   text-align: left;
   cursor: pointer;
+}
+html[data-moment][data-theme] .pop .pop-row + .pop-row {
+  border-top: 1px solid var(--ds-glass-line);
+}
+html[data-moment][data-theme] .pop .pop-row:focus-visible {
+  outline-offset: -4px;
+  border-radius: 20px;
+}
+@media (hover: hover) {
+  html[data-moment][data-theme] .pop .pop-row:not(.pop-info):hover {
+    background: rgb(255 255 255 / 12%);
+  }
 }
 html[data-moment][data-theme] .pop .pop-row:active {
   background: rgb(255 255 255 / 18%);
@@ -225,6 +282,7 @@ html[data-moment][data-theme] .pop .pop-pill {
   border-color: #fff;
   background: #fff;
   color: #13204a;
+  text-shadow: none;
 }
 .pop-pill input:focus-visible + span {
   outline: 2px solid #fff;
@@ -394,7 +452,7 @@ html[data-moment][data-theme] .pop .pop-row.pop-info {
   line-height: 1.35;
 }
 html[data-moment][data-theme] .pop .pop-row.pop-info:active {
-  background: rgb(255 255 255 / 10%);
+  background: transparent;
 }
 .pop-actions.seul {
   grid-template-columns: 1fr;

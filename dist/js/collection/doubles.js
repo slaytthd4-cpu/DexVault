@@ -94,7 +94,7 @@ async function copyDoublesList(groups) {
   } catch {
     // Copie impossible (navigateur ancien) : on affiche le texte à copier.
     modal(
-      `<h2>Ma liste de doubles</h2><p class="note">Sélectionne le texte puis copie-le.</p><textarea class="doubles-text" readonly rows="10"></textarea>`,
+      `<div class="pop"><h2>Ma liste de doubles</h2><p class="pop-text">Sélectionne le texte puis copie-le.</p><textarea class="doubles-text" aria-label="Ma liste de doubles" readonly rows="10"></textarea></div>`,
     );
     const area = $("#modal .doubles-text");
     area.value = text;
