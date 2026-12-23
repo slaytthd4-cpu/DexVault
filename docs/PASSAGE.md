@@ -57,6 +57,13 @@ Conseillé : dans l'environnement « production », cocher « Required reviewers
 
 Déjà faite en local le 9 décembre 2026 : une base de l'ancienne version (19) remplie par l'ancien code, puis toutes les migrations jusqu'à la dernière, sans erreur. Le 10 décembre, même essai avec un vrai PostgreSQL et un propriétaire ni superutilisateur ni BYPASSRLS (comme chez alwaysdata) : copie par `pg_dump` puis rechargement sans perte, migrations 020 à 040 en une transaction. Le 17 décembre, même essai local de la version 19 à la version 47, sans erreur.
 
+**Répétition générale en local, 23 décembre 2026** (ancienne version `0085bd6` → version 49, rien touché sur alwaysdata) : même version de PostgreSQL (17.12), mêmes chemins, vrai SSH, les vraies commandes `verifier`, `repeter`, `publier` et `revenir`, 11 faux comptes créés par l'ancien site (dont une collection de 12 000 cartes, un compte suspendu, des amis, des messages, des publications).
+
+- Passage : 7 secondes, dont 2 secondes de coupure ; collections, historiques et profils identiques, joueurs toujours connectés, anciens mots de passe acceptés, page restée ouverte pendant le passage toujours utilisable, ancienne appli installée mise à jour toute seule.
+- Retour arrière : 3 secondes, base et code identiques à avant. Une erreur volontaire au milieu des migrations ne change rien au site.
+- Corrigé à cette occasion : `revenir` retire le `ACCES_DEVELOPPEMENT=*` ajouté par `publier` (sinon l'ancien site s'ouvrait à tous) ; la fenêtre « Le nouveau DexVault » attend la fin de l'intro.
+- Pas essayé : le vrai serveur alwaysdata, ses vrais e-mails, les cotes Cardmarket, un vrai iPhone et l'appli Android.
+
 Sur la **vraie base**, avec l'accord d'Evan (10 décembre 2026) : « Vrai site dexvault.fr » → **`repeter`** (pas de mot de confirmation : le site et sa base ne changent pas). L'outil :
 
 1. contrôle le site et le dossier comme `verifier` ;
@@ -74,7 +81,7 @@ Elle échoue (en rouge) si une migration casse, si la copie n'arrive pas à la d
 
 `verifier` les affiche. `publier` ajoute ce qui manque, sans rien modifier ni retirer :
 
-- `ACCES_DEVELOPPEMENT=*` : l'Espace Commu, la messagerie et les profils ouverts à tous les comptes (sans lui, seulement à slaytthd) ;
+- `ACCES_DEVELOPPEMENT=*` : l'Espace Commu, la messagerie et les profils ouverts à tous les comptes (sans lui, seulement à slaytthd) ; `revenir` le retire en remettant l'ancienne version ;
 - `SIGNALEMENTS_EMAIL` : l'adresse qui reçoit les signalements (champ « signalements » du workflow) ;
 - les clés des notifications sur le téléphone (`VAPID_…`), si elles manquent.
 

@@ -50,8 +50,7 @@ Account.init()
           // Ancien compte (créé avant la nouvelle version) : la fenêtre « Le
           // nouveau DexVault » une seule fois, posée sur les deux portes.
           if (NouveauDexVault.wanted()) NouveauDexVault.open();
-        }
-        else welcome();
+        } else welcome();
       }
     } catch {
       /* Lien d'invitation illisible : on reste sur l'accueil. */
