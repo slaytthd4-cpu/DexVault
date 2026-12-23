@@ -4,14 +4,29 @@
  * exactement le même résultat.
  *
  * - Valeur saisie à la main dans l'exemplaire : prioritaire.
- * - Sinon cote Cardmarket : prix Reverse (« trend-holo ») pour une version
- *   Reverse, sinon tendance, puis moyenne 30 jours, puis 7 jours.
+ * - Sinon cote Cardmarket : prix Reverse (champs « -holo ») pour une version
+ *   Reverse. C'est la tendance, puis la moyenne 30 jours, puis 7 jours.
+ * - La tendance de Cardmarket est parfois absurde (0,02 € pour une carte à
+ *   50 €) : à plus du double ou à moins de la moitié de la moyenne 30 jours,
+ *   c'est cette moyenne qui sert de cote (steadyPrice).
  * - Pas de cote : l'exemplaire n'est pas compté (jamais de fausse valeur).
  */
+const TREND_MAX_GAP = 2;
+function trendIsSound(trend, avg30) {
+  if (!trend) return false;
+  if (!avg30) return true;
+  return Math.max(trend / avg30, avg30 / trend) <= TREND_MAX_GAP;
+}
+function steadyPrice(trend, avg30, avg7) {
+  if (trendIsSound(trend, avg30)) return trend;
+  return avg30 || avg7 || null;
+}
+
 function marketUnitValue(price, reverse = false) {
   if (!price) return null;
-  if (reverse && price.trendHolo) return price.trendHolo;
-  return price.trend ?? price.avg30 ?? price.avg7 ?? null;
+  const holo =
+    reverse && steadyPrice(price.trendHolo, price.avg30Holo, price.avg7Holo);
+  return holo || steadyPrice(price.trend, price.avg30, price.avg7);
 }
 
 // priceOf(cardId) → cote Cardmarket de la carte (objet du serveur) ou null.
@@ -51,4 +66,9 @@ function valueTotals(records, priceOf) {
 }
 
 if (typeof module !== "undefined")
-  module.exports = { marketUnitValue, recordUnitValue, valueTotals };
+  module.exports = {
+    marketUnitValue,
+    recordUnitValue,
+    trendIsSound,
+    valueTotals,
+  };

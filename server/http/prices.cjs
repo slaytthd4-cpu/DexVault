@@ -3,6 +3,9 @@ const path = require("node:path");
 const { Router } = require("express");
 const { HttpError } = require("../security.cjs");
 const { catalogId } = require("../collection-validation.cjs");
+const {
+  marketUnitValue,
+} = require("../../dist/js/collection/valuation-core.js");
 
 // Cotes officielles de Cardmarket : le fichier quotidien de tous les prix Pokémon
 // (price_guide_6.json), téléchargé par le serveur et gardé en mémoire. Chaque carte du
@@ -110,13 +113,13 @@ function createPriceService({
     }
     return result;
   }
-  // Tendance de toutes les cartes cotées, pour trier une liste par prix.
+  // Cote de toutes les cartes, pour trier une liste par prix (même calcul que
+  // l'appli : une tendance absurde est remplacée par la moyenne 30 jours).
   async function trends() {
     await prices([]);
     const result = {};
     for (const [id, product] of products) {
-      const price = guide.get(product);
-      const value = price?.trend ?? price?.avg30 ?? price?.avg7;
+      const value = marketUnitValue(guide.get(product));
       if (value) result[id] = value;
     }
     return result;

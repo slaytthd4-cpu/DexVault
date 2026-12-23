@@ -79,7 +79,7 @@ async function cardDetail(
   let d = {};
   loadMarketPrices([id]).then(() => {
     if (activeCard === id && $("#detail-price")?.isConnected)
-      $("#detail-price").innerHTML = priceBlock(c);
+      $("#detail-price").innerHTML = priceBlock(c, detailCache.get(id));
   });
   function bindIllustrator() {
     const artist = meta.querySelector("[data-open-illustrator]");
@@ -92,6 +92,7 @@ async function cardDetail(
     if (activeCard !== id || !$("#modal").open || !meta.isConnected) return;
     meta.innerHTML = detailFacts(c, d);
     bindIllustrator();
+    if ($("#detail-price")) $("#detail-price").innerHTML = priceBlock(c, d);
   } catch {
     if (meta.isConnected && activeCard === id && !meta.hasChildNodes())
       meta.textContent = "Détails de la carte temporairement indisponibles.";
@@ -205,7 +206,9 @@ function detailFacts(card, details = {}) {
 }
 
 // Encadré des prix : uniquement le fichier officiel de Cardmarket.
-function priceBlock(card) {
+// details : fiche TCGdex, pour ne pas montrer un prix Reverse à une carte qui
+// n'existe pas en Reverse (Cardmarket en donne quand même un).
+function priceBlock(card, details = card.localDetails) {
   const price = marketPrices.get(card.id);
   if (!marketPrices.has(card.id))
     return '<p class="detail-price-wait">Prix Cardmarket…</p>';
@@ -216,7 +219,12 @@ function priceBlock(card) {
     ["Moyenne 7 jours", price.avg7],
     ["Moyenne 30 jours", price.avg30],
     ["Prix le plus bas", price.low],
-    ["Reverse", price.trendHolo],
+    [
+      "Reverse",
+      price.trendHolo && details?.variants?.reverse !== false
+        ? cardMarketValue(card.id, true)
+        : null,
+    ],
   ].filter(([, value]) => value);
   const trend =
     price.avg30 && price.avg7
@@ -242,7 +250,8 @@ function priceCurve(price) {
     ["il y a 30 j", price.avg30],
     ["il y a 7 j", price.avg7],
     ["hier", price.avg1],
-    ["aujourd’hui", price.trend],
+    // Une tendance absurde ne fait pas plonger la courbe.
+    ["aujourd’hui", trendIsSound(price.trend, price.avg30) && price.trend],
   ].filter(([, value]) => value);
   if (points.length < 2) return "";
   const w = 320,

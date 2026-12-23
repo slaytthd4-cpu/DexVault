@@ -31,7 +31,7 @@ const {
 
   // --- Le vrai catalogue porte les numéros Cardmarket ---------------------
   const products = catalogProducts("dist/data/catalog.json");
-  assert(products.size > 18500, "plus de 18 500 cartes liées à Cardmarket");
+  assert(products.size > 20100, "plus de 20 100 cartes liées à Cardmarket");
   assert.equal(products.get("sv03.5-006"), 733601);
   // Chaque version d'une carte a son propre produit (jamais le prix d'une autre version).
   const owners = new Map();
@@ -44,6 +44,19 @@ const {
     owners.set(product, cardId);
   }
   assert.equal(products.get("me06-084"), 918912, "Méga-Rayquaza-ex normale");
+  // Liens corrigés le 23/12/2026 (catalogue/HISTORIQUE.md) : ils doivent rester.
+  for (const [id, product] of [
+    ["ecard2-41", 275113], // Noctali normal, pas la H29 à 1 000 €
+    ["ecard2-H29", 275070],
+    ["col1-12", 279655], // Kyogre normal, pas le brillant SL6
+    ["col1-SL6", 279638],
+    ["sm12-66", 407979], // Pikachu simple, pas l'illustration spéciale
+    ["sm12-241", 398534],
+    ["sm115-9", 394737], // Dracaufeu-GX, pas le SV49
+    ["xyp-XY20", 281310], // promo française, pas la japonaise
+    ["ex12-90", 276967], // Regice ☆ : n'avait pas de cote
+  ])
+    assert.equal(products.get(id), product, id);
   assert.equal(
     products.get("me06-138"),
     918982,
@@ -174,6 +187,20 @@ const {
   );
   ctx.marketPrices.set("c1", { trend: 10, trendHolo: 25 });
   ctx.marketPrices.set("c2", null);
+  // Tendance absurde de Cardmarket : la moyenne 30 jours la remplace.
+  const unit = (price, reverse) => ctx.marketUnitValue(price, reverse);
+  assert.equal(unit({ trend: 0.02, avg7: 16.83, avg30: 51 }), 51);
+  assert.equal(unit({ trend: 16, avg30: 4.88 }), 4.88);
+  assert.equal(unit({ trend: 60, avg30: 40 }), 60, "écart normal : tendance");
+  assert.equal(unit({ trend: 3 }), 3, "pas de moyenne : tendance");
+  assert.equal(unit({ trend: null, avg30: null, avg7: 2 }), 2);
+  assert.equal(unit({ trend: null, avg30: null, avg7: null }), null);
+  assert.equal(
+    unit({ trend: 5, trendHolo: 0.02, avg30Holo: 9 }, true),
+    9,
+    "même règle pour le prix Reverse",
+  );
+  assert.equal(unit({ trend: 5, trendHolo: null }, true), 5);
   const records = [
     { id: "a", cardId: "c1", qty: 2, variant: "Normale" },
     {
@@ -264,7 +291,6 @@ const {
     "PASS: prix — trois requêtes simultanées au plus, aucun doublon, progression et reprise après échec.",
   );
 
-  // Liens faux retirés (produit d'une autre carte) : ils ne doivent pas revenir.
   {
     const ids = JSON.parse(
       fs.readFileSync("catalogue/cardmarket-ids.json", "utf8"),
@@ -274,10 +300,19 @@ const {
         (c) => [c.id, c],
       ),
     );
-    for (const id of ["xyp-XY101", "ex4-9", "pl3-9", "tk-hs-g-2"]) {
-      assert.equal(ids[id], null, "lien faux retiré : " + id);
-      assert.equal(cards.get(id).cm, undefined, "sans prix : " + id);
+    // Liens faux retirés en novembre, remplacés depuis par le bon produit.
+    for (const [id, product] of [
+      ["xyp-XY101", 289821],
+      ["ex4-9", 275986],
+      ["pl3-9", 278700],
+      ["tk-hs-g-2", 279126],
+    ]) {
+      assert.equal(ids[id], product, "bon produit : " + id);
+      assert.equal(cards.get(id).cm, product, "bon produit : " + id);
     }
+    // Aucun produit certain : pas de prix plutôt qu'un prix faux.
+    assert.equal(ids["xyp-XY66"], null);
+    assert.equal(cards.get("xyp-XY66").cm, undefined);
   }
   console.log(
     "PASS: cotes — fichier officiel Cardmarket (lecture, numéros du catalogue, mémoire, renouvellement, panne), route protégée et validée ; valeur de la collection (cote, reverse, valeur saisie prioritaire, dépensé, plus-value, par carte, extension et classeur).",
