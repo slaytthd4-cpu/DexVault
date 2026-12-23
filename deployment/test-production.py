@@ -196,6 +196,8 @@ with tempfile.TemporaryDirectory() as tmp:
     assert not (app / ".nouveau").exists()
 
     # Réglages complétés et clés des notifications, une seule fois.
+    (app / "myvault.env").chmod(0o600)
+    droits = "0o600"
     code, sortie, err = lancer(prod.script_ajouts_env(["ACCES_DEVELOPPEMENT=*"]))
     assert code == 0 and sortie.strip().endswith("CREE"), err
     texte = (app / "myvault.env").read_text()
@@ -240,7 +242,22 @@ with tempfile.TemporaryDirectory() as tmp:
     assert (app / ".myvault-version").read_text() == "ancien-commit\n", "ancien repère remis"
     assert not (app / ".dexvault-version").exists()
     assert not (app / "dist.precedent").exists() and not (app / "dist.annule").exists()
-    assert "SECRET=garde" in (app / "myvault.env").read_text()
+    # L'ancien code ne doit pas s'ouvrir à tous (Combats, Aventure en travaux) :
+    # seul le ACCES_DEVELOPPEMENT ajouté par la publication est retiré.
+    assert (app / "myvault.env").read_text() == texte.replace(
+        "# Ajouté pour la nouvelle version (deployment/production.py)\nACCES_DEVELOPPEMENT=*\n", "")
+    assert oct((app / "myvault.env").stat().st_mode & 0o777) == droits
+    # Un réglage écrit à la main, ou un retour entre deux versions de DexVault :
+    # myvault.env ne change pas.
+    for reglages, repere in (("ACCES_DEVELOPPEMENT=*\n", None), (texte, "b" * 40)):
+        for d in ("dist", "server", "node_modules"):
+            (app / f"{d}.precedent").mkdir()
+            (app / f"{d}.precedent/index.html").write_text("ancien")
+        if repere:
+            (app / ".dexvault-version.precedent").write_text(repere)
+        (app / "myvault.env").write_text(reglages)
+        code, _, err = lancer(prod.script_revenir_code())
+        assert code == 0 and (app / "myvault.env").read_text() == reglages, err
     # Pas d'ancienne version : refus, rien ne bouge.
     code, _, _ = lancer(prod.script_revenir_code())
     assert code != 0 and (app / "dist/index.html").read_text() == "ancien"

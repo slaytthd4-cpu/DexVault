@@ -375,7 +375,17 @@ echo OK
 """
 
 
+# Ligne écrite dans myvault.env au-dessus des réglages ajoutés par « publier ».
+REPERE_AJOUTS = "# Ajouté pour la nouvelle version (deployment/production.py)"
+
+
 def script_revenir_code():
+    """Remet l'ancien code. Revenu à l'ancienne version (sans repère
+    .dexvault-version), on retire aussi le ACCES_DEVELOPPEMENT=* ajouté par
+    « publier » : dans l'ancien code, il ouvrirait à tous les joueurs les
+    Combats, l'Aventure et la Communauté en travaux. Un réglage écrit à la
+    main n'est jamais retiré."""
+    repere = REPERE_AJOUTS.replace("/", r"\/").replace("(", "[(]").replace(")", "[)]")
     return f"""set -euo pipefail
 app={shlex.quote(APP)}
 for d in {" ".join(DOSSIERS_CODE)}; do
@@ -391,6 +401,9 @@ for f in package.json .myvault-version .dexvault-version; do
   if [ -e "$app/$f.precedent" ]; then mv "$app/$f.precedent" "$app/$f"; fi
 done
 rm -rf "$app/dist.annule" "$app/server.annule" "$app/node_modules.annule"
+if [ ! -e "$app/.dexvault-version" ]; then
+  sed -i {shlex.quote("/^" + repere + "$/{N;/\\nACCES_DEVELOPPEMENT=[*]$/d}")} "$app/myvault.env"
+fi
 echo OK
 """
 
@@ -580,7 +593,7 @@ def script_ajouts_env(lignes):
         assert re.fullmatch(r"[A-Z_]+=[^\n'\"]*", ligne)
     texte = "".join(f"echo {shlex.quote(l)} >> \"$env\"\n" for l in lignes)
     if texte:
-        texte = "echo '# Ajouté pour la nouvelle version (deployment/production.py)' >> \"$env\"\n" + texte
+        texte = f"echo {shlex.quote(REPERE_AJOUTS)} >> \"$env\"\n" + texte
     return f"""set -euo pipefail
 env={shlex.quote(APP + "/myvault.env")}
 test -f "$env"

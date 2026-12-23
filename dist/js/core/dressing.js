@@ -323,8 +323,13 @@ const Dressing = {
   next() {
     const generation = this.scope();
     if (this.showing || !this.queue.length) return;
-    // Une fête, un booster ou « Nouvelle carte ! » à l'écran : on attend.
-    if (document.querySelector(".badge-party, .booster-stage, .celebrate")) {
+    // L'intro, « Le nouveau DexVault », une fête, un booster ou « Nouvelle
+    // carte ! » à l'écran : on attend.
+    if (
+      document.querySelector(
+        "#intro, dialog[open] .nouveau-dexvault, .badge-party, .booster-stage, .celebrate",
+      )
+    ) {
       setTimeout(() => this.next(), 1500);
       return;
     }

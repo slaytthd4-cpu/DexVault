@@ -1,8 +1,8 @@
 /**
  * « Le nouveau DexVault » : une petite fenêtre, une seule fois, pour les
  * comptes créés avant la nouvelle version (ils n'ont pas de date de
- * naissance : Account.user.commuAge vaut « missing »). Elle s'ouvre avant
- * l'écran à deux portes. La marque (liste des comptes qui l'ont vue sur cet
+ * naissance : Account.user.commuAge vaut « missing »). Elle s'ouvre sur
+ * l'écran à deux portes, une fois l'intro du coffre-fort terminée. La marque (liste des comptes qui l'ont vue sur cet
  * appareil) est gardée dans les préférences de l'appareil.
  */
 const NOUVEAU_DEXVAULT_CLE = "nouveauDexVault";
@@ -19,8 +19,12 @@ const NouveauDexVault = {
     return !this.vus().includes(Account.user.id);
   },
 
-  open(after) {
-    const id = Account.user.id;
+  open() {
+    const id = Account.user?.id;
+    if (!id) return;
+    // L'intro joue encore : la fenêtre attend, sinon elle la cacherait.
+    if (document.getElementById("intro"))
+      return void setTimeout(() => this.open(), 100);
     DisplayPreferences.set(
       NOUVEAU_DEXVAULT_CLE,
       [...this.vus().filter((v) => v !== id), id].slice(-20),
@@ -36,15 +40,6 @@ const NouveauDexVault = {
       </div>
       <div class="pop-actions seul"><button type="button" class="pop-btn primary" id="nouveau-dexvault-ok">C’est parti !</button></div>
     </div>`);
-    const dialog = $("#modal");
-    let fini = false;
-    const suite = () => {
-      if (fini) return;
-      fini = true;
-      dialog.removeEventListener("close", suite);
-      if (after) after();
-    };
-    dialog.addEventListener("close", suite);
     $("#nouveau-dexvault-ok").onclick = () => closeModal();
   },
 };
