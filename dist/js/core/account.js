@@ -416,7 +416,7 @@ const Account = {
     if ($("#portes-open"))
       $("#portes-open").onclick = () => {
         closeModal();
-        Portes.open();
+        Portes.back();
       };
     VaultInstall.bind($("#install-section"));
     $("#collection-reset").onclick = () => this.confirmCollectionReset();

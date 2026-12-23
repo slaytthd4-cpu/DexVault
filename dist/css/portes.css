@@ -352,3 +352,66 @@ body[data-espace="commu"] :is(#messages-button, #account) {
 #portes:focus {
   outline: none;
 }
+
+/* Passage d'un espace à l'autre (Passage, core/portes.js) : l'écran qui arrive
+   glisse par-dessus celui qu'on quitte, qui recule un peu et s'assombrit. En
+   ressortant vers les portes, le même mouvement à l'envers. --cote vaut 1 pour
+   l'Espace Commu (à droite) et -1 pour Ma collection (à gauche). */
+html[data-passage$="commu"] {
+  --cote: 1;
+}
+html[data-passage$="collection"] {
+  --cote: -1;
+}
+html[data-passage]::view-transition {
+  background: #0a1428;
+}
+html[data-passage]::view-transition-old(root),
+html[data-passage]::view-transition-new(root) {
+  mix-blend-mode: normal;
+  animation: 0.48s cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+html[data-passage^="entre"]::view-transition-new(root) {
+  animation-name: passage-dessus;
+}
+html[data-passage^="entre"]::view-transition-old(root) {
+  animation-name: passage-dessous;
+}
+html[data-passage^="sort"]::view-transition-old(root) {
+  z-index: 1;
+  animation-name: passage-dessus;
+  animation-direction: reverse;
+  animation-timing-function: cubic-bezier(1, 0, 0.68, 0.28);
+}
+html[data-passage^="sort"]::view-transition-new(root) {
+  animation-name: passage-dessous;
+  animation-direction: reverse;
+  animation-timing-function: cubic-bezier(1, 0, 0.68, 0.28);
+}
+@keyframes passage-dessus {
+  from {
+    transform: translateX(calc(var(--cote) * 100%));
+  }
+}
+@keyframes passage-dessous {
+  to {
+    opacity: 0.55;
+    transform: translateX(calc(var(--cote) * -28%));
+  }
+}
+/* Animations réduites : un simple fondu. */
+@media (prefers-reduced-motion: reduce) {
+  html[data-passage]::view-transition-old(root),
+  html[data-passage]::view-transition-new(root) {
+    z-index: auto;
+    animation: passage-fondu 0.2s linear both;
+  }
+  html[data-passage]::view-transition-old(root) {
+    animation-direction: reverse;
+  }
+  @keyframes passage-fondu {
+    from {
+      opacity: 0;
+    }
+  }
+}
