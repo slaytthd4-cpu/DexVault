@@ -266,7 +266,7 @@ async function openCommuSettings() {
         {
           icon: "🏠",
           label: "Retour à l’accueil DexVault",
-          run: () => Portes.open(),
+          run: () => Portes.back(),
         },
       ],
     ],

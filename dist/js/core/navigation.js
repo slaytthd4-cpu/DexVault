@@ -44,7 +44,7 @@ function syncSidebar(espace) {
 }
 function bindSidebar() {
   $("#sidebar-brand")?.addEventListener("click", () => {
-    if (newNavigation()) Portes.open();
+    if (newNavigation()) Portes.back();
     else visitSection("Accueil");
   });
   $("#sidebar-switch")?.addEventListener("click", () => {
