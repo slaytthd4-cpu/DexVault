@@ -98,7 +98,7 @@ function chooseBulkDestination() {
       : "";
   };
   modal(
-    `<h2>Ajouter dans…</h2><div class="dest-picker">${group("inventory", "Ma collection")}${group("binder-slot", "Classeurs")}${group("wishes", "Souhaits")}</div>`,
+    `<div class="pop"><h2>Ajouter dans…</h2><div class="dest-picker">${group("inventory", "Ma collection")}${group("binder-slot", "Classeurs")}${group("wishes", "Souhaits")}</div></div>`,
   );
   document.querySelectorAll("[data-dest]").forEach(
     (button) =>
