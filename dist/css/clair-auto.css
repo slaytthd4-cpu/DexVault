@@ -933,6 +933,21 @@ html[data-theme="clair"] .medal {
 html[data-theme="clair"] .medal.small {
   filter: drop-shadow(0 2px 4px #13204a28);
 }
+html[data-theme="clair"] .badge-sheet-now {
+  color: #141d34db;
+}
+html[data-theme="clair"] .badge-levels {
+  background: #7e8eb41a;
+}
+html[data-theme="clair"] .badge-levels li {
+  color: #141d34;
+}
+html[data-theme="clair"] .badge-levels li.next {
+  background: #7e8eb424;
+}
+html[data-theme="clair"] .badge-levels b {
+  color: #239047;
+}
 html[data-theme="clair"] .badge-party {
   color: #141d34;
 }

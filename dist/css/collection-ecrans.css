@@ -489,10 +489,15 @@ html[data-moment][data-theme] #scanner .scanner-sheet {
   max-height: 84dvh;
   border: 1.5px solid var(--ds-glass-border);
   border-radius: 28px;
-  background: var(--ds-glass-sheen), rgb(14 28 52 / 80%);
+  background: var(--ds-glass-sheen), var(--ds-glass-tint);
   -webkit-backdrop-filter: var(--ds-glass-blur);
   backdrop-filter: var(--ds-glass-blur);
-  box-shadow: 0 30px 60px -20px rgb(0 0 0 / 70%);
+  box-shadow: var(--ds-glass-shadow);
+  color: #fff;
+  text-shadow: var(--ds-text-shadow);
+}
+html[data-moment] #scanner .rarity-mark {
+  text-shadow: none;
 }
 /* « Ce n'est aucune de celles-ci » : sur toute la largeur. */
 html[data-moment] #scanner .scanner-sheet-actions > :only-child {
@@ -507,9 +512,6 @@ html[data-moment] #scanner .scanner-sheet-actions > :only-child {
     width: min(480px, calc(100% - 20px));
     margin-inline: auto;
   }
-}
-html[data-moment="nuit"][data-theme] #scanner .scanner-sheet {
-  background: var(--ds-glass-sheen), rgb(6 12 32 / 84%);
 }
 html[data-moment] #scanner .scanner-handle {
   background: rgb(255 255 255 / 70%);
@@ -535,6 +537,12 @@ html[data-moment][data-theme] #scanner .scanner-price strong {
 }
 html[data-moment][data-theme] #scanner .scanner-price strong.none {
   color: rgb(255 255 255 / 75%);
+}
+html[data-moment][data-theme] #scanner .price-change.up {
+  color: #6ff3a8;
+}
+html[data-moment][data-theme] #scanner .price-change.down {
+  color: #ff9aa9;
 }
 html[data-moment][data-theme] #scanner .scanner-sheet select,
 html[data-moment][data-theme] #scanner .scanner-qty button {
