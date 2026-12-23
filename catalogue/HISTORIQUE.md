@@ -58,3 +58,17 @@ Ajoutées aussi à la demande du propriétaire, avec leur nom anglais et la ment
 ## Prix des promos ajoutées, 30 novembre 2026
 
 15 des 18 promos ajoutées hors TCGdex sont reliées à leur produit Cardmarket dans `cardmarket-ids.json`, en comparant nom anglais et attaques dans la liste officielle (`products_singles_6.json`, extensions 6232 pour MEP et 5241 pour SVP). Pour MEP 111 à 114 et 117, Cardmarket a deux produits par carte (environ 10 € et 25 €) : le premier est retenu, ce que confirme Kyogre MEP 117 (prix moyen 11,80 €, identique à une autre appli consultée par le propriétaire). Sans prix, faute de produit certain : MEP 093 Pikachu (trois produits « Scrappy Spark » possibles, de 11 € à 136 €), MEP 120 Celebratory Fanfare (deux produits sans prix) et MEP 126 Wimpod (absent de Cardmarket).
+
+## Contrôle de tous les liens Cardmarket, 23 décembre 2026
+
+Chaque carte a été comparée à la liste officielle des produits (`products_singles_6.json`) par son nom et ses attaques en anglais, puis par sa place dans l'extension quand plusieurs versions se ressemblent (les produits d'une extension suivent l'ordre des cartes). 1 521 cartes sans lien en ont reçu un et 305 liens faux ont été corrigés. Il y a maintenant 20 203 cartes liées, contre 18 683.
+
+- Aquapolis (`ecard2`) et L'appel des Légendes (`col1`) : les prix des versions holo ou brillantes (H1 à H32, SL1 à SL11) étaient échangés avec ceux des versions normales. Noctali 41 affichait plus de 1 000 €, le prix de la H29.
+- Éclipse Cosmique : 12 cartes simples avaient le prix de leur illustration spéciale (237 à 248), et inversement.
+- Promos XY : une trentaine de cartes étaient liées à des promos japonaises (extension Cardmarket 4159).
+- Collection Zarbi (`exu`) : les lettres étaient décalées.
+- Ailleurs : produits de decks, de cartes géantes, ou d'une autre carte du même nom (Dracaufeu-GX de Destinées Occultes 9 avait le prix du SV49, 409 € au lieu de 12 €).
+
+Contre-vérification avec les prix américains (TCGplayer, par TCGdex) : sur 139 corrections de plus de 2 € comparables, 116 se rapprochent du prix américain. Les 23 autres ont été relues une par une, et celles qui n'étaient pas sûres n'ont pas été gardées.
+
+Restent sans lien 41 cartes : surtout les versions « a » (impressions alternatives), quelques promos en plusieurs exemplaires impossibles à distinguer (Vent Tropical, Coupe Victoire, Évoli-GX SM233 et SM242) et des cartes absentes de Cardmarket. Pas de prix plutôt qu'un prix faux.

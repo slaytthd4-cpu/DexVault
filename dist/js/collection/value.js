@@ -112,7 +112,8 @@ function requestMarketPrices(ids, onReady) {
   }, 120);
 }
 
-// Cote affichée pour une carte : tendance Cardmarket, sinon moyenne 30 puis 7 jours.
+// Cote affichée pour une carte : tendance Cardmarket si elle est plausible,
+// sinon moyenne 30 puis 7 jours.
 // (calcul commun avec le serveur : valuation-core.js)
 function cardMarketValue(cardId, reverse = false) {
   return marketUnitValue(marketPrices.get(cardId), reverse);

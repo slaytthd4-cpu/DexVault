@@ -99,7 +99,7 @@ COMMON = {"ex", "gx", "v", "vmax", "vstar", "the", "of", "s", "lv", "x", "radian
           "dark", "light", "team", "rocket", "mega", "m", "star", "break", "prime", "legend",
           "tag", "and", "galarian", "alolan", "hisuian", "paldean", "ball"}
 # Fausses alertes vérifiées à la main (orthographe différente du même nom).
-NAME_OK = {"bw7-107"}
+NAME_OK = {"bw7-107", "me06-101"}
 
 
 def name_words(text):
