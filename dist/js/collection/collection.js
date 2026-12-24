@@ -169,7 +169,6 @@ function stats() {
       )
       .join("")}</div>
     <section class="collection-value" id="collection-value" aria-live="polite"></section>
-    <section id="sealed-value"></section>
     <section class="value-history" id="value-history"></section>
     <button type="button" class="doubles-link" id="doubles-link" hidden></button>
     <section id="value-top"></section>
@@ -179,7 +178,6 @@ function stats() {
     top: $("#value-top"),
     sets: $("#stats-sets"),
   });
-  renderSealedValue($("#sealed-value"), { purchases: true });
   renderValueHistory($("#value-history"));
   showDoublesLink($("#doubles-link"));
 }

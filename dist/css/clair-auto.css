@@ -1065,19 +1065,6 @@ html[data-theme="clair"] .history-table th,
 html[data-theme="clair"] .history-table td {
   border-bottom: 1px solid #7e8eb410;
 }
-html[data-theme="clair"] .history-legend button {
-  border: 1px solid #7e8eb440;
-  background: #7e8eb41f;
-  color: #141d34;
-}
-html[data-theme="clair"][data-theme] .history-line.sealed,
-html[data-theme="clair"][data-theme] .hero-spark.sealed path {
-  stroke: #a56f0d;
-}
-html[data-theme="clair"][data-theme] .history-end.sealed,
-html[data-theme="clair"][data-theme] .history-cursor circle.sealed {
-  fill: #a56f0d;
-}
 html[data-theme="clair"] .hero-spark path {
   stroke: #141d34;
 }

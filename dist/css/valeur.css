@@ -331,64 +331,6 @@
   font-weight: 600;
 }
 
-/* Deux courbes : les cartes en blanc, le scellé en doré. Leur nom sert de
-   légende et les allume ou les éteint. */
-.history-legend {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  margin: 12px 0 4px;
-}
-.history-legend button {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 38px;
-  padding: 0 12px;
-  border: 1px solid #ffffff40;
-  border-radius: 12px;
-  background: #ffffff1f;
-  color: #ffffff;
-  font-size: 14px;
-}
-.history-legend button[aria-pressed="false"] {
-  background: transparent;
-  opacity: 0.55;
-}
-.history-legend small {
-  color: var(--muted);
-}
-.history-key {
-  flex: none;
-  width: 14px;
-  height: 3px;
-  border-radius: 2px;
-  background: #ffffff;
-}
-.history-key.sealed {
-  background: #ffb52e;
-}
-html[data-theme] .history-line.sealed,
-html[data-theme] .hero-spark.sealed path {
-  stroke: #ffb52e;
-}
-html[data-theme] .history-end.sealed,
-html[data-theme] .history-cursor circle.sealed {
-  fill: #ffb52e;
-}
-.history-tip strong {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-.history-tip strong span {
-  margin-right: auto;
-  padding-right: 8px;
-  font-size: 13px;
-  font-weight: 600;
-}
-
 /* Accueil : petite courbe des 30 derniers jours. */
 .hero-trend:empty {
   display: none;

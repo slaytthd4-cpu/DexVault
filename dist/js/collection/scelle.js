@@ -233,7 +233,7 @@ function sealedView() {
         ? ""
         : `<div class="view-switch sc-onglets" role="group" aria-label="Scellé">${SEALED_TABS.map(([key, label]) => `<button type="button" data-sc-tab="${key}" aria-pressed="${key === Sealed.tab}">${label}</button>`).join("")}</div>`
     }
-    ${Sealed.tab === "produits" && !series ? '<section class="sc-total" id="sc-total" aria-live="polite"></section>' : ""}
+    ${Sealed.tab === "produits" && !series ? '<button type="button" class="sc-total" id="sc-total" aria-haspopup="dialog"></button>' : ""}
     ${Sealed.tab === "catalogue" && !series ? langSwitch(catalogLang) : ""}
     <div class="filter-ui"><div class="filter-tools"><div class="search"><input type="search" id="sc-query" aria-label="Rechercher un produit scellé" placeholder="Produit ou série…" value="${esc(Sealed.query)}"></div>${sorted ? `<button type="button" class="filter-open" id="sc-sort" aria-haspopup="dialog" aria-label="Trier"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h9m5 0h4M3 18h4m5 0h9"/><circle cx="14.5" cy="6" r="2.5"/><circle cx="9.5" cy="18" r="2.5"/></svg><span class="tool-label">Trier</span></button>` : ""}</div></div>
     <div class="sc-types" role="group" aria-label="Type de produit">${SEALED_TYPES.map(([key, label]) => `<button type="button" data-sc-type="${key}" aria-pressed="${key === Sealed.type}">${label}</button>`).join("")}</div>
@@ -273,68 +273,72 @@ function sealedView() {
   };
   if (sorted) $("#sc-sort").onclick = openSealedSort;
   $("#sc-list").onclick = sealedListClick;
-  if ($("#sc-total")) drawSealedTotal($("#sc-total"));
+  drawSealedTotal();
   drawSealedList();
 }
 
-// Tuile « Valeur du scellé » de l'Accueil et des Statistiques : ouvre la page
-// Scellé. Absente sans produit scellé. `trend` : petite courbe des 30 derniers
-// jours ; `purchases` : total dépensé et plus-value.
-function renderSealedValue(host, { trend = false, purchases = false } = {}) {
-  if (!host) return;
-  if (!sealedCount()) {
-    host.innerHTML = "";
-    return;
-  }
-  host.innerHTML = `<button type="button" class="sc-total sc-total-lien"></button><div class="sc-achats"></div>`;
-  const tile = host.querySelector(".sc-total");
-  tile.onclick = () => {
-    openSealed("produits");
-    go("Scellé");
-  };
-  drawSealedTotal(tile, {
-    inline: trend,
-    onReady: () => {
-      if (purchases)
-        host.querySelector(".sc-achats").innerHTML = purchaseHtml(
-          sealedValuation(),
-          "produit",
-        );
-      if (trend) drawSealedTrend(tile);
-    },
-  });
-}
-
-function drawSealedTrend(tile) {
-  loadValueHistory()
-    .then((data) => {
-      const sealed = historySeries(data.points).find((s) => s.key === "sealed");
-      const points = pointsInPeriod(sealed?.points || [], "30", data.today);
-      if (points.length > 1)
-        tile.insertAdjacentHTML(
-          "beforeend",
-          historySparkline(points, "sealed"),
-        );
-    })
-    .catch(() => {});
-}
-
-// `inline` : le nombre de produits à côté du titre. À droite de la tuile de
-// l'Accueil, le Pokémon d'un thème le cacherait.
-function drawSealedTotal(box, { inline = false, onReady = () => {} } = {}) {
+// « Valeur du scellé », en haut de Mes produits. Tout ce qui touche à cette
+// valeur reste dans la rubrique (demande d'Evan, 24 décembre 2026) : ni
+// l'Accueil ni les Statistiques ne la montrent. La tuile a la petite courbe des
+// 30 derniers jours et ouvre le détail.
+function drawSealedTotal() {
+  const box = $("#sc-total");
+  if (!box) return;
+  const count = sealedCount();
+  box.disabled = !count;
+  box.onclick = openSealedValue;
   const draw = (ok) => {
     if (!box.isConnected) return;
-    const n = sealedCount();
-    const count = n.toLocaleString("fr-FR");
-    const word = `produit${n > 1 ? "s" : ""}`;
-    box.innerHTML = `<div><span>Valeur du scellé${inline ? ` · ${count} ${word}` : ""}</span><strong>${ok ? euros.format(sealedValuation().value) : "—"}</strong></div>${inline ? "" : `<div class="sc-total-n"><b>${count}</b><span>${word}</span></div>`}`;
-    if (ok) onReady();
+    box.innerHTML = `<div><span>Valeur du scellé</span><strong>${ok ? euros.format(sealedValuation().value) : "—"}</strong></div><div class="sc-total-n"><b>${count.toLocaleString("fr-FR")}</b><span>produit${count > 1 ? "s" : ""}${count ? '<i aria-hidden="true"> ›</i>' : ""}</span></div>`;
+    if (!ok || !count) return;
+    loadSealedHistory()
+      .then(({ points, today }) => {
+        const recent = pointsInPeriod(points, "30", today);
+        if (recent.length > 1 && box.isConnected)
+          box.children[0].insertAdjacentHTML(
+            "afterend",
+            historySparkline(recent),
+          );
+      })
+      .catch(() => {});
   };
   const ids = sealedRecords().map((record) => record.productId);
   if (ids.every((id) => marketPrices.has(id))) return draw(true);
   box.innerHTML =
     '<div><span>Valeur du scellé</span><strong><span class="skeleton skeleton-text"></span></strong></div>';
   loadMarketPrices(ids).then(draw);
+}
+
+// Valeur du scellé jour par jour, à partir du premier jour où il y en a.
+async function loadSealedHistory() {
+  const { points, today } = await loadValueHistory();
+  const from = points.findIndex((p) => p.sealed > 0);
+  return {
+    today,
+    points:
+      from < 0
+        ? []
+        : points
+            .slice(from)
+            .filter((p) => p.sealed !== null)
+            .map((p) => ({ day: p.day, value: p.sealed })),
+  };
+}
+
+function openSealedValue() {
+  const valuation = sealedValuation();
+  modal(`<div class="pop sc-valeur"><h2>Valeur du scellé</h2>
+    <strong>${euros.format(valuation.value)}</strong>
+    ${purchaseHtml(valuation, "produit")}
+    <section class="value-history" id="sc-historique"><span class="skeleton skeleton-row history-skeleton"></span></section></div>`);
+  const section = $("#sc-historique");
+  loadSealedHistory()
+    .then((data) => section.isConnected && drawValueHistory(section, data))
+    .catch(() => {
+      if (section.isConnected)
+        section.innerHTML =
+          '<p class="note">L’historique est momentanément indisponible.</p>';
+    });
 }
 
 // Les produits de la page : type, recherche (nom, série, « etb »…), onglet.
@@ -748,9 +752,7 @@ function openSealedSheet(id) {
     if (!isOpen() || points.length < 2) return;
     $("#sc-courbe").innerHTML =
       '<b class="sc-courbe-titre">Évolution du prix</b><div class="history-chart"></div>';
-    drawHistoryChart($("#sc-courbe .history-chart"), [
-      { key: "sealed", name: product.name, points },
-    ]);
+    drawHistoryChart($("#sc-courbe .history-chart"), points);
   });
 }
 // Cotes notées chaque jour par DexVault (server/value-history.cjs).

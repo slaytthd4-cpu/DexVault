@@ -197,7 +197,7 @@ function renderCollectionValue(section, hosts = {}) {
     if (!section.isConnected) return;
     const v = collectionValuation();
     section.innerHTML = `<div class="value-hero">
-      <small>${sealedCount() ? "Valeur des cartes" : "Valeur estimée"}</small>
+      <small>Valeur estimée</small>
       <strong>${euros.format(v.value)}</strong>
       <span>${v.valued.toLocaleString("fr-FR")} exemplaire${v.valued > 1 ? "s" : ""} évalué${v.valued > 1 ? "s" : ""}${v.unvalued ? ` · ${v.unvalued.toLocaleString("fr-FR")} sans cote` : ""}</span>
     </div>

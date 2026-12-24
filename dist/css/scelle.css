@@ -79,6 +79,8 @@ html[data-moment]
   line-height: 1.1;
 }
 .sc-total-n {
+  flex: none;
+  white-space: nowrap;
   text-align: right;
 }
 .sc-total-n b {
@@ -87,29 +89,28 @@ html[data-moment]
   font-weight: 900;
 }
 
-/* La même tuile sur l'Accueil et dans Statistiques : un bouton. */
-.sc-total-lien {
+.sc-total {
   width: 100%;
   font: inherit;
   text-align: left;
-  cursor: pointer;
 }
-.hero-scelle:empty,
-#sealed-value:empty,
-.sc-achats:empty {
-  display: none;
+.sc-total-n i {
+  font-style: normal;
 }
-.hero-scelle .sc-total {
-  min-height: 72px;
-  margin: 0;
+/* Détail de la valeur : prix d'achat et courbe. */
+.sc-valeur > strong {
+  font-size: 34px;
+  font-weight: 900;
+  line-height: 1.1;
 }
-.hero-scelle .sc-total strong {
-  font-size: 25px;
+html[data-moment][data-theme] .sc-valeur .history-card {
+  padding: 0;
+  border: 0;
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
-#sealed-value {
-  margin-bottom: 14px;
-}
-#sealed-value .sc-total {
+.sc-valeur .value-history {
   margin: 0;
 }
 

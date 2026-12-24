@@ -188,7 +188,7 @@ function recentCards(limit) {
 // l'extension la plus avancée.
 function drawHomeHero(section) {
   const copies = state.cards.reduce((n, r) => n + Number(r.qty || 1), 0);
-  if (!copies && !sealedCount()) {
+  if (!copies) {
     section.innerHTML = "";
     return;
   }
@@ -208,7 +208,6 @@ function drawHomeHero(section) {
       <span class="hero-trend" id="hero-trend"></span>
       <span class="hero-more" aria-hidden="true">Statistiques ›</span>
     </button>
-    <div class="hero-scelle" id="hero-scelle"></div>
     ${
       recent.length
         ? `<div class="hero-recent"><h2>Ajoutées récemment</h2><div class="hero-rail">${recent
@@ -232,7 +231,6 @@ function drawHomeHero(section) {
     );
   const bestButton = section.querySelector("[data-duo='best']");
   if (bestButton) bestButton.onclick = () => openSet(bestButton.dataset.set);
-  renderSealedValue($("#hero-scelle"), { trend: true });
   loadMarketPrices(
     state.cards.filter((r) => r.cardId).map((r) => r.cardId),
   ).then((ok) => {
