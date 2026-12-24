@@ -52,6 +52,27 @@ function pointsInPeriod(points, period, today) {
   return points.filter((p) => dayDate(p.day) >= from);
 }
 
+// Les courbes à montrer, chacune avec ses points { day, value } : les cartes en
+// blanc et, si le joueur en a, le scellé en doré (à partir du premier jour où
+// il en possède). La couleur suit la courbe, même seule.
+function historySeries(points) {
+  const from = points.findIndex((p) => p.sealed > 0);
+  if (from < 0) return [{ key: "cards", name: "Cartes", points }];
+  const sealed = {
+    key: "sealed",
+    name: "Scellé",
+    points: points
+      .slice(from)
+      .filter((p) => p.sealed !== null)
+      .map((p) => ({ day: p.day, value: p.sealed })),
+  };
+  return points.some((p) => p.copies)
+    ? [{ key: "cards", name: "Cartes", points }, sealed]
+    : [sealed];
+}
+// Courbes éteintes par un appui sur leur nom ; il en reste toujours une.
+const historyHidden = new Set();
+
 // Variation entre le premier et le dernier point : « ▲ +12,40 € · +4,6 % ».
 function historyChange(points) {
   if (points.length < 2) return null;
@@ -90,7 +111,15 @@ function drawValueHistory(section, data) {
     return;
   }
   const points = pointsInPeriod(all, historyPeriod, data.today);
-  const change = historyChange(points);
+  const series = historySeries(points);
+  const shown = series.filter((s) => !historyHidden.has(s.key));
+  const visible = shown.length ? shown : series;
+  const change = historyChange(series[0].points);
+  const both = series.length > 1;
+  const periodName =
+    historyPeriod === "all"
+      ? "depuis le début"
+      : `sur ${historyPeriods.find(([k]) => k === historyPeriod)[1]}`;
   const since = dayDate(all[0].day);
   section.innerHTML = `<div class="history-card">
     <div class="history-head">
@@ -107,9 +136,18 @@ function drawValueHistory(section, data) {
       }
     </div>
     ${
-      change
-        ? `<div class="history-summary"><span class="history-change ${change.up ? "up" : "down"}">${changeText(change)}</span><small>${historyPeriod === "all" ? "depuis le début" : `sur ${historyPeriods.find(([k]) => k === historyPeriod)[1]}`}</small></div>`
-        : ""
+      points.length < 2
+        ? ""
+        : both
+          ? `<div class="history-legend" role="group" aria-label="Courbes affichées">${series
+              .map((s) => {
+                const move = historyChange(s.points);
+                return `<button type="button" data-serie="${s.key}" aria-pressed="${visible.includes(s)}"><i class="history-key ${s.key}"></i><b>${s.name}</b>${move ? `<span class="history-change ${move.up ? "up" : "down"}">${changeText(move)}</span>` : ""}</button>`;
+              })
+              .join("")}<small>${periodName}</small></div>`
+          : change
+            ? `<div class="history-summary"><span class="history-change ${change.up ? "up" : "down"}">${changeText(change)}</span><small>${periodName}</small></div>`
+            : ""
     }
     ${
       points.length < 2
@@ -117,13 +155,13 @@ function drawValueHistory(section, data) {
         : `<div class="history-chart" id="history-chart"></div>`
     }
     <details class="history-table"><summary>Voir le détail jour par jour</summary>
-      <table><thead><tr><th scope="col">Jour</th><th scope="col">Valeur</th><th scope="col">Cartes</th></tr></thead><tbody>${[
+      <table><thead><tr><th scope="col">Jour</th>${series.map((s) => `<th scope="col">${both ? s.name : "Valeur"}</th>`).join("")}${both ? "" : '<th scope="col">Cartes</th>'}</tr></thead><tbody>${[
         ...points,
       ]
         .reverse()
         .map(
           (p) =>
-            `<tr><td>${historyDay.format(dayDate(p.day))}</td><td>${euros.format(p.value)}</td><td>${p.copies}</td></tr>`,
+            `<tr><td>${historyDay.format(dayDate(p.day))}</td>${series.map((s) => `<td>${historyValue(s, p.day)}</td>`).join("")}${both ? "" : `<td>${p.copies}</td>`}</tr>`,
         )
         .join("")}</tbody></table>
     </details>
@@ -135,20 +173,39 @@ function drawValueHistory(section, data) {
         drawValueHistory(section, data);
       }),
   );
+  section.querySelectorAll("[data-serie]").forEach(
+    (b) =>
+      (b.onclick = () => {
+        const key = b.dataset.serie;
+        if (!historyHidden.delete(key) && visible.length > 1)
+          historyHidden.add(key);
+        drawValueHistory(section, data);
+      }),
+  );
   const chart = section.querySelector("#history-chart");
-  if (chart) drawHistoryChart(chart, points);
+  if (chart) drawHistoryChart(chart, visible);
+}
+// Valeur d'une courbe un jour donné, « — » si elle n'avait pas commencé.
+function historyValue(series, day) {
+  const point = series.points.find((p) => p.day === day);
+  return point ? euros.format(point.value) : "—";
 }
 
-// Courbe en SVG : trait de 2 px, voile léger dessous, trois repères discrets,
-// et un curseur qui suit le doigt (ou les flèches du clavier).
-function drawHistoryChart(box, points) {
+// Courbes en SVG : traits de 2 px, voile léger sous une courbe seule, trois
+// repères discrets, et un curseur qui suit le doigt (ou les flèches du clavier).
+// `series` : une ou deux courbes de historySeries, sur la même échelle en euros.
+function drawHistoryChart(box, series) {
+  const alone = series.length === 1;
+  const days = [
+    ...new Set(series.flatMap((s) => s.points.map((p) => p.day))),
+  ].sort();
   const width = Math.max(260, box.clientWidth || 320),
-    height = 228,
     padL = 8,
     padR = 8,
-    padT = 56, // bande du haut réservée à la bulle d'info
-    padB = 26;
-  const values = points.map((p) => p.value);
+    padT = alone ? 56 : 76, // bande du haut réservée à la bulle d'info
+    padB = 26,
+    height = padT + 172;
+  const values = series.flatMap((s) => s.points.map((p) => p.value));
   let min = Math.min(...values),
     max = Math.max(...values);
   if (max - min < 1) {
@@ -158,66 +215,100 @@ function drawHistoryChart(box, points) {
   const span = max - min;
   min = Math.max(0, min - span * 0.12);
   max += span * 0.12;
-  const t0 = dayDate(points[0].day).getTime(),
-    t1 = dayDate(points.at(-1).day).getTime();
-  const x = (p) =>
+  const t0 = dayDate(days[0]).getTime(),
+    t1 = dayDate(days.at(-1)).getTime();
+  const x = (day) =>
     padL +
-    ((dayDate(p.day).getTime() - t0) / (t1 - t0 || 1)) * (width - padL - padR);
+    ((dayDate(day).getTime() - t0) / (t1 - t0 || 1)) * (width - padL - padR);
   const y = (v) =>
     padT + (1 - (v - min) / (max - min)) * (height - padT - padB);
-  const line = points
-    .map(
-      (p, i) => `${i ? "L" : "M"}${x(p).toFixed(1)},${y(p.value).toFixed(1)}`,
-    )
-    .join("");
+  const lineOf = (points) =>
+    points
+      .map(
+        (p, i) =>
+          `${i ? "L" : "M"}${x(p.day).toFixed(1)},${y(p.value).toFixed(1)}`,
+      )
+      .join("");
   const base = height - padB;
-  const area = `${line}L${x(points.at(-1)).toFixed(1)},${base}L${x(points[0]).toFixed(1)},${base}Z`;
   const grid = [0, 0.5, 1].map((f) => min + (max - min) * f);
-  const last = points.at(-1);
-  box.innerHTML = `<svg viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" tabindex="0" aria-label="Courbe de la valeur, du ${historyLongDay.format(dayDate(points[0].day))} au ${historyLongDay.format(dayDate(last.day))}. Flèches gauche et droite pour parcourir les jours.">
-      <defs><linearGradient id="history-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#27dcb5" stop-opacity=".22"/><stop offset="1" stop-color="#27dcb5" stop-opacity="0"/></linearGradient></defs>
+  const names = alone ? "de la valeur" : "de la valeur des cartes et du scellé";
+  const tint = series[0].key === "sealed" ? "#ffb52e" : "#27dcb5";
+  const [first] = series;
+  box.innerHTML = `<svg viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" tabindex="0" aria-label="Courbe ${names}, du ${historyLongDay.format(dayDate(days[0]))} au ${historyLongDay.format(dayDate(days.at(-1)))}. Flèches gauche et droite pour parcourir les jours.">
+      ${
+        alone
+          ? `<defs><linearGradient id="history-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${tint}" stop-opacity=".22"/><stop offset="1" stop-color="${tint}" stop-opacity="0"/></linearGradient></defs>
+      <path d="${lineOf(first.points)}L${x(first.points.at(-1).day).toFixed(1)},${base}L${x(first.points[0].day).toFixed(1)},${base}Z" fill="url(#history-fill)"/>`
+          : ""
+      }
       ${grid
         .map(
           (v) =>
-            `<line class="history-grid" x1="${padL}" x2="${width - padR}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}"/><text class="history-label" x="${width - padR}" y="${(y(v) - 5).toFixed(1)}" text-anchor="end">${historyAxis.format(v)}</text>`,
+            `<line class="history-grid" x1="${padL}" x2="${width - padR}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}"/>`,
         )
         .join("")}
-      <path d="${area}" fill="url(#history-fill)"/>
-      <path class="history-line" d="${line}"/>
-      <circle class="history-end" cx="${x(last).toFixed(1)}" cy="${y(last.value).toFixed(1)}" r="4.5"/>
-      <text class="history-label" x="${padL}" y="${height - 6}">${historyDay.format(dayDate(points[0].day))}</text>
-      <text class="history-label" x="${width - padR}" y="${height - 6}" text-anchor="end">${historyDay.format(dayDate(last.day))}</text>
-      <g class="history-cursor" hidden><line y1="${padT - 6}" y2="${base}"/><circle r="5"/></g>
+      ${series
+        .map(({ key, points }) => {
+          const last = points.at(-1);
+          return `<path class="history-line ${key}" d="${lineOf(points)}"/><circle class="history-end ${key}" cx="${x(last.day).toFixed(1)}" cy="${y(last.value).toFixed(1)}" r="4.5"/>`;
+        })
+        .join("")}
+      ${grid
+        .map(
+          (v) =>
+            `<text class="history-label" x="${width - padR}" y="${(y(v) - 5).toFixed(1)}" text-anchor="end">${historyAxis.format(v)}</text>`,
+        )
+        .join("")}
+      <text class="history-label" x="${padL}" y="${height - 6}">${historyDay.format(dayDate(days[0]))}</text>
+      <text class="history-label" x="${width - padR}" y="${height - 6}" text-anchor="end">${historyDay.format(dayDate(days.at(-1)))}</text>
+      <g class="history-cursor" hidden><line y1="${padT - 6}" y2="${base}"/>${series.map(({ key }) => `<circle class="${key}" r="5"/>`).join("")}</g>
     </svg><div class="history-tip" role="status" hidden></div>`;
   const svg = box.querySelector("svg"),
     cursor = svg.querySelector(".history-cursor"),
     tip = box.querySelector(".history-tip");
-  let current = points.length - 1;
+  let current = days.length - 1;
   const show = (i) => {
-    current = Math.max(0, Math.min(points.length - 1, i));
-    const p = points[current],
-      px = x(p),
-      py = y(p.value);
+    current = Math.max(0, Math.min(days.length - 1, i));
+    const day = days[current],
+      px = x(day);
     cursor.hidden = false;
     cursor.querySelector("line").setAttribute("x1", px);
     cursor.querySelector("line").setAttribute("x2", px);
-    cursor.querySelector("circle").setAttribute("cx", px);
-    cursor.querySelector("circle").setAttribute("cy", py);
     tip.hidden = false;
     tip.innerHTML = "";
-    const value = document.createElement("strong");
-    value.textContent = euros.format(p.value);
+    let copies;
+    series.forEach(({ key, name, points }, n) => {
+      const p = points.find((point) => point.day === day);
+      const dot = cursor.querySelectorAll("circle")[n];
+      // display : l'attribut hidden ne cache pas un élément SVG partout.
+      dot.style.display = p ? "" : "none";
+      if (!p) return;
+      dot.setAttribute("cx", px);
+      dot.setAttribute("cy", y(p.value));
+      copies ??= p.copies;
+      const value = document.createElement("strong");
+      if (!alone) {
+        const mark = document.createElement("i");
+        mark.className = "history-key " + key;
+        const label = document.createElement("span");
+        label.textContent = name;
+        value.append(mark, label);
+      }
+      value.append(euros.format(p.value));
+      tip.append(value);
+    });
     const info = document.createElement("small");
     info.textContent =
-      historyLongDay.format(dayDate(p.day)) +
-      // La courbe d'un produit scellé n'a pas de nombre de cartes.
-      (p.copies === undefined
-        ? ""
-        : ` · ${p.copies} carte${p.copies > 1 ? "s" : ""}`);
-    tip.append(value, info);
+      historyLongDay.format(dayDate(day)) +
+      // Le scellé n'a pas de nombre de cartes.
+      (alone && copies !== undefined
+        ? ` · ${copies} carte${copies > 1 ? "s" : ""}`
+        : "");
+    tip.append(info);
     const scale = svg.getBoundingClientRect().width / width || 1;
+    const half = tip.offsetWidth / 2;
     tip.style.left =
-      Math.min(Math.max(px * scale, 70), box.clientWidth - 70) + "px";
+      Math.min(Math.max(px * scale, half), box.clientWidth - half) + "px";
   };
   const hide = () => {
     cursor.hidden = true;
@@ -227,8 +318,8 @@ function drawHistoryChart(box, points) {
     const rect = svg.getBoundingClientRect();
     const px = ((event.clientX - rect.left) / rect.width) * width;
     let best = 0;
-    points.forEach((p, i) => {
-      if (Math.abs(x(p) - px) < Math.abs(x(points[best]) - px)) best = i;
+    days.forEach((day, i) => {
+      if (Math.abs(x(day) - px) < Math.abs(x(days[best]) - px)) best = i;
     });
     return best;
   };
@@ -245,7 +336,7 @@ function drawHistoryChart(box, points) {
 }
 
 // Petite courbe de l'accueil : 30 derniers jours, sans axes.
-function historySparkline(points) {
+function historySparkline(points, key = "cards") {
   if (points.length < 2) return "";
   const w = 120,
     h = 32,
@@ -259,5 +350,5 @@ function historySparkline(points) {
         `${i ? "L" : "M"}${((i / (points.length - 1)) * (w - 4) + 2).toFixed(1)},${(h - 3 - ((p.value - min) / range) * (h - 6)).toFixed(1)}`,
     )
     .join("");
-  return `<svg class="hero-spark" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" preserveAspectRatio="none" aria-hidden="true"><path d="${d}"/></svg>`;
+  return `<svg class="hero-spark ${key}" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" preserveAspectRatio="none" aria-hidden="true"><path d="${d}"/></svg>`;
 }

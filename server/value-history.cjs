@@ -37,26 +37,27 @@ function createValueHistory(db, priceService, { now = () => new Date() } = {}) {
       }
       const cards = Array.isArray(content?.cards) ? content.cards : [];
       const totals = valueTotals(cards, prices.priceOf);
-      // La valeur compte aussi les produits scellés ; les nombres
-      // d'exemplaires restent ceux des cartes.
+      // Le scellé a sa propre valeur et sa propre courbe.
       const sealed = sealedTotals(
         Array.isArray(content?.sealed) ? content.sealed : [],
         prices.priceOf,
       );
       await tx.query(
-        `INSERT INTO myvault.value_history(owner_id,day,value_cents,copies,valued,unvalued,prices_date)
-        VALUES($1,$2,$3,$4,$5,$6,$7)
+        `INSERT INTO myvault.value_history(owner_id,day,value_cents,copies,valued,unvalued,prices_date,sealed_cents)
+        VALUES($1,$2,$3,$4,$5,$6,$7,$8)
         ON CONFLICT(owner_id,day) DO UPDATE SET value_cents=EXCLUDED.value_cents,
           copies=EXCLUDED.copies,valued=EXCLUDED.valued,unvalued=EXCLUDED.unvalued,
-          prices_date=EXCLUDED.prices_date,recorded_at=now()`,
+          prices_date=EXCLUDED.prices_date,sealed_cents=EXCLUDED.sealed_cents,
+          recorded_at=now()`,
         [
           owner,
           parisDay(now()),
-          totals.cents + sealed.cents,
+          totals.cents,
           totals.copies,
           totals.valued,
           totals.unvalued,
           prices.updated,
+          sealed.cents,
         ],
       );
       return true;
@@ -113,7 +114,7 @@ function createValueHistory(db, priceService, { now = () => new Date() } = {}) {
     const load = () =>
       collectionTransaction(db, owner, (tx) =>
         tx.query(
-          `SELECT to_char(day,'YYYY-MM-DD') AS day,value_cents,copies,valued,unvalued
+          `SELECT to_char(day,'YYYY-MM-DD') AS day,value_cents,copies,valued,unvalued,sealed_cents
           FROM myvault.value_history WHERE owner_id=$1 ORDER BY day`,
           [owner],
         ),
@@ -129,6 +130,8 @@ function createValueHistory(db, priceService, { now = () => new Date() } = {}) {
         copies: r.copies,
         valued: r.valued,
         unvalued: r.unvalued,
+        // null : jour d'avant la valeur du scellé (migration 051).
+        sealed: r.sealed_cents === null ? null : Number(r.sealed_cents) / 100,
       })),
     };
   }

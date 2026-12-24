@@ -87,6 +87,32 @@ html[data-moment]
   font-weight: 900;
 }
 
+/* La même tuile sur l'Accueil et dans Statistiques : un bouton. */
+.sc-total-lien {
+  width: 100%;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.hero-scelle:empty,
+#sealed-value:empty,
+.sc-achats:empty {
+  display: none;
+}
+.hero-scelle .sc-total {
+  min-height: 72px;
+  margin: 0;
+}
+.hero-scelle .sc-total strong {
+  font-size: 25px;
+}
+#sealed-value {
+  margin-bottom: 14px;
+}
+#sealed-value .sc-total {
+  margin: 0;
+}
+
 /* Types de produits, en pastilles qui défilent. */
 .sc-types {
   display: flex;

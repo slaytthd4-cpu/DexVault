@@ -188,8 +188,7 @@ function recentCards(limit) {
 // l'extension la plus avancée.
 function drawHomeHero(section) {
   const copies = state.cards.reduce((n, r) => n + Number(r.qty || 1), 0);
-  const sealed = sealedCount();
-  if (!copies && !sealed) {
+  if (!copies && !sealedCount()) {
     section.innerHTML = "";
     return;
   }
@@ -205,14 +204,11 @@ function drawHomeHero(section) {
   section.innerHTML = `<button class="hero-summary" type="button" id="hero-stats">
       <span class="hero-label">Ma collection</span>
       <span class="hero-value" id="hero-value"><span class="skeleton skeleton-text"></span></span>
-      <span class="hero-facts"><b>${copies.toLocaleString("fr-FR")}</b> carte${copies > 1 ? "s" : ""} · ${
-        sealed
-          ? `<b>${sealed.toLocaleString("fr-FR")}</b> produit${sealed > 1 ? "s scellés" : " scellé"}`
-          : `<b>${counts.size}</b> extension${counts.size > 1 ? "s" : ""} commencée${counts.size > 1 ? "s" : ""}`
-      }</span>
+      <span class="hero-facts"><b>${copies.toLocaleString("fr-FR")}</b> carte${copies > 1 ? "s" : ""} · <b>${counts.size}</b> extension${counts.size > 1 ? "s" : ""} commencée${counts.size > 1 ? "s" : ""}</span>
       <span class="hero-trend" id="hero-trend"></span>
       <span class="hero-more" aria-hidden="true">Statistiques ›</span>
     </button>
+    <div class="hero-scelle" id="hero-scelle"></div>
     ${
       recent.length
         ? `<div class="hero-recent"><h2>Ajoutées récemment</h2><div class="hero-rail">${recent
@@ -236,7 +232,10 @@ function drawHomeHero(section) {
     );
   const bestButton = section.querySelector("[data-duo='best']");
   if (bestButton) bestButton.onclick = () => openSet(bestButton.dataset.set);
-  loadMarketPrices(collectionPriceIds()).then((ok) => {
+  renderSealedValue($("#hero-scelle"), { trend: true });
+  loadMarketPrices(
+    state.cards.filter((r) => r.cardId).map((r) => r.cardId),
+  ).then((ok) => {
     const el = $("#hero-value");
     if (el)
       el.textContent = ok ? euros.format(collectionValuation().value) : "—";

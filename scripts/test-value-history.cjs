@@ -28,6 +28,7 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
     "021_age.sql",
     "038_age_espace_commu.sql",
     "011_badge_showcase.sql",
+    "051_valeur_scelle.sql",
   ])
     await db.exec(read(file));
   await db.exec("SET ROLE myvault_authapp");
@@ -162,8 +163,8 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
     );
     check(h.points[0].copies, 7, "Exemplaires comptés");
 
-    // Le scellé s'ajoute à la valeur (pas au nombre de cartes) ; un produit
-    // ouvert ne compte pas.
+    // Le scellé est compté à part de la collection ; un produit ouvert ne
+    // compte pas.
     const sealed = (state) => ({
       id: state,
       productId: "sc-10",
@@ -176,9 +177,9 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
     });
     h = (await a.request("/api/collection/history")).data;
     check(
-      [h.points[0].value, h.points[0].copies],
-      [210, 1],
-      "Valeur avec le scellé",
+      [h.points[0].value, h.points[0].sealed, h.points[0].copies],
+      [10, 200, 1],
+      "Valeur des cartes et valeur du scellé séparées",
     );
 
     await a.save([rec(c1, 1)]);

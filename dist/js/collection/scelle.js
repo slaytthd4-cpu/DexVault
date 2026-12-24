@@ -163,9 +163,29 @@ const Sealed = {
   },
 };
 
-// Total du scellé possédé, avec les cotes déjà chargées.
-const sealedValuation = () =>
-  sealedTotals(sealedRecords(), (id) => marketPrices.get(id));
+// Total du scellé possédé, avec les cotes déjà chargées : à part de la valeur
+// des cartes (demande d'Evan, 24 décembre 2026).
+function sealedValuation() {
+  const priceOf = (id) => marketPrices.get(id);
+  const result = {
+    ...sealedTotals(sealedRecords(), priceOf),
+    spent: 0,
+    spentValue: 0,
+    withPurchase: 0,
+  };
+  for (const record of sealedRecords()) {
+    const paid = record.details?.purchasePriceCents;
+    const unit =
+      record.state === "ouvert"
+        ? null
+        : sealedUnitValue(priceOf(record.productId));
+    if (!Number.isInteger(paid) || unit === null) continue;
+    result.spent += (paid / 100) * record.qty;
+    result.spentValue += unit * record.qty;
+    result.withPurchase += record.qty;
+  }
+  return result;
+}
 
 // ---------- Page ----------
 function openSealed(tab = "") {
@@ -253,17 +273,62 @@ function sealedView() {
   };
   if (sorted) $("#sc-sort").onclick = openSealedSort;
   $("#sc-list").onclick = sealedListClick;
-  drawSealedTotal();
+  if ($("#sc-total")) drawSealedTotal($("#sc-total"));
   drawSealedList();
 }
 
-function drawSealedTotal() {
-  const box = $("#sc-total");
-  if (!box) return;
+// Tuile « Valeur du scellé » de l'Accueil et des Statistiques : ouvre la page
+// Scellé. Absente sans produit scellé. `trend` : petite courbe des 30 derniers
+// jours ; `purchases` : total dépensé et plus-value.
+function renderSealedValue(host, { trend = false, purchases = false } = {}) {
+  if (!host) return;
+  if (!sealedCount()) {
+    host.innerHTML = "";
+    return;
+  }
+  host.innerHTML = `<button type="button" class="sc-total sc-total-lien"></button><div class="sc-achats"></div>`;
+  const tile = host.querySelector(".sc-total");
+  tile.onclick = () => {
+    openSealed("produits");
+    go("Scellé");
+  };
+  drawSealedTotal(tile, {
+    inline: trend,
+    onReady: () => {
+      if (purchases)
+        host.querySelector(".sc-achats").innerHTML = purchaseHtml(
+          sealedValuation(),
+          "produit",
+        );
+      if (trend) drawSealedTrend(tile);
+    },
+  });
+}
+
+function drawSealedTrend(tile) {
+  loadValueHistory()
+    .then((data) => {
+      const sealed = historySeries(data.points).find((s) => s.key === "sealed");
+      const points = pointsInPeriod(sealed?.points || [], "30", data.today);
+      if (points.length > 1)
+        tile.insertAdjacentHTML(
+          "beforeend",
+          historySparkline(points, "sealed"),
+        );
+    })
+    .catch(() => {});
+}
+
+// `inline` : le nombre de produits à côté du titre. À droite de la tuile de
+// l'Accueil, le Pokémon d'un thème le cacherait.
+function drawSealedTotal(box, { inline = false, onReady = () => {} } = {}) {
   const draw = (ok) => {
     if (!box.isConnected) return;
     const n = sealedCount();
-    box.innerHTML = `<div><span>Valeur du scellé</span><strong>${ok ? euros.format(sealedValuation().value) : "—"}</strong></div><div class="sc-total-n"><b>${n.toLocaleString("fr-FR")}</b><span>produit${n > 1 ? "s" : ""}</span></div>`;
+    const count = n.toLocaleString("fr-FR");
+    const word = `produit${n > 1 ? "s" : ""}`;
+    box.innerHTML = `<div><span>Valeur du scellé${inline ? ` · ${count} ${word}` : ""}</span><strong>${ok ? euros.format(sealedValuation().value) : "—"}</strong></div>${inline ? "" : `<div class="sc-total-n"><b>${count}</b><span>${word}</span></div>`}`;
+    if (ok) onReady();
   };
   const ids = sealedRecords().map((record) => record.productId);
   if (ids.every((id) => marketPrices.has(id))) return draw(true);
@@ -683,7 +748,9 @@ function openSealedSheet(id) {
     if (!isOpen() || points.length < 2) return;
     $("#sc-courbe").innerHTML =
       '<b class="sc-courbe-titre">Évolution du prix</b><div class="history-chart"></div>';
-    drawHistoryChart($("#sc-courbe .history-chart"), points);
+    drawHistoryChart($("#sc-courbe .history-chart"), [
+      { key: "sealed", name: product.name, points },
+    ]);
   });
 }
 // Cotes notées chaque jour par DexVault (server/value-history.cjs).
