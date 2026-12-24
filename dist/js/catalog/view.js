@@ -21,8 +21,9 @@ function choiceButtons(label, choices, value, attribute) {
 }
 function seriesRows(text) {
   const search = norm(text).trim();
-  const found = catalog.sets.filter((set) =>
-    norm(seriesKeywords(set)).includes(search),
+  const found = catalog.sets.filter(
+    (set) =>
+      inLang(set, catalogLang) && norm(seriesKeywords(set)).includes(search),
   );
   // Maquette : une tuile de verre par ère, chaque extension avec sa
   // progression (cartes possédées / cartes de la série).
@@ -43,7 +44,7 @@ function seriesRows(text) {
                 const total = set.available || 0,
                   have = counts.get(set.id) || 0;
                 return `<button type="button" class="series-row" data-series="${esc(set.id)}">
-    ${setLogo(set)}<span class="series-identity"><span class="series-line"><strong>${esc(set.name)}</strong><small>${have} / ${total}</small></span><span class="series-bar" aria-hidden="true"><i style="width:${total ? Math.min(100, (have * 100) / total) : 0}%"></i></span></span><span aria-hidden="true">›</span></button>`;
+    ${setLogo(set)}<span class="series-identity"><span class="series-line"><strong>${esc(set.name)}${set.jp ? `<em lang="ja">${esc(set.jp)}</em>` : ""}</strong><small>${have} / ${total}</small></span><span class="series-bar" aria-hidden="true"><i style="width:${total ? Math.min(100, (have * 100) / total) : 0}%"></i></span></span><span aria-hidden="true">›</span></button>`;
               })
               .join("")}</section>`,
         )
@@ -64,8 +65,8 @@ function seriesOverview(s) {
   const percent = total ? Math.floor((have * 100) / total) : 0;
   const date = s.releaseDate?.split("-").reverse().join("/");
   return `<section class="series-overview" aria-label="Progression dans la série">
-    ${setLogo(s)}<div><span class="series-code">${esc(setLogos[s.id] || s.id.toUpperCase())}</span>
-    <strong>${esc(s.serie?.name || "Pokémon")}</strong>${date ? `<small>Sortie le ${esc(date)}</small>` : ""}</div>
+    ${setLogo(s)}<div><span class="series-code">${esc(setCode(s))}</span>
+    <strong>${isJapanese(s) ? `${flagJa} <span lang="ja">${esc(s.jp)}</span>` : esc(s.serie?.name || "Pokémon")}</strong>${date ? `<small>Sortie le ${esc(date)}</small>` : ""}</div>
     <div class="series-progress"><span><b>${have} / ${total}</b> cartes possédées</span><strong>${percent} %</strong>
     <progress aria-label="Cartes possédées" max="${total || 1}" value="${have}"></progress></div></section>`;
 }
@@ -75,6 +76,16 @@ function catalogView() {
   const searchLabel = series
     ? "Rechercher une série"
     : "Rechercher par nom ou numéro";
+  const lang = pageLang();
+  // Filtre « Série » d'une autre langue que celle affichée : il ne sert plus.
+  if (filter.set && lang && !inLang(bySet.get(filter.set), lang))
+    filter.set = "";
+  const languages =
+    page === "Catalogue"
+      ? langSwitch(catalogLang)
+      : page === "Mes cartes" && ownsJapanese()
+        ? langSwitch(mineLang, true)
+        : "";
   const search = `<div class="search"><input type="search" id="catalogquery" aria-label="${searchLabel}" placeholder="${series ? "Nom de la série" : "Nom ou numéro"}…" value="${esc(query)}"></div>`;
   $("#main").innerHTML = `<div class="catalog-selection-tools">${
     isBulkSelection()
@@ -84,7 +95,8 @@ function catalogView() {
     ${s ? `<div id="setprogress" data-revision="${CollectionSync.revision}">${seriesOverview(s)}</div>` : ""}
     ${page === "Illustrateur" ? `<div id="illustratorprogress" data-revision="${CollectionSync.revision}">${illustratorOverview()}</div>` : ""}
     ${context && !isBulkSelection() ? `<p class="selectionnotice">Ajouter à <strong>${esc(context.name)}</strong></p>` : ""}
-    ${page === "Catalogue" ? choiceButtons("Parcourir le catalogue français", ["Cartes", "Séries"], catalogTab, "data-catalog-tab") : ""}
+    ${languages}
+    ${page === "Catalogue" ? choiceButtons("Parcourir le catalogue", ["Cartes", "Séries"], catalogTab, "data-catalog-tab") : ""}
     ${
       series
         ? `<div class="catalogtools">${search}</div>`
@@ -92,6 +104,7 @@ function catalogView() {
             series: s,
             personal: page === "Mes cartes",
             search,
+            lang,
           })
     }
     ${series ? "" : choiceButtons("Présentation des cartes", cardLayouts, cardLayout, "data-layout")}
@@ -100,6 +113,20 @@ function catalogView() {
   $("#bulk-mode").onclick = isBulkSelection()
     ? finishBulkSelection
     : startBulkSelection;
+  document.querySelectorAll("#main .lang-switch [data-lang]").forEach(
+    (button) =>
+      (button.onclick = () => {
+        const chosen = button.dataset.lang;
+        if (chosen === lang) return;
+        if (page === "Catalogue") setCatalogLang(chosen);
+        else mineLang = chosen;
+        limit = 60;
+        catalogView();
+        document
+          .querySelector('.lang-switch [aria-pressed="true"]')
+          .focus({ preventScroll: true });
+      }),
+  );
   document.querySelectorAll("[data-catalog-tab]").forEach(
     (button) =>
       (button.onclick = () => {
@@ -247,9 +274,11 @@ function drawCards() {
     : seriesId
       ? cardsBySeries.get(seriesId) || []
       : catalog.cards;
+  const lang = pageLang();
   const pick = () =>
     source.filter(
       (c) =>
+        inLang(c, lang) &&
         (page !== "Mes cartes" || own.has(c.id)) &&
         search.test(c) &&
         passesCardFilters(

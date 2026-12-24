@@ -311,7 +311,7 @@ async function openExplorerDoubles(card, refresh, onBack = null) {
   modal(
     `<div class="auth-panel explorer-doubles">
     <h2>Qui l’a en double&nbsp;?</h2>
-    <p class="note"><b>${esc(card.name)}</b> · ${esc(card.setName)} · ${cardNumber(card)}</p>
+    <p class="note"><b>${esc(card.name)}</b> · ${japaneseFlag(card)}${esc(card.setName)} · ${cardNumber(card)}</p>
     <div data-explorer-doubles-list><p class="note" role="status">Recherche des joueurs…</p></div>
     ${onBack ? '<button type="button" class="secondary" data-explorer-doubles-back>← Fiche de la carte</button>' : ""}
   </div>`,

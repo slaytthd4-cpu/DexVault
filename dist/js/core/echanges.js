@@ -84,7 +84,7 @@ function tradeCardThumb(id) {
   const card = byCard.get(id);
   const src = avatarSource(card);
   const name = card?.name || "Carte";
-  return `<button type="button" class="tr-card" data-card="${esc(id)}" aria-label="${esc(name)}${card?.setName ? ", " + esc(card.setName) : ""}"><span class="tr-art">${src ? `<img src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-on-error="remove">` : ""}</span><small>${esc(name)}</small></button>`;
+  return `<button type="button" class="tr-card" data-card="${esc(id)}" aria-label="${esc(name)}${card?.setName ? ", " + esc(card.setName) : ""}"><span class="tr-art">${src ? `<img src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-on-error="remove">` : ""}</span><small>${japaneseFlag(card)}${esc(name)}</small></button>`;
 }
 
 function tradeSides(give, want, giveLabel, wantLabel) {

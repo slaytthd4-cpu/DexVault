@@ -162,7 +162,7 @@ function legitArticle(check, { page = false } = {}) {
       ${legitPill(check)}
       ${page ? `<button class="cm-icon-button lg-menu" type="button" data-lg-menu aria-label="Options">${COMMU_ICONS.more}</button>` : ""}
     </div>
-    ${check.cardName ? `<button type="button" class="lg-title" data-lg-open${page ? ' tabindex="-1"' : ""}><b>${esc(check.cardName)}</b><small>${esc(legitCardLine(check))}</small></button>` : ""}
+    ${check.cardName ? `<button type="button" class="lg-title" data-lg-open${page ? ' tabindex="-1"' : ""}><b>${esc(check.cardName)}</b><small>${japaneseFlag(byCard.get(check.cardId))}${esc(legitCardLine(check))}</small></button>` : ""}
     ${legitPhotos(check)}
     ${check.caption ? `<p class="lg-caption"${page ? "" : " data-lg-open"}>${esc(check.caption)}</p>` : ""}
     ${

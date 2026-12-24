@@ -9,6 +9,9 @@ const Scanner = {
   dialog: null,
   stream: null,
   matcher: null,
+  matchers: {}, // une reconnaissance par langue
+  hashes: null,
+  lang: DisplayPreferences.get("langueScanner", ["fr", "ja"], "fr"),
   ocr: null,
   ocrLoading: null,
   paused: false,
@@ -67,6 +70,7 @@ const Scanner = {
         <h2 class="scanner-title">Scanner</h2>
         <span class="scanner-count" id="scanner-count" hidden></span>
       </div>
+      <div class="scanner-lang" role="group" aria-label="Langue des cartes">${langButtons(this.lang)}</div>
       <p class="scanner-hint" id="scanner-hint" role="status"></p>
       <div class="scanner-bottom">
         <button type="button" class="scanner-round scanner-side" id="scanner-manual" aria-label="Rechercher à la main"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
@@ -97,8 +101,12 @@ const Scanner = {
     $("#scanner-manual").onclick = () => {
       this.leaveTo = null;
       dialog.close();
+      setCatalogLang(this.lang);
       openCatalog("", null, "Cartes");
     };
+    dialog
+      .querySelectorAll("[data-lang]")
+      .forEach((b) => (b.onclick = () => this.setLang(b.dataset.lang)));
     $("#scanner-torch").onclick = () => this.toggleTorch();
     $("#scanner-shutter").onclick = () => this.capture();
   },
@@ -174,12 +182,39 @@ const Scanner = {
   },
 
   async loadMatcher() {
-    if (this.matcher) return;
-    const response = await fetch("data/card-hashes.json", {
-      signal: AbortSignal.timeout(60000),
-    });
-    if (!response.ok) throw Error();
-    this.matcher = createCardMatcher(catalog, await response.json());
+    if (!this.hashes) {
+      const response = await fetch("data/card-hashes.json", {
+        signal: AbortSignal.timeout(60000),
+      });
+      if (!response.ok) throw Error();
+      this.hashes = await response.json();
+    }
+    this.useLang();
+  },
+  useLang() {
+    this.matchers[this.lang] ||= createCardMatcher(
+      catalog,
+      this.hashes,
+      this.lang,
+    );
+    this.matcher = this.matchers[this.lang];
+  },
+  // Cartes françaises ou japonaises : gardé pour les cartes suivantes et la
+  // prochaine ouverture du scanner.
+  setLang(lang) {
+    if (lang === this.lang) return;
+    this.lang = lang;
+    DisplayPreferences.set("langueScanner", lang);
+    this.dialog
+      .querySelectorAll("[data-lang]")
+      .forEach((b) =>
+        b.setAttribute("aria-pressed", String(b.dataset.lang === lang)),
+      );
+    if (!this.hashes) return; // la reconnaissance se prépare encore
+    this.useLang();
+    if (!this.stream) return;
+    if ($("#scanner-sheet").hidden) this.resume();
+    else this.hideSheet();
   },
 
   // Lecture du numéro : chargée seulement quand l'image ne suffit pas.
@@ -455,7 +490,7 @@ const Scanner = {
       <div class="scanner-choices">${cards
         .map(
           (c) =>
-            `<button type="button" class="scanner-choice" data-scan-pick="${esc(c.id)}">${art(c)}<b>${esc(c.name)}</b><small>${esc(c.setName)} · ${cardNumber(c)}</small></button>`,
+            `<button type="button" class="scanner-choice" data-scan-pick="${esc(c.id)}">${art(c)}<b>${esc(c.name)}</b><small>${japaneseFlag(c)}${esc(c.setName)} · ${cardNumber(c)}</small></button>`,
         )
         .join("")}</div>
       <div class="scanner-sheet-actions"><button type="button" class="secondary" id="scan-again">Ce n’est aucune de celles-ci</button></div>`;
@@ -486,12 +521,12 @@ const Scanner = {
         <div class="scanner-card-info">
           <p class="scanner-found">✓ Carte reconnue</p>
           <h2>${esc(card.name)}</h2>
-          <p class="scanner-set">${code ? `<span class="code">${esc(code)}</span>` : ""}<span>${esc(card.setName)}</span></p>
+          <p class="scanner-set">${code ? `<span class="code">${esc(code)}</span>` : ""}<span>${japaneseFlag(card)}${esc(card.setName)}</span></p>
           <p class="scanner-number">N° ${cardNumber(card)}</p>
           ${rarity && rarity !== "Sans Rareté" ? `<span class="rarity-mark ${rarityTone(rarity)}"><b aria-hidden="true">${raritySymbol(rarity, card.setId)}</b>${esc(rarityLabel(rarity))}</span>` : ""}
         </div>
       </div>
-      <div class="scanner-price" id="scan-price"><small>Cote Cardmarket</small><strong><span class="skeleton skeleton-text"></span></strong></div>
+      <div class="scanner-price" id="scan-price"><small>Cote Cardmarket${this.lang === "ja" ? " japonaise" : ""}</small><strong><span class="skeleton skeleton-text"></span></strong></div>
       ${owned ? `<p class="scanner-owned">✓ Tu en as déjà ${owned} dans ta collection</p>` : ""}
       <div class="scanner-options">
         <div class="scanner-version">
@@ -550,12 +585,12 @@ const Scanner = {
           ? Math.round(((price.avg7 - price.avg30) / price.avg30) * 100)
           : null;
       box.innerHTML = value
-        ? `<small>Cote Cardmarket${version === "Reverse" ? " · Reverse" : ""}</small><strong>${euros.format(value)}</strong>${
+        ? `<small>Cote Cardmarket${this.lang === "ja" ? " japonaise" : ""}${version === "Reverse" ? " · Reverse" : ""}</small><strong>${euros.format(value)}</strong>${
             trend !== null && Math.abs(trend) >= 1
               ? `<span class="price-change ${trend > 0 ? "up" : "down"}">${trend > 0 ? "▲ +" : "▼ −"}${Math.abs(trend)} % sur 7 j</span>`
               : ""
           }`
-        : `<small>Cote Cardmarket</small><strong class="none">Pas de cote</strong>`;
+        : `<small>Cote Cardmarket${this.lang === "ja" ? " japonaise" : ""}</small><strong class="none">Pas de cote</strong>`;
     };
     const drawAdd = () => {
       $("#scan-qty").textContent = qty;

@@ -8,6 +8,7 @@ const HOME_TILE_ICONS = {
     '<path d="M14.5 3.5l6 6-9 9H5.5v-6z"/><path d="M12 6l6 6"/><circle cx="9.5" cy="14.5" r="1.4"/>',
 };
 function collectionBlock(s) {
+  if (isJapanese(s)) return "Japon · " + s.serie.name;
   if (s.id === "jumbo") return "Jumbos";
   if (s.id === "np") return "Promos";
   const names = {
@@ -119,7 +120,7 @@ function drawGroups(q) {
           .map((s) => {
             const n = counts.get(s.id) || 0,
               total = s.available;
-            return `<button class="set${total && n >= total ? " complete" : ""}" data-set="${esc(s.id)}"><div class="row">${setLogo(s)}<span class="code">${esc(setLogos[s.id] || imageMap[s.id] || s.id.toUpperCase())}</span><span class="setname">${esc(s.name)}</span><span class="count"><b>${n}</b>/${total} │ <b>${total ? Math.floor((n / total) * 100) : 0}%</b></span></div><div class="bar"><i style="width:${total ? Math.min(100, (n / total) * 100) : 0}%"></i></div></button>`;
+            return `<button class="set${total && n >= total ? " complete" : ""}" data-set="${esc(s.id)}"><div class="row">${setLogo(s)}<span class="code">${esc(setCode(s))}</span><span class="setname">${esc(s.name)}</span><span class="count"><b>${n}</b>/${total} │ <b>${total ? Math.floor((n / total) * 100) : 0}%</b></span></div><div class="bar"><i style="width:${total ? Math.min(100, (n / total) * 100) : 0}%"></i></div></button>`;
           })
           .join("")}</div>${close}`;
       })

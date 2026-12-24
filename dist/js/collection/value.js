@@ -231,7 +231,7 @@ function drawValueTop(host, v) {
   host.innerHTML = `<h3>Mes cartes les plus chères</h3><ol class="value-top">${top
     .map((entry, i) => {
       const card = byCard.get(entry.cardId);
-      return `<li ${i >= VALUE_TOP_SHOWN && !open ? "hidden" : ""}><button type="button" class="value-row" ${card ? `data-value-card="${esc(card.id)}"` : "disabled"}><span class="value-rank">${i + 1}</span>${card ? art(card) : '<span class="cardart"></span>'}<span class="value-name"><b>${esc(card?.name || entry.name || "Carte")}</b><small>${card ? `${esc(card.setName)} · ${cardNumber(card)}` : "Fiche manuelle"}${entry.qty > 1 ? ` · ×${entry.qty}` : ""}</small></span><span class="value-amount">${euros.format(entry.value)}${entry.qty > 1 ? `<small>${euros.format(entry.unit)} l’unité</small>` : ""}</span></button></li>`;
+      return `<li ${i >= VALUE_TOP_SHOWN && !open ? "hidden" : ""}><button type="button" class="value-row" ${card ? `data-value-card="${esc(card.id)}"` : "disabled"}><span class="value-rank">${i + 1}</span>${card ? art(card) : '<span class="cardart"></span>'}<span class="value-name"><b>${esc(card?.name || entry.name || "Carte")}</b><small>${card ? `${japaneseFlag(card)}${esc(card.setName)} · ${cardNumber(card)}` : "Fiche manuelle"}${entry.qty > 1 ? ` · ×${entry.qty}` : ""}</small></span><span class="value-amount">${euros.format(entry.value)}${entry.qty > 1 ? `<small>${euros.format(entry.unit)} l’unité</small>` : ""}</span></button></li>`;
     })
     .join("")}</ol>${
     top.length > VALUE_TOP_SHOWN

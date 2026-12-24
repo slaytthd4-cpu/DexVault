@@ -1677,12 +1677,6 @@
   font-size: 13px;
   font-weight: 700;
 }
-:is(#cardgrid, .cardgrid) .flag-fr {
-  width: 18px;
-  height: 12px;
-  border-radius: 2px;
-  box-shadow: 0 0 0 1px #00000026;
-}
 /* Mosaïque : beaucoup de cartes d'un coup d'œil. Chaque carte dans une petite
    tuile de verre : l'image seule, rien posé dessus (demande d'Evan : sinon
    c'est illisible), la cote dessous. Possédée = en couleur, manquante = grisée.
@@ -1716,10 +1710,6 @@
   font-size: 11px;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
-}
-:is(#cardgrid, .cardgrid).compact-tiles .flag-fr {
-  width: 14px;
-  height: 9px;
 }
 @media (max-width: 650px) {
   :is(#cardgrid, .cardgrid).compact-tiles {

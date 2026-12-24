@@ -1,5 +1,7 @@
 import json,pathlib,collections,datetime
-root=pathlib.Path(__file__).resolve().parents[1];p=root/'dist/data/catalog.json';c=json.loads(p.read_text());fix=json.loads((root/'catalogue/card-corrections.json').read_text())
+root=pathlib.Path(__file__).resolve().parents[1];p=root/'dist/data/catalog.json';c=json.loads(p.read_text())
+for k in ('sets','cards'):c[k]=[x for x in c[k] if x.get('lang')!='ja']
+fix=json.loads((root/'catalogue/card-corrections.json').read_text())
 for x in json.loads((root/'catalogue/scans/scan-candidates.json').read_text()):
  if x['name']!=x['matchedName']:fix.setdefault(x['id'],{})['name']=x['matchedName']
 fix.setdefault('2019sm-fr-33',{}).update(editionLabel='Holographique · Spéléologue',imageUnavailable=True)
@@ -18,9 +20,13 @@ if not any(x['id']=='2018sm-fr-ponchiot-38' for x in c['cards']):c['cards'].appe
 codes={'mep':'MEP','svp':'SVP'}
 setinfo={s['id']:s for s in c['sets']}
 for cid,extra in json.loads((root/'catalogue/cartes-ajoutees.json').read_text()).items():
- if any(x['id']==cid for x in c['cards']):continue
+ # Leur type est écrit dans la carte : types.js ne connaît que les cartes de TCGdex.
+ known=next((x for x in c['cards'] if x['id']==cid),None)
+ if known:
+  if known.get('localDetails'):known['localDetails']['types']=[extra['type']]
+  continue
  sid=cid.rsplit('-',1)[0];s=setinfo[sid]
- details={'rarity':'Promo','variants':{'holo':True}}|({'illustrator':extra['illustrator']} if extra.get('illustrator') else {})
+ details={'rarity':'Promo','types':[extra['type']],'variants':{'holo':True}}|({'illustrator':extra['illustrator']} if extra.get('illustrator') else {})
  c['cards'].append({'id':cid,'name':extra['name'],'localId':extra['localId'],'official':s.get('cardCount',{}).get('official',0),'setId':sid,'setName':s['name'],'scanUrl':f"https://pokecardex-scans.b-cdn.net/sets/{codes[sid]}/FR/{int(extra['localId'])}.jpg?class=hd",'localDetails':details}|({'editionLabel':extra['editionLabel']} if extra.get('editionLabel') else {}))
 # Display the anniversary and its classic subset as one extension; keep stable card IDs.
 c['setAliases']={'30th-c':'30th'}
@@ -43,6 +49,9 @@ cm=root/'catalogue/cardmarket-ids.json'
 cm=json.loads(cm.read_text()) if cm.exists() else {}
 for card in c['cards']:
  if cm.get(card['id']):card['cm']=cm[card['id']]
+# Cartes japonaises (catalogue/import-japonais.py) : toujours après les françaises.
+import japonais
+japonais.ajouter(c)
 p.write_text(json.dumps(c,ensure_ascii=False,separators=(',',':')))
 (root/'catalogue/catalog-cleanup-report.json').write_text(json.dumps({'changes':changes,'aliases':c['aliases'],'added':['2018sm-fr-ponchiot-38'],**c['cleanupAudit']},ensure_ascii=False,indent=2))
 print(len(changes),'field changes;',len(c['cards']),'cards; 1 duplicate merged; Ponchiot restored; 1 unresolved scan')

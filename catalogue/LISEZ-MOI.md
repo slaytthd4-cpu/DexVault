@@ -7,7 +7,8 @@ Ce dossier contient tout ce qui sert à **fabriquer** `dist/data/catalog.json`, 
 | `sets/`                       | Copies brutes de chaque extension téléchargées depuis l'API TCGdex (français)           |
 | `card-corrections.json`       | Corrections de noms, numéros et libellés appliquées à chaque import                     |
 | `scan-overrides.json`         | Scan Pokécardex vérifié pour les cartes sans image TCGdex                               |
-| `cartes-ajoutees.json`        | Cartes pas encore chez TCGdex, ajoutées avec leur scan Pokécardex                       |
+| `japonais.json`               | Extensions et cartes japonaises, produit par `import-japonais.py`                       |
+| `cartes-ajoutees.json`        | Cartes pas encore chez TCGdex, ajoutées avec leur scan Pokécardex et leur type (`type`) |
 | `cartes-ignorees.json`        | Cartes écartées volontairement : la veille hebdomadaire ne les signale plus             |
 | `scans/`                      | Fichiers de travail de la recherche des scans (correspondances, vérifications, rapport) |
 | `catalog-cleanup-report.json` | Rapport du dernier nettoyage                                                            |
@@ -40,6 +41,19 @@ TCGdex donne parfois à toutes les versions d'une carte (normale, illustration a
 ## Empreintes du scanner
 
 `node catalogue/build-card-hashes.cjs` (derrière un proxy : `NODE_USE_ENV_PROXY=1`) calcule l'empreinte visuelle de chaque carte et l'écrit dans `dist/data/card-hashes.json` : depuis la petite image TCGdex (la grande si la petite manque), sinon depuis le scan Pokécardex (`scanUrl` ; ces cartes sont listées dans `fromScan`). Une carte dont l'image TCGdex a été écartée (`image: null` dans `card-corrections.json`) voit son empreinte refaite depuis son scan. Il faut aussi un accès à `pokecardex-scans.b-cdn.net` et, derrière le proxy, `NODE_EXTRA_CA_CERTS`. Le calcul se fait dans Chromium (Playwright) avec `dist/js/scanner/card-hash.js`, exactement comme sur le téléphone. Les empreintes déjà calculées sont gardées : relancer après l'ajout d'extensions. Les codes d'extension (« WHT », champ `abbr` des extensions) viennent de `abbreviation.official` dans les copies TCGdex de `sets/`.
+
+## Cartes japonaises
+
+`python3 catalogue/import-japonais.py` lit les extensions japonaises de TCGdex et la liste officielle des produits Cardmarket, puis écrit `japonais.json` : nom français, nom japonais, rareté, type, cote (`cm`) et carte française correspondante (`fr`, même carte et même illustrateur). `clean-catalog.py` ajoute ensuite ces cartes à la fin de `dist/data/catalog.json` (`japonais.py`), sans toucher aux françaises.
+
+Pour ajouter une extension japonaise :
+
+1. ajouter son code et son nom dans `NOMS` (`import-japonais.py`) ; ne prendre que des extensions dont on a le droit d'utiliser les images ;
+2. lancer `import-japonais.py`, puis `clean-catalog.py` ;
+3. calculer les empreintes du scanner (`build-card-hashes.cjs`) ;
+4. lancer `npm test` (`scripts/test-japonais.cjs` contrôle les identifiants, les noms, les cotes et les liens).
+
+Au 24 décembre 2026 : 34 extensions, 4 080 cartes, dont 70 sans image (SV8, SV10, S12a) et 89 sans cote (surtout les decks SVK, SVLS et SVLN). `PRODUITS_ECHANGES` corrige trois paires de cartes dont TCGdex inverse les produits.
 
 ## Veille des nouvelles cartes
 

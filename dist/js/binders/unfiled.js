@@ -66,7 +66,7 @@ function renderUnfiledCards() {
     return `<button type="button" class="unfiled-card" data-unfiled="${esc(item.key)}" aria-haspopup="dialog"
       aria-label="${esc([item.name, item.series, caption, item.quantity + " à ranger"].filter(Boolean).join(", "))}">
       <div class="unfiled-image">${item.card ? art(item.card) : '<span class="unfiled-placeholder" aria-hidden="true">◇</span>'}<b>×${item.quantity}</b></div>
-      <strong>${esc(item.name)}</strong>${caption ? `<small>${esc(caption)}</small>` : ""}</button>`;
+      <strong>${esc(item.name)}</strong>${caption ? `<small>${japaneseFlag(item.card)}${esc(caption)}</small>` : ""}</button>`;
   }
   // Toutes les cartes sur une seule rangée qu'on fait défiler sur le côté,
   // comme « Cartes à ranger » dans un classeur ouvert (extension puis numéro).

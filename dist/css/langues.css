@@ -1,0 +1,145 @@
+/* Cartes françaises et japonaises : drapeaux, choix de la langue (Catalogue,
+   Mes cartes, recherche de cartes, Scanner) et lien vers la version française.
+   Voir js/catalog/langues.js. */
+/* Taille : --flag. « #drapeau » n'existe pas : il fait passer cette règle avant
+   celles des icônes au trait (#copy-dialog svg, .cf-finder svg…). */
+:is(#drapeau, .flag).flag {
+  display: inline-block;
+  flex: none;
+  width: var(--flag, 16px);
+  height: calc(var(--flag, 16px) * 0.68);
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px #00000026;
+  stroke: none;
+  vertical-align: -1px;
+}
+:is(#cardgrid, .cardgrid) {
+  --flag: 18px;
+}
+:is(#cardgrid, .cardgrid).compact-tiles,
+.cf-num {
+  --flag: 14px;
+}
+.lang-switch {
+  margin-bottom: var(--ds-space-2);
+}
+.lang-switch,
+.scanner-lang {
+  --flag: 20px;
+}
+.lang-switch button,
+.scanner-lang button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.cf-finder .lang-switch {
+  margin: 0 16px 14px;
+}
+
+/* Extensions japonaises : leur code à la place du logo, leur nom japonais. */
+.set-logo-ja > span {
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: 0.01em;
+}
+html[data-moment][data-theme] .set-logo-ja > span {
+  border-color: transparent;
+  background: #fff;
+  color: #c81f35;
+}
+.series-line strong em {
+  display: block;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: 0.75;
+}
+
+/* Fiche d'une carte japonaise. */
+.fc-japanese {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 2px 0 6px;
+  font-weight: 700;
+}
+.card-detail-heading,
+.fiche-carte {
+  --flag: 18px;
+}
+.series-identity {
+  grid-template-columns: minmax(0, 1fr);
+}
+.series-line strong {
+  min-width: 0;
+}
+/* Sur l'Accueil, le code japonais est déjà le logo. */
+.set-logo-ja + .code {
+  display: none;
+}
+html[data-theme] #groups:not(.grid) .set-logo-ja ~ .setname {
+  align-self: center;
+  grid-row: 1 / span 2;
+}
+html[data-moment][data-theme] .fc-french {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  color: #fff;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.fc-french .cardart {
+  flex: none;
+  width: 52px;
+}
+.fc-french-text {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+.fc-french-text > span {
+  font-size: 13px;
+  opacity: 0.85;
+}
+
+/* Scanner : juste sous la barre du haut. */
+.scanner-lang {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + 78px);
+  left: 50%;
+  z-index: 2;
+  display: flex;
+  gap: 4px;
+  width: max-content;
+  padding: 4px;
+  border: 1px solid var(--ds-glass-border);
+  border-radius: 999px;
+  background: #0b1a3a73;
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  transform: translateX(-50%);
+}
+.scanner-lang button {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 800;
+}
+.scanner-lang button[aria-pressed="true"] {
+  background: #fff;
+  color: #12275a;
+}

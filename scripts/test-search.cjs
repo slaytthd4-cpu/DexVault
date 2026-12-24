@@ -120,6 +120,7 @@ const orderCtx = {
   catalogSetId: (id) => (id === "30th-c" ? "30th" : id),
   cardSection: (card) =>
     card.editionLabel === "Collection classique" ? "subset" : "main",
+  isJapanese: (x) => x.lang === "ja",
   Intl,
 };
 vm.createContext(orderCtx);
@@ -130,7 +131,7 @@ vm.runInContext(
 const expected = vm.runInContext(
   `
   (() => {
-    const sets = [...catalog.sets].sort((a,b) => (Date.parse(b.releaseDate)||0) - (Date.parse(a.releaseDate)||0));
+    const sets = [...catalog.sets].sort((a,b) => (a.lang === "ja") - (b.lang === "ja") || (Date.parse(b.releaseDate)||0) - (Date.parse(a.releaseDate)||0));
     const order = new Map(sets.map((s,i) => [s.id,i]));
     return [...catalog.cards].sort((a,b) =>
       (order.get(catalogSetId(a.setId)) ?? Infinity) -

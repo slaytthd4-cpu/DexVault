@@ -24,7 +24,7 @@ function cardWords(card) {
     text =
       " " +
       searchSplit(
-        [card.name, card.localId, card.id, card.setName].join(" "),
+        [card.name, card.jp, card.localId, card.id, card.setName].join(" "),
       ).join(" ") +
       " ";
     cardSearchText.set(card, text);

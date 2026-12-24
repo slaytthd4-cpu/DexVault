@@ -599,7 +599,7 @@ function messageCard(cardId) {
   if (!card)
     return `<span class="chat-card unknown"><span aria-hidden="true">🃏</span> Carte inconnue</span>`;
   const src = avatarSource(card);
-  return `<button type="button" class="chat-card" data-card="${esc(card.id)}" aria-label="Voir la carte ${esc(card.name)}">${src ? `<img src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-on-error="remove">` : ""}<span><b>${esc(card.name)}</b><small>${esc(card.setName || "")}</small></span></button>`;
+  return `<button type="button" class="chat-card" data-card="${esc(card.id)}" aria-label="Voir la carte ${esc(card.name)}">${src ? `<img src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-on-error="remove">` : ""}<span><b>${esc(card.name)}</b><small>${japaneseFlag(card)}${esc(card.setName || "")}</small></span></button>`;
 }
 
 // Publication envoyée dans la conversation : auteur, photo (ou carte) et

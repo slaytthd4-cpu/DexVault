@@ -5,6 +5,10 @@ const root = path.resolve(__dirname, "..");
 const catalog = JSON.parse(
   fs.readFileSync(path.join(root, "dist/data/catalog.json"), "utf8"),
 );
+// Les tables SQL du catalogue sont limitées au français (001_initial.sql) et ne
+// servent pas aux collections : les cartes japonaises n'y vont pas.
+for (const key of ["sets", "cards"])
+  catalog[key] = catalog[key].filter((x) => x.lang !== "ja");
 const quote = (value) => {
   if (value == null) return "NULL";
   const s = typeof value === "object" ? JSON.stringify(value) : String(value);

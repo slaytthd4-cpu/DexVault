@@ -141,7 +141,9 @@ def check_names(cards, mapping):
 def main():
     catalog = json.loads(CATALOG.read_text())
     mapping = json.loads(MAPPING.read_text()) if MAPPING.exists() else {}
-    todo = [c["id"] for c in catalog["cards"] if c["id"] not in mapping]
+    # Les cartes japonaises gardent le produit donné par import-japonais.py.
+    cards = [c for c in catalog["cards"] if c.get("lang") != "ja"]
+    todo = [c["id"] for c in cards if c["id"] not in mapping]
     errors = 0
     with concurrent.futures.ThreadPoolExecutor(max_workers=12) as pool:
         for i, (card_id, product) in enumerate(pool.map(fetch, todo), 1):
@@ -151,11 +153,11 @@ def main():
                 mapping[card_id] = product
             if i % 1000 == 0:
                 print(i, "/", len(todo), flush=True)
-    fix_versions(catalog["cards"], mapping)
-    check_names(catalog["cards"], mapping)
+    fix_versions(cards, mapping)
+    check_names(cards, mapping)
     MAPPING.write_text(json.dumps(dict(sorted(mapping.items())), indent=0) + "\n")
     found = 0
-    for card in catalog["cards"]:
+    for card in cards:
         product = mapping.get(card["id"])
         if product:
             card["cm"] = product
@@ -163,7 +165,7 @@ def main():
         else:
             card.pop("cm", None)
     CATALOG.write_text(json.dumps(catalog, ensure_ascii=False, separators=(",", ":")))
-    print(f"{found} cartes sur {len(catalog['cards'])} liées à Cardmarket ; {errors} erreurs (à relancer).")
+    print(f"{found} cartes sur {len(cards)} liées à Cardmarket ; {errors} erreurs (à relancer).")
 
 
 if __name__ == "__main__":

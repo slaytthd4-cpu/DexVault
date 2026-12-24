@@ -3,89 +3,107 @@
     "name": "Celebratory Fanfare",
     "localId": "028",
     "illustrator": "Yuu Nishida",
-    "editionLabel": "Version anglaise uniquement"
+    "editionLabel": "Version anglaise uniquement",
+    "type": "Dresseur"
   },
   "mep-093": {
     "name": "Pikachu",
     "localId": "093",
-    "illustrator": "DOM"
+    "illustrator": "DOM",
+    "type": "Électrique"
   },
   "mep-111": {
     "name": "Maskadra",
     "localId": "111",
-    "illustrator": "Andersen"
+    "illustrator": "Andersen",
+    "type": "Plante"
   },
   "mep-112": {
     "name": "Maganon",
-    "localId": "112"
+    "localId": "112",
+    "type": "Feu"
   },
   "mep-113": {
     "name": "Amovénus",
     "localId": "113",
-    "illustrator": "CHORIZO"
+    "illustrator": "CHORIZO",
+    "type": "Psy"
   },
   "mep-114": {
     "name": "Ékaïser",
-    "localId": "114"
+    "localId": "114",
+    "type": "Dragon"
   },
   "mep-115": {
     "name": "Spritzee",
     "localId": "115",
-    "editionLabel": "Version anglaise uniquement"
+    "editionLabel": "Version anglaise uniquement",
+    "type": "Psy"
   },
   "mep-116": {
     "name": "Otaria",
-    "localId": "116"
+    "localId": "116",
+    "type": "Eau"
   },
   "mep-117": {
     "name": "Kyogre",
     "localId": "117",
-    "illustrator": "Nurikabe"
+    "illustrator": "Nurikabe",
+    "type": "Eau"
   },
   "mep-118": {
     "name": "Méga-Rayquaza-ex",
-    "localId": "118"
+    "localId": "118",
+    "type": "Incolore"
   },
   "mep-120": {
     "name": "Celebratory Fanfare",
     "localId": "120",
     "illustrator": "Yuu Nishida",
-    "editionLabel": "Version anglaise uniquement"
+    "editionLabel": "Version anglaise uniquement",
+    "type": "Dresseur"
   },
   "mep-126": {
     "name": "Wimpod",
     "localId": "126",
-    "editionLabel": "Version anglaise uniquement"
+    "editionLabel": "Version anglaise uniquement",
+    "type": "Plante"
   },
   "mep-131": {
     "name": "Pokémon RUN Pikachu",
     "localId": "131",
-    "editionLabel": "Version anglaise uniquement"
+    "editionLabel": "Version anglaise uniquement",
+    "type": "Électrique"
   },
   "svp-085": {
     "name": "Pikachu with Grey Felt Hat",
     "localId": "085",
     "illustrator": "Naoyo Kimura",
-    "editionLabel": "Version anglaise uniquement"
+    "editionLabel": "Version anglaise uniquement",
+    "type": "Électrique"
   },
   "svp-102": {
     "name": "Oddish",
     "localId": "102",
-    "editionLabel": "Version anglaise uniquement"
+    "editionLabel": "Version anglaise uniquement",
+    "type": "Plante"
   },
   "svp-213": {
     "name": "Feraligatr",
     "localId": "213",
-    "editionLabel": "Version anglaise uniquement"
+    "editionLabel": "Version anglaise uniquement",
+    "type": "Eau"
   },
   "svp-214": {
     "name": "Pikachu",
     "localId": "214",
-    "editionLabel": "Version anglaise uniquement"
+    "editionLabel": "Version anglaise uniquement",
+    "type": "Électrique"
   },
   "svp-215": {
     "name": "Toxtricity ex",
     "localId": "215",
-    "editionLabel": "Version anglaise uniquement"
+    "editionLabel": "Version anglaise uniquement",
+    "type": "Électrique"
   }
 }

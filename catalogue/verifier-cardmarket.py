@@ -57,6 +57,8 @@ def english(set_id):
 
 def main():
     cards = json.loads((ROOT / "dist/data/catalog.json").read_text())["cards"]
+    # Les cartes japonaises ont leurs propres produits (import-japonais.py).
+    cards = [c for c in cards if c.get("lang") != "ja"]
     with urllib.request.urlopen(PRODUCTS_URL, timeout=120) as response:
         products = {p["idProduct"]: p for p in json.load(response)["products"]}
     keys = {i: product_key(p["name"]) for i, p in products.items()}

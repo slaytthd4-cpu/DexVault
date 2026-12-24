@@ -72,3 +72,9 @@ Chaque carte a été comparée à la liste officielle des produits (`products_si
 Contre-vérification avec les prix américains (TCGplayer, par TCGdex) : sur 139 corrections de plus de 2 € comparables, 116 se rapprochent du prix américain. Les 23 autres ont été relues une par une, et celles qui n'étaient pas sûres n'ont pas été gardées.
 
 Restent sans lien 41 cartes : surtout les versions « a » (impressions alternatives), quelques promos en plusieurs exemplaires impossibles à distinguer (Vent Tropical, Coupe Victoire, Évoli-GX SM233 et SM242) et des cartes absentes de Cardmarket. Pas de prix plutôt qu'un prix faux.
+
+## 24 décembre 2026 : cartes japonaises
+
+- 34 extensions et 4 080 cartes japonaises ajoutées (4 010 images, 3 991 cotes, 3 729 liens vers la carte française). Aucun identifiant français ne change.
+- Trois paires de produits Cardmarket inversées chez TCGdex, corrigées : S11 047/048, SV8a 190/191, SV1a 027/028.
+- Filtre « Type » réparé : depuis l'ajout des 18 promos le 30 novembre, `types.js` était décalé et presque toutes les cartes avaient le type d'une autre (Dracaufeu en Incolore). Les cartes ajoutées à la main portent maintenant leur type.

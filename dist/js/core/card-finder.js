@@ -21,12 +21,13 @@ const CARD_FINDER_ICONS = {
 
 // Cartes trouvées pour une recherche, les plus proches du nom tapé d'abord
 // (« lucario » montre Lucario avant Méga-Lucario).
-function cardFinderMatches(query, { cards = null, skip, limit }) {
+function cardFinderMatches(query, { cards = null, skip, limit, lang = "" }) {
   const search = cardSearch(query);
   const found = [];
   const collect = () => {
     for (const card of cards || byCard.values()) {
-      if (!skip.has(card.id) && search.test(card)) found.push(card);
+      if (inLang(card, lang) && !skip.has(card.id) && search.test(card))
+        found.push(card);
       if (found.length >= 400) break;
     }
   };
@@ -86,6 +87,7 @@ function openCardFinder(host, options) {
       </div>
       <label class="cf-search"><span class="cf-search-icon" aria-hidden="true">${CARD_FINDER_ICONS.search}</span><input type="search" maxlength="100" placeholder="${esc(placeholder)}" aria-label="${esc(label)}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><button type="button" class="cf-clear" data-cf-clear aria-label="Effacer" hidden>${CARD_FINDER_ICONS.clear}</button></label>
     </div>
+    ${cards ? "" : langSwitch(catalogLang)}
     <p class="cf-hint" data-cf-hint hidden></p>
     <div class="cf-results" data-cf-results></div>`;
   host.prepend(finder);
@@ -98,6 +100,19 @@ function openCardFinder(host, options) {
   const clear = finder.querySelector("[data-cf-clear]");
   const hint = finder.querySelector("[data-cf-hint]");
   const box = finder.querySelector("[data-cf-results]");
+  // Tout le catalogue : une langue à la fois, comme la page Catalogue.
+  let lang = catalogLang;
+  const langs = finder.querySelectorAll("[data-lang]");
+  langs.forEach(
+    (button) =>
+      (button.onclick = () => {
+        lang = button.dataset.lang;
+        langs.forEach((b) =>
+          b.setAttribute("aria-pressed", String(b === button)),
+        );
+        draw();
+      }),
+  );
   let closed = false;
   const close = () => {
     if (closed) return;
@@ -117,7 +132,12 @@ function openCardFinder(host, options) {
     hint.hidden = true;
     if (!query) list = suggest().filter((card) => card && !skip.has(card.id));
     else {
-      const found = cardFinderMatches(query, { cards, skip, limit });
+      const found = cardFinderMatches(query, {
+        cards,
+        skip,
+        limit,
+        lang: cards ? "" : lang,
+      });
       list = found.list;
       if (found.suggestion) {
         hint.textContent = `Résultats pour « ${found.suggestion} »`;
@@ -129,7 +149,7 @@ function openCardFinder(host, options) {
       list
         .map((card) => {
           const src = avatarSource(card);
-          return `<button type="button" class="cf-pick" data-cf-pick="${esc(card.id)}" aria-label="${esc(card.name)} (${esc(card.setName || "")} · ${cardNumber(card)})"><span class="cf-art">${src ? `<img src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-on-error="remove">` : `<b>${esc(card.name)}</b>`}</span><small>${esc(card.name)}</small><small class="cf-num">${cardNumber(card)}</small></button>`;
+          return `<button type="button" class="cf-pick" data-cf-pick="${esc(card.id)}" aria-label="${esc(card.name)} (${esc(card.setName || "")} · ${cardNumber(card)})"><span class="cf-art">${src ? `<img src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-on-error="remove">` : `<b>${esc(card.name)}</b>`}</span><small>${esc(card.name)}</small><small class="cf-num">${japaneseFlag(card)}${cardNumber(card)}</small></button>`;
         })
         .join("") ||
       (query ? '<p class="cf-empty">Aucune carte trouvée.</p>' : "");

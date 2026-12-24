@@ -72,7 +72,7 @@ function chooseWishList(card) {
     <div class="ca-body">
       <div class="ca-tile ca-card">
         ${art(card)}
-        <div class="ca-card-side"><p id="copy-card"><b>${esc(card.name)}</b><span>${esc(card.setName)} · ${cardNumber(card)}</span></p></div>
+        <div class="ca-card-side"><p id="copy-card"><b>${esc(card.name)}</b><span>${japaneseFlag(card)}${esc(card.setName)} · ${cardNumber(card)}</span></p></div>
       </div>
       <div class="ca-tile" role="group" aria-labelledby="wish-pick-title">
         <span class="ca-title" id="wish-pick-title">Liste</span>
@@ -294,7 +294,7 @@ function wishTile(c, found) {
   const price = cardMarketValue(c.id);
   return `<div class="wl-card${found ? " found" : ""}">
     <button type="button" class="wl-art" data-card="${esc(c.id)}" aria-label="Voir ${esc(c.name)}, ${cardNumber(c)}">${art(c)}</button>
-    <div class="wl-foot">${found ? '<span class="wl-found" role="img" aria-label="Déjà dans ta collection">✓</span>' : ""}<span class="wl-price" data-wl-price="${esc(c.id)}">${price ? euros.format(price) : ""}</span><button type="button" class="wl-heart" data-unwish="${esc(c.id)}" aria-label="Retirer ${esc(c.name)} de la liste"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#nav-icon-heart"></use></svg></button></div>
+    <div class="wl-foot">${found ? '<span class="wl-found" role="img" aria-label="Déjà dans ta collection">✓</span>' : ""}${japaneseFlag(c)}<span class="wl-price" data-wl-price="${esc(c.id)}">${price ? euros.format(price) : ""}</span><button type="button" class="wl-heart" data-unwish="${esc(c.id)}" aria-label="Retirer ${esc(c.name)} de la liste"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#nav-icon-heart"></use></svg></button></div>
   </div>`;
 }
 // Cotes Cardmarket sous chaque carte et valeur de la liste, dès qu'elles

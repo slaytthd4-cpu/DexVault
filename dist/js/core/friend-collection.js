@@ -224,7 +224,7 @@ function friendCardTile(cardId, { variant = "", badge = "", tone = "" } = {}) {
     ${art(c)}
     ${badge ? `<span class="friend-badge">${badge}</span>` : ""}
     <b>${esc(c.name)}</b>
-    <small>${esc(c.setName)} · ${cardNumber(c)}${version ? ` · ${esc(version)}` : ""}</small>
+    <small>${japaneseFlag(c)}${esc(c.setName)} · ${cardNumber(c)}${version ? ` · ${esc(version)}` : ""}</small>
   </button>`;
 }
 const friendGrid = (tiles, empty) =>
