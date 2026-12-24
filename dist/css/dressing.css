@@ -681,8 +681,8 @@ html[data-moment][data-theme] .binder-view .binder-canvas[data-transparent],
 html[data-moment][data-theme] .cm-shelf-page[data-color][data-transparent] {
   border-color: var(--ds-glass-border);
   background: rgb(14 28 52 / 10%);
-  -webkit-backdrop-filter: blur(4px);
-  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
 }
 
 /* Pochettes vides en pointillés, pour laisser voir le décor. */
