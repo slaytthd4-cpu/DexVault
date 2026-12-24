@@ -46,8 +46,7 @@ html[data-moment][data-theme] #modal:has(.post-composer) > .close {
   stroke-linejoin: round;
 }
 
-/* En-tête collé en haut : une pilule de verre (plus sombre pour rester
-   lisible quand les tuiles passent dessous). */
+/* En-tête collé en haut : une pilule du même verre que les tuiles. */
 .post-composer .pc-head {
   position: sticky;
   top: 0;
@@ -61,13 +60,10 @@ html[data-moment][data-theme] #modal:has(.post-composer) > .close {
   padding: 7px 16px 7px 7px;
   border: 1.5px solid var(--ds-glass-border);
   border-radius: 999px;
-  background: var(--ds-glass-sheen), rgb(14 28 52 / 82%);
+  background: var(--ds-glass-sheen), var(--ds-glass-tint);
   -webkit-backdrop-filter: var(--ds-glass-blur);
   backdrop-filter: var(--ds-glass-blur);
   box-shadow: var(--ds-glass-shadow);
-}
-html[data-moment="nuit"] .post-composer .pc-bar {
-  background: var(--ds-glass-sheen), rgb(6 12 32 / 85%);
 }
 html[data-moment][data-theme] #modalbody .post-composer h2 {
   flex: 1;
@@ -449,6 +445,42 @@ html[data-moment][data-theme] #modal:has(.post-composer) {
 }
 .post-composer .pc-foot {
   padding-bottom: 0;
+}
+
+/* Ordinateur et tablette : une vraie vitre posée sur la page, nette autour,
+   comme les Commentaires. Les tuiles sont déjà dans ce verre : un simple voile
+   clair (un second verre sortirait tout noir). */
+@media (min-width: 601px) {
+  html[data-moment][data-theme] #modal:has(.post-composer) {
+    border-inline: 0;
+    /* Le bord du haut et du bas est déjà pris (marges ci-dessus). */
+    outline: 1.5px solid var(--ds-glass-border);
+    outline-offset: -1.5px;
+    background: var(--ds-glass-sheen), var(--ds-glass-tint);
+    background-origin: border-box;
+    -webkit-backdrop-filter: var(--ds-glass-blur) brightness(1.35);
+    backdrop-filter: var(--ds-glass-blur) brightness(1.35);
+    box-shadow: 0 20px 40px -26px rgb(5 15 35 / 70%);
+  }
+  html[data-moment] #modal:has(.post-composer)::backdrop {
+    background: rgb(4 10 24 / 28%);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  html[data-moment][data-theme] .post-composer :is(.pc-bar, .pc-tile) {
+    border: 1px solid var(--ds-glass-line);
+    background: rgb(255 255 255 / 10%);
+    box-shadow: none;
+  }
+  /* Dans une vitre, le flou laisse voir ce qui défile dessous : verre des
+     barres collées en haut. */
+  html[data-moment][data-theme] .post-composer .pc-bar {
+    background: var(--ds-glass-sheen), var(--ds-glass-bar);
+  }
+  html[data-moment][data-theme] .post-composer .pc-tile {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

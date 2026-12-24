@@ -463,16 +463,6 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
-/* Motifs serrés : la fenêtre tient sur un écran de téléphone. */
-.chat-report-form .privacy-option {
-  margin: 0;
-  padding: var(--ds-space-2) var(--ds-space-3);
-}
-.chat-report-form select {
-  width: 100%;
-  min-height: 44px;
-}
-
 @media (min-width: 651px) {
   .chat-composer {
     margin: 0;

@@ -582,52 +582,12 @@ function openPostReport({ kind, id, name }, refresh) {
     trade_offer: "une proposition d’échange",
     trade_review: "un avis",
   }[kind];
-  modal(`<form class="auth-panel privacy-form chat-report-form" data-post-report-form>
-    <h2>Signaler ${label}</h2>
-    <div class="privacy-options" role="radiogroup" aria-label="Motif">
-      ${MESSAGE_REASONS.map(
-        ([key, text]) =>
-          `<label class="privacy-option"><input type="radio" name="reason" value="${key}" required><span><b>${text}</b></span></label>`,
-      ).join("")}
-    </div>
-    <label class="privacy-value"><input type="checkbox" name="block" checked><span><b>Bloquer aussi ${esc(name)}</b></span></label>
-    <p class="auth-error" role="alert"></p>
-    <div class="profile-actions">
-      <button type="button" class="secondary" data-post-cancel>Annuler</button>
-      <button type="submit" class="primary">Signaler</button>
-    </div>
-  </form>`);
-  const form = $("[data-post-report-form]");
-  form.querySelector("[data-post-cancel]").onclick = closeModal;
-  form.onsubmit = async (event) => {
-    event.preventDefault();
-    const button = form.querySelector('button[type="submit"]');
-    button.disabled = true;
-    try {
-      const result = await postsRequest("/report", {
-        id,
-        kind,
-        reason: form.elements.reason.value,
-        block: form.elements.block.checked,
-      });
-      if (!result) return;
-      closeModal();
-      toast(
-        (result.status === "already"
-          ? "Tu avais déjà envoyé ce signalement."
-          : "Merci, ton signalement a été envoyé.") +
-          (result.blocked ? " Ce joueur est bloqué." : ""),
-      );
-      if (result.blocked) {
-        Friends.load();
-        refresh?.();
-      }
-    } catch (e) {
-      form.querySelector(".auth-error").textContent = e.message;
-    } finally {
-      button.disabled = false;
-    }
-  };
+  commuReport({
+    title: "Signaler " + label,
+    name,
+    send: (body) => postsRequest("/report", { id, kind, ...body }),
+    blocked: refresh,
+  });
 }
 
 // Petites icônes de la fenêtre Publier (traits blancs, comme la maquette).

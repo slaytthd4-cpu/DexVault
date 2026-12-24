@@ -220,29 +220,32 @@
   background: var(--badge-diamond);
 }
 
-/* ---------- Fiche d'un badge (fenêtre) ---------- */
-.badge-sheet {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--ds-space-2);
-  padding: var(--ds-space-2) 0;
+/* ---------- Fiche d'un badge ----------
+   Une petite fenêtre en verre (.pop, css/fenetres.css) : la médaille et le nom
+   au centre, puis les quatre niveaux dans une seule tuile. */
+.pop.badge-sheet {
+  justify-items: center;
+  gap: 8px;
+  padding: 22px 16px 16px;
   text-align: center;
 }
-.badge-sheet h2 {
-  margin: 0;
-  font-size: var(--ds-font-size-xl);
-  font-weight: 900;
+html[data-moment][data-theme] #modalbody .pop.badge-sheet h2 {
+  padding: 4px 0 0;
+  overflow: visible;
+  font-size: 22px;
+  white-space: normal;
 }
 .badge-sheet-now {
   margin: 0;
-  color: var(--muted);
-  font-weight: 700;
+  color: rgb(255 255 255 / 86%);
+  font-size: 15px;
+  font-weight: 800;
 }
 .badge-bar {
   display: block;
   width: 100%;
   height: 8px;
+  margin-top: 4px;
   overflow: hidden;
   border-radius: 5px;
   background: var(--ds-glass-line);
@@ -255,10 +258,13 @@
 }
 .badge-levels {
   display: grid;
-  gap: 6px;
   width: 100%;
-  margin: var(--ds-space-2) 0 0;
+  margin: 6px 0 0;
   padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--ds-glass-line);
+  border-radius: 20px;
+  background: rgb(255 255 255 / 10%);
   list-style: none;
 }
 .badge-levels li {
@@ -266,19 +272,22 @@
   grid-template-columns: auto 1fr auto;
   align-items: center;
   gap: 10px;
-  padding: var(--ds-space-2) var(--ds-space-3);
-  border: 2px solid transparent;
-  border-radius: var(--ds-radius-lg);
-  background: var(--ds-glass-field);
-  font-size: var(--ds-font-size-sm);
-  font-weight: 700;
+  padding: 8px 14px 8px 10px;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.25;
   text-align: left;
 }
+.badge-levels li + li {
+  border-top: 1px solid var(--ds-glass-line);
+}
+/* Le prochain niveau à gagner. */
 .badge-levels li.next {
-  border-color: var(--badge-progress);
+  background: rgb(255 255 255 / 14%);
 }
 .badge-levels b {
-  color: var(--ds-brand-green);
+  color: #9be7b4;
   font-weight: 900;
 }
 

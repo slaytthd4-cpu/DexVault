@@ -505,59 +505,15 @@ function legitOthersMenu(author, target) {
   ]);
 }
 
-// Même fenêtre de signalement que le reste de l'Espace Commu.
+// Même volet de signalement que le reste de l'Espace Commu.
 function legitReport({ kind, id, name }, refresh) {
-  modal(`<form class="auth-panel privacy-form chat-report-form" data-lg-report-form>
-    <h2>${kind === "legit" ? "Signaler une authentification" : "Signaler un avis"}</h2>
-    <div class="privacy-options" role="radiogroup" aria-label="Motif">
-      ${MESSAGE_REASONS.map(
-        ([key, text]) =>
-          `<label class="privacy-option"><input type="radio" name="reason" value="${key}" required><span><b>${text}</b></span></label>`,
-      ).join("")}
-    </div>
-    <label class="privacy-value"><input type="checkbox" name="block" checked><span><b>Bloquer aussi ${esc(name)}</b></span></label>
-    <p class="auth-error" role="alert"></p>
-    <div class="profile-actions">
-      <button type="button" class="secondary" data-lg-cancel>Annuler</button>
-      <button type="submit" class="primary">Signaler</button>
-    </div>
-  </form>`);
-  const form = $("[data-lg-report-form]");
-  form.querySelector("[data-lg-cancel]").onclick = closeModal;
-  form.onsubmit = async (event) => {
-    event.preventDefault();
-    const button = form.querySelector('button[type="submit"]');
-    if (!form.elements.reason.value) {
-      form.querySelector(".auth-error").textContent = "Choisis un motif.";
-      return;
-    }
-    button.disabled = true;
-    try {
-      const result = await legitRequest("/report", {
-        kind,
-        id,
-        reason: form.elements.reason.value,
-        block: form.elements.block.checked,
-      });
-      if (!result) return;
-      closeModal();
-      toast(
-        (result.status === "already"
-          ? "Tu avais déjà envoyé ce signalement."
-          : "Merci, ton signalement a été envoyé.") +
-          (result.blocked ? " Ce joueur est bloqué." : ""),
-      );
-      if (result.blocked) {
-        Friends.load();
-        if (kind === "legit") closeLegit();
-        else refresh?.();
-      }
-    } catch (e) {
-      form.querySelector(".auth-error").textContent = e.message;
-    } finally {
-      button.disabled = false;
-    }
-  };
+  commuReport({
+    title:
+      kind === "legit" ? "Signaler une authentification" : "Signaler un avis",
+    name,
+    send: (body) => legitRequest("/report", { kind, id, ...body }),
+    blocked: () => (kind === "legit" ? closeLegit() : refresh?.()),
+  });
 }
 
 // Les photos en grand, avec Recto / Verso / Gros plan pour passer de l'une à

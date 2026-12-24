@@ -415,7 +415,7 @@ const BadgeSheet = {
     );
     if (!entry) return;
     if (entry.kind === "secret") {
-      modal(`<div class="badge-sheet">${badgeMedal(entry, "huge")}
+      modal(`<div class="pop badge-sheet">${badgeMedal(entry, "huge")}
         <h2>${esc(entry.found ? entry.name : "Badge secret")}</h2>
         <p class="badge-sheet-now">${esc(entry.found ? entry.secret.hint : "???")}</p></div>`);
       return;
@@ -435,7 +435,7 @@ const BadgeSheet = {
           `<li class="${i <= entry.tier ? "done" : ""}${i === entry.tier + 1 ? " next" : ""}">${badgeMedal({ ...entry, tier: i <= entry.tier ? i : -1 }, "small")}<span>${BADGE_TIERS[i].label} · ${badgeNumber(f, step)} ${badgeUnit(f, step)}</span><b aria-label="${i <= entry.tier ? "Gagné" : ""}">${i <= entry.tier ? "✓" : ""}</b></li>`,
       )
       .join("");
-    modal(`<div class="badge-sheet">${badgeMedal(entry, "huge")}
+    modal(`<div class="pop badge-sheet">${badgeMedal(entry, "huge")}
       <h2>${esc(entry.name)}</h2>
       <p class="badge-sheet-now">${esc(now)}</p>${bar}
       <ol class="badge-levels">${steps}</ol></div>`);

@@ -98,6 +98,54 @@ function commuSheet(
   return root;
 }
 
+// Signaler (publication, commentaire, profil, annonce, échange, avis,
+// authentification) : partout le même volet que pour un message. `send` envoie
+// { reason, block } ; `blocked` est appelé si le joueur vient d'être bloqué.
+function commuReport({ title, name, send, blocked }) {
+  const root = commuSheet(title, [], {
+    html: `<form class="cm-form" novalidate>
+    <div class="cm-choices" role="radiogroup" aria-label="Motif">
+      ${MESSAGE_REASONS.map(
+        ([key, label]) =>
+          `<label class="cm-choice"><input type="radio" name="reason" value="${key}"><span>${label}</span></label>`,
+      ).join("")}
+    </div>
+    <label class="cm-switch"><input type="checkbox" name="block" checked><span>Bloquer aussi ${esc(name)}</span></label>
+    <p class="auth-error" role="alert"></p>
+    <button type="submit" class="cm-button red wide">Signaler</button>
+  </form>`,
+  });
+  const form = root.querySelector("form");
+  const error = form.querySelector(".auth-error");
+  form.onsubmit = async (event) => {
+    event.preventDefault();
+    const reason = form.elements.reason.value;
+    if (!reason) return (error.textContent = "Choisis un motif.");
+    const button = form.querySelector('button[type="submit"]');
+    error.textContent = "";
+    button.disabled = true;
+    try {
+      const result = await send({ reason, block: form.elements.block.checked });
+      if (!result) return;
+      closeModal();
+      toast(
+        (result.status === "already"
+          ? "Tu avais déjà envoyé ce signalement."
+          : "Merci, ton signalement a été envoyé.") +
+          (result.blocked ? " Ce joueur est bloqué." : ""),
+      );
+      if (result.blocked) {
+        Friends.load();
+        blocked?.();
+      }
+    } catch (e) {
+      error.textContent = e.message;
+    } finally {
+      button.disabled = false;
+    }
+  };
+}
+
 // Confirmation : partout la même, « Annuler » à gauche et le bouton rouge
 // de l'action à droite (comme pour supprimer un classeur).
 function commuConfirm(title, label, run, cancel = "Annuler") {
