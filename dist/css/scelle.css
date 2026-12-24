@@ -1,0 +1,378 @@
+/* ---------- Rubrique « Scellé » ----------
+   Boosters, displays et coffrets (js/collection/scelle.js) : trois onglets
+   (Mes produits, Catalogue, Souhaits), le total, la recherche, les types en
+   pastilles, puis une grille de tuiles de verre ou une rangée par série. La
+   fiche et la fenêtre d'ajout reprennent celles des cartes (fiche-carte.css,
+   ajout.css). Les boîtes sont dessinées par scelle-dessins.js. */
+
+/* Accueil : quatre raccourcis sur une ligne. */
+html[data-theme] .home-image-tiles.home-raccourcis {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 9px;
+}
+html[data-theme] .home-image-tiles.home-raccourcis button {
+  min-width: 0;
+  padding-inline: 2px;
+}
+@media (max-width: 650px) {
+  html[data-theme] .home-image-tiles.home-raccourcis .tile-name {
+    font-size: clamp(10.5px, 2.95vw, 13px);
+    white-space: nowrap;
+  }
+}
+
+/* Boîtes dessinées. */
+.sc-art {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.sc-logo {
+  filter: drop-shadow(0 2px 3px rgb(0 0 0 / 60%));
+}
+.sc-logo-texte {
+  fill: #fff;
+  stroke: rgb(11 18 48 / 65%);
+  stroke-width: 5px;
+  paint-order: stroke;
+  stroke-linejoin: round;
+  font-family: Nunito, sans-serif;
+  font-weight: 900;
+}
+.sc-bandeau {
+  fill: #fff;
+  font-family: Nunito, sans-serif;
+  font-weight: 900;
+  letter-spacing: 0.4px;
+}
+
+/* Verre commun à la page. */
+html[data-moment]
+  :is(.sc-total, .sc-tuile, .sc-serie, .sc-types button, .sc-plus) {
+  border: 1.5px solid var(--ds-glass-border);
+  background: var(--ds-glass-sheen), var(--ds-glass-tint);
+  -webkit-backdrop-filter: var(--ds-glass-blur);
+  backdrop-filter: var(--ds-glass-blur);
+  box-shadow: var(--ds-glass-shadow);
+  color: #fff;
+}
+
+/* Valeur du scellé et nombre de produits. */
+.sc-total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 82px;
+  margin: var(--ds-space-3) 0;
+  padding: 13px 20px;
+  border-radius: var(--ds-radius-glass);
+}
+.sc-total span {
+  font-size: 14px;
+  font-weight: 700;
+}
+.sc-total strong {
+  display: block;
+  font-size: 31px;
+  font-weight: 900;
+  line-height: 1.1;
+}
+.sc-total-n {
+  text-align: right;
+}
+.sc-total-n b {
+  display: block;
+  font-size: 22px;
+  font-weight: 900;
+}
+
+/* Types de produits, en pastilles qui défilent. */
+.sc-types {
+  display: flex;
+  gap: 8px;
+  margin: 0 0 var(--ds-space-3);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.sc-types::-webkit-scrollbar {
+  display: none;
+}
+html[data-moment][data-theme] .sc-types button {
+  flex: none;
+  min-height: 40px;
+  margin: 0;
+  padding: 0 16px;
+  border-radius: 999px;
+  box-shadow: none;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 800;
+}
+html[data-moment][data-theme] .sc-types button[aria-pressed="true"] {
+  background: #fff;
+  color: #12275a;
+}
+
+/* Grille : mes produits, souhaits, une série. */
+.sc-grille {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(158px, 1fr));
+  gap: 11px;
+}
+.sc-tuile {
+  position: relative;
+  min-width: 0;
+  border-radius: 20px;
+}
+html[data-moment][data-theme] .sc-ouvrir {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 26px 10px 13px;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  box-shadow: none;
+  color: #fff;
+  font: inherit;
+  text-align: center;
+}
+.sc-ouvrir b {
+  margin-top: 6px;
+  font-size: 14.5px;
+  font-weight: 900;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  text-shadow: var(--ds-text-shadow);
+}
+.sc-ouvrir small {
+  margin: 3px 0 5px;
+  font-size: 12.5px;
+  font-weight: 700;
+  opacity: 0.86;
+}
+.sc-ouvrir em {
+  min-height: 1.3em;
+  margin-top: auto;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 800;
+}
+.sc-nombre {
+  position: absolute;
+  top: 52px;
+  left: 9px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgb(8 14 30 / 74%);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 900;
+  pointer-events: none;
+}
+html[data-moment][data-theme] .sc-rond {
+  position: absolute;
+  top: 9px;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 1px solid rgb(255 255 255 / 40%);
+  border-radius: 50%;
+  background: rgb(20 22 40 / 60%);
+  color: #fff;
+  font: inherit;
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1;
+}
+/* Zone d'appui plus large que le rond. */
+.sc-rond::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+}
+.sc-rond.sc-coeur {
+  left: 9px;
+}
+.sc-rond.sc-ajout {
+  right: 9px;
+}
+.sc-rond.sc-moins {
+  right: 51px;
+}
+.sc-coeur .nav-icon {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+}
+html[data-moment][data-theme] .sc-coeur[aria-pressed="true"] {
+  background: var(--ds-heart-glass);
+}
+html[data-moment][data-theme] .sc-coeur[aria-pressed="true"] .nav-icon {
+  fill: currentColor;
+}
+html[data-moment][data-theme] .sc-plus {
+  display: block;
+  min-height: 48px;
+  margin: var(--ds-space-4) auto 0;
+  padding: 0 24px;
+  border-radius: 999px;
+  font-weight: 800;
+}
+
+/* Catalogue : une tuile par série, ses produits sur une rangée. */
+.sc-serie {
+  min-height: 232px;
+  margin: 0 0 13px;
+  padding: 11px 0 14px;
+  overflow: hidden;
+  border-radius: 22px;
+}
+html[data-moment][data-theme] .sc-serie-titre {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  margin: 0 0 6px;
+  padding: 0 14px;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: #fff;
+  font: inherit;
+  text-align: left;
+}
+.sc-serie-titre b {
+  flex: 1;
+  min-width: 0;
+  font-size: 16px;
+  font-weight: 900;
+}
+.sc-serie-titre > span:last-child {
+  font-size: 20px;
+}
+.sc-rangee {
+  display: flex;
+  gap: 9px;
+  padding: 0 14px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.sc-rangee::-webkit-scrollbar {
+  display: none;
+}
+html[data-moment][data-theme] .sc-article {
+  position: relative;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  width: 116px;
+  min-height: 0;
+  margin: 0;
+  padding: 8px 6px 9px;
+  border: 0;
+  border-radius: 14px;
+  background: rgb(255 255 255 / 10%);
+  box-shadow: none;
+  color: #fff;
+  font: inherit;
+  text-align: center;
+}
+.sc-article b {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  min-height: 29px;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.sc-article em {
+  min-height: 1.3em;
+  margin-top: 3px;
+  font-size: 13px;
+  font-style: normal;
+  font-weight: 900;
+}
+.sc-article i {
+  position: absolute;
+  z-index: 1;
+  top: 5px;
+  right: 5px;
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: #1b8a45;
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 900;
+}
+html[data-moment][data-theme] .sc-article.sc-tout {
+  justify-content: center;
+}
+.sc-article.sc-tout b {
+  flex: none;
+}
+.sc-article.sc-tout span {
+  font-size: 13px;
+  font-weight: 700;
+  opacity: 0.8;
+}
+
+/* Fiche. */
+.sc-scene .sc-art {
+  width: min(84%, 380px);
+  margin: 4px auto 0;
+  filter: drop-shadow(0 16px 22px rgb(0 0 0 / 40%));
+}
+.sc-courbe-titre {
+  display: block;
+  margin: 12px 0 0;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+/* Fenêtre d'ajout : la boîte plus grande qu'une carte. */
+html[data-moment][data-theme] #copy-dialog .ca-scelle .ca-card {
+  grid-template-columns: 116px minmax(0, 1fr);
+}
+#copy-dialog .ca-scelle .sc-art {
+  width: 116px;
+  height: 102px;
+  stroke: none;
+}
+#copy-dialog .ca-scelle .sc-logo-texte {
+  stroke: rgb(11 18 48 / 65%);
+  stroke-width: 5px;
+}
+#copy-dialog .ca-scelle .ca-chip svg {
+  width: 21px;
+  height: 14px;
+  margin-right: 7px;
+  stroke: none;
+}
+
+@media (min-width: 1100px) {
+  .sc-grille {
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 14px;
+  }
+  .sc-serie {
+    min-height: 268px;
+  }
+  html[data-moment][data-theme] .sc-article {
+    width: 146px;
+  }
+}

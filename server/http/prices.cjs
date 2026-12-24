@@ -5,6 +5,7 @@ const { HttpError } = require("../security.cjs");
 const { catalogId } = require("../collection-validation.cjs");
 const {
   marketUnitValue,
+  sealedUnitValue,
 } = require("../../dist/js/collection/valuation-core.js");
 
 // Cotes officielles de Cardmarket : le fichier quotidien de tous les prix Pokémon
@@ -20,6 +21,9 @@ const GUIDE_URL =
 
 const number = (value) =>
   Number.isFinite(value) && value > 0 ? Math.round(value * 100) / 100 : null;
+
+// Produits scellés (boosters, displays, coffrets) : catalogue/import-scelle.py.
+const SEALED_ID = /^sc-\d{1,9}$/;
 
 // Une ligne du fichier Cardmarket → la cote utilisée par l'appli.
 // Les champs « -holo » de Cardmarket sont les prix des versions Reverse.
@@ -56,6 +60,11 @@ function catalogProducts(file) {
   return products;
 }
 
+function sealedProducts(file) {
+  const { products } = JSON.parse(fs.readFileSync(file, "utf8"));
+  return new Map(products.map((product) => [product.id, product.cm]));
+}
+
 async function downloadGuide() {
   const response = await fetch(GUIDE_URL, {
     signal: AbortSignal.timeout(60000),
@@ -68,6 +77,7 @@ function createPriceService({
   products = catalogProducts(
     path.join(__dirname, "../../dist/data/catalog.json"),
   ),
+  sealed = sealedProducts(path.join(__dirname, "../../dist/data/scelle.json")),
   loadGuide = downloadGuide,
   now = Date.now,
 } = {}) {
@@ -76,7 +86,8 @@ function createPriceService({
     loadedAt = -Infinity,
     failedAt = -Infinity,
     loading = null;
-  const wanted = new Set(products.values());
+  const wanted = new Set([...products.values(), ...sealed.values()]);
+  const productOf = (id) => products.get(id) ?? sealed.get(id);
   function refresh() {
     loading ||= loadGuide()
       .then((data) => {
@@ -107,7 +118,7 @@ function createPriceService({
     if (!guide) throw new HttpError(503, "Cotes Cardmarket indisponibles.");
     const result = {};
     for (const id of ids) {
-      const product = products.get(id);
+      const product = productOf(id);
       result[id] = product ? { ...(guide.get(product) || {}), product } : null;
       if (result[id] && result[id].trend === undefined) result[id] = null;
     }
@@ -132,16 +143,36 @@ function createPriceService({
     return {
       updated: guideDate,
       priceOf: (cardId) => {
-        const product = products.get(cardId);
+        const product = productOf(cardId);
         return product ? table.get(product) || null : null;
+      },
+      // Numéro Cardmarket → cote en centimes, pour l'historique du scellé.
+      sealedQuotes: () => {
+        const quotes = {};
+        for (const product of sealed.values()) {
+          const value = sealedUnitValue(table.get(product));
+          if (value) quotes[product] = Math.round(value * 100);
+        }
+        return quotes;
       },
     };
   }
   return { prices, trends, refresh, current, loaded: () => !!guide };
 }
 
-function priceRoutes(session, service = createPriceService()) {
+function priceRoutes(session, service = createPriceService(), history = null) {
   const router = Router();
+  // Courbe d'un produit scellé : les cotes notées chaque jour par DexVault.
+  router.get("/scelle/:id", session.requireAccount, async (req, res) => {
+    if (!SEALED_ID.test(req.params.id))
+      throw new HttpError(400, "Produit non valide.");
+    res.set("Cache-Control", "private, max-age=600");
+    res.json({
+      points: history
+        ? await history.readSealedQuotes(req.params.id.slice(3))
+        : [],
+    });
+  });
   router.get("/all", session.requireAccount, async (req, res) => {
     res.set("Cache-Control", "private, max-age=3600");
     res.json({ trends: await service.trends() });
@@ -162,5 +193,7 @@ module.exports = {
   createPriceService,
   pickPrice,
   catalogProducts,
+  sealedProducts,
+  SEALED_ID,
   MAX_IDS,
 };

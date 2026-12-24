@@ -208,7 +208,12 @@ function drawHistoryChart(box, points) {
     const value = document.createElement("strong");
     value.textContent = euros.format(p.value);
     const info = document.createElement("small");
-    info.textContent = `${historyLongDay.format(dayDate(p.day))} · ${p.copies} carte${p.copies > 1 ? "s" : ""}`;
+    info.textContent =
+      historyLongDay.format(dayDate(p.day)) +
+      // La courbe d'un produit scellé n'a pas de nombre de cartes.
+      (p.copies === undefined
+        ? ""
+        : ` · ${p.copies} carte${p.copies > 1 ? "s" : ""}`);
     tip.append(value, info);
     const scale = svg.getBoundingClientRect().width / width || 1;
     tip.style.left =

@@ -126,7 +126,7 @@ function createApp(db, config) {
   app.use("/api", session.protectWrite);
   app.use("/api", session.requireParentConsent);
   app.use("/api/collection", collectionRoutes(db, session, history));
-  app.use("/api/prices", priceRoutes(session, priceService));
+  app.use("/api/prices", priceRoutes(session, priceService, history));
   app.use("/api/profile", profileRoutes(db, auth, session));
   app.use("/api/boosters", boostersRoutes(db, auth, session));
   app.use("/api/niveaux", levelsRoutes(db, auth, session, priceService));
@@ -273,7 +273,12 @@ function createApp(db, config) {
   app.get(["/connexion", "/inscription"], (req, res) => {
     res.sendFile("index.html", { root: path.join(__dirname, "../dist") });
   });
-  for (const name of ["catalog.json", "illustrators.json", "card-hashes.json"])
+  for (const name of [
+    "catalog.json",
+    "illustrators.json",
+    "card-hashes.json",
+    "scelle.json",
+  ])
     app.get(
       "/data/" + name,
       catalogueRoute(path.join(__dirname, "../dist/data", name)),

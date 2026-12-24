@@ -42,6 +42,7 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
   let table = new Map([
     [c1.id, { trend: 10, trendHolo: 25 }],
     [c2.id, { trend: 2.5 }],
+    ["sc-10", { trend: 100, avg: 110 }],
   ]);
   let available = true,
     updated = "2026-11-20T02:43:56+0100",
@@ -109,11 +110,11 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
     await b.request("/api/auth/session");
     b.id = r.data.user.id;
     b.revision = 0;
-    b.save = async (cards) => {
+    b.save = async (cards, extra = {}) => {
       const s = await b.request("/api/collection", {
         accountId: b.id,
         revision: b.revision,
-        state: { cards, binders: [], wishes: [], lists: [] },
+        state: { cards, binders: [], wishes: [], lists: [], ...extra },
       });
       assert.equal(s.status, 200, JSON.stringify(s.data));
       b.revision = s.data.revision;
@@ -160,6 +161,25 @@ const read = (file) => fs.readFileSync("database/migrations/" + file, "utf8");
       "Même calcul que l'appli (cote, Reverse, valeur saisie)",
     );
     check(h.points[0].copies, 7, "Exemplaires comptés");
+
+    // Le scellé s'ajoute à la valeur (pas au nombre de cartes) ; un produit
+    // ouvert ne compte pas.
+    const sealed = (state) => ({
+      id: state,
+      productId: "sc-10",
+      qty: 2,
+      state,
+      language: "fr",
+    });
+    await a.save([rec(c1, 1)], {
+      sealed: [sealed("scelle"), sealed("ouvert")],
+    });
+    h = (await a.request("/api/collection/history")).data;
+    check(
+      [h.points[0].value, h.points[0].copies],
+      [210, 1],
+      "Valeur avec le scellé",
+    );
 
     await a.save([rec(c1, 1)]);
     h = (await a.request("/api/collection/history")).data;

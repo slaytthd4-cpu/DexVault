@@ -119,7 +119,18 @@ function cardMarketValue(cardId, reverse = false) {
   return marketUnitValue(marketPrices.get(cardId), reverse);
 }
 
-function collectionValuation(records = state.cards) {
+// Cotes à charger pour la valeur totale : les cartes et le scellé.
+const collectionPriceIds = () => [
+  ...state.cards.filter((r) => r.cardId).map((r) => r.cardId),
+  ...(state.sealed || []).map((r) => r.productId),
+];
+
+// Sans `records` : toute la collection, produits scellés compris. Avec (un
+// classeur, la collection d'un abonné) : seulement ces cartes.
+function collectionValuation(
+  records = state.cards,
+  sealed = records === state.cards ? state.sealed : null,
+) {
   const result = {
     value: 0,
     valued: 0,
@@ -129,7 +140,20 @@ function collectionValuation(records = state.cards) {
     withPurchase: 0,
     cards: new Map(),
     sets: new Map(),
+    sealed: sealedTotals(sealed, (id) => marketPrices.get(id)),
   };
+  result.value += result.sealed.value;
+  for (const record of sealed || []) {
+    const paid = record.details?.purchasePriceCents;
+    const unit =
+      record.state === "ouvert"
+        ? null
+        : sealedUnitValue(marketPrices.get(record.productId));
+    if (!Number.isInteger(paid) || unit === null) continue;
+    result.spent += (paid / 100) * record.qty;
+    result.spentValue += unit * record.qty;
+    result.withPurchase += record.qty;
+  }
   for (const record of records) {
     const qty = Number(record.qty || 1),
       details = record.details || {};
@@ -181,7 +205,7 @@ const VALUE_TOP_SHOWN = 5;
 // Valeur de la collection (en-tête) ; avec `hosts`, remplit aussi le top des
 // cartes et la valeur des extensions de la page Statistiques.
 function renderCollectionValue(section, hosts = {}) {
-  const ids = state.cards.filter((r) => r.cardId).map((r) => r.cardId);
+  const ids = collectionPriceIds();
   const draw = () => {
     if (!section.isConnected) return;
     const v = collectionValuation();
@@ -189,7 +213,7 @@ function renderCollectionValue(section, hosts = {}) {
     section.innerHTML = `<div class="value-hero">
       <small>Valeur estimée</small>
       <strong>${euros.format(v.value)}</strong>
-      <span>${v.valued.toLocaleString("fr-FR")} exemplaire${v.valued > 1 ? "s" : ""} évalué${v.valued > 1 ? "s" : ""}${v.unvalued ? ` · ${v.unvalued.toLocaleString("fr-FR")} sans cote` : ""}</span>
+      <span>${v.valued.toLocaleString("fr-FR")} exemplaire${v.valued > 1 ? "s" : ""} évalué${v.valued > 1 ? "s" : ""}${v.unvalued ? ` · ${v.unvalued.toLocaleString("fr-FR")} sans cote` : ""}${v.sealed.copies ? ` · ${v.sealed.copies.toLocaleString("fr-FR")} produit${v.sealed.copies > 1 ? "s" : ""} scellé${v.sealed.copies > 1 ? "s" : ""}` : ""}</span>
     </div>
     ${
       v.withPurchase
@@ -210,8 +234,7 @@ function renderCollectionValue(section, hosts = {}) {
   loadMarketPrices(ids, (done, total) => {
     const label = section.querySelector("#value-progress");
     const bar = section.querySelector(".value-progress i");
-    if (label)
-      label.textContent = `Récupération des cotes… ${done} / ${total} cartes`;
+    if (label) label.textContent = `Récupération des cotes… ${done} / ${total}`;
     if (bar) bar.style.width = (total ? (done / total) * 100 : 100) + "%";
   }).then((ok) => {
     if (ok) return draw();

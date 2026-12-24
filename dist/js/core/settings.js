@@ -49,6 +49,8 @@ const CollectionImport = {
         binders: data?.binders,
         wishes: data?.wishes,
         lists: data?.lists ?? [],
+        ...(data?.sealed ? { sealed: data.sealed } : {}),
+        ...(data?.sealedWishes ? { sealedWishes: data.sealedWishes } : {}),
       };
       if (
         !["cards", "binders", "wishes"].every((k) => Array.isArray(imported[k]))
@@ -83,7 +85,7 @@ const CollectionImport = {
     modal(
       Account.sheet({
         title: "Remplacer ta collection ?",
-        text: `${n(counts.cards, "carte", "cartes")}, ${n(counts.binders, "classeur", "classeurs")} et ${n(counts.wishes, "liste de souhaits", "listes de souhaits")} prendront la place de ta collection actuelle.`,
+        text: `${n(counts.cards, "carte", "cartes")}, ${counts.sealed ? n(counts.sealed, "produit scellé", "produits scellés") + ", " : ""}${n(counts.binders, "classeur", "classeurs")} et ${n(counts.wishes, "liste de souhaits", "listes de souhaits")} prendront la place de ta collection actuelle.`,
         buttons: `<button type="button" class="cv-rouge" id="import-confirm">Importer</button>
       <button type="button" class="cv-verre-bouton" id="import-cancel">Annuler</button>`,
       }),

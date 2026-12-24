@@ -37,6 +37,7 @@ function collectionRoutes(db, session, history) {
         cards: state.cards.reduce((n, card) => n + card.qty, 0),
         binders: state.binders.length,
         wishes: state.wishes.length,
+        sealed: (state.sealed || []).reduce((n, item) => n + item.qty, 0),
       });
     },
   );

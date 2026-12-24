@@ -91,9 +91,7 @@ const ColonneDroite = {
     if (root.querySelector("[data-binder-value]")) showBinderValues();
     const value = root.querySelector("[data-cd-valeur]");
     if (value)
-      loadMarketPrices(
-        state.cards.filter((r) => r.cardId).map((r) => r.cardId),
-      ).then((ok) => {
+      loadMarketPrices(collectionPriceIds()).then((ok) => {
         if (value.isConnected)
           value.textContent = ok
             ? euros.format(collectionValuation().value)

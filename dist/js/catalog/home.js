@@ -2,6 +2,8 @@
 const HOME_TILE_ICONS = {
   "Mes cartes":
     '<rect x="3" y="5" width="11" height="15" rx="2" transform="rotate(-10 8.5 12.5)"/><rect x="9" y="3.5" width="11" height="15" rx="2" transform="rotate(8 14.5 11)"/><circle cx="14.6" cy="11" r="2.4"/>',
+  Scellé:
+    '<path d="M4 8.5 12 4l8 4.5v8L12 21l-8-4.5z"/><path d="M4 8.5 12 13l8-4.5M12 13v8"/><path d="m8 6.3 8 4.5"/>',
   Statistiques:
     '<path d="M4 20h16"/><rect x="5" y="12" width="3" height="6" rx="1"/><rect x="10.5" y="8" width="3" height="10" rx="1"/><rect x="16" y="4" width="3" height="14" rx="1"/>',
   Illustrateurs:
@@ -35,8 +37,9 @@ function collectionBlock(s) {
 
 function home() {
   $("#main").innerHTML =
-    `<form class="search" id="globalsearch"><input id="cardsearch" placeholder="Rechercher une carte" aria-label="Rechercher une carte dans le catalogue"><button type="submit" class="searchgo" aria-label="Lancer la recherche">→</button></form><section class="home-hero" id="home-hero" aria-label="Ma collection en bref">${ready ? "" : '<span class="skeleton skeleton-row"></span>'}</section><div class="home-image-tiles">${[
+    `<form class="search" id="globalsearch"><input id="cardsearch" placeholder="Rechercher une carte" aria-label="Rechercher une carte dans le catalogue"><button type="submit" class="searchgo" aria-label="Lancer la recherche">→</button></form><section class="home-hero" id="home-hero" aria-label="Ma collection en bref">${ready ? "" : '<span class="skeleton skeleton-row"></span>'}</section><div class="home-image-tiles home-raccourcis">${[
       "Mes cartes",
+      "Scellé",
       "Statistiques",
       "Illustrateurs",
     ]
@@ -55,19 +58,13 @@ function home() {
     e.preventDefault();
     openCatalog($("#cardsearch").value);
   };
-  document
-    .querySelectorAll("[data-tile]")
-    .forEach(
-      (b) =>
-        (b.onclick = () =>
-          ["Mes cartes", "Statistiques", "Illustrateurs"].includes(
-            b.dataset.tile,
-          )
-            ? go(b.dataset.tile)
-            : modal(
-                `<h2>${b.dataset.tile}</h2><p class="note">Cet espace n’est pas encore connecté.</p>`,
-              )),
-    );
+  document.querySelectorAll("[data-tile]").forEach(
+    (b) =>
+      (b.onclick = () => {
+        if (b.dataset.tile === "Scellé") openSealed();
+        go(b.dataset.tile);
+      }),
+  );
   document.querySelectorAll("[data-mode]").forEach((b) => {
     b.onclick = () => {
       mode = b.dataset.mode;
@@ -191,7 +188,8 @@ function recentCards(limit) {
 // l'extension la plus avancée.
 function drawHomeHero(section) {
   const copies = state.cards.reduce((n, r) => n + Number(r.qty || 1), 0);
-  if (!copies) {
+  const sealed = sealedCount();
+  if (!copies && !sealed) {
     section.innerHTML = "";
     return;
   }
@@ -207,7 +205,11 @@ function drawHomeHero(section) {
   section.innerHTML = `<button class="hero-summary" type="button" id="hero-stats">
       <span class="hero-label">Ma collection</span>
       <span class="hero-value" id="hero-value"><span class="skeleton skeleton-text"></span></span>
-      <span class="hero-facts"><b>${copies.toLocaleString("fr-FR")}</b> carte${copies > 1 ? "s" : ""} · <b>${counts.size}</b> extension${counts.size > 1 ? "s" : ""} commencée${counts.size > 1 ? "s" : ""}</span>
+      <span class="hero-facts"><b>${copies.toLocaleString("fr-FR")}</b> carte${copies > 1 ? "s" : ""} · ${
+        sealed
+          ? `<b>${sealed.toLocaleString("fr-FR")}</b> produit${sealed > 1 ? "s scellés" : " scellé"}`
+          : `<b>${counts.size}</b> extension${counts.size > 1 ? "s" : ""} commencée${counts.size > 1 ? "s" : ""}`
+      }</span>
       <span class="hero-trend" id="hero-trend"></span>
       <span class="hero-more" aria-hidden="true">Statistiques ›</span>
     </button>
@@ -234,9 +236,7 @@ function drawHomeHero(section) {
     );
   const bestButton = section.querySelector("[data-duo='best']");
   if (bestButton) bestButton.onclick = () => openSet(bestButton.dataset.set);
-  loadMarketPrices(
-    state.cards.filter((r) => r.cardId).map((r) => r.cardId),
-  ).then((ok) => {
+  loadMarketPrices(collectionPriceIds()).then((ok) => {
     const el = $("#hero-value");
     if (el)
       el.textContent = ok ? euros.format(collectionValuation().value) : "—";

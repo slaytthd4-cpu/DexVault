@@ -572,8 +572,8 @@ const Account = {
     modal(
       this.sheet({
         title: "Réinitialiser ma collection ?",
-        text: `Les cartes, les classeurs et les listes de souhaits de <strong>${esc(this.user.displayName)}</strong> seront définitivement effacés sur tous tes appareils. Tu garderas ton compte et tes identifiants de connexion.`,
-        note: `${copies} exemplaire${copies > 1 ? "s" : ""} · ${state.binders.length} classeur${state.binders.length > 1 ? "s" : ""} · ${lists} liste${lists > 1 ? "s" : ""}`,
+        text: `Les cartes, le scellé, les classeurs et les listes de souhaits de <strong>${esc(this.user.displayName)}</strong> seront définitivement effacés sur tous tes appareils. Tu garderas ton compte et tes identifiants de connexion.`,
+        note: `${copies} exemplaire${copies > 1 ? "s" : ""} · ${sealedCount() ? `${sealedPlural(sealedCount())} scellé${sealedCount() > 1 ? "s" : ""} · ` : ""}${state.binders.length} classeur${state.binders.length > 1 ? "s" : ""} · ${lists} liste${lists > 1 ? "s" : ""}`,
         buttons: `<button type="button" class="cv-blanc" id="reset-cancel">Annuler</button>
       <button type="button" class="cv-rouge" id="reset-confirm">Effacer définitivement ma collection</button>`,
       }),
