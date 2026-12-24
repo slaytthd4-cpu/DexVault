@@ -33,6 +33,7 @@ function groupCatalogueSets(sets) {
 function seriesKeywords(series) {
   return [
     series.name,
+    series.jp,
     series.id,
     setLogos[series.id],
     series.serie?.name,
@@ -78,6 +79,14 @@ function cardRarities() {
     }
   }
   return rarityIndex;
+}
+// Cartes japonaises : leur rareté est écrite dans le catalogue
+// (catalogue/import-japonais.py), pas dans rarities.js.
+function indexRarities(cards) {
+  const index = cardRarities();
+  for (const card of cards)
+    if (card.lang === "ja" && card.localDetails?.rarity)
+      index.set(card.id, card.localDetails.rarity);
 }
 function newCardFilters() {
   return { ownership: "", set: "", section: "", rarity: "" };
@@ -257,7 +266,7 @@ const rarityLevels = [
     "Magnifique",
   ],
   ["Double rare", "Holo Rare V", "Holo Rare VMAX", "Holo Rare VSTAR"],
-  ["Illustration rare", "Shiny rare"],
+  ["Illustration rare", "Shiny rare", "Character Rare"],
   [
     "Ultra Rare",
     "Dresseur Full Art",
@@ -266,6 +275,7 @@ const rarityLevels = [
     "Chromatique ultra rare",
     "Shiny rare V",
     "Shiny rare VMAX",
+    "Character Super Rare",
   ],
   ["Illustration spéciale rare", "Rare Noir Blanc", "Mega Attack Rare"],
   ["Hyper rare"],
@@ -313,6 +323,9 @@ const rarityTable = {
   "Holo Rare VSTAR": ["Rare holo VSTAR", "★", "★", "", "rainbow"],
   "Illustration rare": ["Illustration rare", "★", "★", "gold", "art"],
   "Shiny rare": ["Chromatique rare", "✦", "✦", "silver", "shiny"],
+  // Raretés japonaises « CHR » et « CSR », sans nom officiel en français.
+  "Character Rare": ["Character rare", "★", "★", "gold", "art"],
+  "Character Super Rare": ["Character super rare", "★★", "★★", "gold", "art"],
   "Ultra Rare": ["Ultra rare", "★★", "☆", "silver", "rainbow"],
   "Dresseur Full Art": [
     "Dresseur pleine illustration",
@@ -361,7 +374,7 @@ function rarityLabel(key) {
 function raritySymbol(key, setId = "sv") {
   const row = rarityTable[canonicalRarity(key)];
   if (!row) return "☆";
-  return (/^(sv|me)/.test(setId) ? row[1] : row[2]) || "☆";
+  return (/^(ja-SV|ja-M|sv|me)/.test(setId) ? row[1] : row[2]) || "☆";
 }
 function rarityTone(key) {
   return rarityTable[canonicalRarity(key)]?.[3] || "";
@@ -371,7 +384,7 @@ function rarityHolo(key) {
 }
 function cardFilterPanel(
   values,
-  { series, personal, wishlist, doubles, search = "" } = {},
+  { series, personal, wishlist, doubles, search = "", lang = "" } = {},
 ) {
   function select(key, label, options) {
     return `<label class="filter-select">${label ? `<span>${label}</span>` : ""}<select data-filter="${key}" aria-label="${label || "Série"}">${options
@@ -389,7 +402,9 @@ function cardFilterPanel(
   if (!doubles) ownership.push(["doubles", "En double"]);
   const setOptions = [
     ["", "Toutes les séries"],
-    ...catalog.sets.map((s) => [s.id, s.name]),
+    ...catalog.sets
+      .filter((s) => !lang || (s.lang || "fr") === lang)
+      .map((s) => [s.id, s.name + (s.lang === "ja" ? " (Japon)" : "")]),
   ];
   const subset = series?.subsets
     ?.map((s) => s.name.replace(series.name, "").trim())
@@ -463,13 +478,26 @@ const cardSortLabels = {
   doubleValue: "Valeur des doubles",
 };
 const typesByCard = new Map();
+// types.js range les cartes par position : celles qui portent leur type dans le
+// catalogue (japonaises, promos ajoutées à la main) n'y comptent pas, sinon
+// toutes les suivantes seraient décalées.
 function indexTypes(cards) {
   typesByCard.clear();
+  const positioned = [];
+  for (const card of cards) {
+    const { types, variants = {} } = card.localDetails || {};
+    if (!types) positioned.push(card.id);
+    else
+      typesByCard.set(card.id, [
+        ...types,
+        ...Object.keys(variants).filter((key) => variants[key]),
+      ]);
+  }
   for (const [type, packed] of Object.entries(typeRanges)) {
     const bits = atob(packed);
-    for (let i = 0; i < cards.length; i++) {
+    for (let i = 0; i < positioned.length; i++) {
       if (bits.charCodeAt(i >> 3) & (1 << (i % 8))) {
-        const id = cards[i].id;
+        const id = positioned[i];
         const list = typesByCard.get(id);
         if (list) list.push(type);
         else typesByCard.set(id, [type]);
@@ -752,5 +780,6 @@ if (typeof module !== "undefined")
     catalogSetId,
     groupCatalogueSets,
     cardRarities,
+    indexRarities,
     rarityHolo,
   };

@@ -27,7 +27,7 @@ function openCopyForm(card, onSaved) {
       <div class="ca-tile ca-card">
         ${art(card)}
         <div class="ca-card-side">
-          <p id="copy-card"><b>${esc(card.name)}</b><span>${esc(card.setName)} · ${cardNumber(card)}</span></p>
+          <p id="copy-card"><b>${esc(card.name)}</b><span>${japaneseFlag(card)}${esc(card.setName)} · ${cardNumber(card)}</span></p>
           <div class="ca-stepper" role="group" aria-label="Quantité">
             <button type="button" class="ca-round" data-step="-1" aria-label="Une de moins">−</button>
             <input name="quantity" type="number" inputmode="numeric" min="1" max="100000" step="1" value="1" required aria-label="Quantité">

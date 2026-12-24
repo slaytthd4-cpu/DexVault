@@ -14,8 +14,10 @@ function compareCardNumbers(a, b) {
   );
 }
 function sortCatalogueCards() {
+  // Les extensions japonaises après les françaises, puis les plus récentes.
   catalog.sets.sort(
     (a, b) =>
+      Number(isJapanese(a)) - Number(isJapanese(b)) ||
       (Date.parse(b.releaseDate) || 0) - (Date.parse(a.releaseDate) || 0),
   );
   const order = new Map(catalog.sets.map((s, i) => [s.id, i]));
@@ -36,6 +38,8 @@ function sortCatalogueCards() {
 }
 function setLogo(s) {
   if (!s) return "";
+  if (isJapanese(s))
+    return `<span class="set-logo set-logo-ja" aria-hidden="true"><span>${esc(s.abbr)}</span></span>`;
   const code = setLogos[s.id],
     url = code
       ? `assets/set-logos/${code}.png`
@@ -80,6 +84,7 @@ async function loadCatalog() {
       throw Error();
     catalog.sets = groupCatalogueSets(catalog.sets);
     indexTypes(catalog.cards);
+    indexRarities(catalog.cards);
     sortCatalogueCards();
     byCard = new Map();
     cardsBySeries.clear();

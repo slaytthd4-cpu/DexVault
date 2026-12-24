@@ -71,6 +71,8 @@ for (const file of [
   "dist/js/collection/valuation-core.js",
   "dist/js/catalog/rarities.js",
   "dist/js/catalog/filters.js",
+  "dist/js/core/preferences.js",
+  "dist/js/catalog/langues.js",
   "dist/js/collection/doubles.js",
 ])
   vm.runInContext(fs.readFileSync(file, "utf8"), ctx, { filename: file });

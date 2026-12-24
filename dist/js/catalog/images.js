@@ -20,6 +20,15 @@ const imageMap = {
   "sv10.5w": "WHT",
   "sv10.5b": "BLK",
 };
+// Image sans secours d'une carte : TCGdex, TCGplayer pour les cartes japonaises
+// qui ont un numéro « tcg », sinon son scan Pokécardex. Vide si elle n'a rien.
+function cardImage(c, high = false) {
+  if (!c || c.imageUnavailable) return "";
+  if (c.image) return c.image + (high ? "/high.webp" : "/low.webp");
+  if (c.tcg)
+    return `https://tcgplayer-cdn.tcgplayer.com/product/${c.tcg}_in_${high ? "1000x1000" : "400x400"}.jpg`;
+  return c.scanUrl || "";
+}
 function imageSources(c, high = false) {
   const list = [];
   if (c.imageUnavailable) return list;
@@ -29,7 +38,8 @@ function imageSources(c, high = false) {
     list.push(
       `https://pokecardex-scans.b-cdn.net/sets/${code}/FR/${Number(c.localId)}.jpg?class=hd`,
     );
-  if (c.image) list.push(c.image + (high ? "/high.webp" : "/low.webp"));
+  const image = cardImage(c, high);
+  if (image && !list.includes(image)) list.push(image);
   return list;
 }
 // Petites vignettes (grilles, classeurs, listes) : toujours la petite image

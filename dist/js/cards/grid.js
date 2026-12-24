@@ -1,5 +1,7 @@
 function scanTile(c, n = owned(c.id)) {
-  const code = setLogos[c.setId] || imageMap[c.setId] || c.setId.toUpperCase();
+  const code = setCode(
+    bySet.get(c.setId) || { id: c.setId, abbr: c.setName, lang: c.lang },
+  );
   const destination =
     context?.key === "wishes"
       ? "aux souhaits"
@@ -78,7 +80,7 @@ function cardTile(c, n = owned(c.id), hasWish = wished(c.id)) {
       <span class="card-set">${esc(c.setName)}</span>
       ${c.editionLabel ? `<span class="card-edition">${esc(c.editionLabel)}</span>` : ""}
     </button>
-    <span class="tile-price" title="Tendance Cardmarket" ${price ? "" : "hidden"}><svg class="flag-fr" viewBox="0 0 3 2" aria-hidden="true"><rect width="1" height="2" fill="#0055a4"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#ef4135"/></svg><span data-tile-price="${esc(c.id)}" aria-label="Tendance Cardmarket">${price ? euros.format(price) : ""}</span></span>
+    <span class="tile-price" title="Tendance Cardmarket" ${price ? "" : "hidden"}>${langFlag(c)}<span data-tile-price="${esc(c.id)}" aria-label="Tendance Cardmarket">${price ? euros.format(price) : ""}</span></span>
   </article>`;
 }
 

@@ -80,7 +80,7 @@ function doublesText(groups) {
   const lines = groups.map((g) => {
     const rarity = cardRarities().get(g.cardId);
     const version = plainVersion(g.variant);
-    return `• ${g.card.name} — ${g.card.setName} ${g.card.localId}${g.card.official ? "/" + g.card.official : ""}${rarity && rarity !== "Sans Rareté" ? " — " + rarityLabel(rarity) : ""}${version ? " — " + version : ""} — ${g.extra} en trop`;
+    return `• ${g.card.name} — ${g.card.setName} ${g.card.localId}${g.card.official ? "/" + g.card.official : ""}${japaneseNote(g.card)}${rarity && rarity !== "Sans Rareté" ? " — " + rarityLabel(rarity) : ""}${version ? " — " + version : ""} — ${g.extra} en trop`;
   });
   const total = groups.reduce((n, g) => n + g.extra, 0);
   return `Mes doubles Pokémon (${total} carte${total > 1 ? "s" : ""}) :\n${lines.join("\n")}`;
@@ -186,7 +186,7 @@ function drawDoubles(pricesLoading) {
           <button type="button" class="dbl-art" data-double-card="${esc(card.id)}" aria-label="Voir ${esc(card.name)}">${art(card)}<span class="dbl-qty" aria-hidden="true">×${g.qty}</span></button>
           <div class="dbl-info">
             <b>${esc(card.name)}</b>
-            <small>${esc(card.setName)} · ${cardNumber(card)}${version ? " · " + esc(version) : ""}</small>
+            <small>${japaneseFlag(card)}${esc(card.setName)} · ${cardNumber(card)}${version ? " · " + esc(version) : ""}</small>
             <span class="dbl-tags"><span class="dbl-extra">${g.extra} en trop</span>${placed ? `<span class="dbl-placed">${placed} en classeur</span>` : ""}</span>
           </div>
           <div class="dbl-side"><span class="dbl-value">${g.priced ? `<b>${money(g.value)}</b>` : '<span class="muted">Sans cote</span>'}</span><button type="button" class="dbl-sold" data-double-sold="${esc(g.key)}">Vendue</button></div>

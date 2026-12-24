@@ -28,9 +28,9 @@ const { staticCompression } = require("./http/compression.cjs");
 const { assetLinks } = require("./android.cjs");
 
 // Règle de sécurité du navigateur (Content-Security-Policy) : DexVault ne
-// charge que ses propres fichiers, les images des cartes (TCGdex, Pokécardex),
-// la police Google et les détails de cartes TCGdex. Le reste est bloqué, ce
-// qui empêche du code étranger de s'exécuter sur le site.
+// charge que ses propres fichiers, les images des cartes (TCGdex, TCGplayer,
+// Pokécardex) et les détails de cartes TCGdex. Le reste est bloqué, ce qui
+// empêche du code étranger de s'exécuter sur le site.
 // - 'wasm-unsafe-eval' et worker-src blob: : lecture du numéro par le scanner
 //   (Tesseract, fichiers servis par DexVault).
 // - style-src 'unsafe-inline' : les styles écrits dans les pages (pas de code).
@@ -40,8 +40,8 @@ const CONTENT_SECURITY_POLICY = [
   "worker-src 'self' blob:",
   "style-src 'self' 'unsafe-inline'",
   "font-src 'self'",
-  "img-src 'self' data: blob: https://assets.tcgdex.net https://pokecardex-scans.b-cdn.net",
-  "connect-src 'self' https://api.tcgdex.net https://assets.tcgdex.net https://pokecardex-scans.b-cdn.net",
+  "img-src 'self' data: blob: https://assets.tcgdex.net https://tcgplayer-cdn.tcgplayer.com https://pokecardex-scans.b-cdn.net",
+  "connect-src 'self' https://api.tcgdex.net https://assets.tcgdex.net https://tcgplayer-cdn.tcgplayer.com https://pokecardex-scans.b-cdn.net",
   "media-src 'self' blob:",
   "manifest-src 'self'",
   "object-src 'none'",

@@ -22,7 +22,7 @@ indexmap={p['url'].rstrip(':'):p['index'] for p in pages}
 matched=[];unmatched=[]
 corrections=json.loads((root/'catalogue/card-corrections.json').read_text())
 for c in catalog['cards']:
- if c.get('image'):continue
+ if c.get('image') or c.get('lang')=='ja':continue
  c.update(corrections.get(c['id'],{}))
  mp=mapping[c['setId']];source=mp['source'].rstrip(':');code=mp['code'].rstrip(':');rows=parsed.get(indexmap.get(source),[])
  if c['setId']=='30th-c':rows=rows[158:188]

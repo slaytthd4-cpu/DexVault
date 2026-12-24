@@ -18,7 +18,11 @@ const VERSION = "myvault-10";
 const APP = VERSION + "-app",
   ACCOUNT = "myvault-account",
   IMAGES = "myvault-images";
-const IMAGE_HOSTS = ["assets.tcgdex.net", "pokecardex-scans.b-cdn.net"];
+const IMAGE_HOSTS = [
+  "assets.tcgdex.net",
+  "tcgplayer-cdn.tcgplayer.com",
+  "pokecardex-scans.b-cdn.net",
+];
 const IMAGE_LIMIT = 800;
 const ACCOUNT_API =
   /^\/api\/(auth\/session|collection(\/history)?|prices(\/all)?|profile|friends)$/;

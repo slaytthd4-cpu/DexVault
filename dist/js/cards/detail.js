@@ -17,6 +17,7 @@ async function cardDetail(
   modal(
     `<div class="card-detail-heading">
       <h2 id="gallery-title" tabindex="-1">${esc(c.name)}</h2>
+      ${isJapanese(c) ? `<p class="fc-japanese">${flagJa} ${c.jp ? `<span lang="ja">${esc(c.jp)}</span>` : "Japonaise"}</p>` : ""}
       <div class="fc-sub"><span>${esc(c.setName)}</span><span class="card-number">${cardNumber(c)}</span><span class="fc-meta" id="cardmeta" aria-live="polite">${detailFacts(c)}</span></div>
       ${c.editionLabel ? `<p>${esc(c.editionLabel)}</p>` : ""}
     </div>
@@ -25,6 +26,7 @@ async function cardDetail(
       ${place ? `<section class="detail-place${place.compact ? " compact" : ""}" aria-label="Où se trouve cette carte">${place.html}</section>` : ""}
       ${bulk ? '<button class="primary" id="pickbulk" type="button"></button>' : ""}
       <div class="fc-actions" id="fc-actions" aria-live="polite"></div>
+      ${frenchVersionTile(c)}
       <section class="fc-tile fc-price" aria-label="Cote Cardmarket">
         <div id="detail-price" aria-live="polite">${priceBlock(c)}</div>
         ${marketLinks(c)}
@@ -38,11 +40,17 @@ async function cardDetail(
   );
   $("#gallery-title").focus({ preventScroll: true });
   place?.bind?.();
+  // La même carte en français ; le retour ramène à la japonaise.
+  if ($("#french-version"))
+    $("#french-version").onclick = () =>
+      cardDetail(c.fr, [byCard.get(c.fr)], tab, () =>
+        cardDetail(id, sequence, tab, onBack, placeFor),
+      );
   // Partager la carte : la fenêtre Publier de l'Espace Commu, déjà remplie.
   if ($("#share-commu"))
     $("#share-commu").onclick = () =>
       openPostComposer(() => {}, {
-        body: `${owned(id) ? "Nouvelle carte dans ma collection" : "Je cherche cette carte"} : ${c.name} (${c.setName} · ${cardNumber(c)}) !`,
+        body: `${owned(id) ? "Nouvelle carte dans ma collection" : "Je cherche cette carte"} : ${c.name} (${c.setName} · ${cardNumber(c)}${japaneseNote(c)}) !`,
         cards: [id],
         back: () =>
           cardDetail(
@@ -231,7 +239,7 @@ function priceBlock(card, details = card.localDetails) {
       ? Math.round(((price.avg7 - price.avg30) / price.avg30) * 100)
       : null;
   const date = /^(\d{4})-(\d{2})-(\d{2})/.exec(price.updated || "");
-  return `<div class="detail-price-main"><small>Cote Cardmarket</small><strong>${main ? euros.format(main) : "—"}</strong>${
+  return `<div class="detail-price-main"><small>${isJapanese(card) ? `${flagJa} Cote Cardmarket japonaise` : "Cote Cardmarket"}</small><strong>${main ? euros.format(main) : "—"}</strong>${
     trend !== null && Math.abs(trend) >= 1
       ? `<span class="price-change ${trend > 0 ? "up" : "down"}">${trend > 0 ? "▲ +" : "▼ −"}${Math.abs(trend)} % sur 7 j</span>`
       : ""
@@ -309,7 +317,9 @@ function marketUrls(card) {
   const number = card.official
     ? `${card.localId}/${card.official}`
     : card.localId;
-  const query = encodeURIComponent(`${name} ${number} pokemon`);
+  const query = encodeURIComponent(
+    `${name} ${number} pokemon${isJapanese(card) ? " japonais" : ""}`,
+  );
   return {
     cardmarket: card.cm
       ? "https://www.cardmarket.com/fr/Pokemon/Products?idProduct=" + card.cm

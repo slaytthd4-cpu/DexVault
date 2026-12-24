@@ -103,7 +103,7 @@ function pushTrade(sender, notify) {
         ? `Son ${names(give)} contre ton ${names(want)}`
         : `${names(give)} contre ${names(want)}`,
     ),
-    ...(image && { card: image + "/low.webp" }),
+    ...(image && { card: image }),
     url: "/?vue=messages&conversation=" + notify.conversation,
     tag: "echange-" + notify.conversation,
     open: "Voir l’échange",

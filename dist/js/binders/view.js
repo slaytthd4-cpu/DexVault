@@ -368,7 +368,7 @@ function binderPlaceDialog(c, index = binderTarget, acquire = false) {
   ];
   modal(
     `<div class="pop place-pop"><h2>${acquire ? "Je possède cette carte" : "Placer dans « " + esc(b.name) + " »"}</h2>
-    <div class="place-card">${art(c)}<p><b>${esc(c.name)}</b><span>${esc(c.setName)} · ${esc(c.localId)}/${c.official || "—"}</span><span>Page ${Math.floor(index / b.pageSize) + 1} · case ${(index % b.pageSize) + 1}</span></p></div>
+    <div class="place-card">${art(c)}<p><b>${esc(c.name)}</b><span>${japaneseFlag(c)}${esc(c.setName)} · ${esc(c.localId)}/${c.official || "—"}</span><span>Page ${Math.floor(index / b.pageSize) + 1} · case ${(index % b.pageSize) + 1}</span></p></div>
     <div class="pop-field" role="radiogroup" aria-label="Quelle carte ?">${kinds
       .map(
         ([value, label], i) =>

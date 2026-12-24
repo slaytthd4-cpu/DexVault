@@ -20,7 +20,9 @@ for (const entry of data.illustrators) {
     seen.add(id);
   }
 }
-assert(seen.size / known.size > 0.9, "moins de 90 % des cartes attribuées");
+// La liste reste celle des cartes françaises.
+const french = catalog.cards.filter((c) => c.lang !== "ja").length;
+assert(seen.size / french > 0.9, "moins de 90 % des cartes attribuées");
 const script = fs.readFileSync("dist/js/catalog/illustrators.js", "utf8");
 assert.match(script, /data\/illustrators\.json/);
 console.log(

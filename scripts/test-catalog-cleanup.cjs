@@ -28,10 +28,11 @@ assert.equal(
   2,
 );
 assert.equal(
-  catalog.cards.filter((c) => c.imageUnavailable || (!c.image && !c.scanUrl))
-    .length,
+  catalog.cards.filter(
+    (c) => c.lang !== "ja" && (c.imageUnavailable || (!c.image && !c.scanUrl)),
+  ).length,
   1,
 );
 console.log(
-  "PASS: catalogue — identifiants uniques, comptes par extension, Passerouge/Ponchiot/Taupiqueur corrigés, une seule image manquante.",
+  "PASS: catalogue — identifiants uniques, comptes par extension, Passerouge/Ponchiot/Taupiqueur corrigés, une seule image française manquante.",
 );

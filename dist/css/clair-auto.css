@@ -1492,9 +1492,6 @@ html[data-theme="clair"] :is(#cardgrid, .cardgrid) .tile-ball .ball-center {
 html[data-theme="clair"] :is(#cardgrid, .cardgrid) .cardtile .tile-price:not([hidden]) {
   color: #141d34;
 }
-html[data-theme="clair"] :is(#cardgrid, .cardgrid) .flag-fr {
-  box-shadow: 0 0 0 1px #13204a0d;
-}
 /* navigation.css */
 html[data-theme="clair"] #bottomnav:not([hidden]) {
   border: 1px solid #e3e7f1;

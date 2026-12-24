@@ -63,13 +63,11 @@ const PlayerProfile = {
   },
 };
 
-// Image d'une carte pour un avatar : TCGdex d'abord (même cadrage pour
-// toutes les cartes), sinon la première image connue.
+// Image d'une carte pour un avatar : TCGdex ou TCGplayer d'abord (même cadrage
+// pour toutes les cartes), sinon la première image connue.
 function avatarSource(card, high = false) {
   if (!card) return null;
-  if (card.image && !card.imageUnavailable)
-    return card.image + (high ? "/high.webp" : "/low.webp");
-  return imageSources(card)[0] || null;
+  return cardImage(card, high) || imageSources(card)[0] || null;
 }
 // Avatar rond : l'illustration de la carte choisie, sinon l'initiale du nom.
 // Avatar « photo-<jeton> » : photo importée de la galerie (migration 034).

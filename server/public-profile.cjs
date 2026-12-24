@@ -17,7 +17,7 @@ function cardImage(id, label) {
   const card = catalogCard(id);
   const name = card ? card.name : id;
   return card?.image
-    ? `<span class="player-cardimg" role="img" aria-label="${esc(label || name)}"><img src="${esc(card.image)}/low.webp" alt="" loading="lazy" referrerpolicy="no-referrer"></span>`
+    ? `<span class="player-cardimg" role="img" aria-label="${esc(label || name)}"><img src="${esc(card.image)}" alt="" loading="lazy" referrerpolicy="no-referrer"></span>`
     : `<span class="player-cardimg"><span>${esc(name)}</span></span>`;
 }
 
@@ -29,7 +29,7 @@ function avatar(p) {
     return `<span class="account-avatar card-avatar photo-avatar big" aria-hidden="true"><img src="/api/avatars/${photo[1]}" alt=""></span>`;
   const card = p.avatarCardId ? catalogCard(p.avatarCardId) : null;
   return card?.image
-    ? `<span class="account-avatar card-avatar big" aria-hidden="true"><img src="${esc(card.image)}/high.webp" alt="" referrerpolicy="no-referrer"></span>`
+    ? `<span class="account-avatar card-avatar big" aria-hidden="true"><img src="${esc(card.large)}" alt="" referrerpolicy="no-referrer"></span>`
     : `<span class="account-avatar big" aria-hidden="true">${initial}</span>`;
 }
 
@@ -44,8 +44,7 @@ function publicProfilePage(p, origin) {
   const description = (p.bio ? p.bio + " · " : "") + summary;
   const grail = p.grailCardId ? catalogCard(p.grailCardId) : null;
   const ogImage =
-    (p.grailCardId && grail?.image && `${grail.image}/high.webp`) ||
-    `${base}/assets/dexvault-512.png`;
+    (p.grailCardId && grail?.large) || `${base}/assets/dexvault-512.png`;
   const stats = c
     ? `<div class="player-stats">
         ${c.value != null ? `<div class="player-stat value"><small>Valeur</small><b>${esc(c.value.toLocaleString("fr-FR", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }))}</b></div>` : ""}

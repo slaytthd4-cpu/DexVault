@@ -213,7 +213,7 @@ function drawStatsSets(host, valueBySet) {
           : 0;
         return `<button type="button" class="stats-set${have >= set.available ? " complete" : ""}" data-set="${esc(set.id)}" ${i >= STATS_SETS_SHOWN && !open ? "hidden" : ""}>
           ${setLogo(set)}
-          <span class="stats-set-name"><b>${esc(set.name)}</b><small>${have} / ${set.available} · ${Math.floor(pct)} %</small></span>
+          <span class="stats-set-name"><b>${japaneseFlag(set)}${esc(set.name)}</b><small>${have} / ${set.available} · ${Math.floor(pct)} %</small></span>
           <span class="stats-set-value">${valueBySet ? (value ? euros.format(value) : "—") : ""}</span>
           <span class="bar"><i style="width:${pct}%"></i></span>
         </button>`;

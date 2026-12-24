@@ -12,6 +12,7 @@ let index;
 function catalogIndex() {
   if (index) return index;
   const { cards, sets } = require("../dist/data/catalog.json");
+  filters.indexRarities(cards);
   index = {
     ...filters,
     byCard: new Map(cards.map((c) => [c.id, c])),

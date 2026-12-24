@@ -167,7 +167,7 @@ function marketTile(item, wishes) {
     </button>
     <button type="button" class="mk-info" data-mk-open tabindex="-1">
       <b class="mk-price">${esc(marketPrice(item.price))}</b>
-      <span class="mk-name">${esc(item.cardName)}</span>
+      <span class="mk-name">${japaneseFlag(byCard.get(item.cardId))}${esc(item.cardName)}</span>
       <small>${esc(marketStateLine(item))}</small>
     </button>
     <button type="button" class="mk-seller" data-mk-seller>${profileAvatar(item.seller.displayName, item.seller.avatarCardId, "small")}<span>${esc(item.mine ? "Moi" : item.seller.displayName)}</span></button>
@@ -345,6 +345,7 @@ function openListing(item) {
   const rows = [
     ["Carte", item.cardName],
     ["Extension", set],
+    ["Langue", isJapanese(card) ? "Japonaise" : ""],
     ["État", marketCondition(item.condition)],
     ["Remise", link ? "" : marketDelivery(item.delivery)],
     ["Échange", link ? "" : item.trade ? "Possible" : "Non"],
@@ -653,7 +654,7 @@ function openListingComposer() {
     if (!card) return chosen.replaceChildren();
     const src = avatarSource(card);
     chosen.innerHTML = `<span class="pc-art">${src ? `<img src="${esc(src)}" alt="" referrerpolicy="no-referrer" data-on-error="remove">` : ""}</span>
-      <span class="mk-chosen-text"><b>${esc(card.name)}</b><small>${esc(card.setName || "")} · ${cardNumber(card)}</small></span>
+      <span class="mk-chosen-text"><b>${esc(card.name)}</b><small>${japaneseFlag(card)}${esc(card.setName || "")} · ${cardNumber(card)}</small></span>
       <button type="button" class="pc-round pc-small" data-mk-unpick aria-label="Changer de carte">${POST_ICONS.close}</button>`;
     chosen.querySelector("[data-mk-unpick]").onclick = () => {
       draft.cardId = null;

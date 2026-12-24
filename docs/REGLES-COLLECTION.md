@@ -7,7 +7,7 @@ Statut : règles retenues pour le développement des comptes et de la base de do
 ## 1. Catalogue et cartes
 
 - Le catalogue est commun à tous les comptes et indépendant des collections personnelles.
-- Le périmètre initial est celui des cartes physiques françaises. Pokémon Pocket et les autres langues restent hors périmètre de cette version.
+- Le catalogue contient les cartes physiques françaises et, depuis le 24 décembre 2026, des cartes japonaises (décision du propriétaire). Une carte japonaise est une autre référence que la carte française : son propre identifiant (`ja-…`), sa propre extension et sa propre cote. Pokémon Pocket et les autres langues restent hors périmètre.
 - Une référence de carte a un identifiant stable. Son extension et son numéro servent à la présenter, mais ne suffisent pas à identifier toutes les éditions.
 - Un changement de nom, de logo ou de scan ne change pas la carte possédée. Une fusion de doublons nécessite une correspondance explicite entre anciens et nouveaux identifiants.
 - Une image absente n'empêche pas de posséder une carte. On ne remplace jamais son scan par celui d'une autre édition.
@@ -22,7 +22,7 @@ Statut : règles retenues pour le développement des comptes et de la base de do
 - Ajouter une quantité N crée N exemplaires. N doit être un entier strictement positif. L'interface présente le nombre avant validation.
 - Un exemplaire appartient à un seul compte. Il est soit non rangé, soit placé dans un seul emplacement d'un seul classeur de ce compte.
 - Une carte possédée reste dans « Mes cartes » même lorsqu'elle n'est dans aucun classeur.
-- La première version gère uniquement des exemplaires français ; il n'y a pas de choix de langue à faire lors de l'ajout.
+- La langue vient de la carte choisie (française ou japonaise) ; il n'y a pas de choix de langue à faire lors de l'ajout. Les deux se mélangent dans la collection, les classeurs, les souhaits et la valeur.
 
 Exemple : deux Bulbizarre normaux et un reverse donnent trois exemplaires, une référence de carte possédée et deux variantes renseignées.
 

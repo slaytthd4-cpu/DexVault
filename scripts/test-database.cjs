@@ -32,6 +32,9 @@ const root = path.resolve(__dirname, "..");
     const cat = JSON.parse(
       fs.readFileSync(path.join(root, "dist/data/catalog.json"), "utf8"),
     );
+    // Le catalogue SQL reste français (scripts/build-database-seed.cjs).
+    for (const key of ["sets", "cards"])
+      cat[key] = cat[key].filter((x) => x.lang !== "ja");
     assert.equal(
       Number((await one("SELECT count(*) n FROM myvault.catalog_cards")).n),
       cat.cards.length,

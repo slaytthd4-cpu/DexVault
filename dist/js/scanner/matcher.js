@@ -25,7 +25,7 @@ function readCardNumber(text, knownCodes = new Set()) {
     .replace(/[OQD](?=\d)|(?<=\d)[OQD]/g, "0")
     .replace(/[IL|](?=\d)|(?<=\d)[IL|]/g, "1");
   const found = /(?:^|[^\d])(\d{1,3})\s*\/\s*(\d{2,3})(?!\d)/.exec(clean);
-  const codes = [...raw.matchAll(/\b([A-Z0-9]{2,4})\b/g)]
+  const codes = [...raw.matchAll(/\b([A-Z0-9]{2,5})\b/g)]
     .map((m) => m[1])
     .filter((c) => knownCodes.has(c));
   return {
@@ -35,12 +35,26 @@ function readCardNumber(text, knownCodes = new Set()) {
   };
 }
 
-function createCardMatcher(catalog, index) {
+// Une langue à la fois : la même illustration existe souvent en français et en
+// japonais, l'image seule ne peut pas les départager.
+function createCardMatcher(source, index, lang = "fr") {
+  const inLanguage = (x) => (x.lang || "fr") === lang;
+  const catalog = {
+    sets: source.sets.filter(inLanguage),
+    cards: source.cards.filter(inLanguage),
+  };
+  const cards = new Map(catalog.cards.map((c) => [c.id, c]));
   // Empreintes : un seul tableau d'octets, 64 par carte, dans l'ordre de `ids`.
-  const ids = index?.ids || [];
-  const hashes = index
-    ? Uint8Array.from(atob(index.hashes), (c) => c.charCodeAt(0))
-    : new Uint8Array();
+  const allHashes = index ? atob(index.hashes) : "";
+  const kept = (index?.ids || [])
+    .map((id, i) => [id, i])
+    .filter(([id]) => cards.has(id));
+  const ids = kept.map(([id]) => id);
+  const hashes = new Uint8Array(ids.length * HASH_BYTES);
+  kept.forEach(([, from], to) => {
+    for (let k = 0; k < HASH_BYTES; k++)
+      hashes[to * HASH_BYTES + k] = allHashes.charCodeAt(from * HASH_BYTES + k);
+  });
   const position = new Map(ids.map((id, i) => [id, i]));
   // Lecture par mots de 32 bits : 4 fois plus rapide que par octet.
   const words = new Uint32Array(
@@ -61,11 +75,14 @@ function createCardMatcher(catalog, index) {
       ones += POPCOUNT[hashes[i * HASH_BYTES + k]];
     unusable[i] = Math.abs(ones - 256) > 96 ? 1 : 0;
   }
-  const cards = new Map(catalog.cards.map((c) => [c.id, c]));
   // Extensions regroupées par l'appli : leurs sous-extensions ont leur code.
   const allSets = catalog.sets.flatMap((s) => [s, ...(s.subsets || [])]);
+  // Au Japon, le code n'est imprimé que depuis Soleil et Lune (et sur les CP).
+  const printed = (s) =>
+    s.abbr && (lang !== "ja" || /^(M|S|SV|SM|CP)\d/.test(s.abbr));
   const codeOfSet = new Map(
-    allSets.filter((s) => s.abbr).map((s) => [s.id, s.abbr]),
+    // Le texte lu est mis en majuscules (« SV2a » devient « SV2A »).
+    allSets.filter(printed).map((s) => [s.id, s.abbr.toUpperCase()]),
   );
   const knownCodes = new Set(codeOfSet.values());
   const byNumber = new Map();
@@ -229,7 +246,7 @@ function createCardMatcher(catalog, index) {
     bestFraming,
     nearest,
     readCardNumber: (t) => readCardNumber(t, knownCodes),
-    setCode: (setId) => codeOfSet.get(setId) || "",
+    setCode: (setId) => allSets.find((s) => s.id === setId)?.abbr || "",
   };
 }
 

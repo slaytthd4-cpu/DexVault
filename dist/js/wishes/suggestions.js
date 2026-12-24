@@ -54,9 +54,11 @@ function wishSuggestions() {
       cards: beautiful.slice(0, SUGGEST_LIMIT),
     });
 
-  // Autour des souhaits : même Pokémon (nom sans « -ex », « V »…).
-  const base = (name) =>
-    name
+  // Autour des souhaits : même Pokémon (nom sans « -ex », « V »…), dans la
+  // langue des cartes souhaitées.
+  const base = (card) =>
+    cardLang(card) +
+    card.name
       .replace(/[‐-―-]?\s*(ex|EX|GX|V|VMAX|VSTAR|LV\.X|☆|δ)$/u, "")
       .trim()
       .toLocaleLowerCase("fr");
@@ -64,11 +66,11 @@ function wishSuggestions() {
     [...wished]
       .map((id) => byCard.get(id))
       .filter(Boolean)
-      .map((c) => base(c.name)),
+      .map(base),
   );
   if (names.size) {
     const around = catalog.cards
-      .filter((c) => fresh(c) && names.has(base(c.name)))
+      .filter((c) => fresh(c) && names.has(base(c)))
       .sort(dearest);
     if (around.length)
       rails.push({
@@ -98,7 +100,7 @@ function drawWishSuggestions(host) {
             const value = cardTrend(c.id);
             return `<div class="suggest-card">
               <button type="button" class="suggest-art" data-suggest="${esc(c.id)}" data-rail="${i}" aria-label="${esc(c.name)}, ${esc(c.setName)}">${art(c)}</button>
-              <div class="wl-foot"><span class="wl-price">${value ? euros.format(value) : ""}</span><button type="button" class="suggest-wish" data-suggest-wish="${esc(c.id)}" aria-label="Ajouter ${esc(c.name)} aux souhaits"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#nav-icon-heart"></use></svg></button></div>
+              <div class="wl-foot">${japaneseFlag(c)}<span class="wl-price">${value ? euros.format(value) : ""}</span><button type="button" class="suggest-wish" data-suggest-wish="${esc(c.id)}" aria-label="Ajouter ${esc(c.name)} aux souhaits"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#nav-icon-heart"></use></svg></button></div>
             </div>`;
           })
           .join("")}</div></div>`,
