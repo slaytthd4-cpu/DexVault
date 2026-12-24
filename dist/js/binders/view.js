@@ -449,10 +449,10 @@ function binderMenu() {
         else delete current.cover.fond;
       });
       if (!saved) event.target.checked = !on;
-      const { art, fond } = coverLayers(currentBinder()?.cover);
-      const canvas = $(".binder-canvas");
-      if (canvas && fond) canvas.dataset.pageArt = art;
-      else if (canvas) delete canvas.dataset.pageArt;
+      $(".binder-canvas")?.toggleAttribute(
+        "data-transparent",
+        coverLayers(currentBinder()?.cover).fond,
+      );
     };
   $("#removebinder").onclick = confirmRemoveBinder;
   $("#menucatalog").onclick = chooseBinderCards;
