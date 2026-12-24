@@ -49,7 +49,7 @@ function seriesRows(text) {
               .join("")}</section>`,
         )
         .join("") +
-      '<p class="series-credits">Catalogue TCGdex · scans Pokécardex</p>'
+      `<p class="series-credits">Catalogue TCGdex · scans ${catalogLang === "ja" ? "TCGplayer" : "Pokécardex"}</p>`
     : '<div class="empty">Aucune série trouvée.</div>';
   $("#cardgrid")
     .querySelectorAll("[data-series]")

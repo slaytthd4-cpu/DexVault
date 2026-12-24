@@ -7,7 +7,7 @@ const catalog = JSON.parse(fs.readFileSync("dist/data/catalog.json", "utf8"));
 const isJa = (x) => x.lang === "ja";
 const sets = catalog.sets.filter(isJa),
   cards = catalog.cards.filter(isJa);
-assert(sets.length >= 34 && cards.length >= 4080);
+assert(sets.length >= 194 && cards.length >= 18800);
 
 // Les japonaises suivent les françaises.
 const first = catalog.cards.findIndex(isJa);
@@ -22,6 +22,7 @@ const ctx = {
   window: {},
   localStorage: { getItem: () => null, setItem() {} },
   atob,
+  esc: String,
   catalog,
   norm: (s) =>
     String(s || "")
@@ -59,13 +60,18 @@ const products = new Set();
 for (const c of cards) {
   assert(setById.has(c.setId), "extension absente : " + c.id);
   assert.equal(c.setName, setById.get(c.setId).name);
-  assert(c.name && c.jp, "nom manquant : " + c.id);
+  assert(c.name, "nom manquant : " + c.id);
   assert(
     !/[\u3040-\u30ff\u4e00-\u9fff]/.test(c.name),
     "nom à traduire : " + c.id,
   );
-  assert(
-    c.image?.startsWith("https://assets.tcgdex.net/ja/") || c.imageUnavailable,
+  // Une seule source d'image par carte : TCGdex, TCGplayer, ou aucune.
+  assert.equal(
+    Number(!!c.image?.startsWith("https://assets.tcgdex.net/ja/")) +
+      Number(Number.isInteger(c.tcg)) +
+      Number(!!c.imageUnavailable),
+    1,
+    "image : " + c.id,
   );
   const { rarity } = c.localDetails;
   if (rarity) {
@@ -86,7 +92,37 @@ for (const c of cards) {
     assert.notEqual(french.cm, c.cm, "même cote pour deux langues : " + c.id);
   }
 }
-assert(products.size / cards.length > 0.95, "cotes manquantes");
+assert(products.size / cards.length > 0.99, "cotes manquantes");
+const share = (test) => cards.filter(test).length / cards.length;
+assert(share((c) => c.jp) > 0.93, "noms japonais manquants");
+assert(share((c) => !c.imageUnavailable) > 0.98, "images manquantes");
+// Chaque extension est dans un bloc connu de la page Accueil.
+for (const s of sets)
+  assert(
+    /^(Méga-Évolution|Écarlate et Violet|Épée et Bouclier|Soleil et Lune|XY|Noir et Blanc|HeartGold SoulSilver|Platine|Diamant et Perle|EX|Wizards)$/.test(
+      s.serie.name,
+    ),
+    s.id,
+  );
+
+// Image TCGplayer : petite dans les listes, grande dans la loupe ; le serveur
+// (profil public, notifications) donne les mêmes adresses que l'appli.
+const { catalogCard } = require("../server/players.cjs");
+for (const id of ["ja-M2-110", "ja-PMCG1-001", "ja-SV2a-006", "ja-L1a-002"]) {
+  const card = byId.get(id);
+  const [small, large] = [false, true].map((high) =>
+    run("cardImage(card, high)", { card, high }),
+  );
+  assert.equal(catalogCard(id).image || "", small, id);
+  assert.equal(catalogCard(id).large || "", large, id);
+  if (card.tcg) {
+    assert(small.endsWith(`/${card.tcg}_in_400x400.jpg`));
+    assert(large.endsWith(`/${card.tcg}_in_1000x1000.jpg`));
+    assert(run("art(card)", { card }).includes(small));
+  }
+}
+for (const file of ["server/app.cjs", "dist/sw.js"])
+  assert.match(fs.readFileSync(file, "utf8"), /tcgplayer-cdn\.tcgplayer\.com/);
 
 // Types : types.js range les cartes par position. Une carte ajoutée sans son
 // type décalait toutes les suivantes (Dracaufeu devenait « Incolore »).
@@ -140,8 +176,9 @@ assert.match(run('japaneseFlag(byCard.get("ja-SV2a-006"))'), /Japonaise/);
 // Scanner : la même illustration existe dans les deux langues ; chaque
 // reconnaissance ne propose que la sienne. Le code « SV2a » est lu en majuscules.
 const index = JSON.parse(fs.readFileSync("dist/data/card-hashes.json", "utf8"));
+const hashed = new Set(index.ids);
 assert(
-  cards.filter((c) => c.image).every((c) => index.ids.includes(c.id)),
+  cards.every((c) => c.imageUnavailable || hashed.has(c.id)),
   "empreinte manquante",
 );
 run(
@@ -160,6 +197,21 @@ assert(run("fr.nearest(hash)").every((n) => !isJa(n.card)));
 const read = run('ja.identifyCard({ text: "SV2A 201/165" })');
 assert.equal(read.card.id, "ja-SV2a-201");
 assert.equal(run('ja.setCode("ja-SV2a")'), "SV2a");
+// Une carte ancienne, reconnue par son image seule ; un code à cinq signes.
+const seen = (id) => {
+  const at = index.ids.indexOf(id) * 64;
+  return run("ja.nearest(hash, 1)[0].card.id", {
+    hash: Uint8Array.from(
+      Buffer.from(index.hashes, "base64").subarray(at, at + 64),
+    ),
+  });
+};
+for (const id of ["ja-PMCG1-006", "ja-neo1-010", "ja-XY2-012"])
+  assert.equal(seen(id), id);
+assert.equal(
+  run('ja.identifyCard({ text: "SM12A 212/173" })').card.id,
+  "ja-SM12a-212",
+);
 
 // Badges et niveaux : le serveur connaît aussi ces cartes et leurs raretés.
 const { verifiedKeys } = require("../server/reward-proof.cjs");

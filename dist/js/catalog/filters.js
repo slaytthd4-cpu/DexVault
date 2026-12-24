@@ -374,7 +374,7 @@ function rarityLabel(key) {
 function raritySymbol(key, setId = "sv") {
   const row = rarityTable[canonicalRarity(key)];
   if (!row) return "☆";
-  return (/^(ja-SV|sv|me)/.test(setId) ? row[1] : row[2]) || "☆";
+  return (/^(ja-SV|ja-M|sv|me)/.test(setId) ? row[1] : row[2]) || "☆";
 }
 function rarityTone(key) {
   return rarityTable[canonicalRarity(key)]?.[3] || "";

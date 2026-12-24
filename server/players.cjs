@@ -417,7 +417,20 @@ async function publicPlayer(db, wanted, viewer = null) {
   return row ? playerCard(row) : null;
 }
 
-// Nom et image des cartes du catalogue, pour la page publique (lu une fois).
+// Petite et grande image d'une carte : TCGdex, ou TCGplayer (cartes japonaises).
+// Même règle que cardImage() de dist/js/catalog/images.js.
+function cardImages(c) {
+  if (c.imageUnavailable) return { image: null, large: null };
+  if (c.image)
+    return { image: c.image + "/low.webp", large: c.image + "/high.webp" };
+  if (c.tcg) {
+    const base = `https://tcgplayer-cdn.tcgplayer.com/product/${c.tcg}_in_`;
+    return { image: base + "400x400.jpg", large: base + "1000x1000.jpg" };
+  }
+  return { image: null, large: null };
+}
+
+// Nom et images des cartes du catalogue, pour la page publique (lu une fois).
 let catalogCache = null;
 function catalogCard(id) {
   if (!catalogCache) {
@@ -428,7 +441,7 @@ function catalogCard(id) {
         catalogCache.set(c.id, {
           name: c.name,
           setName: c.setName,
-          image: c.image && !c.imageUnavailable ? c.image : null,
+          ...cardImages(c),
         });
     } catch {
       // Sans catalogue, la page publique s'affiche sans images.

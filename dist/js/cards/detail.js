@@ -17,7 +17,7 @@ async function cardDetail(
   modal(
     `<div class="card-detail-heading">
       <h2 id="gallery-title" tabindex="-1">${esc(c.name)}</h2>
-      ${isJapanese(c) ? `<p class="fc-japanese">${flagJa} <span lang="ja">${esc(c.jp)}</span></p>` : ""}
+      ${isJapanese(c) ? `<p class="fc-japanese">${flagJa} ${c.jp ? `<span lang="ja">${esc(c.jp)}</span>` : "Japonaise"}</p>` : ""}
       <div class="fc-sub"><span>${esc(c.setName)}</span><span class="card-number">${cardNumber(c)}</span><span class="fc-meta" id="cardmeta" aria-live="polite">${detailFacts(c)}</span></div>
       ${c.editionLabel ? `<p>${esc(c.editionLabel)}</p>` : ""}
     </div>

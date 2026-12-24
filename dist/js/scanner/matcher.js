@@ -25,7 +25,7 @@ function readCardNumber(text, knownCodes = new Set()) {
     .replace(/[OQD](?=\d)|(?<=\d)[OQD]/g, "0")
     .replace(/[IL|](?=\d)|(?<=\d)[IL|]/g, "1");
   const found = /(?:^|[^\d])(\d{1,3})\s*\/\s*(\d{2,3})(?!\d)/.exec(clean);
-  const codes = [...raw.matchAll(/\b([A-Z0-9]{2,4})\b/g)]
+  const codes = [...raw.matchAll(/\b([A-Z0-9]{2,5})\b/g)]
     .map((m) => m[1])
     .filter((c) => knownCodes.has(c));
   return {
@@ -77,9 +77,12 @@ function createCardMatcher(source, index, lang = "fr") {
   }
   // Extensions regroupées par l'appli : leurs sous-extensions ont leur code.
   const allSets = catalog.sets.flatMap((s) => [s, ...(s.subsets || [])]);
+  // Au Japon, le code n'est imprimé que depuis Soleil et Lune (et sur les CP).
+  const printed = (s) =>
+    s.abbr && (lang !== "ja" || /^(M|S|SV|SM|CP)\d/.test(s.abbr));
   const codeOfSet = new Map(
     // Le texte lu est mis en majuscules (« SV2a » devient « SV2A »).
-    allSets.filter((s) => s.abbr).map((s) => [s.id, s.abbr.toUpperCase()]),
+    allSets.filter(printed).map((s) => [s.id, s.abbr.toUpperCase()]),
   );
   const knownCodes = new Set(codeOfSet.values());
   const byNumber = new Map();

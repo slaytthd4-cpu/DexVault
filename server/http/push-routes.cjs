@@ -27,7 +27,7 @@ function avatarImage(id) {
   const photo = /^photo-([0-9a-f]{32})$/.exec(id || "");
   if (photo) return "/api/avatars/" + photo[1];
   const card = id && catalogCard(id);
-  return card?.image ? card.image + "/low.webp" : null;
+  return card?.image || null;
 }
 
 // Notifications : abonnement des appareils et envoi des messages.

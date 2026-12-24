@@ -57,9 +57,9 @@ function sortableName(name) {
 // Trois cartes en éventail (début, milieu, fin de sa carrière) ; sinon l'initiale.
 function illustratorFan(entry) {
   const thumb = (c) =>
-    c.imageUnavailable ? "" : c.image ? c.image + "/low.webp" : c.scanUrl || "";
-  // Images TCGdex (légères) en priorité, scans Pokécardex en complément.
-  const light = entry.cards.filter((c) => c.image && !c.imageUnavailable);
+    c.imageUnavailable ? "" : cardImage(c) || c.scanUrl || "";
+  // Images légères en priorité, scans Pokécardex en complément.
+  const light = entry.cards.filter((c) => cardImage(c));
   const pictured = light.length >= 3 ? light : entry.cards.filter(thumb);
   const picks = [...new Set([0, pictured.length >> 1, pictured.length - 1])]
     .filter((i) => i >= 0 && i < pictured.length)

@@ -20,20 +20,17 @@ downloads.s3.cardmarket.com requis), puis node catalogue/build-card-hashes.cjs.
 """
 import collections
 import concurrent.futures
-import datetime
 import json
 import pathlib
 import re
-import time
 import urllib.parse
-import urllib.request
 
 import japonais
+from japonais import ENERGIES, PRODUCTS_URL, TYPES, days, fetch, simple
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 CATALOG = ROOT / "dist/data/catalog.json"
 API = "https://api.tcgdex.net/v2/ja/"
-PRODUCTS_URL = "https://downloads.s3.cardmarket.com/productCatalog/productList/products_singles_6.json"
 
 SERIES = {"SV": "Écarlate et Violet", "S": "Épée et Bouclier"}
 NOMS = {
@@ -73,30 +70,6 @@ NOMS = {
     "S9": "Star Birth",
 }
 
-TYPES = {
-    "Grass": "Plante",
-    "Fire": "Feu",
-    "Water": "Eau",
-    "Lightning": "Électrique",
-    "Psychic": "Psy",
-    "Fighting": "Combat",
-    "Darkness": "Obscurité",
-    "Metal": "Métal",
-    "Dragon": "Dragon",
-    "Colorless": "Incolore",
-    "Fairy": "Fée",
-}
-# Énergies de base : plusieurs écritures dans le catalogue français, une seule ici.
-ENERGIES = {
-    "基本草エネルギー": "Énergie Plante de base",
-    "基本炎エネルギー": "Énergie Feu de base",
-    "基本水エネルギー": "Énergie Eau de base",
-    "基本雷エネルギー": "Énergie Électrique de base",
-    "基本超エネルギー": "Énergie Psy de base",
-    "基本闘エネルギー": "Énergie Combat de base",
-    "基本悪エネルギー": "Énergie Obscurité de base",
-    "基本鋼エネルギー": "Énergie Métal de base",
-}
 # Cartes sans équivalent trouvé par Cardmarket, vérifiées à la main.
 NOMS_CARTES = {
     "ホウオウ": "Ho-Oh",
@@ -148,27 +121,6 @@ ORDRE_SECRETES = [
     "Hyper rare",
     "Magnifique rare",
 ]
-
-
-def fetch(url):
-    failure = None
-    for attempt in range(5):
-        try:
-            request = urllib.request.Request(url, headers={"User-Agent": "curl/8"})
-            with urllib.request.urlopen(request, timeout=120) as response:
-                return json.load(response)
-        except Exception as error:
-            failure = error
-            time.sleep(1 + attempt)
-    raise SystemExit(f"{url} ne répond pas : {failure}")
-
-
-def days(date):
-    return datetime.date.fromisoformat(date or "1999-01-01").toordinal()
-
-
-def simple(text):
-    return re.sub(r"[\W_]+", "", (text or "").casefold())
 
 
 def product_of(card):
@@ -373,11 +325,7 @@ def main():
                 "available": len(cards),
             }
         )
-    # Une carte par ligne : les différences se lisent dans GitHub.
-    lines = lambda items: ",\n".join(json.dumps(x, ensure_ascii=False) for x in items)
-    japonais.SOURCE.write_text(
-        '{"sets": [\n' + lines(out_sets) + '\n],\n"cards": [\n' + lines(out_cards) + "\n]}\n"
-    )
+    japonais.ecrire(japonais.SOURCE, {"sets": out_sets, "cards": out_cards})
     japonais.ajouter(catalog)
     CATALOG.write_text(json.dumps(catalog, ensure_ascii=False, separators=(",", ":")))
     count = lambda key: sum(1 for c in out_cards if c.get(key))
