@@ -11,7 +11,10 @@ const Scanner = {
   matcher: null,
   matchers: {}, // une reconnaissance par langue
   hashes: null,
-  lang: DisplayPreferences.get("langueScanner", ["fr", "ja"], "fr"),
+  // La même langue que l'Accueil et le Catalogue (js/catalog/langues.js).
+  get lang() {
+    return catalogLang;
+  },
   ocr: null,
   ocrLoading: null,
   paused: false,
@@ -27,6 +30,7 @@ const Scanner = {
     this.count = 0;
     this.lastShown = { id: null, at: 0 };
     this.build();
+    pressLang(this.dialog, this.lang); // peut avoir changé sur l'Accueil
     this.dialog.classList.remove("no-camera");
     this.dialog.showModal();
     // Le focus va sur le scanner lui-même : pas d'anneau autour de ✕.
@@ -101,7 +105,6 @@ const Scanner = {
     $("#scanner-manual").onclick = () => {
       this.leaveTo = null;
       dialog.close();
-      setCatalogLang(this.lang);
       openCatalog("", null, "Cartes");
     };
     dialog
@@ -199,17 +202,12 @@ const Scanner = {
     );
     this.matcher = this.matchers[this.lang];
   },
-  // Cartes françaises ou japonaises : gardé pour les cartes suivantes et la
-  // prochaine ouverture du scanner.
+  // Cartes françaises ou japonaises : gardé pour les cartes suivantes et pour
+  // le reste du catalogue.
   setLang(lang) {
     if (lang === this.lang) return;
-    this.lang = lang;
-    DisplayPreferences.set("langueScanner", lang);
-    this.dialog
-      .querySelectorAll("[data-lang]")
-      .forEach((b) =>
-        b.setAttribute("aria-pressed", String(b.dataset.lang === lang)),
-      );
+    setCatalogLang(lang);
+    pressLang(this.dialog, lang);
     if (!this.hashes) return; // la reconnaissance se prépare encore
     this.useLang();
     if (!this.stream) return;

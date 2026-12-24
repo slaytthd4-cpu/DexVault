@@ -365,11 +365,11 @@ Une carte japonaise est une carte du catalogue comme une autre, dans la même co
 
 Tout ce qui dépend de la langue est dans `dist/js/catalog/langues.js` (styles `css/langues.css`) :
 
-- **Catalogue et recherche de cartes** : Françaises / Japonaises (`langSwitch`, choix retenu sur l'appareil) ; extensions, progression et filtres ne portent que sur la langue choisie. L'Accueil range les extensions japonaises dans des blocs « Japon · … », à la fin.
+- **Tout le catalogue** : le drapeau de la barre du haut de l'Accueil, à côté du caddie (`#langue-button`, `drawLangButton` ; demande d'Evan, 24 décembre 2026) règle d'un coup les extensions de l'Accueil, le Catalogue, la recherche de cartes et le Scanner. C'est un seul choix (`catalogLang`, `setCatalogLang`), retenu sur l'appareil et rappelé en haut du Catalogue et du Scanner, où il se change aussi. Extensions, progression et filtres ne portent que sur la langue choisie ; valeur, dernières cartes et statistiques comptent toujours les deux.
 - **Mes cartes** : Toutes / Françaises / Japonaises, affiché seulement si le joueur possède une carte japonaise.
 - **Drapeau** (`langFlag`, `japaneseFlag`) : à côté de la cote ou du nom, jamais sur l'image. Deux petits dessins SVG, pas des emojis (Windows ne les affiche pas).
 - **Fiche** : nom japonais, « Cote Cardmarket japonaise » et tuile « Version française » qui ouvre l'autre carte.
-- **Scanner** : le dessin est le même dans les deux langues, donc le joueur choisit la langue en haut de l'écran (`Scanner.setLang`, retenue sur l'appareil) et `createCardMatcher(source, index, lang)` ne compare qu'aux cartes de cette langue.
+- **Scanner** : le dessin est le même dans les deux langues, donc il suit la langue choisie pour le catalogue (`Scanner.setLang` la change aussi) et `createCardMatcher(source, index, lang)` ne compare qu'aux cartes de cette langue.
 
 Raretés et types : les fichiers générés `rarities.js` et `types.js` suivent l'ordre du catalogue français ; une carte japonaise ou ajoutée à la main porte les siens (`localDetails`) et ne doit pas décaler les autres (`indexTypes`, `indexRarities`). Le catalogue SQL reste français : les collections n'y font pas référence. Tests : `scripts/test-japonais.cjs`.
 

@@ -68,8 +68,6 @@ const collectionBlockOrder = [
   "World Championships",
   "McDonald's",
   "Divers",
-  "Japon · Écarlate et Violet",
-  "Japon · Épée et Bouclier",
 ];
 const cardsBySeries = new Map();
 async function loadCatalog() {

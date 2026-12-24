@@ -3,8 +3,9 @@
  *
  * Une seule collection, les deux langues ensemble. Une carte ou une extension
  * japonaise porte `lang: "ja"` et `jp` (son nom japonais) ; son identifiant
- * commence par « ja- ». Le Catalogue et le Scanner montrent une langue à la fois
- * (choix gardé sur l'appareil) ; « Mes cartes » les montre toutes.
+ * commence par « ja- ». L'Accueil, le Catalogue, la recherche de cartes et le
+ * Scanner montrent une langue à la fois : un seul choix pour tous, gardé sur
+ * l'appareil. « Mes cartes » les montre toutes.
  */
 const flagFr =
   '<svg class="flag" viewBox="0 0 3 2" role="img" aria-label="Française"><rect width="1" height="2" fill="#0055a4"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#ef4135"/></svg>';
@@ -41,6 +42,14 @@ function langButtons(value, all = false) {
 }
 function langSwitch(value, all = false) {
   return `<div class="view-switch lang-switch" role="group" aria-label="Langue des cartes">${langButtons(value, all)}</div>`;
+}
+// Marque la langue choisie dans un choix déjà affiché.
+function pressLang(root, value) {
+  root
+    .querySelectorAll("[data-lang]")
+    .forEach((b) =>
+      b.setAttribute("aria-pressed", String(b.dataset.lang === value)),
+    );
 }
 
 const ownsJapanese = () =>
