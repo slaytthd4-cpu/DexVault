@@ -99,8 +99,8 @@ function coverLayers(cover) {
     effect:
       legacy || !Object.hasOwn(coverPatterns, pattern) ? "plain" : pattern,
     art,
-    // Pages du classeur posées sur le décor de l'illustration, sans les
-    // Pokémon (option du menu du classeur).
+    // Pages du classeur transparentes, le décor de l'appli visible au travers
+    // (option « Illustration en fond » du menu du classeur).
     fond: Boolean(art) && cover?.fond === true,
   };
 }
@@ -110,12 +110,12 @@ function coverAttrs(cover) {
   const clean = (v) => String(v).replace(/[^a-z0-9-]/gi, "");
   return `data-color="${clean(color)}" data-pattern="${clean(effect)}"${art ? ` data-cover-art="${clean(art)}"` : ""}`;
 }
-// Attributs d'une page ouverte du classeur : sa couleur et, si l'option est
-// activée, le décor de son illustration (data-page-art).
+// Attributs d'une page ouverte du classeur : sa couleur et, si l'option
+// « Illustration en fond » est activée, sa transparence (data-transparent).
 function coverPageAttrs(cover) {
-  const { color, art, fond } = coverLayers(cover);
+  const { color, fond } = coverLayers(cover);
   const clean = (v) => String(v).replace(/[^a-z0-9-]/gi, "");
-  return `data-color="${clean(color)}"${fond ? ` data-page-art="${clean(art)}"` : ""}`;
+  return `data-color="${clean(color)}"${fond ? " data-transparent" : ""}`;
 }
 if (typeof module !== "undefined")
   module.exports = {

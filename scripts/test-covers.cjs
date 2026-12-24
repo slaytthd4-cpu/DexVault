@@ -63,8 +63,8 @@ assert.deepEqual(coverLayers(undefined), {
   fond: false,
 });
 
-// Option « Illustration en fond » : les pages prennent le décor sans
-// Pokémon de l'illustration, seulement si le classeur en a une.
+// Option « Illustration en fond » : les pages deviennent transparentes,
+// seulement si le classeur a une illustration.
 const withFond = (fond, art = "flammes") => {
   const state = withArt(art);
   state.binders[0].cover.fond = fond;
@@ -80,7 +80,7 @@ assert.equal(
     art: "flammes",
     fond: true,
   }),
-  'data-color="ocean" data-page-art="flammes"',
+  'data-color="ocean" data-transparent',
 );
 assert.equal(
   coverPageAttrs({ color: "ocean", pattern: "snow", art: "flammes" }),
@@ -91,13 +91,8 @@ assert.equal(
   'data-color="ocean"',
 );
 const dressing = fs.readFileSync("dist/css/dressing.css", "utf8");
-for (const art of Object.keys(coverExclusives)) {
-  assert(
-    fs.existsSync(`dist/img/couvertures/${art}-fond.webp`),
-    "décor sans Pokémon manquant : " + art,
-  );
-  assert.match(dressing, new RegExp(`\\[data-page-art="${art}"\\]`));
-}
+assert.match(dressing, /\.binder-canvas\[data-transparent\]/);
+assert.match(dressing, /\.cm-shelf-page\[data-color\]\[data-transparent\]/);
 
 const css = fs.readFileSync("dist/css/classeurs.css", "utf8");
 for (const pattern of Object.keys(coverPatternChoices).filter(
