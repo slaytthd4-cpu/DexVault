@@ -73,12 +73,13 @@ html[data-moment][data-theme]
   --colonnes: 4;
 }
 
-/* « Illustration en fond » : la feuille laisse voir le décor. */
+/* « Illustration en fond » : la feuille est transparente, aussi quand elle
+   tourne. */
 html[data-moment][data-theme]
   .binder-view
-  .binder-canvas.double[data-page-art]
-  > .binder-sheet {
-  background: rgb(8 16 34 / 38%);
+  .binder-canvas.double[data-transparent]
+  .binder-sheet {
+  background: rgb(255 255 255 / 5%);
 }
 
 /* La carte qu'on fait glisser garde une bonne taille. */
