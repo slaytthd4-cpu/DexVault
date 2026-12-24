@@ -70,6 +70,12 @@ TCGdex n'a les images que de 34 extensions. TCGplayer a autorisé par écrit, gr
 
 Pas encore importés : decks, promos et petits produits.
 
+## Produits scellés
+
+`python3 catalogue/import-scelle.py` fabrique `dist/data/scelle.json` (rubrique « Scellé ») à partir de la liste officielle Cardmarket `products_nonsingles_6.json`. La série vient du numéro d'extension Cardmarket des cartes ; les coffrets vendus hors série vont dans un groupe à part. Les noms sont en anglais chez Cardmarket : chaque nom est traduit par une des `REGLES` du script, et les Pokémon avec les cartes du catalogue. Un nom que le script ne reconnaît pas en entier est écarté (497 le 24 décembre 2026 ; `--ignores` les affiche). Quelques anciens decks gardent leur nom anglais, faute de nom français sûr.
+
+À relancer quand une série sort, après l'import des cartes et de leurs numéros Cardmarket. L'identifiant d'un produit (`sc-` + numéro Cardmarket) est enregistré dans les collections : il ne change jamais et un produit déjà publié n'est pas retiré. Contrôle : `node scripts/test-scelle.cjs`.
+
 ## Veille des nouvelles cartes
 
 Chaque lundi, `.github/workflows/veille-cartes.yml` lance `deployment/veille-cartes.py` (lecture seule) : extensions et cartes présentes chez TCGdex mais pas dans `sets/`, et scans Pokécardex à un numéro absent du catalogue (extensions de `dist/js/catalog/images.js` et promos MEP, SVP, MEE, SVE, jusqu'à 30 numéros après le dernier connu). En cas de nouveauté, une alerte « 🆕 Nouvelles cartes à ajouter » est ouverte dans les Issues (e-mail de GitHub), mise à jour si la liste change, fermée quand le catalogue est à jour. Rien n'est ajouté automatiquement : chaque carte est vérifiée puis ajoutée (rafraîchir l'extension dans `sets/` et relancer `import-catalog.py`, ou `cartes-ajoutees.json` si TCGdex ne l'a pas). Une carte écartée volontairement va dans `cartes-ignorees.json`. Test : `python3 deployment/test-veille-cartes.py` (aussi dans la CI). Lancement à la main : Actions → « Veille des nouvelles cartes » → Run workflow.

@@ -133,6 +133,12 @@ const { createApp } = require("../server/app.cjs");
   await db.exec(
     fs.readFileSync("database/migrations/049_choix_notifications.sql", "utf8"),
   );
+  await db.exec(
+    fs.readFileSync("database/migrations/050_cotes_scelle.sql", "utf8"),
+  );
+  await db.exec(
+    fs.readFileSync("database/migrations/051_valeur_scelle.sql", "utf8"),
+  );
   // Aperçu seulement : le compte qui choisit le pseudo « slaytthd » devient
   // modérateur, pour essayer la page Modération.
   await db.exec(`CREATE FUNCTION myvault.preview_moderator() RETURNS trigger

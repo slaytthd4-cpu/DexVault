@@ -60,6 +60,42 @@ function validCopyDetails(details) {
   );
 }
 
+// Produits scellés (rubrique « Scellé ») : `sealed` pour ce que le joueur
+// possède, `sealedWishes` pour ses souhaits. Absents des collections qui n'en
+// ont pas. Le numéro du produit vient de dist/data/scelle.json.
+const sealedId = (value) =>
+  typeof value === "string" && /^sc-\d{1,9}$/.test(value);
+const SEALED_STATES = ["scelle", "abime", "ouvert"];
+const SEALED_LANGUAGES = ["fr", "en", "ja"];
+function validSealed(state) {
+  if (state.sealed !== undefined) {
+    if (!array(state.sealed, 10000)) return false;
+    const ids = new Set();
+    for (const record of state.sealed) {
+      if (
+        !object(record) ||
+        !id(record.id) ||
+        ids.has(record.id) ||
+        !sealedId(record.productId) ||
+        !SEALED_STATES.includes(record.state) ||
+        !SEALED_LANGUAGES.includes(record.language) ||
+        !validCopyDetails(record.details) ||
+        !Number.isSafeInteger(record.qty) ||
+        record.qty < 1 ||
+        record.qty > 100000
+      )
+        return false;
+      ids.add(record.id);
+    }
+  }
+  return (
+    state.sealedWishes === undefined ||
+    (array(state.sealedWishes, 5000) &&
+      state.sealedWishes.every(sealedId) &&
+      new Set(state.sealedWishes).size === state.sealedWishes.length)
+  );
+}
+
 function validateCollection(state) {
   const invalid = () => {
     throw new HttpError(400, "La collection contient des données non valides.");
@@ -69,7 +105,8 @@ function validateCollection(state) {
     !array(state.cards, 40000) ||
     !array(state.binders, 1000) ||
     !array(state.wishes, 1000) ||
-    !array(state.lists, 1000)
+    !array(state.lists, 1000) ||
+    !validSealed(state)
   )
     invalid();
 

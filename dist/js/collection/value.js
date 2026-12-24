@@ -177,6 +177,17 @@ const euros = new Intl.NumberFormat("fr-FR", {
   currency: "EUR",
 });
 
+// Total dépensé et plus-value, si des prix d'achat sont saisis.
+function purchaseHtml({ withPurchase, spent, spentValue }, word) {
+  if (!withPurchase) return "";
+  const gain = spentValue - spent;
+  const up = gain >= 0;
+  return `<div class="value-pair">
+      <div><small>Total dépensé</small><b>${euros.format(spent)}</b><span>${withPurchase} ${word}${withPurchase > 1 ? "s" : ""} avec un prix d’achat</span></div>
+      <div class="${up ? "up" : "down"}"><small>${up ? "Plus-value" : "Moins-value"}</small><b>${up ? "▲ +" : "▼ −"}${euros.format(Math.abs(gain))}</b><span>${spent ? `${up ? "+" : "−"}${Math.abs(Math.round((gain / spent) * 100))} % sur ces ${word}s` : `valeur actuelle de ces ${word}s`}</span></div>
+    </div>`;
+}
+
 const VALUE_TOP_SHOWN = 5;
 // Valeur de la collection (en-tête) ; avec `hosts`, remplit aussi le top des
 // cartes et la valeur des extensions de la page Statistiques.
@@ -185,20 +196,12 @@ function renderCollectionValue(section, hosts = {}) {
   const draw = () => {
     if (!section.isConnected) return;
     const v = collectionValuation();
-    const gain = v.spentValue - v.spent;
     section.innerHTML = `<div class="value-hero">
       <small>Valeur estimée</small>
       <strong>${euros.format(v.value)}</strong>
       <span>${v.valued.toLocaleString("fr-FR")} exemplaire${v.valued > 1 ? "s" : ""} évalué${v.valued > 1 ? "s" : ""}${v.unvalued ? ` · ${v.unvalued.toLocaleString("fr-FR")} sans cote` : ""}</span>
     </div>
-    ${
-      v.withPurchase
-        ? `<div class="value-pair">
-      <div><small>Total dépensé</small><b>${euros.format(v.spent)}</b><span>${v.withPurchase} exemplaire${v.withPurchase > 1 ? "s" : ""} avec un prix d’achat</span></div>
-      <div class="${gain >= 0 ? "up" : "down"}"><small>${gain >= 0 ? "Plus-value" : "Moins-value"}</small><b>${gain >= 0 ? "▲ +" : "▼ −"}${euros.format(Math.abs(gain))}</b><span>${v.spent ? `${gain >= 0 ? "+" : "−"}${Math.abs(Math.round((gain / v.spent) * 100))} % sur ces exemplaires` : "valeur actuelle de ces exemplaires"}</span></div>
-    </div>`
-        : ""
-    }`;
+    ${purchaseHtml(v, "exemplaire")}`;
     if (hosts.top) drawValueTop(hosts.top, v);
     if (hosts.sets) drawStatsSets(hosts.sets, v.sets);
   };

@@ -83,8 +83,10 @@ function renderValueHistory(section) {
     });
 }
 
+// Aussi utilisée pour la valeur du scellé (scelle.js), sans nombre de cartes.
 function drawValueHistory(section, data) {
   const all = data.points;
+  const withCopies = all[0]?.copies !== undefined;
   if (!all.length) {
     section.innerHTML = "";
     return;
@@ -117,13 +119,13 @@ function drawValueHistory(section, data) {
         : `<div class="history-chart" id="history-chart"></div>`
     }
     <details class="history-table"><summary>Voir le détail jour par jour</summary>
-      <table><thead><tr><th scope="col">Jour</th><th scope="col">Valeur</th><th scope="col">Cartes</th></tr></thead><tbody>${[
+      <table><thead><tr><th scope="col">Jour</th><th scope="col">Valeur</th>${withCopies ? '<th scope="col">Cartes</th>' : ""}</tr></thead><tbody>${[
         ...points,
       ]
         .reverse()
         .map(
           (p) =>
-            `<tr><td>${historyDay.format(dayDate(p.day))}</td><td>${euros.format(p.value)}</td><td>${p.copies}</td></tr>`,
+            `<tr><td>${historyDay.format(dayDate(p.day))}</td><td>${euros.format(p.value)}</td>${withCopies ? `<td>${p.copies}</td>` : ""}</tr>`,
         )
         .join("")}</tbody></table>
     </details>
@@ -208,7 +210,12 @@ function drawHistoryChart(box, points) {
     const value = document.createElement("strong");
     value.textContent = euros.format(p.value);
     const info = document.createElement("small");
-    info.textContent = `${historyLongDay.format(dayDate(p.day))} · ${p.copies} carte${p.copies > 1 ? "s" : ""}`;
+    info.textContent =
+      historyLongDay.format(dayDate(p.day)) +
+      // La courbe d'un produit scellé n'a pas de nombre de cartes.
+      (p.copies === undefined
+        ? ""
+        : ` · ${p.copies} carte${p.copies > 1 ? "s" : ""}`);
     tip.append(value, info);
     const scale = svg.getBoundingClientRect().width / width || 1;
     tip.style.left =

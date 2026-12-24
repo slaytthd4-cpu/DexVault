@@ -26,6 +26,8 @@ Statut : règles retenues pour le développement des comptes et de la base de do
 
 Exemple : deux Bulbizarre normaux et un reverse donnent trois exemplaires, une référence de carte possédée et deux variantes renseignées.
 
+**Produits scellés** (depuis le 24 décembre 2026, décision du propriétaire) : boosters, displays et coffrets sont suivis à part, avec une quantité, un état (scellé, boîte abîmée, ouvert), une langue et un prix payé facultatif. Ils ne se rangent pas dans un classeur et ne comptent pas comme des cartes. Leur valeur est comptée et affichée à part de celle des cartes ; un produit ouvert ne vaut plus rien dans ce total.
+
 ## 3. Variantes et état
 
 - La variante décrit l'édition réellement possédée : normale, holographique, reverse ou une variante spéciale identifiée pour cette référence.

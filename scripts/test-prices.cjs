@@ -161,7 +161,13 @@ const {
   const all = await fetch(base + "/all");
   assert.equal(all.status, 200);
   assert.deepEqual((await all.json()).trends, { "sv03.5-001": 5 });
+  // Courbe d'un produit scellé (détails : test-scelle.cjs).
+  assert.deepEqual(await (await fetch(base + "/scelle/sc-1")).json(), {
+    points: [],
+  });
+  assert.equal((await fetch(base + "/scelle/sv01-001")).status, 400);
   logged = false;
+  assert.equal((await fetch(base + "/scelle/sc-1")).status, 401);
   assert.equal((await fetch(base + "?ids=sv01-001")).status, 401);
   assert.equal((await fetch(base + "/all")).status, 401);
   server.close();

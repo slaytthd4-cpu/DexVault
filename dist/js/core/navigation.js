@@ -231,6 +231,7 @@ function render() {
     "Mes cartes": "catalogue",
     Illustrateur: "illustrateurs",
     Doubles: "doubles",
+    Scellé: "catalogue",
     Amis: "compte",
     Communauté: "commu",
     Marché: "commu",
@@ -316,6 +317,7 @@ function render() {
   else if (page === "Compte") Account.profile();
   else if (page === "Statistiques") stats();
   else if (page === "Doubles") doublesView();
+  else if (page === "Scellé") sealedView();
   else if (page === "Amis") friendsView();
   else if (page === "Ami") friendCollectionView();
   else if (page === "Badges") badgesView();

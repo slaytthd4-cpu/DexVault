@@ -10,6 +10,11 @@
  *   50 €) : à plus du double ou à moins de la moitié de la moyenne 30 jours,
  *   c'est cette moyenne qui sert de cote (steadyPrice).
  * - Pas de cote : l'exemplaire n'est pas compté (jamais de fausse valeur).
+ *
+ * Scellé (boosters, displays, coffrets) : Cardmarket ne donne que la tendance,
+ * le prix moyen et le prix le plus bas. La tendance sert de cote, sauf si elle
+ * s'écarte de plus du double du prix moyen : c'est alors le prix du milieu des
+ * trois. Un produit ouvert ne vaut plus le prix du neuf : il n'est pas compté.
  */
 const TREND_MAX_GAP = 2;
 function trendIsSound(trend, avg30) {
@@ -65,10 +70,38 @@ function valueTotals(records, priceOf) {
   };
 }
 
+function sealedUnitValue(price) {
+  if (!price) return null;
+  const { trend, avg, low } = price;
+  if (!trend || !avg) return trend || avg || null;
+  if (trendIsSound(trend, avg)) return trend;
+  return low ? [trend, avg, low].sort((a, b) => a - b)[1] : avg;
+}
+
+// Total des produits scellés d'une collection (state.sealed), en centimes.
+function sealedTotals(records, priceOf) {
+  let cents = 0,
+    copies = 0,
+    unvalued = 0;
+  for (const record of records || []) {
+    const qty = Number(record.qty || 1);
+    copies += qty;
+    const unit =
+      record.state === "ouvert"
+        ? null
+        : sealedUnitValue(priceOf(record.productId));
+    if (unit === null) unvalued += qty;
+    else cents += Math.round(unit * 100) * qty;
+  }
+  return { cents, value: cents / 100, copies, unvalued };
+}
+
 if (typeof module !== "undefined")
   module.exports = {
     marketUnitValue,
     recordUnitValue,
+    sealedTotals,
+    sealedUnitValue,
     trendIsSound,
     valueTotals,
   };

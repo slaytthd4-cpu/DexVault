@@ -329,8 +329,8 @@ function marketUrls(card) {
     ebay: "https://www.ebay.fr/sch/i.html?_nkw=" + query,
   };
 }
-function marketLinks(card) {
-  const { cardmarket, vinted, ebay } = marketUrls(card);
+function marketLinks(card, urls = marketUrls(card), what = "cette carte") {
+  const { cardmarket, vinted, ebay } = urls;
   const links = [
     [
       "cardmarket",
@@ -351,7 +351,7 @@ function marketLinks(card) {
       '<span class="brand-name" aria-hidden="true"><b class="e">e</b><b class="b">b</b><b class="a">a</b><b class="y">y</b></span>',
     ],
   ];
-  return `<nav class="market-links" aria-label="Acheter ou vendre cette carte"><p class="market-links-title">Acheter ou vendre</p><div class="market-links-row">${links
+  return `<nav class="market-links" aria-label="Acheter ou vendre ${what}"><p class="market-links-title">Acheter ou vendre</p><div class="market-links-row">${links
     .map(
       ([key, url, label, brand]) =>
         `<a class="market-link ${key}" href="${esc(url)}" target="_blank" rel="noopener noreferrer" aria-label="${label} (nouvel onglet)">${brand}<svg class="market-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>`,

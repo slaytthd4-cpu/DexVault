@@ -3,6 +3,7 @@
 ## Ce qui existe
 
 - **Collection** : catalogue français (178 extensions affichées, les sous-collections rangées dans la leur, plus de 20 000 cartes, illustrateurs) et japonais (194 extensions, près de 19 000 cartes, de 1996 à aujourd'hui), exemplaires, classeurs de 9 ou 12 cases avec réservations et couvertures, souhaits, statistiques et valeur (cote Cardmarket), scanner photo, badges.
+- **Produits scellés** : plus de 2 300 boosters, displays, coffrets et decks, français et japonais, avec leur cote, leur courbe et leurs souhaits.
 - **Comptes** : inscription, connexion, récupération du mot de passe, sauvegarde en ligne de la collection, notifications sur le téléphone.
 - **Espace Commu** (ouvert à tous sur la beta ; sur dexvault.fr, ouvert par `ACCES_DEVELOPPEMENT=*` le jour du passage, `server/dev-access.cjs`) : profils publics et abonnés, Fil et publications, Échanges et avis, Authentification de cartes, Marché, messagerie, Explorer, modération. Voir [COMMUNAUTE.md](COMMUNAUTE.md).
 - **Niveaux et récompenses** : 3 objectifs du jour et série de jours, XP des badges de collection (vérifiés par le serveur), un badge de niveau et un booster de thème tous les 5 niveaux (9 thèmes), écran « Personnaliser », ex-Dressing (titres, cadres, décors, thèmes, couvertures exclusives). Le thème choisi habille toute l'appli et le profil.
@@ -37,3 +38,4 @@ Au 17 décembre 2026 : étapes 1 à 8 faites, avec en plus les niveaux, les boos
 - Le vrai site https://dexvault.fr tourne encore sur l'ancien dépôt MyVault. Les outils pour le remplacer (publier, revenir en arrière, sauvegarde de nuit, surveillance) sont maintenant ici, lancés seulement à la main par Evan : voir [PASSAGE.md](PASSAGE.md). La fabrication de l'appli Android reste dans l'ancien dépôt.
 - Clubs : idée en attente.
 - Cartes japonaises : restent les decks, les promos et les petits produits. Le coréen et le chinois sont écartés pour l'instant (pas d'images).
+- Produits scellés : boîtes dessinées par DexVault. De vraies photos demandent un accord (TCGplayer, Poképédia).

@@ -342,7 +342,7 @@ La cote affichée est celle du fichier officiel de Cardmarket, toutes langues oc
 
 ## Historique de la valeur
 
-Un point par compte et par jour (jour de Paris) dans `myvault.value_history` (migration `006_value_history.sql`, sécurité par ligne forcée, supprimé avec le compte) : valeur, exemplaires, exemplaires évalués ou non, date du fichier de cotes.
+Un point par compte et par jour (jour de Paris) dans `myvault.value_history` (migration `006_value_history.sql`, sécurité par ligne forcée, supprimé avec le compte) : valeur des cartes, exemplaires, exemplaires évalués ou non, date du fichier de cotes et, à part, valeur du scellé (`sealed_cents`, migration `051_valeur_scelle.sql`, vide pour les jours d'avant).
 
 - **Calcul** : `dist/js/collection/valuation-core.js`, partagé par l'appli (`value.js`) et le serveur, donc la même valeur partout (valeur saisie prioritaire, prix Reverse, tendance puis moyennes 30 et 7 jours ; sans cote, l'exemplaire n'est pas compté).
 - **Enregistrement** (`server/value-history.cjs`) : chaque heure, le serveur enregistre le point du jour de chaque compte dès qu'un nouveau jour commence ou qu'un nouveau fichier Cardmarket arrive (`recordAll`) ; à chaque enregistrement de collection, le point du jour est mis à jour (`record`) ; à la première consultation du jour, il est créé s'il manque. **Sans cotes en mémoire, rien n'est enregistré** (pas de fausse chute à zéro).
@@ -372,6 +372,19 @@ Tout ce qui dépend de la langue est dans `dist/js/catalog/langues.js` (styles `
 - **Scanner** : le dessin est le même dans les deux langues, donc il suit la langue choisie pour le catalogue (`Scanner.setLang` la change aussi) et `createCardMatcher(source, index, lang)` ne compare qu'aux cartes de cette langue.
 
 Raretés et types : les fichiers générés `rarities.js` et `types.js` suivent l'ordre du catalogue français ; une carte japonaise ou ajoutée à la main porte les siens (`localDetails`) et ne doit pas décaler les autres (`indexTypes`, `indexRarities`). Le catalogue SQL reste français : les collections n'y font pas référence. Tests : `scripts/test-japonais.cjs`.
+
+## Produits scellés
+
+Page « Scellé » (`dist/js/collection/scelle.js`, styles `css/scelle.css`, ouverte par une tuile de l'Accueil) : boosters, displays, coffrets Dresseur d'élite, coffrets, Pokébox et decks. Les produits restent à part des cartes : ils ne vont ni dans un classeur, ni dans les compteurs de cartes, ni dans les badges.
+
+- **Liste** : `dist/data/scelle.json`, fabriquée par `catalogue/import-scelle.py` et chargée seulement à l'ouverture de la page. Un produit = `sc-` + son numéro Cardmarket, son nom français, son type, sa série (ou un groupe hors série, `groups`) et, si elle est connue, sa quantité de boosters.
+- **Collection** : deux clés facultatives de la collection enregistrée. `state.sealed` = `{id, productId, qty, state: "scelle" | "abime" | "ouvert", language: "fr" | "en" | "ja", details?: {purchasePriceCents, purchaseDate}}` et `state.sealedWishes` = liste de produits. Une collection sans ces clés reste valable (pas de migration). Contrôle : `validSealed` dans `server/collection-validation.cjs`. Rien n'est montré aux autres joueurs.
+- **Écrans** : Mes produits, Catalogue (séries en rangées, françaises ou japonaises) et Souhaits ; page d'une série ; fiche d'un produit ; fenêtre d'ajout. Le tri n'est proposé que là où il sert (pas sur le catalogue par séries).
+- **Visuels** : `dist/js/collection/scelle-dessins.js` dessine chaque emballage en SVG selon le type, avec le logo et la couleur de la série. Aucune photo d'emballage n'est utilisée.
+- **Cote** : même fichier Cardmarket que les cartes, mais sans moyennes 7 et 30 jours. `sealedUnitValue` (`valuation-core.js`) prend la tendance ; si elle s'écarte de plus du double du prix moyen, le prix du milieu entre tendance, moyenne et plus bas. Le plus bas seul ne fait pas une cote. Prix toutes langues confondues.
+- **Valeur** : la valeur du scellé (boîte abîmée comprise, produit ouvert exclu) n'est jamais mélangée à celle des cartes et ne s'affiche que dans la rubrique Scellé, ni sur l'Accueil ni dans Statistiques (demande d'Evan, 24 décembre 2026). En haut de Mes produits, la tuile « Valeur du scellé » a la petite courbe des 30 derniers jours et ouvre le détail (`openSealedValue`) : total dépensé, plus-value et courbe jour par jour, dessinée par `drawValueHistory` comme celle des cartes.
+- **Courbe d'un produit** : Cardmarket ne donnant pas d'historique, le serveur note chaque jour toutes les cotes du scellé dans `myvault.sealed_quotes` (migration 050, une ligne par jour). `GET /api/prices/scelle/:id` (compte requis) la renvoie ; elle s'affiche à partir de deux jours.
+- Tests : `scripts/test-scelle.cjs`.
 
 ## Scanner
 

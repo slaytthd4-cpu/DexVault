@@ -6,7 +6,10 @@
 // - Le calcul est celui de l'appli (dist/js/collection/valuation-core.js).
 // - Sans cotes Cardmarket en mémoire, rien n'est enregistré : pas de fausse
 //   chute à zéro sur la courbe.
-const { valueTotals } = require("../dist/js/collection/valuation-core.js");
+const {
+  sealedTotals,
+  valueTotals,
+} = require("../dist/js/collection/valuation-core.js");
 const { collectionTransaction } = require("./collection.cjs");
 
 const parisDay = (date) =>
@@ -34,12 +37,18 @@ function createValueHistory(db, priceService, { now = () => new Date() } = {}) {
       }
       const cards = Array.isArray(content?.cards) ? content.cards : [];
       const totals = valueTotals(cards, prices.priceOf);
+      // Le scellé a sa propre valeur et sa propre courbe.
+      const sealed = sealedTotals(
+        Array.isArray(content?.sealed) ? content.sealed : [],
+        prices.priceOf,
+      );
       await tx.query(
-        `INSERT INTO myvault.value_history(owner_id,day,value_cents,copies,valued,unvalued,prices_date)
-        VALUES($1,$2,$3,$4,$5,$6,$7)
+        `INSERT INTO myvault.value_history(owner_id,day,value_cents,copies,valued,unvalued,prices_date,sealed_cents)
+        VALUES($1,$2,$3,$4,$5,$6,$7,$8)
         ON CONFLICT(owner_id,day) DO UPDATE SET value_cents=EXCLUDED.value_cents,
           copies=EXCLUDED.copies,valued=EXCLUDED.valued,unvalued=EXCLUDED.unvalued,
-          prices_date=EXCLUDED.prices_date,recorded_at=now()`,
+          prices_date=EXCLUDED.prices_date,sealed_cents=EXCLUDED.sealed_cents,
+          recorded_at=now()`,
         [
           owner,
           parisDay(now()),
@@ -48,10 +57,35 @@ function createValueHistory(db, priceService, { now = () => new Date() } = {}) {
           totals.valued,
           totals.unvalued,
           prices.updated,
+          sealed.cents,
         ],
       );
       return true;
     });
+  }
+
+  // Cotes du jour de tous les produits scellés (migration 050) : Cardmarket ne
+  // donne pas leur passé, DexVault le note pour dessiner leur courbe.
+  async function recordSealedQuotes(prices) {
+    const quotes = prices.sealedQuotes?.();
+    if (!quotes || !Object.keys(quotes).length) return false;
+    await db.query(
+      `INSERT INTO myvault.sealed_quotes(day,quotes) VALUES($1,$2::jsonb)
+      ON CONFLICT(day) DO UPDATE SET quotes=EXCLUDED.quotes,recorded_at=now()`,
+      [parisDay(now()), JSON.stringify(quotes)],
+    );
+    return true;
+  }
+
+  // Cotes d'un produit scellé sur un an, de la plus ancienne à la plus récente.
+  async function readSealedQuotes(product) {
+    const { rows } = await db.query(
+      `SELECT to_char(day,'YYYY-MM-DD') AS day,(quotes->>$1)::bigint AS cents
+      FROM myvault.sealed_quotes
+      WHERE day > $2::date - 366 AND quotes ? $1 ORDER BY day`,
+      [String(product), parisDay(now())],
+    );
+    return rows.map((r) => ({ day: r.day, value: Number(r.cents) / 100 }));
   }
 
   // Point du jour de tous les comptes, une fois par jour et par fichier de cotes.
@@ -65,6 +99,7 @@ function createValueHistory(db, priceService, { now = () => new Date() } = {}) {
     if (!prices) return 0;
     const key = parisDay(now()) + "|" + prices.updated;
     if (key === lastRun) return 0;
+    await recordSealedQuotes(prices).catch(() => false);
     const { rows } = await db.query("SELECT id FROM myvault.users");
     let done = 0;
     for (const { id } of rows) if (await record(id).catch(() => false)) done++;
@@ -79,7 +114,7 @@ function createValueHistory(db, priceService, { now = () => new Date() } = {}) {
     const load = () =>
       collectionTransaction(db, owner, (tx) =>
         tx.query(
-          `SELECT to_char(day,'YYYY-MM-DD') AS day,value_cents,copies,valued,unvalued
+          `SELECT to_char(day,'YYYY-MM-DD') AS day,value_cents,copies,valued,unvalued,sealed_cents
           FROM myvault.value_history WHERE owner_id=$1 ORDER BY day`,
           [owner],
         ),
@@ -95,11 +130,13 @@ function createValueHistory(db, priceService, { now = () => new Date() } = {}) {
         copies: r.copies,
         valued: r.valued,
         unvalued: r.unvalued,
+        // null : jour d'avant la valeur du scellé (migration 051).
+        sealed: r.sealed_cents === null ? null : Number(r.sealed_cents) / 100,
       })),
     };
   }
 
-  return { record, recordAll, read };
+  return { record, recordAll, read, readSealedQuotes };
 }
 
 module.exports = { createValueHistory, parisDay };
