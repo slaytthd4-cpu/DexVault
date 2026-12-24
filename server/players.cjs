@@ -427,7 +427,7 @@ function cardImages(c) {
     const base = `https://tcgplayer-cdn.tcgplayer.com/product/${c.tcg}_in_`;
     return { image: base + "400x400.jpg", large: base + "1000x1000.jpg" };
   }
-  return { image: null, large: null };
+  return { image: c.scanUrl || null, large: c.scanUrl || null };
 }
 
 // Nom et images des cartes du catalogue, pour la page publique (lu une fois).

@@ -77,6 +77,7 @@ Restent sans lien 41 cartes : surtout les versions « a » (impressions alternat
 
 - 34 extensions et 4 080 cartes japonaises ajoutées (4 010 images, 3 991 cotes, 3 729 liens vers la carte française). Aucun identifiant français ne change.
 - Le même jour, 160 extensions de plus avec les images de TCGplayer (accord écrit) : 14 778 cartes de 1996 à aujourd'hui. Total japonais : 194 extensions, 18 858 cartes. Les 70 images et 87 cotes qui manquaient aux 34 premières sont complétées ; aucun identifiant déjà publié ne change.
+- Les 223 dernières cartes sans image prennent leur scan chez Pokécardex, chacune contrôlée à l'œil : plus aucune carte japonaise sans image.
 - Produits Cardmarket rangés dans l'ordre inverse des numéros, corrigés d'après les prix : S2, S1a, S1H et S1W (`PRODUITS_ECHANGES` de `import-japonais-tcgplayer.py`).
 - Trois paires de produits Cardmarket inversées chez TCGdex, corrigées : S11 047/048, SV8a 190/191, SV1a 027/028.
 - Filtre « Type » réparé : depuis l'ajout des 18 promos le 30 novembre, `types.js` était décalé et presque toutes les cartes avaient le type d'une autre (Dracaufeu en Incolore). Les cartes ajoutées à la main portent maintenant leur type.

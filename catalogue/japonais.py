@@ -2,9 +2,11 @@
 
 - japonais.json : 34 extensions avec les images de TCGdex (import-japonais.py) ;
 - japonais-tcgplayer.json : les autres, avec les images de TCGplayer
-  (import-japonais-tcgplayer.py).
+  (import-japonais-tcgplayer.py) ;
+- japonais-pokecardex.json : scan Pokécardex des cartes qui n'ont d'image ni chez
+  l'un ni chez l'autre (identifiant : code de l'extension chez Pokécardex/numéro).
 
-Les deux sont ajoutés à la fin de dist/data/catalog.json, après les cartes françaises.
+Le tout est ajouté à la fin de dist/data/catalog.json, après les cartes françaises.
 """
 import datetime
 import json
@@ -16,6 +18,8 @@ import urllib.request
 DOSSIER = pathlib.Path(__file__).resolve().parent
 SOURCE = DOSSIER / "japonais.json"
 SOURCE_TCGPLAYER = DOSSIER / "japonais-tcgplayer.json"
+SOURCE_POKECARDEX = DOSSIER / "japonais-pokecardex.json"
+POKECARDEX = "https://pokecardex-scans.b-cdn.net/sets_jp/{}.jpg?class=hd"
 PRODUCTS_URL = "https://downloads.s3.cardmarket.com/productCatalog/productList/products_singles_6.json"
 
 TYPES = {
@@ -86,9 +90,12 @@ def ajouter(catalog):
         cards += data["cards"]
         # Image ou cote trouvée depuis pour une carte de japonais.json.
         extras |= {x["id"]: x for x in data.get("complements", [])}
+    scans = json.loads(SOURCE_POKECARDEX.read_text()) if SOURCE_POKECARDEX.exists() else {}
     for card in cards:
         card |= extras.get(card["id"], {})
-        if card.get("tcg"):
+        if card.get("imageUnavailable") and not card.get("tcg") and card["id"] in scans:
+            card["scanUrl"] = POKECARDEX.format(scans[card["id"]])
+        if card.get("tcg") or card.get("scanUrl"):
             card.pop("imageUnavailable", None)
         if card.get("fr") not in known:
             card.pop("fr", None)

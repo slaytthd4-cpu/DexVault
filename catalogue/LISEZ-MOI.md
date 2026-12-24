@@ -9,6 +9,7 @@ Ce dossier contient tout ce qui sert à **fabriquer** `dist/data/catalog.json`, 
 | `scan-overrides.json`         | Scan Pokécardex vérifié pour les cartes sans image TCGdex                               |
 | `japonais.json`               | Extensions et cartes japonaises, produit par `import-japonais.py`                       |
 | `japonais-tcgplayer.json`     | Les autres extensions japonaises, produit par `import-japonais-tcgplayer.py`            |
+| `japonais-pokecardex.json`    | Scan Pokécardex des 223 cartes japonaises absentes de TCGdex et de TCGplayer            |
 | `cartes-ajoutees.json`        | Cartes pas encore chez TCGdex, ajoutées avec leur scan Pokécardex et leur type (`type`) |
 | `cartes-ignorees.json`        | Cartes écartées volontairement : la veille hebdomadaire ne les signale plus             |
 | `scans/`                      | Fichiers de travail de la recherche des scans (correspondances, vérifications, rapport) |
@@ -60,7 +61,7 @@ Pour ajouter une extension japonaise :
 
 TCGdex n'a les images que de 34 extensions. TCGplayer a autorisé par écrit, gratuitement et sans condition, l'usage de ses images de cartes japonaises à l'unité (réponse reçue et vérifiée par le propriétaire le 24 décembre 2026). `python3 catalogue/import-japonais-tcgplayer.py` écrit `japonais-tcgplayer.json` et met à jour `dist/data/catalog.json` : 160 extensions de 1996 à aujourd'hui, 14 778 cartes, et les images ou cotes qui manquaient aux 34 premières (`complements`). `--cache dossier` garde les réponses pour relancer vite.
 
-- **Image** : champ `tcg` (numéro de produit TCGplayer), affiché depuis `tcgplayer-cdn.tcgplayer.com` par `cardImage()` (`dist/js/catalog/images.js`). 223 cartes restent sans image, dont 138 des deux Collections HeartGold et SoulSilver.
+- **Image** : champ `tcg` (numéro de produit TCGplayer), affiché depuis `tcgplayer-cdn.tcgplayer.com` par `cardImage()` (`dist/js/catalog/images.js`). Les 223 cartes qu'aucun des deux n'a (surtout les Collections HeartGold et SoulSilver) prennent leur scan chez Pokécardex : `japonais-pokecardex.json` donne le code de l'extension et le numéro chez eux (champ `scanUrl`, adresse `sets_jp/`). Il ne reste aucune carte japonaise sans image.
 - **Cote** : chaque carte est reliée au produit Cardmarket de même nom et mêmes attaques dans la bonne extension. Contrôlé sur 5 900 cartes que TCGdex relie aussi (99,8 % identiques) et en comparant les prix des deux sites. 7 cartes restent sans cote.
 - **Nom japonais et illustrateur** : TCGdex quand sa fiche est fiable, sinon un nom déjà connu ailleurs. 1 146 cartes (surtout des Dresseurs anciens) n'ont pas de nom japonais. Les anciennes extensions sans illustrateur chez TCGdex y ont des noms traduits par une machine : ils sont ignorés.
 - **Nom français** : celui des cartes françaises ; pour les cartes jamais sorties en français, composé (« Herbizarre obscur ») ou traduit dans `NOMS`.

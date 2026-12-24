@@ -20,14 +20,14 @@ const imageMap = {
   "sv10.5w": "WHT",
   "sv10.5b": "BLK",
 };
-// Image sans secours d'une carte : TCGdex, ou TCGplayer pour les cartes
-// japonaises qui ont un numéro « tcg ». Vide si elle n'a ni l'une ni l'autre.
+// Image sans secours d'une carte : TCGdex, TCGplayer pour les cartes japonaises
+// qui ont un numéro « tcg », sinon son scan Pokécardex. Vide si elle n'a rien.
 function cardImage(c, high = false) {
   if (!c || c.imageUnavailable) return "";
   if (c.image) return c.image + (high ? "/high.webp" : "/low.webp");
   if (c.tcg)
     return `https://tcgplayer-cdn.tcgplayer.com/product/${c.tcg}_in_${high ? "1000x1000" : "400x400"}.jpg`;
-  return "";
+  return c.scanUrl || "";
 }
 function imageSources(c, high = false) {
   const list = [];
@@ -39,7 +39,7 @@ function imageSources(c, high = false) {
       `https://pokecardex-scans.b-cdn.net/sets/${code}/FR/${Number(c.localId)}.jpg?class=hd`,
     );
   const image = cardImage(c, high);
-  if (image) list.push(image);
+  if (image && !list.includes(image)) list.push(image);
   return list;
 }
 // Petites vignettes (grilles, classeurs, listes) : toujours la petite image

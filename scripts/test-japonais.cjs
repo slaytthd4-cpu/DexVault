@@ -65,11 +65,11 @@ for (const c of cards) {
     !/[\u3040-\u30ff\u4e00-\u9fff]/.test(c.name),
     "nom à traduire : " + c.id,
   );
-  // Une seule source d'image par carte : TCGdex, TCGplayer, ou aucune.
+  // Une seule source d'image par carte : TCGdex, TCGplayer ou Pokécardex.
   assert.equal(
     Number(!!c.image?.startsWith("https://assets.tcgdex.net/ja/")) +
       Number(Number.isInteger(c.tcg)) +
-      Number(!!c.imageUnavailable),
+      Number(!!c.scanUrl?.includes("/sets_jp/")),
     1,
     "image : " + c.id,
   );
@@ -95,7 +95,7 @@ for (const c of cards) {
 assert(products.size / cards.length > 0.99, "cotes manquantes");
 const share = (test) => cards.filter(test).length / cards.length;
 assert(share((c) => c.jp) > 0.93, "noms japonais manquants");
-assert(share((c) => !c.imageUnavailable) > 0.98, "images manquantes");
+assert(share((c) => !c.imageUnavailable) === 1, "images manquantes");
 // Chaque extension est dans un bloc connu de la page Accueil.
 for (const s of sets)
   assert(
@@ -119,6 +119,10 @@ for (const id of ["ja-M2-110", "ja-PMCG1-001", "ja-SV2a-006", "ja-L1a-002"]) {
     assert(small.endsWith(`/${card.tcg}_in_400x400.jpg`));
     assert(large.endsWith(`/${card.tcg}_in_1000x1000.jpg`));
     assert(run("art(card)", { card }).includes(small));
+  }
+  if (id === "ja-L1a-002") {
+    assert(small.endsWith("/sets_jp/L1HG/2.jpg?class=hd"), "scan Pokécardex");
+    assert.equal(run("imageSources(card)", { card }).length, 1);
   }
 }
 for (const file of ["server/app.cjs", "dist/sw.js"])
