@@ -247,6 +247,14 @@ function drawHistoryChart(box, points) {
 }
 
 // Petite courbe de l'accueil : 30 derniers jours, sans axes.
+// Petite courbe suivie du gain ou de la perte (Accueil et Scellé).
+function historyTrend(points) {
+  const change = historyChange(points);
+  const days = Math.round(
+    (dayDate(points.at(-1).day) - dayDate(points[0].day)) / 86400000,
+  );
+  return `${historySparkline(points)}<span class="${change.up ? "up" : "down"}">${changeText(change)} <small>sur ${days} j</small></span>`;
+}
 function historySparkline(points) {
   if (points.length < 2) return "";
   const w = 120,

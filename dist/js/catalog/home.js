@@ -243,9 +243,7 @@ function drawHomeHero(section) {
     .then((data) => {
       const trend = $("#hero-trend");
       const points = pointsInPeriod(data.points, "30", data.today);
-      if (!trend || points.length < 2) return;
-      const change = historyChange(points);
-      trend.innerHTML = `${historySparkline(points)}<span class="${change.up ? "up" : "down"}">${changeText(change)} <small>sur ${Math.round((dayDate(points.at(-1).day) - dayDate(points[0].day)) / 86400000)} j</small></span>`;
+      if (trend && points.length > 1) trend.innerHTML = historyTrend(points);
     })
     .catch(() => {});
 }

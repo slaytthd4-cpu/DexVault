@@ -65,8 +65,7 @@ html[data-theme] .home-image-tiles.home-raccourcis button {
 }
 
 /* Verre commun à la page. */
-html[data-moment]
-  :is(.sc-total, .sc-tuile, .sc-serie, .sc-types button, .sc-plus) {
+html[data-moment] :is(.sc-tuile, .sc-serie, .sc-types button, .sc-plus) {
   border: 1.5px solid var(--ds-glass-border);
   background: var(--ds-glass-sheen), var(--ds-glass-tint);
   -webkit-backdrop-filter: var(--ds-glass-blur);
@@ -75,46 +74,15 @@ html[data-moment]
   color: #fff;
 }
 
-/* Valeur du scellé et nombre de produits. */
-.sc-total {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 82px;
-  margin: var(--ds-space-3) 0;
-  padding: 13px 20px;
-  border-radius: var(--ds-radius-glass);
-}
-.sc-total span {
-  font-size: 14px;
-  font-weight: 700;
-}
-.sc-total strong {
-  display: block;
-  font-size: 31px;
-  font-weight: 900;
-  line-height: 1.1;
-}
-.sc-total-n {
-  flex: none;
-  white-space: nowrap;
-  text-align: right;
-}
-.sc-total-n b {
-  display: block;
-  font-size: 22px;
-  font-weight: 900;
-}
-
+/* Valeur du scellé : le bloc « Ma collection » de l'Accueil. */
 .sc-total {
   width: 100%;
-  font: inherit;
-  text-align: left;
+  margin: var(--ds-space-3) 0;
 }
-.sc-total-n i {
-  font-style: normal;
+html[data-theme] .sc-total[hidden] {
+  display: none;
 }
+
 /* Détail de la valeur : prix d'achat et courbe. */
 .sc-valeur > strong {
   font-size: 34px;

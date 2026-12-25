@@ -233,7 +233,7 @@ function sealedView() {
         ? ""
         : `<div class="view-switch sc-onglets" role="group" aria-label="Scellé">${SEALED_TABS.map(([key, label]) => `<button type="button" data-sc-tab="${key}" aria-pressed="${key === Sealed.tab}">${label}</button>`).join("")}</div>`
     }
-    ${Sealed.tab === "produits" && !series ? '<button type="button" class="sc-total" id="sc-total" aria-haspopup="dialog"></button>' : ""}
+    ${Sealed.tab === "produits" && !series ? '<button type="button" class="hero-summary sc-total" id="sc-total" aria-haspopup="dialog"></button>' : ""}
     ${Sealed.tab === "catalogue" && !series ? langSwitch(catalogLang) : ""}
     <div class="filter-ui"><div class="filter-tools"><div class="search"><input type="search" id="sc-query" aria-label="Rechercher un produit scellé" placeholder="Produit ou série…" value="${esc(Sealed.query)}"></div>${sorted ? `<button type="button" class="filter-open" id="sc-sort" aria-haspopup="dialog" aria-label="Trier"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h9m5 0h4M3 18h4m5 0h9"/><circle cx="14.5" cy="6" r="2.5"/><circle cx="9.5" cy="18" r="2.5"/></svg><span class="tool-label">Trier</span></button>` : ""}</div></div>
     <div class="sc-types" role="group" aria-label="Type de produit">${SEALED_TYPES.map(([key, label]) => `<button type="button" data-sc-type="${key}" aria-pressed="${key === Sealed.type}">${label}</button>`).join("")}</div>
@@ -281,31 +281,39 @@ function sealedView() {
 // valeur reste dans la rubrique (demande d'Evan, 24 décembre 2026) : ni
 // l'Accueil ni les Statistiques ne la montrent. La tuile a la petite courbe des
 // 30 derniers jours et ouvre le détail.
+// Le même bloc que « Ma collection » sur l'Accueil (catalog/home.js).
 function drawSealedTotal() {
   const box = $("#sc-total");
   if (!box) return;
-  const count = sealedCount();
-  box.disabled = !count;
+  const count = sealedCount(),
+    owned = sealedRecords(),
+    series = new Set(
+      owned.map(
+        ({ productId }) => Sealed.seriesOf(Sealed.byId.get(productId)).id,
+      ),
+    ).size;
+  box.hidden = !count; // comme l'Accueil sans carte
+  if (!count) return;
   box.onclick = openSealedValue;
+  box.innerHTML = `<span class="hero-label">Valeur du scellé</span>
+    <span class="hero-value"><span class="skeleton skeleton-text"></span></span>
+    <span class="hero-facts"><b>${count.toLocaleString("fr-FR")}</b> produit${count > 1 ? "s" : ""} · <b>${series}</b> série${series > 1 ? "s" : ""}</span>
+    <span class="hero-trend"></span>
+    <span class="hero-more" aria-hidden="true">Détails ›</span>`;
+  const value = box.querySelector(".hero-value"),
+    trend = box.querySelector(".hero-trend");
   const draw = (ok) => {
-    if (!box.isConnected) return;
-    box.innerHTML = `<div><span>Valeur du scellé</span><strong>${ok ? euros.format(sealedValuation().value) : "—"}</strong></div><div class="sc-total-n"><b>${count.toLocaleString("fr-FR")}</b><span>produit${count > 1 ? "s" : ""}${count ? '<i aria-hidden="true"> ›</i>' : ""}</span></div>`;
-    if (!ok || !count) return;
+    value.textContent = ok ? euros.format(sealedValuation().value) : "—";
+    if (!ok) return;
     loadSealedHistory()
       .then(({ points, today }) => {
         const recent = pointsInPeriod(points, "30", today);
-        if (recent.length > 1 && box.isConnected)
-          box.children[0].insertAdjacentHTML(
-            "afterend",
-            historySparkline(recent),
-          );
+        if (recent.length > 1) trend.innerHTML = historyTrend(recent);
       })
       .catch(() => {});
   };
-  const ids = sealedRecords().map((record) => record.productId);
+  const ids = owned.map((record) => record.productId);
   if (ids.every((id) => marketPrices.has(id))) return draw(true);
-  box.innerHTML =
-    '<div><span>Valeur du scellé</span><strong><span class="skeleton skeleton-text"></span></strong></div>';
   loadMarketPrices(ids).then(draw);
 }
 
