@@ -34,6 +34,8 @@ const { createValueHistory } = require("../server/value-history.cjs");
     const name = p.set + "|" + p.name;
     assert(!names.has(name), name + " en double");
     names.add(name);
+    // Numéro de la photo TCGplayer (catalogue/photos-scelle.py), facultatif.
+    assert(p.tcg === undefined || Number.isInteger(p.tcg), p.id + " : photo");
     // Aucun nom anglais : ces mots ne restent jamais après la traduction.
     assert(
       !/\b(Elite Trainer|Booster Box|Theme Deck|Checklane|Collection Box|Pack)\b/.test(
@@ -42,6 +44,10 @@ const { createValueHistory } = require("../server/value-history.cjs");
       p.name,
     );
   }
+  assert(
+    data.products.filter((p) => p.tcg).length > data.products.length * 0.75,
+    "la plupart des produits ont leur photo",
+  );
   const find = (set, name) =>
     data.products.find((p) => p.set === set && p.name === name);
   assert.equal(find("me06", "Display 36 boosters").boosters, 36);

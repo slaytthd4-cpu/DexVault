@@ -392,8 +392,13 @@ def main():
 
     # Un produit publié reste : des collections y font référence.
     if SORTIE.exists():
+        publies = {p["id"]: p for p in json.loads(SORTIE.read_text())["products"]}
+        # Les photos sont posées ensuite par photos-scelle.py : ne pas les perdre.
+        for ligne in lignes:
+            if "tcg" in publies.get(ligne["id"], {}):
+                ligne["tcg"] = publies[ligne["id"]]["tcg"]
         connus = {ligne["id"] for ligne in lignes}
-        gardes = [p for p in json.loads(SORTIE.read_text())["products"] if p["id"] not in connus]
+        gardes = [p for p in publies.values() if p["id"] not in connus]
         lignes += gardes
         if gardes:
             print(f"{len(gardes)} produits gardés, absents de la liste d'aujourd'hui")

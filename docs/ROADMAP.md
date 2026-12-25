@@ -38,4 +38,4 @@ Au 17 décembre 2026 : étapes 1 à 8 faites, avec en plus les niveaux, les boos
 - Le vrai site https://dexvault.fr tourne encore sur l'ancien dépôt MyVault. Les outils pour le remplacer (publier, revenir en arrière, sauvegarde de nuit, surveillance) sont maintenant ici, lancés seulement à la main par Evan : voir [PASSAGE.md](PASSAGE.md). La fabrication de l'appli Android reste dans l'ancien dépôt.
 - Clubs : idée en attente.
 - Cartes japonaises : restent les decks, les promos et les petits produits. Le coréen et le chinois sont écartés pour l'instant (pas d'images).
-- Produits scellés : boîtes dessinées par DexVault. De vraies photos demandent un accord (TCGplayer, Poképédia).
+- Produits scellés : 468 produits sur 2 352 gardent leur boîte dessinée, faute de photo sûre chez TCGplayer (surtout les anciennes séries japonaises et de vieux decks).

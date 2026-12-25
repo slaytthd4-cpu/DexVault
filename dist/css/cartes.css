@@ -24,7 +24,7 @@
 }
 
 /* 1. Toute image de carte, où qu'elle soit (sauf avatars ronds, photo du
-      premier lancement et décor flou derrière la loupe). */
+      premier lancement, décor flou derrière la loupe et photos du Scellé). */
 img:is(
     [src$="/low.webp"],
     [src$="/high.webp"],
@@ -32,6 +32,7 @@ img:is(
     [src*="pokecardex-scans."]
   ):not(
     .zoom-decor,
+    [data-sc-photo],
     [class*="avatar"]:not(.message-card-choice) img,
     [class^="pl-"] img
   ) {
