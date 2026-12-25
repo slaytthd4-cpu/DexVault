@@ -1,8 +1,9 @@
 /**
- * Boîtes dessinées par DexVault pour la rubrique « Scellé » : aucune photo de
- * produit. Un dessin par type (booster, display, coffret Dresseur d'élite,
- * bundle, coffret, Pokébox, blister, deck), aux couleurs de la série et avec
- * son logo. Si des photos arrivent un jour, seul ce fichier change.
+ * Visuels de la rubrique « Scellé » : la photo TCGplayer du produit (champ
+ * « tcg », accord écrit de TCGplayer du 25/12/2026), sinon une boîte dessinée
+ * par DexVault. Un dessin par type (booster, display, coffret Dresseur
+ * d'élite, bundle, coffret, Pokébox, blister, deck), aux couleurs de la série
+ * et avec son logo.
  */
 // Couleurs choisies à la main pour les séries récentes ; les autres sont
 // tirées de l'identifiant de la série, toujours les mêmes.
@@ -179,10 +180,39 @@ const SEALED_DRAWINGS = {
   },
 };
 
-function sealedArt(product) {
+function sealedDrawing(product) {
   const series = Sealed.seriesOf(product);
   const [light, dark, glow] = sealedColors(series.id);
   const id = ++sealedArtCount;
   const draw = SEALED_DRAWINGS[product.type] || SEALED_DRAWINGS.coffret;
   return `<svg class="sc-art" viewBox="0 0 300 264" aria-hidden="true"><defs><linearGradient id="sc-fond-${id}" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="${light}"/><stop offset="1" stop-color="${dark}"/></linearGradient><radialGradient id="sc-halo-${id}"><stop stop-color="${glow}" stop-opacity=".85"/><stop offset="1" stop-color="${glow}" stop-opacity="0"/></radialGradient><linearGradient id="sc-alu-${id}"><stop stop-color="#000" stop-opacity=".38"/><stop offset=".16" stop-color="#fff" stop-opacity=".34"/><stop offset=".32" stop-color="#fff" stop-opacity="0"/><stop offset=".78" stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#000" stop-opacity=".42"/></linearGradient></defs><ellipse cx="150" cy="247" rx="112" ry="9" fill="#000" opacity=".32"/>${draw(id, series, product)}</svg>`;
 }
+
+// Photos qui n'ont pas chargé : leur produit garde son dessin.
+const sealedPhotosMissing = new Set();
+const sealedPhoto = (tcg, size) =>
+  `https://tcgplayer-cdn.tcgplayer.com/product/${tcg}_in_${size}x${size}.jpg`;
+function sealedArt(product) {
+  if (!product.tcg || sealedPhotosMissing.has(product.id))
+    return sealedDrawing(product);
+  return `<span class="sc-photo"><img src="${sealedPhoto(product.tcg, 400)}" data-sc-photo="${product.id}" loading="lazy" decoding="async" alt="" referrerpolicy="no-referrer"></span>`;
+}
+// La fiche affiche tout de suite la petite photo, puis la grande une fois prête.
+function sharpenSealedArt(scene) {
+  const img = scene.querySelector("[data-sc-photo]");
+  if (!img) return;
+  const large = new Image();
+  large.referrerPolicy = "no-referrer";
+  large.onload = () => (img.src = large.src);
+  large.src = sealedPhoto(Sealed.byId.get(img.dataset.scPhoto).tcg, 1000);
+}
+document.addEventListener(
+  "error",
+  (event) => {
+    const id = event.target?.dataset?.scPhoto;
+    if (!id) return;
+    sealedPhotosMissing.add(id);
+    event.target.parentElement.outerHTML = sealedDrawing(Sealed.byId.get(id));
+  },
+  true,
+);

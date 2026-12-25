@@ -735,6 +735,7 @@ function openSealedSheet(id) {
       <section class="fc-tile fc-owned" id="sc-owned" aria-label="Mes exemplaires" hidden></section>
     </div>`);
   Sealed.open = id;
+  sharpenSealedArt($("#modal .sc-scene"));
   const isOpen = () =>
     Sealed.open === id && $("#modal").open && $("#sc-actions");
   $("#gallery-title").focus({ preventScroll: true });
